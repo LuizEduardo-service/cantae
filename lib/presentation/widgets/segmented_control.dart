@@ -59,6 +59,10 @@ class SegmentedControl<T> extends StatelessWidget {
               selected: isSelected,
               inMutuallyExclusiveGroup: true,
               label: option.semanticLabel ?? option.label,
+              // The label is read once: the visible Text does not merge
+              // into it.
+              excludeSemantics: true,
+              onTap: () => onChanged(option.value),
               child: GestureDetector(
                 onTap: () => onChanged(option.value),
                 child: AnimatedContainer(
@@ -82,13 +86,10 @@ class SegmentedControl<T> extends StatelessWidget {
                         : null,
                   ),
                   alignment: Alignment.center,
-                  child: ExcludeSemantics(
-                    excluding: option.semanticLabel != null,
-                    child: Text(
-                      option.label,
-                      style: CantaeTypography.label.copyWith(
-                        color: isSelected ? colors.text : colors.text2,
-                      ),
+                  child: Text(
+                    option.label,
+                    style: CantaeTypography.label.copyWith(
+                      color: isSelected ? colors.text : colors.text2,
                     ),
                   ),
                 ),

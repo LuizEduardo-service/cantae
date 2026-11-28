@@ -35,6 +35,9 @@ class NavPill extends StatelessWidget {
       button: true,
       enabled: onTap != null,
       label: displayText,
+      // The label is read once: the visible Text does not merge into it.
+      excludeSemantics: true,
+      onTap: onTap,
       child: Material(
         color: colors.fillMuted,
         borderRadius: BorderRadius.circular(radius),

@@ -36,6 +36,9 @@ class PrimaryButton extends StatelessWidget {
       button: true,
       enabled: !_disabled,
       label: label,
+      // The label is read once: the visible Text does not merge into it.
+      excludeSemantics: true,
+      onTap: _disabled ? null : onPressed,
       child: SizedBox(
         width: double.infinity,
         height: _height,
@@ -99,6 +102,8 @@ class SecondaryButton extends StatelessWidget {
       button: true,
       enabled: onPressed != null,
       label: label,
+      excludeSemantics: true,
+      onTap: onPressed,
       child: SizedBox(
         width: double.infinity,
         height: _height,
@@ -165,8 +170,8 @@ class TonalButton extends StatelessWidget {
       button: true,
       enabled: enabled,
       label: semanticLabel ?? label,
-      excludeSemantics: semanticLabel != null,
-      onTap: semanticLabel != null ? onPressed : null,
+      excludeSemantics: true,
+      onTap: onPressed,
       child: SizedBox(
         width: double.infinity,
         height: _height,
@@ -230,6 +235,8 @@ class DestructiveButton extends StatelessWidget {
       button: true,
       enabled: !isDisabled,
       label: label,
+      excludeSemantics: true,
+      onTap: onPressed,
       child: SizedBox(
         width: double.infinity,
         height: _height,
