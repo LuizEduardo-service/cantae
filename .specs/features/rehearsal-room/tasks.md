@@ -196,12 +196,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Failure modes first: sem amostra → `null`; `t3 < t0` descartada; 6ª amostra tira a 1ª; offset vem da menor ida e volta; relógio do Cantor adiantado e atrasado.
-- [ ] Gate: `flutter test test/domain/rehearsal_room/clock_offset_estimator_test.dart`
+- [x] Failure modes first: sem amostra → `null`; `t3 < t0` descartada; 6ª amostra tira a 1ª; offset vem da menor ida e volta; relógio do Cantor adiantado e atrasado.
+- [x] Gate: `flutter test test/domain/rehearsal_room/clock_offset_estimator_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): add the clock offset estimator`
+**Status**: ✅ Done
 
 ---
 
