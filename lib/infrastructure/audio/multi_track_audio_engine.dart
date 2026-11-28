@@ -269,7 +269,7 @@ class MultiTrackAudioEngine implements AudioPlaybackEngine {
   }
 
   /// Releases every track's `AudioPlayer`. Not part of [AudioPlaybackEngine]
-  /// — called by infrastructure owners (e.g. [BackgroundAudioHandler]) when
+  /// — called by the engine's owner (`audioPlaybackEngineProvider`) when
   /// the engine itself is being torn down, not on every song change.
   Future<void> dispose() async {
     await _disposeAllPlayers();

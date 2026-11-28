@@ -428,13 +428,14 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: `flutter-quality-gates`
 
 **Done when**:
-- [ ] Nada mais importa os arquivos apagados (`grep` vazio); testes de sender/receiver intactos e passando.
-- [ ] A contagem de testes cai só pelos testes das classes apagadas (número registrado no commit).
-- [ ] Gate: Build.
+- [x] Nada mais importa os arquivos apagados (`grep` vazio); testes de sender/receiver intactos e passando.
+- [x] A contagem de testes cai só pelos testes das classes apagadas (número registrado no commit).
+- [x] Gate: Build.
 
 **Tests**: none
 **Gate**: build
 **Commit**: `refactor(rehearsal-room): retire the phase 4 playback commands`
+**Status**: ✅ Done
 
 ---
 

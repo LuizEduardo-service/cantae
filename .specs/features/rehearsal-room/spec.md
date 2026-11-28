@@ -279,7 +279,7 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-61 | P2: Tela bloqueada | Design | Pending |
 | REH-62 | P2: Tela bloqueada | Design | Pending |
 | REH-63 | P2: Tela bloqueada | Design | Pending |
-| REH-64 | P2: Tela bloqueada | Design | Pending |
+| REH-64 | P2: Tela bloqueada | Design | Implementing |
 | REH-65 | Edge | Design | Implementing |
 | REH-66 | Edge | Design | Pending |
 | REH-67 | Edge | Design | Implementing |

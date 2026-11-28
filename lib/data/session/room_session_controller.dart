@@ -101,7 +101,7 @@ class RoomSessionController {
   Stream<RoomSessionSnapshot> get snapshots => _snapshotsController.stream;
 
   /// The most recently emitted [RoomSessionSnapshot], if any — lets a late
-  /// subscriber (e.g. [PlaybackCommandBroadcaster] constructed after the
+  /// subscriber (e.g. a room orchestrator constructed after the
   /// room's participants are already connected) read the current room state
   /// synchronously instead of waiting for the next broadcast-stream event,
   /// which `StreamController.broadcast()` never replays to new listeners.

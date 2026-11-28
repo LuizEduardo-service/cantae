@@ -4,7 +4,7 @@ import 'dart:typed_data';
 /// Tag-prefixed application-level message family carried inside the
 /// already-authenticated `Envelope.payload` bytes (see design.md's "Approach
 /// Exploration: how to carry the new protocol"). This is a separate wire
-/// family from `SessionWireMessage` — its tag space (0x01-0x0B) is scoped to
+/// family from `SessionWireMessage` — its tag space is scoped to
 /// this file only, never mixed with the session-level tags.
 abstract class RoomApplicationMessage {
   const RoomApplicationMessage();
@@ -26,36 +26,10 @@ abstract class RoomApplicationMessage {
         return ChunkAckMessage._decodeBody(body);
       case 0x04:
         return TransferCompleteMessage._decodeBody(body);
-      case 0x05:
-        return PlayCommandMessage._decodeBody(body);
-      case 0x06:
-        return PauseCommandMessage._decodeBody(body);
-      case 0x07:
-        return StopCommandMessage._decodeBody(body);
-      case 0x08:
-        return LoopRepositionMessage._decodeBody(body);
-      case 0x09:
-        return LatencyProbeMessage._decodeBody(body);
-      case 0x0A:
-        return LatencyProbeReplyMessage._decodeBody(body);
-      case 0x0B:
-        return PlaybackSnapshotMessage._decodeBody(body);
       default:
         throw ArgumentError('Unknown RoomApplicationMessage tag: $tag');
     }
   }
-}
-
-Uint8List _withU16LenString(int tag, String value, [Uint8List? tail]) {
-  final valueBytes = utf8.encode(value);
-  final out = BytesBuilder();
-  out.addByte(tag);
-  out.add((ByteData(2)..setUint16(0, valueBytes.length)).buffer.asUint8List());
-  out.add(valueBytes);
-  if (tail != null) {
-    out.add(tail);
-  }
-  return out.toBytes();
 }
 
 (String, int) _readU16LenString(Uint8List body, int offset) {
@@ -250,155 +224,5 @@ class TransferCompleteMessage extends RoomApplicationMessage {
       accepted: accepted,
       failureCode: failureCode,
     );
-  }
-}
-
-class PlayCommandMessage extends RoomApplicationMessage {
-  final String songId;
-  final int masterSendEpochMs;
-
-  const PlayCommandMessage({
-    required this.songId,
-    required this.masterSendEpochMs,
-  });
-
-  @override
-  Uint8List encode() {
-    final out = BytesBuilder();
-    out.addByte(0x05);
-    out.add(_u16LenStringBytes(songId));
-    out.add((ByteData(8)..setInt64(0, masterSendEpochMs)).buffer.asUint8List());
-    return out.toBytes();
-  }
-
-  static PlayCommandMessage _decodeBody(Uint8List body) {
-    final (songId, afterSong) = _readU16LenString(body, 0);
-    final masterSendEpochMs =
-        body.buffer.asByteData(body.offsetInBytes + afterSong).getInt64(0);
-    return PlayCommandMessage(
-        songId: songId, masterSendEpochMs: masterSendEpochMs);
-  }
-}
-
-class PauseCommandMessage extends RoomApplicationMessage {
-  final int masterSendEpochMs;
-
-  const PauseCommandMessage({required this.masterSendEpochMs});
-
-  @override
-  Uint8List encode() {
-    final out = BytesBuilder();
-    out.addByte(0x06);
-    out.add((ByteData(8)..setInt64(0, masterSendEpochMs)).buffer.asUint8List());
-    return out.toBytes();
-  }
-
-  static PauseCommandMessage _decodeBody(Uint8List body) {
-    final masterSendEpochMs =
-        body.buffer.asByteData(body.offsetInBytes).getInt64(0);
-    return PauseCommandMessage(masterSendEpochMs: masterSendEpochMs);
-  }
-}
-
-class StopCommandMessage extends RoomApplicationMessage {
-  final int masterSendEpochMs;
-
-  const StopCommandMessage({required this.masterSendEpochMs});
-
-  @override
-  Uint8List encode() {
-    final out = BytesBuilder();
-    out.addByte(0x07);
-    out.add((ByteData(8)..setInt64(0, masterSendEpochMs)).buffer.asUint8List());
-    return out.toBytes();
-  }
-
-  static StopCommandMessage _decodeBody(Uint8List body) {
-    final masterSendEpochMs =
-        body.buffer.asByteData(body.offsetInBytes).getInt64(0);
-    return StopCommandMessage(masterSendEpochMs: masterSendEpochMs);
-  }
-}
-
-class LoopRepositionMessage extends RoomApplicationMessage {
-  final int masterSendEpochMs;
-
-  const LoopRepositionMessage({required this.masterSendEpochMs});
-
-  @override
-  Uint8List encode() {
-    final out = BytesBuilder();
-    out.addByte(0x08);
-    out.add((ByteData(8)..setInt64(0, masterSendEpochMs)).buffer.asUint8List());
-    return out.toBytes();
-  }
-
-  static LoopRepositionMessage _decodeBody(Uint8List body) {
-    final masterSendEpochMs =
-        body.buffer.asByteData(body.offsetInBytes).getInt64(0);
-    return LoopRepositionMessage(masterSendEpochMs: masterSendEpochMs);
-  }
-}
-
-class LatencyProbeMessage extends RoomApplicationMessage {
-  final String probeId;
-  final int masterSendEpochMs;
-
-  const LatencyProbeMessage({
-    required this.probeId,
-    required this.masterSendEpochMs,
-  });
-
-  @override
-  Uint8List encode() {
-    final out = BytesBuilder();
-    out.addByte(0x09);
-    out.add(_u16LenStringBytes(probeId));
-    out.add((ByteData(8)..setInt64(0, masterSendEpochMs)).buffer.asUint8List());
-    return out.toBytes();
-  }
-
-  static LatencyProbeMessage _decodeBody(Uint8List body) {
-    final (probeId, afterProbe) = _readU16LenString(body, 0);
-    final masterSendEpochMs =
-        body.buffer.asByteData(body.offsetInBytes + afterProbe).getInt64(0);
-    return LatencyProbeMessage(
-        probeId: probeId, masterSendEpochMs: masterSendEpochMs);
-  }
-}
-
-class LatencyProbeReplyMessage extends RoomApplicationMessage {
-  final String probeId;
-
-  const LatencyProbeReplyMessage({required this.probeId});
-
-  @override
-  Uint8List encode() => _withU16LenString(0x0A, probeId);
-
-  static LatencyProbeReplyMessage _decodeBody(Uint8List body) {
-    final (probeId, _) = _readU16LenString(body, 0);
-    return LatencyProbeReplyMessage(probeId: probeId);
-  }
-}
-
-class PlaybackSnapshotMessage extends RoomApplicationMessage {
-  final String? songId;
-  final String state;
-
-  const PlaybackSnapshotMessage({required this.songId, required this.state});
-
-  @override
-  Uint8List encode() {
-    final out = BytesBuilder();
-    out.addByte(0x0B);
-    out.add(_optionalU16LenStringBytes(songId));
-    out.add(_u16LenStringBytes(state));
-    return out.toBytes();
-  }
-
-  static PlaybackSnapshotMessage _decodeBody(Uint8List body) {
-    final (songId, afterSong) = _readOptionalU16LenString(body, 0);
-    final (state, _) = _readU16LenString(body, afterSong);
-    return PlaybackSnapshotMessage(songId: songId, state: state);
   }
 }

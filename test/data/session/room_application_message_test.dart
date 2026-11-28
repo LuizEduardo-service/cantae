@@ -67,69 +67,6 @@ void main() {
       expect(decoded.accepted, isTrue);
       expect(decoded.failureCode, isNull);
     });
-
-    test('PlayCommandMessage', () {
-      const message =
-          PlayCommandMessage(songId: 'song-1', masterSendEpochMs: 1700000000);
-      final decoded =
-          RoomApplicationMessage.decode(message.encode()) as PlayCommandMessage;
-      expect(decoded.songId, equals('song-1'));
-      expect(decoded.masterSendEpochMs, equals(1700000000));
-    });
-
-    test('PauseCommandMessage', () {
-      const message = PauseCommandMessage(masterSendEpochMs: 42);
-      final decoded = RoomApplicationMessage.decode(message.encode())
-          as PauseCommandMessage;
-      expect(decoded.masterSendEpochMs, equals(42));
-    });
-
-    test('StopCommandMessage', () {
-      const message = StopCommandMessage(masterSendEpochMs: 99);
-      final decoded =
-          RoomApplicationMessage.decode(message.encode()) as StopCommandMessage;
-      expect(decoded.masterSendEpochMs, equals(99));
-    });
-
-    test('LoopRepositionMessage', () {
-      const message = LoopRepositionMessage(masterSendEpochMs: 555);
-      final decoded = RoomApplicationMessage.decode(message.encode())
-          as LoopRepositionMessage;
-      expect(decoded.masterSendEpochMs, equals(555));
-    });
-
-    test('LatencyProbeMessage', () {
-      const message =
-          LatencyProbeMessage(probeId: 'probe-1', masterSendEpochMs: 1000);
-      final decoded = RoomApplicationMessage.decode(message.encode())
-          as LatencyProbeMessage;
-      expect(decoded.probeId, equals('probe-1'));
-      expect(decoded.masterSendEpochMs, equals(1000));
-    });
-
-    test('LatencyProbeReplyMessage', () {
-      const message = LatencyProbeReplyMessage(probeId: 'probe-1');
-      final decoded = RoomApplicationMessage.decode(message.encode())
-          as LatencyProbeReplyMessage;
-      expect(decoded.probeId, equals('probe-1'));
-    });
-
-    test('PlaybackSnapshotMessage with songId present', () {
-      const message =
-          PlaybackSnapshotMessage(songId: 'song-1', state: 'playing');
-      final decoded = RoomApplicationMessage.decode(message.encode())
-          as PlaybackSnapshotMessage;
-      expect(decoded.songId, equals('song-1'));
-      expect(decoded.state, equals('playing'));
-    });
-
-    test('PlaybackSnapshotMessage with null songId (idle)', () {
-      const message = PlaybackSnapshotMessage(songId: null, state: 'idle');
-      final decoded = RoomApplicationMessage.decode(message.encode())
-          as PlaybackSnapshotMessage;
-      expect(decoded.songId, isNull);
-      expect(decoded.state, equals('idle'));
-    });
   });
 
   group('RoomApplicationMessage.decode rejects malformed input', () {
