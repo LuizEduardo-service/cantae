@@ -576,5 +576,73 @@ void main() {
       );
       expect(progressB.last.phase, equals(TransferPhase.available));
     });
+    // Regression (rehearsal-room T22): cancelling the progress subscription
+    // left the reception listening, so a replaced song's chunks kept being
+    // written to `.partial` files the singer had already deleted (REH-66).
+    test('a cancelled reception writes and acknowledges nothing more',
+        () async {
+      final bus = StreamController<DiscoveredRoom>.broadcast();
+      final master = RoomSessionController(
+        transport: TcpSessionTransport(),
+        discovery: _FakeRoomDiscovery(bus),
+        handshakeService: HandshakeService(),
+        selfDeviceId: const DeviceId('master-device'),
+      );
+      final visitor = RoomSessionController(
+        transport: TcpSessionTransport(),
+        discovery: _FakeRoomDiscovery(bus),
+        handshakeService: HandshakeService(),
+        selfDeviceId: const DeviceId('visitor-device'),
+      );
+      addTearDown(() {
+        master.dispose();
+        visitor.dispose();
+        bus.close();
+      });
+      final participant = await _connectAndApprove(master, visitor, bus);
+      final storageRoot =
+          Directory.systemTemp.createTempSync('receiver_cancel');
+      addTearDown(() => storageRoot.deleteSync(recursive: true));
+      final acks = <RoomApplicationMessage>[];
+      master.applicationMessages.listen((e) {
+        final m = RoomApplicationMessage.tryDecode(e.$2);
+        if (m is ChunkAckMessage) acks.add(m);
+      });
+
+      final bytes = Uint8List.fromList(List.generate(10, (i) => i));
+      final subscription = ChunkedFileReceiver(
+        controller: visitor,
+        storageRoot: storageRoot,
+      )
+          .receiveTrack(
+            trackId: 'track-old',
+            expectedSha256: sha256.convert(bytes).toString(),
+            totalSizeBytes: bytes.length,
+          )
+          .listen((_) {});
+      await subscription.cancel();
+
+      await master.sendEnvelopeTo(
+        participant.id,
+        TransferBeginMessage(
+          songId: 'song-1',
+          trackId: 'track-old',
+          totalSizeBytes: bytes.length,
+          sha256Declared: sha256.convert(bytes).toString(),
+          chunkSize: 4,
+        ).encode(),
+      );
+      await master.sendEnvelopeTo(
+        participant.id,
+        ChunkDataMessage(trackId: 'track-old', chunkIndex: 0, bytes: bytes)
+            .encode(),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+
+      final partial =
+          File('${storageRoot.path}${Platform.pathSeparator}track-old.partial');
+      expect(partial.existsSync(), isFalse);
+      expect(acks, isEmpty);
+    });
   });
 }

@@ -54,7 +54,7 @@ class TransferProgress {
   });
 }
 
-enum _AttemptOutcome { allChunksReceived, storageFailure }
+enum _AttemptOutcome { allChunksReceived, storageFailure, cancelled }
 
 /// Participant-side orchestration for one track's transfer (design.md's
 /// `ChunkedFileReceiver`): opens a `.partial` file on `TransferBeginMessage`,
@@ -199,6 +199,16 @@ class ChunkedFileReceiver {
     // dropped, or the transfer stalls (flaky-tests regression).
     attemptCompleter = Completer<_AttemptOutcome>();
 
+    // The caller stopped listening (e.g. the room's song was replaced):
+    // nothing more is written or acknowledged for this track.
+    progress.onCancel = () {
+      unawaited(subscription.cancel());
+      final completer = attemptCompleter;
+      if (completer != null && !completer.isCompleted) {
+        completer.complete(_AttemptOutcome.cancelled);
+      }
+    };
+
     unawaited(() async {
       if (await _fileExists(finalPath)) {
         await subscription.cancel();
@@ -221,6 +231,11 @@ class ChunkedFileReceiver {
           attemptCompleter = Completer<_AttemptOutcome>();
         }
         final outcome = await attemptCompleter!.future;
+
+        if (outcome == _AttemptOutcome.cancelled) {
+          unawaited(progress.close());
+          return;
+        }
 
         if (outcome == _AttemptOutcome.storageFailure) {
           await subscription.cancel();
