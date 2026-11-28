@@ -241,6 +241,7 @@ void main() {
     final ana = device('ana');
     final master = await host(marina, song: aveVerum);
     final singer = await joined(ana, master);
+    await until(() => master.host!.current.people.isNotEmpty);
     var hostClosed = false;
     master.host!.view.listen(null, onDone: () => hostClosed = true);
 
