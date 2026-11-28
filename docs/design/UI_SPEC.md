@@ -105,7 +105,7 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
 - **Antes de tudo:** sem nome salvo, folha "Como você quer aparecer na sala?" (campo "Seu nome", 1–40 caracteres, [P] Salvar nome). Fechar a folha volta à Biblioteca.
 - **Topo:** Cancelar · StatusPill `synced` "Visível neste Wi‑Fi" (sem o nome da rede: ler o nome do Wi‑Fi exige permissão de localização no Android).
 - **Conteúdo:** `RoomCodeDisplay` (4827, Copiar); seção "Música": nome da música e "Trocar", ou "Nenhuma música escolhida" e "Escolher música" (folha "Música da sala" com a biblioteca e "Sem música"); seção "Pedindo para entrar · N" com `JoinRequestRow` por pessoa; seção "Na sala · N de 8" com "Você · Mestre" e quem já entrou (`RoomPersonRow`).
-- **Rodapé:** [P] Começar a conduzir → sala provisória do Mestre (a Sala do Mestre completa, §6.9, chega na próxima feature). Desativado até a sala estar pronta.
+- **Rodapé:** [P] Começar a conduzir → Sala do Mestre (§6.9). Desativado até a sala estar pronta.
 - **Limite:** 8 pessoas além do Mestre (RF26; o canvas mostrava 30). Com 8, "Aprovar" fica desativado e cada pedido mostra "Sala cheia: 8 de 8."
 - **Música:** opcional. Vinda do Detalhe ("Ensaiar em grupo"), já escolhida; vinda da Biblioteca, nenhuma.
 - **Sair:** Cancelar ou voltar pelo sistema. Sem ninguém na sala nem pedindo, encerra direto; com alguém, `ConfirmSheet` "Encerrar sala?" ("Continuar na sala" / "Encerrar sala").
@@ -136,29 +136,33 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
 | permissão (Android) | Sem acesso à rede local | Abrir ajustes |
 | código inválido | Código não encontrado (borda de erro no campo) | Digitar de novo |
 
-- Durante "aguardando", o campo e os outros `RoomTile`s ficam desativados e o da sala do pedido tem borda `accent`. Aprovado, abre a sala provisória do Cantor ("Você está na sala de <Mestre>", "Sair da sala"); a Tela do Cantor completa (§6.10) chega na próxima feature.
+- Durante "aguardando", o campo e os outros `RoomTile`s ficam desativados e o da sala do pedido tem borda `accent`. Aprovado, abre a Tela do Cantor (§6.10).
 
 ## 6.9 Sala do Mestre — Tema
-- **Topo:** "Sala 4827" · botão "N pedidos para entrar" (abre a lista de aprovação).
-- **Cabeçalho:** nome da música + resumo ("4 de 5 prontos · Pedro ainda carregando" / "Tocando · 0:52 de 2:58").
-- **Participantes:** `ParticipantRow` × N com papel, estado e latência.
-- **Banner warning:** participante com conexão fraca + orientação.
-- **Rodapé:** linha de controles (Marcar loop / Loop 0:41–1:12 · Metrônomo · Passar mestre) · [D tonal] Encerrar · [P] Iniciar para todos / Pausar para todos.
-- **Estados:** preparando, tocando, em loop, pedidos pendentes, participante degradado, perto do limite de 30 min de inatividade (banner "A sala fecha em 5 min sem atividade" + "Manter aberta").
-- **Confirmações:** Encerrar (ConfirmSheet: "Encerrar a sala? Todos saem e o áudio para."), Passar mestre (escolher pessoa + confirmar).
+- **Topo:** "Sala 4827" (código em Geist Mono) · botão "1 pedido para entrar" / "N pedidos para entrar" só com pedidos (abre a folha "Pedidos para entrar" com `JoinRequestRow`; sala cheia: "Sala cheia: 8 de 8.").
+- **Cabeçalho:** nome da música (ou "Escolha a música do ensaio" + "Escolher música") + resumo: parado, "N de M prontos" (M = conectados + o Mestre), com "· Pedro ainda carregando" ou, com mais de um, "· Pedro e mais N ainda carregando"; "Tocando · 0:52 de 2:58"; "Pausado · 0:52 de 2:58". Números em Geist Mono. "Trocar música" (`SongChoiceSheet`) só parado ou pausado.
+- **Corpo:** `SegmentedControl` "Pessoas / Letra" (a letra não tinha espaço fixo; PRD §6.9 pede a letra). "Pessoas": "Você · Mestre" e uma `ParticipantRow` por pessoa (naipe, "Cantor · carregando / pronto / falha ao carregar / sem rede", latência em ms). "Letra": `LyricView` com "Próxima é sua" para o naipe do Mestre, ou "Esta música não tem letra sincronizada.". Sem música, a lista mínima "Na sala · N de 8".
+- **Painel do Mestre (ele também canta):** "Seu naipe" (`NaipeSelector`, só os naipes da música; "Escolha seu naipe" até escolher), `MixSlider`, "Silenciar" / "Voltar o áudio".
+- **Banner warning:** "<nome> está com conexão fraca. O áudio dele já carregou e continua tocando. Peça para chegar perto do roteador."
+- **Rodapé:** [D tonal] Encerrar · [P] Iniciar para todos / Pausar para todos / Continuar para todos. Desativado, com a frase acima: "Carregando a música neste aparelho" ou "Uma faixa desta música não abre neste aparelho.". A linha de controles (loop, metrônomo, Passar mestre) chega com a feature `rehearsal-room-controls`.
+- **Estados implementados:** sem música; preparando (este aparelho carregando, cantores carregando); pronto; tocando; pausado; faixa que não abre neste aparelho (banner error com "Trocar música"); pedidos pendentes; participante degradado; participante sem rede (até 2 min). Fora desta feature: em loop, aviso de 30 min ("A sala fecha em 5 min sem atividade" + "Manter aberta").
+- **Confirmações:** Encerrar (ConfirmSheet "Encerrar a sala?" / "Todos saem e o áudio para.", "Continuar na sala" / "Encerrar sala"); voltar pelo sistema pede o mesmo. Passar mestre (escolher pessoa + confirmar) chega com `rehearsal-room-controls`.
+- **Tela bloqueada:** notificação com a música e "Sala de Marina"; Pausar/Tocar = para todos.
 
 ## 6.10 Tela do Cantor — Tema
-- **Topo:** Sair (abre ConfirmSheet) · StatusPill Sincronizado / Conexão fraca / Sem rede.
-- **Cabeçalho:** nome da música; `PlaybackProgress`; "Repetindo trecho … · Mestre: Marina".
-- **Naipe:** `SegmentedControl` Soprano / Contralto / Tenor / Baixo (toast ao trocar).
-- **Letra:** `LyricView` com "Próxima é sua" quando aplicável.
-- **Painel inferior:** `MixSlider`; Metrônomo (volume local); Silenciar (toggle com toast).
-- **Estados:** aguardando o Mestre preparar, pronto, tocando, em loop, conexão fraca, **sem rede com áudio continuando** (ver 6.10b).
+- **Topo:** Sair (ConfirmSheet "Sair da sala?" / "Seu áudio para.") · StatusPill Sincronizado / Conexão fraca / × Sem rede.
+- **Cabeçalho:** nome da música (antes dela, "Sala de Marina"); "Mestre: Marina"; `PlaybackProgress` só leitura (segue a sala, sem arrastar).
+- **Naipe:** "Seu naipe" com `NaipeSelector` (só os naipes da música, nomes ou letras se não couberem; toast "Naipe: Tenor"); "Escolha seu naipe" até escolher.
+- **Letra:** `LyricView` com "Próxima é sua" quando aplicável; sem letra com tempo, "Esta música não tem letra sincronizada.".
+- **Painel inferior:** `MixSlider`; Silenciar / Voltar o áudio (toggle com toast "Áudio silenciado" / "Áudio de volta"). Metrônomo (volume local) chega com `rehearsal-room-controls`.
+- **Estados implementados:** aguardando o Mestre ("Aguardando o Mestre escolher a música"), carregando ("Carregando a música…"), falha ao carregar ("Não deu para carregar a música." + "Tentar de novo"), pronto, tocando, pausado, conexão fraca, **sem rede com áudio continuando** (6.10b), volta falhou ("Não deu para voltar à sala." + [S] Sair · [P] Pedir para entrar de novo, que fecha a sala e abre Entrar em sala). Fora desta feature: em loop.
+- **Saída:** "O Mestre encerrou a sala." e "Não deu para voltar à sala." aparecem como toast na Biblioteca, onde a pessoa chega.
+- **Tela bloqueada:** notificação com a música e "Sala de Marina"; Pausar/Tocar = silenciar ou voltar só neste aparelho.
 
 ## 6.10b Cantor — sem rede (escuro)
 - StatusPill "× Sem rede".
-- Card: "Seu áudio continua tocando" + "A faixa já está no aparelho. Pausas e loops do Mestre chegam quando a rede voltar." + "Reconectando… tentativa 3".
-- Painel inferior com o mix e [P] Reconectar agora.
+- Card: "Seu áudio continua tocando" (pausado: "Seu áudio está pausado.") + "A faixa já está no aparelho. Pausas do Mestre chegam quando a rede voltar." + "Reconectando… tentativa 3" (número em Geist Mono). "e loops" volta à frase com `rehearsal-room-controls`.
+- Painel inferior com o mix e [P] Reconectar agora (uma tentativa na hora).
 
 ## 6.11 Tela do Visitante — Tema
 - **Topo:** Sair · StatusPill "Visitante".

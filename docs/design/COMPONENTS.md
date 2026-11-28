@@ -19,12 +19,16 @@ Pílula de navegação no topo.
 - Altura 44, fundo `fillMuted`, texto `label` 15/500.
 - `exit` em sala abre `ConfirmSheet` antes de sair.
 - Sem `onTap`, fica desabilitada: texto `textDisabled` e semântica "não habilitado". Usar junto de uma frase que explique o motivo (ex.: banner "Sem faixas para ouvir" no Editor de letra).
+- Leitor de tela: lê o rótulo uma vez (o `Text` visível não se soma ao rótulo) e mantém a ação de tocar. Vale também para os botões e o `SegmentedControl`.
 
 ### `StatusPill`
 Status à direita do topo.
 - Variantes: `synced` (accentSoft, ponto accent, "Sincronizado"), `weak` (warningBg, "Conexão fraca"), `offline` (dangerBg, "× Sem rede"), `neutral` ("Visitante", "Sala 4827").
 - Altura 44, região viva para leitor de tela.
-- Implementado até agora: `neutral` (fundo `fillMuted`, texto `text2`), usado no Modo solo ("Funciona offline"); e `synced` (fundo `accentSoft`, ponto 8 px `accent`, texto `onAccentSoft`), usado em Criar sala ("Visível neste Wi‑Fi"). `weak` e `offline` chegam com a Sala do Mestre e a Tela do Cantor.
+- `neutral`: fundo `fillMuted`, texto `text2` (Modo solo, "Funciona offline").
+- `synced`: fundo `accentSoft`, ponto 8 px `accent`, texto `onAccentSoft` (Criar sala, "Visível neste Wi‑Fi"; Tela do Cantor, "Sincronizado").
+- `weak`: fundo `warningBg`, texto `onWarning`, sem ponto ("Conexão fraca", Tela do Cantor).
+- `offline`: fundo `dangerBg`, texto `onDanger`, sem ponto ("× Sem rede", Tela do Cantor). O "×" faz parte do texto: o estado nunca fica só na cor.
 
 ### `SectionLabel`
 Rótulo de seção ("Naipes", "Seus dados"). `caption` 13/600 `text2`. Pode ter texto auxiliar à direita ("3 de 4 com faixa").
@@ -76,7 +80,15 @@ Card `surface`, altura ≥ 56, borda 2 px `accent` quando selecionado. Usado no 
 52×32, trilho `accent` (ligado) / `switchOff` (desligado), polegar branco. Mudança dispara toast quando afeta outras pessoas ("Meu nome visível nas salas").
 
 ### `MixSlider`
-Slider nativo, cor `accent`. Rótulos "Minha voz" ↔ "Coro" e valor textual ao centro ("mais você", "meio a meio", "mais coro"). Altura de toque 32+.
+Slider nativo, cor `accent`, trilho `fillMuted`. Rótulos "Minha voz" (esquerda) ↔ "Coro" (direita) em `bodySmall` `text2` e valor textual ao centro em `label` ("mais você" acima de 0,6, "meio a meio" de 0,4 a 0,6, "mais coro" abaixo de 0,4). Altura de toque 44.
+- `mix` é a parte da própria voz (0–1); arrastar para "Minha voz" aumenta.
+- Leitor de tela: um item "Minha voz e coro" com o valor em palavras ("meio a meio").
+- Props: `mix`, `onChanged`. Usos: Sala do Mestre e Tela do Cantor.
+
+### `NaipeSelector`
+`SegmentedControl` do naipe na sala, com só os naipes que têm faixa na música (Soprano, Contralto, Tenor, Baixo, depois os próprios) e nenhum escolhido até a pessoa tocar.
+- Mostra os nomes quando todos cabem; numa tela estreita ou com fonte grande, cada segmento mostra a letra (S, C, T, B ou a inicial do naipe próprio) e o leitor de tela diz o nome completo.
+- Props: `options`, `selected` (nulo = nenhum), `onChanged`. Usos: "Seu naipe" na Sala do Mestre e na Tela do Cantor, com a frase "Escolha seu naipe" enquanto não há escolha.
 
 ---
 
@@ -99,13 +111,17 @@ Linha da Biblioteca.
 - `NaipeBadge` (`naipe_labels.dart`) escolhe a variante a partir do naipe da faixa. `naipe_labels.dart` é o único lugar que converte naipe em nome ("Baixo", "Playback", o nome do naipe extra).
 
 ### `JoinRequestRow`
-Pedido de entrada na tela do Mestre (Criar sala e sala provisória): nome em `listTitle`; abaixo, "Recusar" (neutro) e "Aprovar" (positivo), dois `TonalButton` lado a lado. Leitor de tela: "Recusar Marina" / "Aprovar Marina". Com a sala cheia, "Aprovar" fica desativado e a linha mostra "Sala cheia: 8 de 8." como região viva.
+Pedido de entrada na tela do Mestre (Criar sala e a folha "Pedidos para entrar" da Sala do Mestre): nome em `listTitle`; abaixo, "Recusar" (neutro) e "Aprovar" (positivo), dois `TonalButton` lado a lado. Leitor de tela: "Recusar Marina" / "Aprovar Marina". Com a sala cheia, "Aprovar" fica desativado e a linha mostra "Sala cheia: 8 de 8." como região viva.
 
 ### `ParticipantRow`
-Sala do Mestre. Selo de naipe, nome, "papel · estado" (pronto em `accent`, carregando em `text2`), latência em mono à direita (`warningInline` 600 quando fraca).
+Sala do Mestre, aba "Pessoas". Altura ≥ 44.
+- Selo do naipe escolhido (neutro sem naipe), nome em `listTitle` (cortado com reticências), "papel · estado" em `bodySmall`: "pronto" em `accent`, "falha ao carregar" em `warningInline`, "carregando" e "sem rede" em `text2`.
+- Latência à direita em Geist Mono ("38 ms"), `text2`; `warningInline` 600 quando a conexão está fraca.
+- Leitor de tela: um só item "Ana, Tenor, Cantor, pronto, 38 ms" (mais ", conexão fraca" quando fraca).
+- Props: `name`, `role`, `state` (`loading`, `ready`, `failed`, `offline`), `naipe`, `latencyMs`, `weak`.
 
 ### `RoomPersonRow`
-Versão mínima do `ParticipantRow` para a sala provisória: nome em `body` (`text`, cortado com reticências) e " · papel" (`text2`), altura ≥ 44. "Você · Mestre" para o próprio Mestre. Leitor de tela: um só item "Marina, Cantor". O `ParticipantRow` completo (naipe, estado, latência) chega com a Sala do Mestre.
+Versão mínima do `ParticipantRow`, para quando ainda não há música (Criar sala e Sala do Mestre sem música): nome em `body` (`text`, cortado com reticências) e " · papel" (`text2`), altura ≥ 44. "Você · Mestre" para o próprio Mestre. Leitor de tela: um só item "Marina, Cantor".
 
 ### `RoomTile`
 Sala encontrada na rede: "Sala de <Mestre>", música (ou "Sem música escolhida"), chevron; altura ≥ 64. Sem o código (NET-01: o código nunca é anunciado no Wi‑Fi) e sem "N pessoas" (fora do MVP). Borda 2 px `accent` quando é a sala escolhida ou a do pedido em andamento; desativado durante um pedido. Leitor de tela: um só botão "Sala de Marina, Ave Verum Corpus".
@@ -136,7 +152,8 @@ Componente compartilhado por Cantor, Mestre, Visitante e Modo solo.
 - `LyricLine.next` — rótulo "Próxima" ou "Próxima é sua" (cor do naipe do usuário) + texto `lyricNext`.
 - Sem dinâmica, o card mostra selo + nome do naipe; sem naipe, só a dinâmica. A linha atual é região viva com rótulo "Linha atual".
 - Antes da primeira linha, só "Próxima" + a primeira linha; na última linha, não há "Próxima".
-- Props: `lines` (só linhas com tempo, na ordem da letra), `cursor` (de `LyricCursor.at`, no domínio), `userVoicePart` (opcional; sem ele, não há "Próxima é sua").
+- Props: `lines` (só linhas com tempo, na ordem da letra), `cursor` (de `LyricCursor.at`, no domínio), `userVoicePart` (opcional; sem ele, não há "Próxima é sua"). "Próxima é sua" usa a cor do naipe (`VoicePartColors`, fundo do selo) e o texto diferente de "Próxima" diz o mesmo sem cor.
+- Nas salas, só o `LyricView` (e o `PlaybackProgress`) se reconstrói a cada posição.
 
 ### `LyricLineRow`
 Editor de letra: uma linha da letra, com edição inline.
@@ -156,7 +173,12 @@ Modo solo, "Mix por naipe": uma faixa por linha.
 Tempo atual e total em mono, trilho `divider/fillSecondary`, preenchido `accent`, região de loop `accentTrack`. Abaixo, texto opcional "Repetindo trecho 0:41–1:12 · Mestre: Marina".
 - Arrastar a barra mostra o tempo do dedo e só busca (`onSeek`) ao soltar, uma vez.
 - Leitor de tela: "Posição da música", valor em `m:ss.s`.
-- Props: `positionMs`, `durationMs`, `onSeek`, `loopStartMs`, `loopEndMs` (região só com os dois), `caption`.
+- Sem `onSeek`, fica só leitura: acompanha a posição, não arrasta, mantém o preenchido `accent` e o leitor de tela não oferece mudar o valor (Tela do Cantor).
+- Props: `positionMs`, `durationMs`, `onSeek` (opcional), `loopStartMs`, `loopEndMs` (região só com os dois), `caption`.
+
+### `MonoNumbersText`
+Frase com os números em Geist Mono e as palavras no estilo dado ("Tocando · 0:52 de 2:58", "2 de 3 prontos", "Reconectando… tentativa 3", "Sala 4827"). Um só item para o leitor de tela.
+- Props: `text`, `style`.
 
 ### `RoomCodeDisplay`
 Card `surface` raio `radiusXl`: rótulo "Código da sala", código em `monoLarge` (encolhe para caber em fonte grande), botão "Copiar" (`TonalButton`, toast "Código copiado"), frase de instrução. Leitor de tela: um só item "Código da sala 4 8 2 7", dígito por dígito.

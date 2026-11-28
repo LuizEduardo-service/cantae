@@ -913,12 +913,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Docs atualizadas; spec com traceability em Verified para o que passou.
-- [ ] Gate: Build.
+- [x] Docs atualizadas; spec com traceability em Verified para o que passou. (Verified fica com o Verificador independente; a traceability segue em Implementing.)
+- [x] Gate: Build.
 
 **Tests**: none
 **Gate**: build
 **Commit**: `docs(rehearsal-room): document the rehearsal room screens and device script`
+**Status**: ✅ Done
 
 ---
 
