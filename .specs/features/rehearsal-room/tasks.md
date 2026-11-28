@@ -471,12 +471,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: `flutter-widget-performance`
 
 **Done when**:
-- [ ] Failure modes first: estado repetido não chama o motor; revisão menor ignorada; tocando→pausado pausa e posiciona; estado no passado toca adiantado; fim emite `finished` uma vez.
-- [ ] Gate: `flutter test test/data/rehearsal_room/playback_applier_test.dart`
+- [x] Failure modes first: estado repetido não chama o motor; revisão menor ignorada; tocando→pausado pausa e posiciona; estado no passado toca adiantado; fim emite `finished` uma vez.
+- [x] Gate: `flutter test test/data/rehearsal_room/playback_applier_test.dart`
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): apply the room state to the audio engine`
+**Status**: ✅ Done
 
 ---
 
