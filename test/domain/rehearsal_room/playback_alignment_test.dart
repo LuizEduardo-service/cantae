@@ -70,9 +70,9 @@ void main() {
         playing,
         nowMs: 100000,
         durationMs: 180000,
-        lateLeadMs: 300,
+        lateLeadMs: 500,
       ),
-      _playFrom(30300, 100300),
+      _playFrom(30500, 100500),
     );
   });
 
