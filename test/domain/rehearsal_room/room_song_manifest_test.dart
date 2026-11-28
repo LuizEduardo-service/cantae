@@ -9,6 +9,7 @@
 // 7. Data the received `Song` could not hold: empty song name, a named naipe
 //    on a standard naipe, an extension outside mp3 | m4a | wav | aac (the
 //    extension becomes part of a file path).
+// 8. Two tracks with the same id (they would share one local path).
 // A valid manifest must pass unchanged, including exactly 32 tracks and
 // exactly 100 MB.
 
@@ -161,6 +162,14 @@ void main() {
     test('one bad track among good ones', () {
       _expectInvalid(
         _manifest(tracks: [_track(), _track(trackId: 't-2', sizeBytes: 0)]),
+      );
+    });
+
+    // Regression (ponytail review, phase 2): two tracks with one id would
+    // share one local path, and the engine would load only one of them.
+    test('two tracks with the same id', () {
+      _expectInvalid(
+        _manifest(tracks: [_track(), _track(naipe: Naipe.tenor)]),
       );
     });
   });

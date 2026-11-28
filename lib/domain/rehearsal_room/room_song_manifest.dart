@@ -67,6 +67,8 @@ final class RoomSongManifest {
     final valid = manifest.songId.isNotEmpty &&
         manifest.name.trim().isNotEmpty &&
         manifest.tracks.length <= maxTracks &&
+        manifest.tracks.map((t) => t.trackId).toSet().length ==
+            manifest.tracks.length &&
         manifest.tracks.every(_trackIsValid);
     return valid
         ? Result.success(manifest)
