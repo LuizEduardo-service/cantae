@@ -660,12 +660,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Widget test: cada estado, com e sem naipe, latência fraca, dois temas, 360 dp a 130 %, rótulo semântico único.
-- [ ] Gate: `flutter test test/presentation/widgets/participant_row_test.dart`
+- [x] Widget test: cada estado, com e sem naipe, latência fraca, dois temas, 360 dp a 130 %, rótulo semântico único.
+- [x] Gate: `flutter test test/presentation/widgets/participant_row_test.dart`
 
 **Tests**: widget
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): add the participant row`
+**Status**: ✅ Done
 
 ---
 
