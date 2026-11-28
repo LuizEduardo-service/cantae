@@ -323,6 +323,30 @@ void main() {
   });
 
   test(
+      'the same song chosen again: a request or a ready for the old '
+      'revision is ignored (REH-67, REH-69)', () async {
+    await host.setSong(aveVerum);
+    await loop.join(ana, 'ana', 'Ana');
+    final old = (await atAna.next<SongManifestMessage>()).manifest;
+    await host.setSong(aveVerum);
+    final again = (await atAna.next<SongManifestMessage>(count: 2)).manifest;
+    expect(again.songId, old.songId);
+    expect(again.songRevision, isNot(old.songRevision));
+
+    await send(TrackRequestMessage(
+      songId: old.songId,
+      songRevision: old.songRevision,
+      trackIds: const ['t-soprano'],
+    ));
+    await send(
+        ReadyMessage(songId: old.songId, songRevision: old.songRevision));
+    await settle();
+
+    expect(atAna.of<TransferBeginMessage>(), isEmpty);
+    expect(anaRow()!.status, PersonStatus.loading);
+  });
+
+  test(
       'the rows and the ready count follow loading, ready and failed '
       '(REH-07, REH-08, REH-09)', () async {
     await host.setSong(aveVerum);
