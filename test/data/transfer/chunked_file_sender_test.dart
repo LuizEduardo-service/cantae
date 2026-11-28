@@ -222,5 +222,49 @@ void main() {
             expect(f.code, equals('transfer.chunk-delivery-failed')),
       );
     });
+
+    // Regression (rehearsal-room T28): closing the room disposes the
+    // controller while a track is being sent. The resume-report wait then
+    // failed with "Bad state: No element" before sendTrack listened to it,
+    // an error no caller could catch.
+    test('a controller disposed mid-send leaves no uncaught error', () async {
+      final bus = StreamController<DiscoveredRoom>.broadcast();
+      final master = RoomSessionController(
+        transport: TcpSessionTransport(),
+        discovery: _FakeRoomDiscovery(bus),
+        handshakeService: HandshakeService(),
+        selfDeviceId: const DeviceId('master-device'),
+      );
+      addTearDown(bus.close);
+      final tempFile = File(
+        '${Directory.systemTemp.createTempSync('chunked_sender_closed').path}/track.bin',
+      );
+      await tempFile.writeAsBytes(List.generate(25, (i) => i));
+      addTearDown(() => tempFile.parent.deleteSync(recursive: true));
+      master.dispose();
+
+      final sender = ChunkedFileSender(
+        controller: master,
+        chunkSize: 10,
+        maxAttemptsPerChunk: 1,
+        ackTimeout: const Duration(milliseconds: 50),
+      );
+      Object? outcome;
+      try {
+        outcome = await sender.sendTrack(
+          songId: 'song-1',
+          track: SongTrack(
+            id: 'track-1',
+            filePath: tempFile.path,
+            naipe: Naipe.soprano,
+          ),
+          to: const ParticipantId('visitor-device'),
+        );
+      } on Object catch (e) {
+        outcome = e;
+      }
+
+      expect(outcome, isNotNull);
+    });
   });
 }
