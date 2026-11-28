@@ -4,9 +4,10 @@ import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
 
-/// `neutral` ("Funciona offline", "Sala 4827") or `synced` ("Visível neste
-/// Wi‑Fi"). The weak / offline variants arrive with the full room screens.
-enum StatusPillVariant { neutral, synced }
+/// `neutral` ("Funciona offline", "Sala 4827"), `synced` ("Visível neste
+/// Wi‑Fi", "Sincronizado"), `weak` ("Conexão fraca") or `offline`
+/// ("× Sem rede"). The label always says the state, never the color alone.
+enum StatusPillVariant { neutral, synced, weak, offline }
 
 /// Status at the right of the top bar (COMPONENTS.md `StatusPill`), read
 /// as a live region.
@@ -28,13 +29,19 @@ class StatusPill extends StatelessWidget {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final radius = CantaeRadii.radiusPill(_height);
     final synced = variant == StatusPillVariant.synced;
+    final (fill, ink) = switch (variant) {
+      StatusPillVariant.neutral => (colors.fillMuted, colors.text2),
+      StatusPillVariant.synced => (colors.accentSoft, colors.onAccentSoft),
+      StatusPillVariant.weak => (colors.warningBg, colors.onWarning),
+      StatusPillVariant.offline => (colors.dangerBg, colors.onDanger),
+    };
 
     return Semantics(
       liveRegion: true,
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: synced ? colors.accentSoft : colors.fillMuted,
+        color: fill,
         borderRadius: BorderRadius.circular(radius),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: _height),
@@ -60,9 +67,7 @@ class StatusPill extends StatelessWidget {
                 Flexible(
                   child: Text(
                     label,
-                    style: CantaeTypography.label.copyWith(
-                      color: synced ? colors.onAccentSoft : colors.text2,
-                    ),
+                    style: CantaeTypography.label.copyWith(color: ink),
                   ),
                 ),
               ],

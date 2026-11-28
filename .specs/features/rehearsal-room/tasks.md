@@ -639,12 +639,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Widget test: cada variante nos dois temas, texto (informação não só por cor), região viva.
-- [ ] Gate: `flutter test test/presentation/widgets/status_pill_test.dart`
+- [x] Widget test: cada variante nos dois temas, texto (informação não só por cor), região viva.
+- [x] Gate: `flutter test test/presentation/widgets/status_pill_test.dart`
 
 **Tests**: widget
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): add the weak and offline status pills`
+**Status**: ✅ Done
 
 ---
 
