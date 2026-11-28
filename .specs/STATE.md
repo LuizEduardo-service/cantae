@@ -92,6 +92,18 @@
 
 ---
 
+### AD-016 — Room playback is state-based, sent in each receiver's clock
+**Decision:** The master owns one `RoomPlaybackState` (song + revision, phase, anchor position, anchor epoch, state revision). Every change sends the full state to each ready participant, with the anchor epoch shifted by that participant's clock offset. The offset comes from NTP-style probes every 2 s (`ClockOffsetEstimator`: lowest round trip of the last 5 samples). Every device, the master included, maps the state to engine actions with the pure `PlaybackAlignment.plan`. A start is anchored ≥ 2 s ahead (PRD §7.2). The Phase 4 command family (`PlaybackCommandBroadcaster`/`Handler`, messages 0x05–0x0B, `SongSyncCoordinator`) is retired. `roomProtocolVersion` becomes 2.
+**Rationale:** User choice in rehearsal-room Design. One idempotent message covers start, pause, resume, late join, past instants and the return after a network drop. The Phase 4 code assumed equal wall clocks and had no start margin.
+
+---
+
+### AD-017 — Return to the room within 2 min by proving the previous session key
+**Decision:** A dropped connection moves the participant to `away`, keeping its previous session key for 2 min and holding its slot. The device returns with `RejoinRequest` → `RejoinChallenge(nonce)` → `RejoinProof(HMAC-SHA-256(previousKey, nonce ‖ deviceId))`, then a fresh X25519 handshake with new keys and sequence counters reset. Leaving on purpose (`LeaveRoom`) and the master ending the room (`RoomEnded`) are explicit authenticated messages; neither allows a return.
+**Rationale:** rehearsal-room context D3 (no new approval within 2 min). The proof keeps the bypass limited to the device that held the key. A key is never reused across connections.
+
+---
+
 ## Handoff
 
 Phase 5 (UI): **theme-tokens**, **library-screen**, **song-detail-screen**, **track-align-screen**, **lyrics-editor**, **solo-player**, **solo-metronome**, **background-audio**, **stabilize-flaky-tests**, **rehearsal-history** and **track-upload** are merged to `develop` and pushed (`7e76f21`). **fix/phase-5-state-debts** (streamed transfer hash, Detalhe upload button semantics, orphan library files) is merged to `develop` locally (`03d0e64`), **not pushed**. **room-entry** (Criar sala + Entrar em sala, RF01/RF02/RF26/RF27/RF29) is complete and verified on branch `feature/phase-5-room-entry` (not merged).
