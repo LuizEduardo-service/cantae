@@ -12,6 +12,7 @@ import 'package:cantae/domain/audio/audio_playback_engine.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/rehearsal_room/manifest_planner.dart';
 import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
+import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
 import 'package:cantae/domain/rehearsal_room/room_song_manifest.dart';
 import 'package:cantae/domain/session/ids.dart';
 import 'package:cantae/domain/transfer/file_transfer_state.dart';
@@ -27,6 +28,15 @@ enum MemberLoad {
   failed,
 }
 
+/// The singer's link to the master (`StatusPill`).
+enum MemberConnection {
+  /// "Sincronizado" (REH-40).
+  synced,
+
+  /// "Conexão fraca": nothing from the master for 5 s (REH-41).
+  weak,
+}
+
 /// What the singer's room screen shows.
 final class RehearsalMemberView {
   /// The song data from the master, once it arrived.
@@ -39,11 +49,23 @@ final class RehearsalMemberView {
   /// Why the song could not be loaded, when [load] is failed.
   final String? failureCode;
 
+  /// The room state in this device's clock; `null` until the first one.
+  /// With [durationMs] it gives the position the `PlaybackProgress` shows
+  /// (`state.positionAt(now, durationMs)`, REH-27).
+  final RoomPlaybackState? state;
+
+  /// The loaded song's length, 0 while none is loaded.
+  final int durationMs;
+  final MemberConnection connection;
+
   const RehearsalMemberView({
     required this.manifest,
     required this.song,
     required this.load,
     this.failureCode,
+    this.state,
+    this.durationMs = 0,
+    this.connection = MemberConnection.synced,
   });
 }
 
@@ -74,14 +96,18 @@ class RehearsalMember {
     required ReceivedSongStore store,
     required Directory storageRoot,
     int Function()? nowMs,
+    Duration watchdogInterval = const Duration(seconds: 1),
   })  : assert(receiver.maxWholeTrackRetries == 0),
         _controller = controller,
         _engine = engine,
         _receiver = receiver,
         _store = store,
-        _storageRoot = storageRoot {
-    _applier = PlaybackApplier(engine: engine, nowMs: nowMs ?? _systemNowMs);
+        _storageRoot = storageRoot,
+        _nowMs = nowMs ?? _systemNowMs {
+    _applier = PlaybackApplier(engine: engine, nowMs: _nowMs);
+    _lastHeardMs = _nowMs();
     _subscriptions.add(controller.applicationMessages.listen(_onMessage));
+    _watchdog = Timer.periodic(watchdogInterval, (_) => _checkSilence());
   }
 
   static int _systemNowMs() => DateTime.now().millisecondsSinceEpoch;
@@ -89,12 +115,20 @@ class RehearsalMember {
   /// One request plus two new attempts after a wrong hash (REH-09).
   static const _rounds = 3;
 
+  /// Silence from the master that shows "Conexão fraca" (REH-41).
+  static const weakAfterMs = 5000;
+
   final RoomSessionController _controller;
   final AudioPlaybackEngine _engine;
   final ChunkedFileReceiver _receiver;
   final ReceivedSongStore _store;
   final Directory _storageRoot;
+  final int Function() _nowMs;
   late final PlaybackApplier _applier;
+  late final Timer _watchdog;
+  late int _lastHeardMs;
+  RoomPlaybackState? _state;
+  MemberConnection _connection = MemberConnection.synced;
   final _subscriptions = <StreamSubscription<Object?>>[];
   final _views = StreamController<RehearsalMemberView>.broadcast();
 
@@ -115,6 +149,9 @@ class RehearsalMember {
         song: _song,
         load: _load,
         failureCode: _failureCode,
+        state: _state,
+        durationMs: _load == MemberLoad.ready ? _engine.durationMs ?? 0 : 0,
+        connection: _connection,
       );
 
   /// "Tentar de novo" (REH-10): asks again only for what is missing.
@@ -135,13 +172,56 @@ class RehearsalMember {
     ));
   }
 
+  /// Only the master reaches this stream (its envelope key), so no role
+  /// check is needed (REH-15).
   void _onMessage((ParticipantId, Uint8List) event) {
+    _heard();
     final message = RoomApplicationMessage.tryDecode(event.$2);
     switch (message) {
       case final SongManifestMessage m:
         unawaited(_onManifest(m.manifest));
+      case final RoomPlaybackStateMessage m:
+        _onState(m.state);
+      case final ClockProbeMessage m:
+        unawaited(
+            _send(ClockProbeReplyMessage(probeId: m.probeId, t1: _nowMs())));
       default:
         return;
+    }
+  }
+
+  // --- Following the room ---------------------------------------------------
+
+  /// A state for the song loaded here goes to the engine (REH-20/22/24);
+  /// the applier drops repeated or older ones.
+  void _onState(RoomPlaybackState state) {
+    final manifest = _manifest;
+    if (manifest == null ||
+        state.songId != manifest.songId ||
+        state.songRevision != manifest.songRevision) {
+      return;
+    }
+    final current = _state;
+    if (current == null || state.stateRevision > current.stateRevision) {
+      _state = state;
+      _emit();
+    }
+    unawaited(_applier.apply(state));
+  }
+
+  void _heard() {
+    _lastHeardMs = _nowMs();
+    if (_connection == MemberConnection.weak) {
+      _connection = MemberConnection.synced;
+      _emit();
+    }
+  }
+
+  void _checkSilence() {
+    final silentMs = _nowMs() - _lastHeardMs;
+    if (_connection == MemberConnection.synced && silentMs >= weakAfterMs) {
+      _connection = MemberConnection.weak;
+      _emit();
     }
   }
 
@@ -338,6 +418,7 @@ class RehearsalMember {
   }
 
   void dispose() {
+    _watchdog.cancel();
     _preparation++;
     for (final reception in _receptions) {
       reception.cancel();

@@ -258,8 +258,8 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-37 | P1: Naipe/mix/letra | Design | Pending |
 | REH-38 | P1: Naipe/mix/letra | Design | Pending |
 | REH-39 | P1: Naipe/mix/letra | Design | Pending |
-| REH-40 | P1: Conexão | Design | Pending |
-| REH-41 | P1: Conexão | Design | Pending |
+| REH-40 | P1: Conexão | Design | Implementing |
+| REH-41 | P1: Conexão | Design | Implementing |
 | REH-42 | P1: Conexão | Design | Implementing |
 | REH-43 | P1: Conexão | Design | Implementing |
 | REH-44 | P1: Conexão | Design | Implementing |
@@ -290,7 +290,7 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-69 | Edge | Design | Implementing |
 | REH-70 | Edge | Design | Implementing |
 | REH-71 | Edge | Design | Pending |
-| REH-72 | Edge | Design | Pending |
+| REH-72 | Edge | Design | Implementing |
 
 **Coverage:** 72 total, 0 mapped to tasks, 71 unmapped ⚠️ (mapeamento no Tasks)
 

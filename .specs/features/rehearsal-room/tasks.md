@@ -597,12 +597,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Loopback: Iniciar/Pausar/Continuar no Mestre → mesmos instante e posição nos dois motores (artifact do teste imprime os dois); 5 s sem mensagem (relógio injetado) → `weak`; nova mensagem → `synced`.
-- [ ] Gate: `flutter test test/data/rehearsal_room/rehearsal_member_test.dart`
+- [x] Loopback: Iniciar/Pausar/Continuar no Mestre → mesmos instante e posição nos dois motores (artifact do teste imprime os dois); 5 s sem mensagem (relógio injetado) → `weak`; nova mensagem → `synced`.
+- [x] Gate: `flutter test test/data/rehearsal_room/rehearsal_member_test.dart`
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): follow the room playback on the singer`
+**Status**: ✅ Done
 
 ---
 

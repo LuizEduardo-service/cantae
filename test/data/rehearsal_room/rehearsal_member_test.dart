@@ -42,6 +42,15 @@ import '../../fixtures/room_loopback.dart';
 // - a song change in the middle of a transfer leaves `.partial` files
 //   behind, or the old transfer keeps writing them;
 // - the naipe chosen never reaches the master.
+//
+// Failure modes, following the room (REH-20, REH-22, REH-24, REH-27,
+// REH-40, REH-41):
+// - the singer's engine starts at another instant or position than the
+//   master's, or pause / continue leave them apart;
+// - the probe answer carries the wrong clock, so the master cannot shift
+//   the state into the singer's clock;
+// - silence from the master is never shown, or is shown before 5 s, or
+//   "Conexão fraca" stays after the master is heard again.
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
@@ -59,6 +68,10 @@ void main() {
   late Song aveVerum;
   late Song ubiCaritas;
   const anaId = ParticipantId('ana');
+  int? clock; // null = the real clock
+  var anaAhead = 0; // how far Ana's phone clock runs ahead of the master's
+  int masterNow() => clock ?? DateTime.now().millisecondsSinceEpoch;
+  int anaNow() => masterNow() + anaAhead;
 
   File trackFile(String name, int size, {int seed = 0}) {
     final random = Random(seed == 0 ? name.hashCode : seed);
@@ -77,6 +90,8 @@ void main() {
       );
 
   setUp(() async {
+    clock = null;
+    anaAhead = 0;
     tmp = await Directory.systemTemp.createTemp('rehearsal_member_');
     anaRoot = Directory('${tmp.path}/ana/library/tracks')
       ..createSync(recursive: true);
@@ -136,6 +151,7 @@ void main() {
         ackTimeout: const Duration(milliseconds: 200),
         resumeProbeTimeout: const Duration(milliseconds: 50),
       ),
+      nowMs: masterNow,
       probeInterval: const Duration(hours: 1),
     );
     atMaster = ReceivedMessages(loop.master);
@@ -157,6 +173,8 @@ void main() {
         customNaipes: DriftCustomNaipeRepository(db),
       ),
       storageRoot: anaRoot,
+      nowMs: anaNow,
+      watchdogInterval: const Duration(milliseconds: 20),
     );
   });
 
@@ -357,5 +375,84 @@ void main() {
     await member.chooseNaipe(const NaipeKey(Naipe.bass));
 
     await until(() => anaRow()?.naipe == const NaipeKey(Naipe.bass));
+  });
+
+  group('following the room', () {
+    test(
+        'start, pause and continue put both engines on the same instant and '
+        'position, in each phone clock (REH-20, REH-22, REH-24)', () async {
+      const start0 = 5000000;
+      clock = start0;
+      anaAhead = 7000;
+      host.dispose();
+      host = RehearsalHost(
+        controller: loop.master,
+        engine: masterEngine,
+        sender: ChunkedFileSender(controller: loop.master),
+        nowMs: masterNow,
+        probeInterval: const Duration(milliseconds: 50),
+      );
+      await host.setSong(ubiCaritas);
+      await loop.join(ana, 'ana', 'Ana');
+      await anaReady();
+      await until(() => anaRow()?.status == PersonStatus.ready);
+      await until(() => anaRow()!.latencyMs != null, reason: 'no probe reply');
+
+      Future<void> step(String name, void Function() act, String last) async {
+        masterEngine.clear();
+        anaEngine.clear();
+        act();
+        await until(() => masterEngine.calls.contains(last));
+        final anaLast = last.startsWith('playAt:')
+            ? 'playAt:${int.parse(last.substring(7)) + anaAhead}'
+            : last;
+        await until(() => anaEngine.calls.contains(anaLast),
+            reason: 'Ana: $anaLast');
+        // Artifact: both engines, side by side.
+        // ignore: avoid_print
+        print('[rehearsal-member] $name master=${masterEngine.calls} '
+            'ana=${anaEngine.calls}');
+      }
+
+      await step('start', () => host.start(), 'playAt:${start0 + 2000}');
+      expect(masterEngine.calls, ['seekAllTo:0', 'playAt:${start0 + 2000}']);
+      expect(anaEngine.calls, ['seekAllTo:0', 'playAt:${start0 + 9000}']);
+      expect(member.current.state?.phase, host.current.state.phase);
+
+      clock = start0 + 2000 + 5000;
+      await step('pause', () => host.pause(), 'seekAllTo:5000');
+      expect(masterEngine.calls, ['pause', 'seekAllTo:5000']);
+      expect(anaEngine.calls, ['pause', 'seekAllTo:5000']);
+      expect(member.current.state?.anchorPositionMs, 5000);
+
+      clock = clock! + 20000;
+      final at = clock! + 2000;
+      await step('continue', () => host.start(), 'playAt:$at');
+      expect(masterEngine.calls, ['seekAllTo:5000', 'playAt:$at']);
+      expect(anaEngine.calls, ['seekAllTo:5000', 'playAt:${at + 7000}']);
+    });
+
+    test(
+        '5 s without a message from the master shows "Conexão fraca"; the '
+        'next message brings "Sincronizado" back (REH-40, REH-41)', () async {
+      clock = 9000000;
+      await host.setSong(ubiCaritas);
+      await loop.join(ana, 'ana', 'Ana');
+      await anaReady();
+      await until(() => anaRow()?.status == PersonStatus.ready);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(member.current.connection, MemberConnection.synced);
+      final silentFrom = clock!;
+
+      clock = silentFrom + 4999;
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(member.current.connection, MemberConnection.synced);
+
+      clock = silentFrom + 5000;
+      await until(() => member.current.connection == MemberConnection.weak);
+
+      host.start();
+      await until(() => member.current.connection == MemberConnection.synced);
+    });
   });
 }
