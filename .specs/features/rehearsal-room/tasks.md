@@ -765,12 +765,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Testes por estado e transição com um `RehearsalMember` sobre loopback ou stream falsa.
-- [ ] Gate: `flutter test test/presentation/providers/singer_room_notifier_test.dart`
+- [x] Testes por estado e transição com um `RehearsalMember` sobre loopback ou stream falsa.
+- [x] Gate: `flutter test test/presentation/providers/singer_room_notifier_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): add the singer room state`
+**Status**: ✅ Done
 
 ---
 

@@ -14,6 +14,7 @@ import 'package:cantae/domain/entities/lyric_line.dart';
 import 'package:cantae/domain/session/handshake_service.dart';
 import 'package:cantae/domain/session/ids.dart';
 import 'package:cantae/domain/session/participant_session.dart';
+import 'package:cantae/domain/session/room_entry_rules.dart';
 import 'package:cantae/infrastructure/database/app_database.dart';
 import 'package:cantae/infrastructure/network/tcp_session_transport.dart';
 import 'package:cantae/presentation/providers/active_room_notifier.dart';
@@ -85,6 +86,30 @@ class RoomPhone {
   Future<ActiveRoom> host({Song? song}) async =>
       (await rooms.host(masterName: 'Marina', song: song))
           .when(success: (r) => r, failure: (f) => fail(f.code));
+
+  /// Finds the room [master] hosts, asks to join as [name] and has the
+  /// master approve it. Returns this phone's room.
+  Future<ActiveRoom> joinRoom(RoomPhone master, String name) async {
+    final search = (await rooms.search())
+        .when(success: (s) => s, failure: (f) => fail(f.code));
+    final found = await search
+        .firstWhere((r) => r.available)
+        .timeout(const Duration(seconds: 5));
+    final joining = rooms.join(found, master.room!.code!, displayName: name);
+    final hosted = master.room!.controller;
+    ParticipantSession? pending() => hosted.currentSnapshot?.participants
+        .where((p) => p.state == ParticipantState.pendingApproval)
+        .firstOrNull;
+    await until(() => pending() != null);
+    await hosted.approve(pending()!.id);
+    expect(
+        await joining.timeout(const Duration(seconds: 5)), JoinOutcome.joined);
+    await until(() =>
+        hosted.currentSnapshot?.participants
+            .any((p) => p.state == ParticipantState.connected) ??
+        false);
+    return room!;
+  }
 
   Future<void> dispose() async {
     container.dispose();

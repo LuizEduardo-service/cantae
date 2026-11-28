@@ -1,0 +1,277 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/rehearsal_room/rehearsal_member.dart';
+import '../../domain/entities/lyric_line.dart';
+import '../../domain/rehearsal_room/room_mix_plan.dart';
+import '../../domain/rehearsal_room/room_playback_state.dart';
+import 'active_room_notifier.dart';
+import 'rehearsal_providers.dart';
+import 'room_listening.dart';
+
+/// The singer's room screen (UI_SPEC §6.10 / §6.10b). No ticking position
+/// here: it comes from [SingerRoomNotifier.position].
+class SingerRoomState {
+  /// False when this device is not in a room as a singer (the screen goes
+  /// back to the Biblioteca).
+  final bool inRoom;
+
+  /// The master ended the room ("O Mestre encerrou a sala.", REH-55).
+  final bool ended;
+  final String masterName;
+  final RehearsalMemberView? view;
+  final RoomListeningState listening;
+
+  const SingerRoomState({
+    required this.inRoom,
+    this.ended = false,
+    this.masterName = '',
+    this.view,
+    this.listening = const RoomListeningState(),
+  });
+
+  SingerRoomState copyWith({
+    RehearsalMemberView? view,
+    RoomListeningState? listening,
+  }) =>
+      SingerRoomState(
+        inRoom: inRoom,
+        ended: ended,
+        masterName: masterName,
+        view: view ?? this.view,
+        listening: listening ?? this.listening,
+      );
+
+  MemberLoad get load => view?.load ?? MemberLoad.waiting;
+  MemberConnection get connection =>
+      view?.connection ?? MemberConnection.synced;
+  RoomPhase get phase => view?.state?.phase ?? RoomPhase.stopped;
+  int get durationMs => view?.durationMs ?? 0;
+  String? get songName => view?.manifest?.name;
+
+  /// "Mestre: Marina".
+  String get masterLine => 'Mestre: $masterName';
+
+  /// REH-11.
+  String? get waitingText => load == MemberLoad.waiting
+      ? 'Aguardando o Mestre escolher a música'
+      : null;
+
+  /// REH-09; "Tentar de novo" retries.
+  String? get loadFailedText =>
+      load == MemberLoad.failed ? 'Não deu para carregar a música.' : null;
+
+  /// The naipes of the loaded song, S/C/T/B then the custom ones (REH-29).
+  List<NaipeKey> get naipeOptions {
+    final song = view?.song;
+    return song == null ? const [] : RoomMixPlan.options(song);
+  }
+
+  /// REH-30.
+  String? get naipePrompt => load == MemberLoad.ready && listening.naipe == null
+      ? 'Escolha seu naipe'
+      : null;
+
+  /// The lines with a time, for the `LyricView` (REH-37).
+  List<LyricLine> get timedLyrics => [
+        for (final line in view?.manifest?.lyrics ?? const <LyricLine>[])
+          if (line.onsetMs != null) line,
+      ];
+
+  /// REH-38.
+  String? get noLyricsText => load == MemberLoad.ready && timedLyrics.isEmpty
+      ? 'Esta música não tem letra sincronizada.'
+      : null;
+
+  /// The `StatusPill` (REH-40/41/45).
+  String get statusLabel => switch (connection) {
+        MemberConnection.synced || MemberConnection.ended => 'Sincronizado',
+        MemberConnection.weak => 'Conexão fraca',
+        MemberConnection.offline ||
+        MemberConnection.rejoinFailed =>
+          '× Sem rede',
+      };
+
+  /// The no-network card (§6.10b) is shown.
+  bool get offline => connection == MemberConnection.offline;
+
+  /// REH-45 / REH-68.
+  String get offlineTitle => phase == RoomPhase.playing
+      ? 'Seu áudio continua tocando'
+      : 'Seu áudio está pausado.';
+
+  String get offlineBody => 'A faixa já está no aparelho. Pausas do Mestre '
+      'chegam quando a rede voltar.';
+
+  /// "Reconectando… tentativa N" (REH-46).
+  String get attemptLine => 'Reconectando… tentativa ${view?.attempt ?? 0}';
+
+  /// The one primary action: "Reconectar agora" while offline (REH-46).
+  String? get primaryLabel => offline ? 'Reconectar agora' : null;
+
+  /// REH-50: "Sair" and "Pedir para entrar de novo" are offered.
+  bool get rejoinFailed => connection == MemberConnection.rejoinFailed;
+
+  String get rejoinFailedText => 'Não deu para voltar à sala.';
+}
+
+/// The singer's room: the member rehearsal's view, this phone's naipe, mix
+/// and silence, and the singer's actions.
+class SingerRoomNotifier extends StateNotifier<SingerRoomState> {
+  SingerRoomNotifier(
+    this._ref, {
+    Duration tick = const Duration(milliseconds: 250),
+  })  : _tick = tick,
+        super(const SingerRoomState(inRoom: false)) {
+    _listening =
+        RoomListening(engine: _ref.read(roomRehearsalsProvider).engine);
+    _subscriptions.add(_listening.toasts.listen(_toast));
+    final room = _ref.read(activeRoomProvider);
+    final member = room?.member;
+    if (room == null || room.role != RoomRole.member || member == null) {
+      return;
+    }
+    _room = room;
+    state = SingerRoomState(
+      inRoom: true,
+      masterName: room.masterName,
+      view: member.current,
+    );
+    _onView(member.current);
+    _subscriptions.add(member.view.listen(_onView));
+    _ref.listen<ActiveRoom?>(activeRoomProvider, (_, next) {
+      if (_room != null && next?.controller != _room?.controller) {
+        _left(ended: false);
+      }
+    });
+  }
+
+  final Ref _ref;
+  final Duration _tick;
+  late final RoomListening _listening;
+  ActiveRoom? _room;
+  final _subscriptions = <StreamSubscription<Object?>>[];
+  final _toasts = StreamController<String>.broadcast();
+  final _position = ValueNotifier<int>(0);
+  Timer? _ticker;
+  (bool, String?, int)? _listeningKey;
+
+  /// The room position in this phone's clock; ticks only while playing.
+  ValueListenable<int> get position => _position;
+
+  /// One-shot toast messages (REH-31/36/55).
+  Stream<String> get toasts => _toasts.stream;
+
+  RehearsalMember? get _member => _room?.member;
+
+  /// Also tells the master (REH-34).
+  Future<void> chooseNaipe(NaipeKey key) async {
+    await _listening.chooseNaipe(key);
+    _syncListening();
+    if (_listening.state.naipe == key) await _member?.chooseNaipe(key);
+  }
+
+  Future<void> setMix(double mix) async {
+    await _listening.setMix(mix);
+    _syncListening();
+  }
+
+  Future<void> toggleSilence() => setSilenced(!_listening.state.silenced);
+
+  Future<void> setSilenced(bool silenced) async {
+    await _listening.setSilenced(silenced);
+    _syncListening();
+  }
+
+  /// "Tentar de novo" (REH-10).
+  Future<void> retryLoad() async => _member?.retryLoad();
+
+  /// "Reconectar agora" (REH-46).
+  Future<void> reconnectNow() async => _member?.reconnectNow();
+
+  /// "Sair", after the confirmation (REH-56).
+  Future<void> leave() async {
+    await _ref.read(activeRoomProvider.notifier).close();
+    _left(ended: false);
+  }
+
+  void _syncListening() {
+    if (mounted) state = state.copyWith(listening: _listening.state);
+  }
+
+  void _onView(RehearsalMemberView view) {
+    if (!mounted || !state.inRoom) return;
+    if (view.connection == MemberConnection.ended) {
+      _toast('O Mestre encerrou a sala.');
+      _left(ended: true);
+      unawaited(_ref.read(activeRoomProvider.notifier).close());
+      return;
+    }
+    final ready = view.load == MemberLoad.ready;
+    final revision = view.manifest?.songRevision ?? 0;
+    final key = (ready, view.manifest?.songId, revision);
+    if (key != _listeningKey) {
+      _listeningKey = key;
+      unawaited(_listening
+          .useSong(ready ? view.song : null, revision: revision)
+          .then((_) => _syncListening()));
+    }
+    state = state.copyWith(view: view, listening: _listening.state);
+    _followPosition(view);
+  }
+
+  void _followPosition(RehearsalMemberView view) {
+    _ticker?.cancel();
+    _ticker = null;
+    _position.value = _positionOf(view);
+    if (view.state?.phase == RoomPhase.playing) {
+      _ticker = Timer.periodic(_tick, (_) {
+        final current = state.view;
+        if (current != null) _position.value = _positionOf(current);
+      });
+    }
+  }
+
+  int _positionOf(RehearsalMemberView view) =>
+      view.state?.positionAt(
+        _ref.read(clockProvider)().millisecondsSinceEpoch,
+        view.durationMs,
+      ) ??
+      0;
+
+  void _toast(String message) {
+    if (!_toasts.isClosed) _toasts.add(message);
+  }
+
+  void _left({required bool ended}) {
+    _room = null;
+    _ticker?.cancel();
+    _ticker = null;
+    if (mounted) {
+      state = SingerRoomState(
+        inRoom: false,
+        ended: ended,
+        masterName: state.masterName,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    for (final s in _subscriptions) {
+      unawaited(s.cancel());
+    }
+    _listening.dispose();
+    unawaited(_toasts.close());
+    _position.dispose();
+    super.dispose();
+  }
+}
+
+final singerRoomProvider =
+    StateNotifierProvider.autoDispose<SingerRoomNotifier, SingerRoomState>(
+  SingerRoomNotifier.new,
+);

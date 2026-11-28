@@ -255,8 +255,8 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-34 | P1: Naipe/mix/letra | Design | Implementing |
 | REH-35 | P1: Naipe/mix/letra | Design | Implementing |
 | REH-36 | P1: Naipe/mix/letra | Design | Implementing |
-| REH-37 | P1: Naipe/mix/letra | Design | Pending |
-| REH-38 | P1: Naipe/mix/letra | Design | Pending |
+| REH-37 | P1: Naipe/mix/letra | Design | Implementing |
+| REH-38 | P1: Naipe/mix/letra | Design | Implementing |
 | REH-39 | P1: Naipe/mix/letra | Design | Implementing |
 | REH-40 | P1: Conexão | Design | Implementing |
 | REH-41 | P1: Conexão | Design | Implementing |
