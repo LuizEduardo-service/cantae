@@ -8,6 +8,7 @@ import '../../domain/entities/lyric_line.dart';
 import '../../domain/rehearsal_room/room_mix_plan.dart';
 import '../../domain/rehearsal_room/room_playback_state.dart';
 import 'active_room_notifier.dart';
+import 'library_providers.dart';
 import 'rehearsal_providers.dart';
 import 'room_listening.dart';
 
@@ -214,6 +215,9 @@ class SingerRoomNotifier extends StateNotifier<SingerRoomState> {
     final key = (ready, view.manifest?.songId, revision);
     if (key != _listeningKey) {
       _listeningKey = key;
+      // The received song is now in the library (REH-04): the Biblioteca
+      // reads it again instead of keeping its cached list.
+      if (ready) _ref.invalidate(songsProvider);
       unawaited(_listening
           .useSong(ready ? view.song : null, revision: revision)
           .then((_) => _syncListening()));

@@ -20,6 +20,7 @@ import 'package:cantae/infrastructure/network/tcp_session_transport.dart';
 import 'package:cantae/presentation/providers/active_room_notifier.dart';
 import 'package:cantae/presentation/providers/rehearsal_providers.dart';
 import 'package:cantae/presentation/providers/room_providers.dart';
+import 'package:cantae/presentation/providers/song_repository_provider.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,6 +59,8 @@ class RoomPhone {
       ..createSync(recursive: true);
     late final RoomPhone phone;
     final container = ProviderContainer(overrides: [
+      // The phone's library is its in-memory database.
+      appDatabaseProvider.overrideWithValue(db),
       roomDiscoveryProvider.overrideWithValue(InMemoryRoomDiscovery(bus)),
       localProfileRepositoryProvider
           .overrideWithValue(InMemoryLocalProfiles(deviceId)),

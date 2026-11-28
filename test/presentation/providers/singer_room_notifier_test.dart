@@ -5,8 +5,10 @@ import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
 import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
+import 'package:cantae/presentation/providers/library_providers.dart';
 import 'package:cantae/presentation/providers/singer_room_notifier.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fixtures/room_fakes.dart';
@@ -141,6 +143,27 @@ void main() {
 
     Future<void> ready() => until(() => state().load == MemberLoad.ready,
         reason: 'Ana never loaded the song');
+
+    // Regression: the received song was saved but the Biblioteca kept its
+    // cached list, so the song showed only after restarting the app.
+    test('a received song shows in the Biblioteca once ready (REH-04)',
+        () async {
+      ana.container.listen(songsProvider, (_, __) {});
+      expect(await ana.container.read(songsProvider.future), isEmpty);
+
+      await joined(song: aveVerum);
+      await ready();
+
+      await until(
+        () =>
+            ana.container
+                .read(songsProvider)
+                .valueOrNull
+                ?.any((s) => s.id == aveVerum.id) ??
+            false,
+        reason: 'the Biblioteca never listed the received song',
+      );
+    });
 
     test('with no hosted-by-another room the screen is out of the room',
         () async {
