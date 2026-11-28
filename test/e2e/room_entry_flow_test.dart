@@ -8,6 +8,8 @@
 // replaced by an in-memory Wi‑Fi (RoomBus), since it needs real devices.
 //
 // Artifact: the test prints each step with what each side saw.
+import 'dart:io';
+
 import 'package:cantae/data/repositories/drift_local_profile_repository.dart';
 import 'package:cantae/data/session/room_session_controller.dart';
 import 'package:cantae/domain/core/failures.dart';
@@ -18,6 +20,7 @@ import 'package:cantae/domain/session/ids.dart';
 import 'package:cantae/domain/session/system_settings.dart';
 import 'package:cantae/infrastructure/database/app_database.dart';
 import 'package:cantae/infrastructure/network/tcp_session_transport.dart';
+import 'package:cantae/presentation/providers/active_room_notifier.dart';
 import 'package:cantae/presentation/providers/host_room_notifier.dart';
 import 'package:cantae/presentation/providers/room_providers.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
@@ -67,6 +70,8 @@ void main() {
     // Ana's phone: the real app.
     final anaDb = AppDatabase(NativeDatabase.memory());
     addTearDown(anaDb.close);
+    final anaRoot = Directory.systemTemp.createTempSync('room_entry_ana_');
+    addTearDown(() => anaRoot.deleteSync(recursive: true));
     final ana = ProviderContainer(overrides: [
       appDatabaseProvider.overrideWithValue(anaDb),
       roomDiscoveryProvider.overrideWithValue(InMemoryRoomDiscovery(bus)),
@@ -74,6 +79,9 @@ void main() {
         DriftLocalProfileRepository(anaDb, newId: () => 'ana-phone'),
       ),
       systemSettingsProvider.overrideWithValue(_NoSettings()),
+      // The room's rehearsal keeps received tracks here (no path_provider
+      // in tests).
+      libraryStorageRootProvider.overrideWithValue(() async => anaRoot),
     ]);
     addTearDown(ana.dispose);
 

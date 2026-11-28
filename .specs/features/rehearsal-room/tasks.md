@@ -702,12 +702,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Testes do notifier: host cria `RehearsalHost` com a música; join cria `RehearsalMember`; `close` descarta e para o motor; testes da room-entry continuam passando.
-- [ ] Gate: `flutter test`
+- [x] Testes do notifier: host cria `RehearsalHost` com a música; join cria `RehearsalMember`; `close` descarta e para o motor; testes da room-entry continuam passando.
+- [x] Gate: `flutter test`
 
 **Tests**: unit
 **Gate**: full
 **Commit**: `feat(rehearsal-room): attach the rehearsal to the active room`
+**Status**: ✅ Done
 
 ---
 

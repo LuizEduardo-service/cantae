@@ -125,8 +125,7 @@ class HostRoomNotifier extends StateNotifier<HostRoomState> {
     }
     state = const HostRoomState();
     final song = songId == null ? null : await _songNamed(songId);
-    final hosted =
-        await _rooms.host(masterName: masterName, songName: song?.name);
+    final hosted = await _rooms.host(masterName: masterName, song: song);
     if (!mounted) return;
     hosted.when(
       success: (room) {
@@ -171,7 +170,7 @@ class HostRoomNotifier extends StateNotifier<HostRoomState> {
   /// Picks or clears the room's song and announces it (ROOM-09).
   Future<void> chooseSong(Song? song) async {
     _songId = song?.id;
-    await _rooms.changeSong(song?.name);
+    await _rooms.chooseSong(song);
     if (!mounted) return;
     state = song == null
         ? state.copyWith(clearSong: true)
