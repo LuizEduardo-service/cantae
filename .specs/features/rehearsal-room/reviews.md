@@ -133,3 +133,30 @@ Not checked: audible start difference on two phones (device script, T38).
 Verdict: no blocking finding. Ship.
 Lean: `MemberRoomNotifier` and the temporary screens go in T36.
 Not checked: screens (T34–T35).
+
+---
+
+## Fase 9 — telas, rotas, E2E e docs (`04875e6..cd39770`)
+
+**What this change does:** Adds the Sala do Mestre (`MasterRoomScreen`) and the Tela do Cantor (`SingerRoomScreen`), the `NaipeSelector`, `MonoNumbersText` and a read-only `PlaybackProgress`; "Próxima é sua" in `LyricView`; the two routes open the real rooms and the temporary screens and `MemberRoomNotifier` are gone (20 tests removed with them, counts in the T36 commit). The Biblioteca shows the exit notice from `roomExitNoticeProvider`. The E2E covers start, pause, a drop and return, forged messages and the end. Two fixes ran red first: every button and segment label was read twice by the screen reader (`423c785`), and a received song only showed in the Biblioteca after a restart (`e27db8c`, found by the E2E). About 1200 lines of code.
+
+**Must fix:** none found.
+
+**Should fix**
+
+1. **Duplicated layout constant** (`lib/presentation/widgets/naipe_selector.dart:26`)
+   - **Problem:** the selector repeated the `SegmentedControl` track padding as a literal `3 * 2`; a change there would make the names-fit check wrong without any test failing.
+   - **Fix:** `SegmentedControl.trackPadding` is public and the selector derives from it.
+   - **Status:** fixed (refactor, no behavior change; existing `naipe_selector` tests cover it).
+
+**Suggestions for the user (spec text, not changed)**
+
+- REH-43 banner says "O áudio **dele** já carregou…" for any name ("Ana está com conexão fraca. O áudio dele…"). A neutral wording ("O áudio já carregou…") would need a spec change.
+- `NaipeSelector` letters: two naipes with the same initial (custom "Solista" next to Soprano) both show "S" at narrow width; the screen reader still says the names.
+
+**Checked and fine:** position rebuilds limited to the summary, the progress and the lyrics; both screens watch `roomNowPlayingBridgeProvider`; Encerrar/Sair and system back go through `ConfirmSheet`, and the "Sair" after a failed return skips it because the room is already gone; the end toast is not shown twice (the room screen drops toasts once out of the room, the Biblioteca shows the notice once); "Pedir para entrar de novo" closes the room and opens Entrar em sala; the requests sheet follows the state live and refuses approvals with the room full; buttons keep `onTap` in their semantics after excluding the child text.
+
+Verdict: no blocking finding. Ship to the Verifier.
+Lean: nothing to delete.
+Not checked: the device script (`docs/device-test-rehearsal-room.md`) on real phones.
+Gate: green (1526). `rehearsal_member_test` "the attempts stop after 2 min with rejoinFailed" failed once under full-suite load; passed 3 of 3 alone and on the next full run. Left for the Verifier to watch; no test changed.

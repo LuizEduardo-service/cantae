@@ -23,7 +23,7 @@ class NaipeSelector extends StatelessWidget {
   static const double _segmentPadding = CantaeSpacing.space2 * 2;
 
   /// The [SegmentedControl] track padding, on both sides.
-  static const double _trackPadding = 3 * 2;
+  static const double _trackPadding = SegmentedControl.trackPadding * 2;
 
   final List<NaipeKey> options;
   final NaipeKey? selected;
