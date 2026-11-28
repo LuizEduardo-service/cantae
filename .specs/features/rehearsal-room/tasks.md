@@ -386,12 +386,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Integração loopback (cliente cru via `debugSendRaw`): prova certa → conectado sem passar por pendente; prova errada → `session.rejoin-refused` e socket fechado; depois de 2 min (relógio injetado) → recusa; `removeParticipant` → `disconnected` e vaga livre.
-- [ ] Gate: `flutter test`
+- [x] Integração loopback (cliente cru via `debugSendRaw`): prova certa → conectado sem passar por pendente; prova errada → `session.rejoin-refused` e socket fechado; depois de 2 min (relógio injetado) → recusa; `removeParticipant` → `disconnected` e vaga livre.
+- [x] Gate: `flutter test`
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(rehearsal-room): let the master take a dropped singer back`
+**Status**: ✅ Done
 
 ---
 

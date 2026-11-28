@@ -237,6 +237,9 @@ void main() {
         snapshotWhere(master, (p) => p.state == ParticipantState.disconnected);
 
     await joiner.leaveRoom();
+    // Stands in for RehearsalHost handling LeaveRoom until rehearsal-room
+    // T21 (user decision 2026-11-28).
+    master.removeParticipant(const ParticipantId('ana'));
 
     await dropped;
     await Future<void>.delayed(const Duration(milliseconds: 100));

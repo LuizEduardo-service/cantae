@@ -381,15 +381,18 @@ void main() {
   });
 
   test(
-      'an abrupt visitor-side socket kill is detected end-to-end: master disconnects the participant and frees the slot (NET-17)',
+      'an abrupt visitor-side socket kill is detected end-to-end: master holds the participant away, then disconnects it and frees the slot after 2 min (NET-17, REH-51, REH-52)',
       () async {
     final bus = StreamController<DiscoveredRoom>.broadcast();
     final visitorTransport = TcpSessionTransport();
+    var fakeNow = DateTime(2026, 1, 1, 12);
     final master = RoomSessionController(
       transport: TcpSessionTransport(),
       discovery: _FakeRoomDiscovery(bus),
       handshakeService: HandshakeService(),
       selfDeviceId: const DeviceId('master-device'),
+      now: () => fakeNow,
+      tickInterval: const Duration(milliseconds: 20),
     );
     final visitor = RoomSessionController(
       transport: visitorTransport,
@@ -428,6 +431,17 @@ void main() {
     await joinResultFuture.timeout(const Duration(seconds: 5));
 
     await visitorTransport.destroy(visitor.debugMasterConnection!);
+
+    ParticipantSession? away;
+    while (away == null) {
+      await masterSnapshotQueue.moveNext();
+      away = masterSnapshotQueue.current.participants
+          .where((p) => p.id == pending!.id && p.state == ParticipantState.away)
+          .firstOrNull;
+    }
+    expect(away.sessionKey, isNull);
+
+    fakeNow = fakeNow.add(const Duration(minutes: 2, milliseconds: 1));
 
     ParticipantSession? disconnected;
     while (disconnected == null) {

@@ -102,6 +102,9 @@ void main() {
         s.participants.any((p) => p.state == ParticipantState.disconnected));
 
     await n.leave();
+    // Stands in for RehearsalHost handling LeaveRoom until rehearsal-room
+    // T21 (user decision 2026-11-28).
+    master.removeParticipant(const ParticipantId('ana'));
 
     expect(state().inRoom, isFalse);
     expect(state().lost, isFalse);

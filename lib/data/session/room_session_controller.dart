@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
+
+import 'package:cantae/domain/core/constant_time_equals.dart';
 
 import 'package:cantae/domain/core/failures.dart';
 import 'package:cantae/domain/core/result.dart';
@@ -16,6 +19,7 @@ import 'package:cantae/domain/session/room_entry_rules.dart';
 import 'package:cantae/domain/session/room_session_snapshot.dart';
 import 'package:cantae/domain/session/room_session_state_machine.dart';
 import 'package:cantae/domain/session/session_transport.dart';
+import 'package:crypto/crypto.dart';
 
 import 'frame_codec.dart';
 import 'session_wire_message.dart';
@@ -51,6 +55,9 @@ class RoomSessionController {
   final Map<ParticipantId, ParticipantId> _participantByConnection = {};
   final Map<ParticipantId, EphemeralKeyPair> _pendingMasterKeyPairs = {};
   final Map<ParticipantId, int> _masterNextSequenceByParticipant = {};
+
+  /// Master side: returns waiting for their proof, by connection (REH-47).
+  final Map<ParticipantId, _PendingRejoin> _pendingRejoins = {};
 
   // Visitor side: this device's single connection to the master.
   ParticipantId? _masterConnection;
@@ -416,6 +423,22 @@ class RoomSessionController {
     return result;
   }
 
+  /// The person left on purpose (REH-57): out at once, slot free, no return.
+  Result<Unit, Failure> removeParticipant(ParticipantId id) {
+    final machine = _stateMachine;
+    if (machine == null) {
+      return Result.failure(
+        NotFoundFailure(code: 'session.participant-not-found'),
+      );
+    }
+    final result = machine.leave(id);
+    if (result.isSuccess) {
+      _closeConnectionFor(id);
+      _emitSnapshot();
+    }
+    return result;
+  }
+
   /// Tells a joiner why it is out (ROOM-13, ROOM-15), then closes. The
   /// connection leaves the maps first, so a tick during the send cannot
   /// close the socket under it.
@@ -459,6 +482,8 @@ class RoomSessionController {
   Future<Result<Unit, Failure>> _sendHandshakeInit(ParticipantId id) async {
     final keyPair = await _handshakeService.generateEphemeralKeyPair();
     _pendingMasterKeyPairs[id] = keyPair;
+    // A new channel (first join or a return) restarts its sequence.
+    _masterNextSequenceByParticipant.remove(id);
     final connection = _connectionByParticipant[id];
     if (connection == null) {
       return Result.failure(
@@ -513,6 +538,16 @@ class RoomSessionController {
       _connectionByParticipant[participantId] = connection;
       _participantByConnection[connection] = participantId;
       _emitSnapshot();
+      return;
+    }
+
+    if (message is RejoinRequestMessage) {
+      _beginRejoin(connection, message);
+      return;
+    }
+
+    if (message is RejoinProofMessage) {
+      await _checkRejoinProof(connection, message);
       return;
     }
 
@@ -613,12 +648,66 @@ class RoomSessionController {
     }
   }
 
+  /// A device that dropped asks to return: challenge it with a fresh nonce,
+  /// or refuse (REH-47, REH-48).
+  void _beginRejoin(ParticipantId connection, RejoinRequestMessage message) {
+    if (_participantByConnection.containsKey(connection)) return;
+    final id = ParticipantId(message.deviceId);
+    final begun =
+        _stateMachine!.beginRejoin(id, message.protocolVersion, _now());
+    final previousKey = begun.when<Uint8List?>(
+      success: (key) => key,
+      failure: (_) => null,
+    );
+    if (previousKey == null) {
+      unawaited(_refuseRejoin(connection));
+      return;
+    }
+    final nonce = Uint8List.fromList(
+      List.generate(rejoinNonceLength, (_) => _random.nextInt(256)),
+    );
+    _pendingRejoins[connection] = _PendingRejoin(id, previousKey, nonce);
+    unawaited(_sendMessage(connection, RejoinChallengeMessage(nonce: nonce)));
+  }
+
+  /// The proof matches the previous key: the device goes straight to the
+  /// handshake, with no new approval. Anything else is refused.
+  Future<void> _checkRejoinProof(
+    ParticipantId connection,
+    RejoinProofMessage message,
+  ) async {
+    final pending = _pendingRejoins.remove(connection);
+    if (pending == null) return;
+    final expected =
+        rejoinProof(pending.previousKey, pending.nonce, pending.id.value);
+    final proved = constantTimeEquals(expected, message.hmac);
+    if (!proved || _stateMachine!.acceptRejoin(pending.id, _now()).isFailure) {
+      await _refuseRejoin(connection);
+      return;
+    }
+    _connectionByParticipant[pending.id] = connection;
+    _participantByConnection[connection] = pending.id;
+    await _sendHandshakeInit(pending.id);
+  }
+
+  Future<void> _refuseRejoin(ParticipantId connection) async {
+    try {
+      await _sendMessage(
+        connection,
+        const JoinRejectedMessage(reasonCode: 'session.rejoin-refused'),
+      );
+    } on Object {
+      // Already gone; closing is all that is left.
+    }
+    unawaited(_transport.close(connection));
+  }
+
   void _handleConnectionClosed(ParticipantId connection) {
+    _pendingRejoins.remove(connection);
     final participantId = _participantByConnection.remove(connection);
     if (participantId != null) {
       _connectionByParticipant.remove(participantId);
-      // Out at once until the controller handles the return (rehearsal-room T13).
-      _stateMachine?.leave(participantId);
+      _stateMachine?.disconnect(participantId, _now());
       _emitSnapshot();
     }
   }
@@ -724,4 +813,21 @@ class RoomSessionController {
     unawaited(_snapshotsController.close());
     unawaited(_applicationMessagesController.close());
   }
+}
+
+/// `HMAC-SHA-256(previousKey, nonce ‖ deviceId)`: proves the returning
+/// device held the dropped connection's key (AD-017).
+Uint8List rejoinProof(
+        Uint8List previousKey, Uint8List nonce, String deviceId) =>
+    Uint8List.fromList(
+      Hmac(sha256, previousKey)
+          .convert([...nonce, ...utf8.encode(deviceId)]).bytes,
+    );
+
+class _PendingRejoin {
+  const _PendingRejoin(this.id, this.previousKey, this.nonce);
+
+  final ParticipantId id;
+  final Uint8List previousKey;
+  final Uint8List nonce;
 }

@@ -180,6 +180,9 @@ void main() {
         s.participants.any((p) => p.state == ParticipantState.disconnected));
 
     await ana.notifier.close();
+    // Stands in for RehearsalHost handling LeaveRoom until rehearsal-room
+    // T21 (user decision 2026-11-28).
+    hosted.controller.removeParticipant(const ParticipantId('ana'));
 
     expect(ana.notifier.state, isNull);
     await dropped.timeout(const Duration(seconds: 5));
