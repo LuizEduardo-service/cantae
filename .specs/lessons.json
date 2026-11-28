@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 22,
+  "next_id": 31,
   "lessons": [
     {
       "id": "L-003",
@@ -346,6 +346,168 @@
       ],
       "created": "2026-11-27T04:10:07Z",
       "last_seen": "2026-11-27T04:10:07Z"
+    },
+    {
+      "id": "L-022",
+      "key": "ac_gap::when state messages are deduplicated by revision test the reconnect path where the same revision is re sent and must still be applied",
+      "text": "When state messages are deduplicated by revision, test the reconnect path where the same revision is re-sent and must still be applied.",
+      "signal": "ac_gap",
+      "scope": "data/rehearsal_room",
+      "status": "candidate",
+      "features": [
+        "rehearsal-room"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "REH-49; lib/data/rehearsal_room/playback_applier.dart:54 (data/rehearsal_room)"
+      ],
+      "created": "2026-11-28T21:18:32Z",
+      "last_seen": "2026-11-28T21:18:32Z"
+    },
+    {
+      "id": "L-023",
+      "key": "surviving_mutant::when tests inject short timings also assert the production default timing values the spec sets",
+      "text": "When tests inject short timings, also assert the production default timing values the spec sets.",
+      "signal": "surviving_mutant",
+      "scope": "data/rehearsal_room",
+      "status": "candidate",
+      "features": [
+        "rehearsal-room"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M11 lib/presentation/providers/active_room_notifier.dart:78; M16 lib/data/rehearsal_room/rehearsal_host.dart:121 (REH-42) (data/rehearsal_room)"
+      ],
+      "created": "2026-11-28T21:18:32Z",
+      "last_seen": "2026-11-28T21:18:32Z"
+    },
+    {
+      "id": "L-024",
+      "key": "surviving_mutant::for a guard that checks several keys write one test per key that differs only in that key",
+      "text": "For a guard that checks several keys, write one test per key that differs only in that key.",
+      "signal": "surviving_mutant",
+      "scope": "data/rehearsal_room",
+      "status": "candidate",
+      "features": [
+        "rehearsal-room"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M18 lib/data/rehearsal_room/rehearsal_host.dart:513 (REH-67/69) (data/rehearsal_room)"
+      ],
+      "created": "2026-11-28T21:18:32Z",
+      "last_seen": "2026-11-28T21:18:32Z"
+    },
+    {
+      "id": "L-025",
+      "key": "spec_precision_gap::when a spec gives a threshold in two directions state whether the exact boundary value counts in each direction",
+      "text": "When a spec gives a threshold in two directions, state whether the exact boundary value counts in each direction.",
+      "signal": "spec_precision_gap",
+      "scope": "domain/rehearsal_room",
+      "status": "candidate",
+      "features": [
+        "rehearsal-room"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "REH-44; test/domain/rehearsal_room/connection_quality_tracker_test.dart:69 (domain/rehearsal_room)"
+      ],
+      "created": "2026-11-28T21:18:33Z",
+      "last_seen": "2026-11-28T21:18:33Z"
+    },
+    {
+      "id": "L-026",
+      "key": "spec_precision_gap::update the spec wording when the design replaces the mechanism an ac names so tests can assert the spec text",
+      "text": "Update the spec wording when the design replaces the mechanism an AC names, so tests can assert the spec text.",
+      "signal": "spec_precision_gap",
+      "scope": "domain/rehearsal_room",
+      "status": "candidate",
+      "features": [
+        "rehearsal-room"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "REH-18; test/data/rehearsal_room/rehearsal_host_test.dart:516 (domain/rehearsal_room)"
+      ],
+      "created": "2026-11-28T21:18:33Z",
+      "last_seen": "2026-11-28T21:18:33Z"
+    },
+    {
+      "id": "L-027",
+      "key": "spec_precision_gap::for a structural ac such as removing or replacing a class name the check that proves it in the spec",
+      "text": "For a structural AC such as removing or replacing a class, name the check that proves it in the spec.",
+      "signal": "spec_precision_gap",
+      "scope": "infrastructure/audio",
+      "status": "candidate",
+      "features": [
+        "rehearsal-room"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "REH-64; lib/infrastructure/audio/background_audio_bootstrap.dart:57 (infrastructure/audio)"
+      ],
+      "created": "2026-11-28T21:18:33Z",
+      "last_seen": "2026-11-28T21:18:33Z"
+    },
+    {
+      "id": "L-028",
+      "key": "spec_deviation::design interfaces must say how a component behaves before the data it depends on is loaded",
+      "text": "Design interfaces must say how a component behaves before the data it depends on is loaded.",
+      "signal": "spec_deviation",
+      "scope": "data/rehearsal_room",
+      "status": "candidate",
+      "features": [
+        "rehearsal-room"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "lib/data/rehearsal_room/playback_applier.dart:43 (data/rehearsal_room)"
+      ],
+      "created": "2026-11-28T21:18:33Z",
+      "last_seen": "2026-11-28T21:18:33Z"
+    },
+    {
+      "id": "L-029",
+      "key": "spec_deviation::when ui copy names one item in a summary line the spec must also give the copy for several items",
+      "text": "When UI copy names one item in a summary line, the spec must also give the copy for several items.",
+      "signal": "spec_deviation",
+      "scope": "presentation",
+      "status": "candidate",
+      "features": [
+        "rehearsal-room"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "lib/presentation/providers/master_room_notifier.dart:144 (presentation)"
+      ],
+      "created": "2026-11-28T21:18:33Z",
+      "last_seen": "2026-11-28T21:18:33Z"
+    },
+    {
+      "id": "L-030",
+      "key": "spec_deviation::design sketches should show a monotonic counter as a read only getter with an increment method not a writable field",
+      "text": "Design sketches should show a monotonic counter as a read-only getter with an increment method, not a writable field.",
+      "signal": "spec_deviation",
+      "scope": "domain",
+      "status": "candidate",
+      "features": [
+        "rehearsal-room"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "lib/domain/rehearsal_room/reconnect_policy.dart:22 (domain)"
+      ],
+      "created": "2026-11-28T21:18:34Z",
+      "last_seen": "2026-11-28T21:18:34Z"
     }
   ]
 }
