@@ -450,12 +450,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Round-trip de cada uma; manifesto com letra, naipe próprio e Playback; bytes truncados e tag desconhecida → `null` em `tryDecode`; posições e epochs negativos ou acima de 2^53 são recusados.
-- [ ] Gate: `flutter test test/data/session/room_application_message_test.dart`
+- [x] Round-trip de cada uma; manifesto com letra, naipe próprio e Playback; bytes truncados e tag desconhecida → `null` em `tryDecode`; posições e epochs negativos ou acima de 2^53 são recusados.
+- [x] Gate: `flutter test test/data/session/room_application_message_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): add the rehearsal room messages`
+**Status**: ✅ Done
 
 ---
 

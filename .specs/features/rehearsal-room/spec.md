@@ -218,19 +218,19 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | --- | --- | --- | --- |
 | REH-01 | P1: Preparar | Design | Implementing |
 | REH-02 | P1: Preparar | Design | Implementing |
-| REH-03 | P1: Preparar | Design | Pending |
+| REH-03 | P1: Preparar | Design | Implementing |
 | REH-04 | P1: Preparar | Design | Implementing |
 | REH-05 | P1: Preparar | Design | Implementing |
 | REH-06 | P1: Preparar | Design | Implementing |
 | REH-07 | P1: Preparar | Design | Pending |
 | REH-08 | P1: Preparar | Design | Pending |
-| REH-09 | P1: Preparar | Design | Pending |
+| REH-09 | P1: Preparar | Design | Implementing |
 | REH-10 | P1: Preparar | Design | Implementing |
 | REH-11 | P1: Preparar | Design | Pending |
 | REH-12 | P1: Preparar | Design | Pending |
 | REH-13 | P1: Preparar | Design | Implementing |
 | REH-14 | P1: Preparar | Design | Implementing |
-| REH-15 | P1: Preparar | Design | Pending |
+| REH-15 | P1: Preparar | Design | Implementing |
 | REH-16 | P1: Iniciar/pausar | Design | Pending |
 | REH-17 | P1: Iniciar/pausar | Design | Pending |
 | REH-18 | P1: Iniciar/pausar | Design | Implementing |
@@ -249,7 +249,7 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-31 | P1: Naipe/mix/letra | Design | Implementing |
 | REH-32 | P1: Naipe/mix/letra | Design | Implementing |
 | REH-33 | P1: Naipe/mix/letra | Design | Pending |
-| REH-34 | P1: Naipe/mix/letra | Design | Pending |
+| REH-34 | P1: Naipe/mix/letra | Design | Implementing |
 | REH-35 | P1: Naipe/mix/letra | Design | Implementing |
 | REH-36 | P1: Naipe/mix/letra | Design | Implementing |
 | REH-37 | P1: Naipe/mix/letra | Design | Pending |
