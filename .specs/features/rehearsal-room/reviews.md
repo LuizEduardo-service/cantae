@@ -99,3 +99,37 @@ Not checked: a real Wi‑Fi drop on devices (device script, T38).
 Verdict: fixed 1 and 2. Ship.
 Lean: nothing to delete.
 Not checked: audible start difference on two phones (device script, T38).
+
+---
+
+## Fases 7 e 8 — componentes e estado da aplicação (`780ee81..85d6062`)
+
+**What this change does:** Adds the `StatusPill` weak/offline variants, `ParticipantRow` and `MixSlider`. `ActiveRoom` now owns the `RehearsalHost` or `RehearsalMember` (created before the join completes, receiver without whole-track retries) and ends or leaves through them. `RoomListening` applies naipe, mix and silence to the engine; `MasterRoomNotifier` and `SingerRoomNotifier` turn the rehearsal views into screen state with a 250 ms position ticker that runs only while playing; `RoomNowPlayingBridge` puts the room on the lock screen; `openSoloPlayer` keeps the Modo solo closed while in a room. About 1300 lines of code. The batch also fixed `e0d9595`: a room closed during a track send left an uncaught `StateError` from the sender's waits; both now treat a closed stream as "no answer" (regression test ran red first).
+
+**Must fix:** none found.
+
+**Should fix**
+
+1. **A flaky playback test** (`test/data/rehearsal_room/rehearsal_member_test.dart` "start, pause and continue…")
+   - **Problem:** under full-suite load the stopped state that answers Ana's "ready" was applied after the first step cleared the engine log, so an extra `pause`/`seekAllTo:0` failed the exact call list. Not a production bug: TCP and the applier queue keep the order.
+   - **Fix:** wait for that state before the steps. 4 of 4 runs green afterwards.
+   - **Status:** fixed (test only). The same race hit `singer_room_notifier_test` "a drop keeps the audio…" under the build gate (it asserts no engine call while offline); same fix. Full suite green afterwards (1482).
+
+**Carried to later tasks**
+
+- T35/T36: the "O Mestre encerrou a sala." toast is emitted while the singer screen leaves; show it where the person lands (Biblioteca), as T36 already says, or it can be lost with the closing screen. Same for "Não deu para voltar à sala." after "Sair".
+- T35: "Pedir para entrar de novo" (REH-50) has no notifier action: close the room and open Entrar em sala.
+- T34/T35: bind `position` with `ValueListenableBuilder` only around `PlaybackProgress`, the header summary and `LyricView`; watch `roomNowPlayingBridgeProvider`; `ConfirmSheet` for Encerrar/Sair stays in the screens.
+- T38: COMPONENTS.md for `StatusPill` (weak/offline), `ParticipantRow`, `MixSlider`; the SPEC_DEVIATION "Pedro e mais N ainda carregando" goes into UI_SPEC §6.9.
+
+**Accepted**
+
+- The host view is re-emitted on every probe reply (up to 4 per second with 8 people), so the master screen state rebuilds that often. Fine at this size; latency must update anyway.
+- `RemoteStop` from the lock screen is ignored in a room, like a seek (not in the spec; leaving needs the in-app confirmation).
+- `chunked_file_receiver_test` "a write failure… insufficient-storage" timed out once under full-suite load (pre-existing 5 s timeout); passed alone and on later runs. Left as is.
+
+**Checked and fine:** `ActiveRoom.close()` ends through the host (room-ended first) or leaves through the member, then disposes rehearsal and controller; a join cancelled mid-way disposes the pending member; the bridge publishes only on discrete changes and never runs with the Modo solo (REH-71); Modo solo guard on both entry points; naipe outside the song ignored; silence survives a song change, naipe and mix reset (REH-33).
+
+Verdict: no blocking finding. Ship.
+Lean: `MemberRoomNotifier` and the temporary screens go in T36.
+Not checked: screens (T34–T35).

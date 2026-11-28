@@ -257,6 +257,10 @@ void main() {
         '(REH-45, REH-46)', () async {
       final n = await joined(song: aveVerum);
       await ready();
+      // The stopped state answering "ready" is applied asynchronously; under
+      // load its pause/seek could land after the clear below.
+      await until(() => ana.engine.calls.contains('seekAllTo:0'),
+          reason: 'stopped state never applied');
       ana.engine.clear();
       final offline = <SingerRoomState>[];
       ana.container.listen(singerRoomProvider, (_, s) {
