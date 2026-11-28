@@ -50,6 +50,8 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | Tela bloqueada na sala (RF24) | Notificação com nome da música e "Sala de <Mestre>". No Mestre, Tocar/Pausar = para todos. No Cantor, Pausar/Tocar = Silenciar/voltar só no aparelho. Seek ignorado | Cantor não controla a sala; o handler antigo da Fase 4 é absorvido por `PlaybackRemote` (dívida do handoff) | n |
 | Versão do protocolo | Mensagens novas sobem `roomProtocolVersion` para 2; aparelho com versão 1 recebe a recusa de protocolo existente | AD-015 | n |
 | Fim das tentativas de volta | Depois de 2 min: "Não deu para voltar à sala." com "Sair" e "Pedir para entrar de novo" (entrada normal, com aprovação) | Mesmo prazo que o Mestre guarda o lugar | n |
+| Queda sem aviso (lado do Cantor) | Nada do Mestre por 10 s (5 sondagens perdidas) com a conexão aberta: o Cantor fecha a conexão e entra em "Sem rede" com as tentativas de volta (REH-72) | Uma queda de Wi‑Fi muitas vezes não fecha o socket; sem isso o Cantor ficaria em "Conexão fraca" para sempre | y (2026-11-28) |
+| Queda sem aviso (lado do Mestre) | Uma volta que prova a chave **atual** é aceita mesmo com o Mestre ainda vendo a pessoa conectada; o socket velho é descartado | Mesmo motivo; AD-017 emendada | y (2026-11-28) |
 | Intervalo entre tentativas | Nova tentativa 3 s depois de cada falha; cada tentativa espera até 5 s | Cabe ~20 tentativas em 2 min sem inundar a rede | n |
 
 **Open questions:** none - all resolved or logged above.
@@ -209,6 +211,7 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 - IF o "pronto" de uma pessoa chega para uma música que não é mais a da sala THEN o Mestre SHALL ignorá-lo. (REH-69)
 - IF o aparelho do Mestre não consegue carregar uma faixa da própria música (arquivo apagado ou ilegível) THEN a Sala do Mestre SHALL mostrar "Uma faixa desta música não abre neste aparelho." com "Trocar música", e "Iniciar para todos" SHALL continuar desativado. (REH-70)
 - IF a pessoa tenta abrir o Modo solo enquanto está numa sala THEN o app SHALL não abrir o Modo solo e SHALL mostrar o toast "Saia da sala para usar o Modo solo." (o motor de áudio pertence à sala; aprovado no Design). (REH-71)
+- IF nada chega do Mestre por 10 s com a conexão aberta THEN o Cantor SHALL fechar a conexão e seguir o caminho de queda de REH-45/46 (áudio continua, "× Sem rede", tentativas de volta). (REH-72)
 
 ---
 
@@ -287,8 +290,9 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-69 | Edge | Design | Pending |
 | REH-70 | Edge | Design | Pending |
 | REH-71 | Edge | Design | Pending |
+| REH-72 | Edge | Design | Pending |
 
-**Coverage:** 71 total, 0 mapped to tasks, 71 unmapped ⚠️ (mapeamento no Tasks)
+**Coverage:** 72 total, 0 mapped to tasks, 71 unmapped ⚠️ (mapeamento no Tasks)
 
 ---
 
