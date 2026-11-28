@@ -513,12 +513,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Loopback com cliente controlado: manifesto chega ao conectar e ao trocar música; pedido vazio não transfere; pedido de revisão velha ignorado; Ready velho ignorado; naipe fora da música ignorado; `RoomPlaybackState` vindo do Cantor não muda nada; faixa ilegível do Mestre → `localLoadFailed`.
-- [ ] Gate: `flutter test test/data/rehearsal_room/rehearsal_host_test.dart`
+- [x] Loopback com cliente controlado: manifesto chega ao conectar e ao trocar música; pedido vazio não transfere; pedido de revisão velha ignorado; Ready velho ignorado; naipe fora da música ignorado; `RoomPlaybackState` vindo do Cantor não muda nada; faixa ilegível do Mestre → `localLoadFailed`.
+- [x] Gate: `flutter test test/data/rehearsal_room/rehearsal_host_test.dart`
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): prepare the room song on every device`
+**Status**: ✅ Done
 
 ---
 

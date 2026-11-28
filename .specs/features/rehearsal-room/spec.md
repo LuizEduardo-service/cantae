@@ -225,17 +225,17 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-04 | P1: Preparar | Design | Implementing |
 | REH-05 | P1: Preparar | Design | Implementing |
 | REH-06 | P1: Preparar | Design | Implementing |
-| REH-07 | P1: Preparar | Design | Pending |
-| REH-08 | P1: Preparar | Design | Pending |
+| REH-07 | P1: Preparar | Design | Implementing |
+| REH-08 | P1: Preparar | Design | Implementing |
 | REH-09 | P1: Preparar | Design | Implementing |
 | REH-10 | P1: Preparar | Design | Implementing |
-| REH-11 | P1: Preparar | Design | Pending |
+| REH-11 | P1: Preparar | Design | Implementing |
 | REH-12 | P1: Preparar | Design | Pending |
 | REH-13 | P1: Preparar | Design | Implementing |
 | REH-14 | P1: Preparar | Design | Implementing |
 | REH-15 | P1: Preparar | Design | Implementing |
-| REH-16 | P1: Iniciar/pausar | Design | Pending |
-| REH-17 | P1: Iniciar/pausar | Design | Pending |
+| REH-16 | P1: Iniciar/pausar | Design | Implementing |
+| REH-17 | P1: Iniciar/pausar | Design | Implementing |
 | REH-18 | P1: Iniciar/pausar | Design | Implementing |
 | REH-19 | P1: Iniciar/pausar | Design | Pending |
 | REH-20 | P1: Iniciar/pausar | Design | Implementing |
@@ -284,11 +284,11 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-63 | P2: Tela bloqueada | Design | Pending |
 | REH-64 | P2: Tela bloqueada | Design | Implementing |
 | REH-65 | Edge | Design | Implementing |
-| REH-66 | Edge | Design | Pending |
+| REH-66 | Edge | Design | Implementing |
 | REH-67 | Edge | Design | Implementing |
 | REH-68 | Edge | Design | Pending |
-| REH-69 | Edge | Design | Pending |
-| REH-70 | Edge | Design | Pending |
+| REH-69 | Edge | Design | Implementing |
+| REH-70 | Edge | Design | Implementing |
 | REH-71 | Edge | Design | Pending |
 | REH-72 | Edge | Design | Pending |
 
