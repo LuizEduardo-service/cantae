@@ -9,10 +9,6 @@ class RoomPlaybackAuthority {
   /// Lead between the master's tap and the scheduled start (PRD §7.2).
   static const startLeadMs = 2000;
 
-  /// Upper bound for [pause]: the authority does not know the song length;
-  /// the end of the song is reported through [end].
-  static const _unbounded = 1 << 52;
-
   RoomPlaybackState _state;
 
   RoomPlaybackAuthority({RoomPlaybackState initial = const RoomPlaybackState()})
@@ -34,12 +30,16 @@ class RoomPlaybackAuthority {
     );
   }
 
-  /// Pauses at the position the room reached at [nowMs].
-  Result<RoomPlaybackState, RoomFailure> pause(int nowMs) {
+  /// Pauses at the position the room reached at [nowMs], never past
+  /// [durationMs].
+  Result<RoomPlaybackState, RoomFailure> pause(
+    int nowMs, {
+    required int durationMs,
+  }) {
     if (_state.phase != RoomPhase.playing) return _refuse('room.not-playing');
     return _move(
       phase: RoomPhase.paused,
-      positionMs: _state.positionAt(nowMs, _unbounded),
+      positionMs: _state.positionAt(nowMs, durationMs),
       epochMs: nowMs,
     );
   }

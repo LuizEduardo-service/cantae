@@ -12,6 +12,8 @@
 // 7. `pause` must hold the position at the moment of the tap (REH-22).
 // 8. `end` must stop at 0 (REH-25); `changeSong` must bump the song revision
 //    and stop at 0 (REH-14).
+// 9. Regression (ponytail review, phase 1): a `pause` tapped after the song
+//    ran past its end must hold at the song length, never beyond it.
 
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/rehearsal_room/room_failure.dart';
@@ -28,6 +30,9 @@ String _code(Result result) => result.when(
       success: (s) => fail('expected failure, got $s'),
       failure: (f) => (f as RoomFailure).code,
     );
+
+/// "Ave Maria" lasts 2:58.
+const _durationMs = 178000;
 
 RoomPlaybackAuthority _withSong() {
   final authority = RoomPlaybackAuthority();
@@ -71,7 +76,7 @@ void main() {
     test('holds the position at the moment of the tap (REH-22)', () {
       final authority = _withSong();
       _ok(authority.start(10000)); // plays from 0 at 12000
-      final state = _ok(authority.pause(20500));
+      final state = _ok(authority.pause(20500, durationMs: _durationMs));
       expect(state.phase, equals(RoomPhase.paused));
       expect(state.anchorPositionMs, equals(8500));
     });
@@ -79,20 +84,33 @@ void main() {
     test('before the scheduled start holds the start position', () {
       final authority = _withSong();
       _ok(authority.start(10000));
-      expect(_ok(authority.pause(11000)).anchorPositionMs, equals(0));
+      expect(
+          _ok(authority.pause(11000, durationMs: _durationMs)).anchorPositionMs,
+          equals(0));
+    });
+
+    test('after the song ran past its end holds at the song length', () {
+      final authority = _withSong();
+      _ok(authority.start(10000)); // plays from 0 at 12000
+      // 3:01 into a 2:58 song: the end was not processed yet.
+      final state =
+          _ok(authority.pause(12000 + 181000, durationMs: _durationMs));
+      expect(state.anchorPositionMs, equals(_durationMs));
     });
 
     test('while stopped fails', () {
       final authority = _withSong();
-      expect(_code(authority.pause(10000)), equals('room.not-playing'));
+      expect(_code(authority.pause(10000, durationMs: _durationMs)),
+          equals('room.not-playing'));
       expect(authority.state.phase, equals(RoomPhase.stopped));
     });
 
     test('while already paused fails and keeps the paused position', () {
       final authority = _withSong();
       _ok(authority.start(10000));
-      _ok(authority.pause(20500));
-      expect(_code(authority.pause(30000)), equals('room.not-playing'));
+      _ok(authority.pause(20500, durationMs: _durationMs));
+      expect(_code(authority.pause(30000, durationMs: _durationMs)),
+          equals('room.not-playing'));
       expect(authority.state.anchorPositionMs, equals(8500));
     });
   });
@@ -101,7 +119,7 @@ void main() {
     test('anchors the paused position at now + 2000 (REH-24)', () {
       final authority = _withSong();
       _ok(authority.start(10000));
-      _ok(authority.pause(20500));
+      _ok(authority.pause(20500, durationMs: _durationMs));
       final state = _ok(authority.start(40000));
       expect(state.phase, equals(RoomPhase.playing));
       expect(state.anchorPositionMs, equals(8500));
@@ -142,7 +160,7 @@ void main() {
     test('while paused is allowed and drops the paused position (REH-12)', () {
       final authority = _withSong();
       _ok(authority.start(10000));
-      _ok(authority.pause(20500));
+      _ok(authority.pause(20500, durationMs: _durationMs));
       final state = _ok(authority.changeSong('o-filho-prodigo'));
       expect(state.phase, equals(RoomPhase.stopped));
       expect(state.anchorPositionMs, equals(0));
@@ -178,11 +196,11 @@ void main() {
       seen.add(authority.state.stateRevision);
       authority.start(10500); // fails
       seen.add(authority.state.stateRevision);
-      _ok(authority.pause(20000));
+      _ok(authority.pause(20000, durationMs: _durationMs));
       seen.add(authority.state.stateRevision);
       authority.changeSong(null); // allowed (paused) → counts
       seen.add(authority.state.stateRevision);
-      authority.pause(30000); // fails
+      authority.pause(30000, durationMs: _durationMs); // fails
       seen.add(authority.state.stateRevision);
       _ok(authority.end());
       seen.add(authority.state.stateRevision);

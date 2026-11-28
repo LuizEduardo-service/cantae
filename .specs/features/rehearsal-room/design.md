@@ -115,7 +115,7 @@ sequenceDiagram
 
 #### `RoomPlaybackAuthority`
 - **Purpose**: transições do Mestre, com guardas (REH-13/16/17/21–25).
-- **Interfaces**: `Result<RoomPlaybackState, RoomFailure> start(int nowMs)` (fase parada/pausada → tocando, âncora = posição atual em `now + 2000`; REH-18/24), `pause(int nowMs)` (tocando → pausado em `positionAt(now)`; REH-22), `end()` (→ parado em 0; REH-25), `changeSong(String? songId)` (só parado/pausado → nova `songRevision`, parado em 0; senão `room.song-change-while-playing`; REH-13/14). Cada transição incrementa `stateRevision`.
+- **Interfaces**: `Result<RoomPlaybackState, RoomFailure> start(int nowMs)` (fase parada/pausada → tocando, âncora = posição atual em `now + 2000`; REH-18/24), `pause(int nowMs, {required int durationMs})` (tocando → pausado em `positionAt(now, durationMs)`, nunca depois do fim; REH-22), `end()` (→ parado em 0; REH-25), `changeSong(String? songId)` (só parado/pausado → nova `songRevision`, parado em 0; senão `room.song-change-while-playing`; REH-13/14). Cada transição incrementa `stateRevision`.
 - `static const startLeadMs = 2000` (PRD §7.2).
 
 #### `PlaybackAlignment`
