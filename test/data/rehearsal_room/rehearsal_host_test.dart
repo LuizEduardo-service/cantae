@@ -457,6 +457,14 @@ void main() {
     expect(host.current.localReady, isTrue, reason: 'REH-17');
   });
 
+  test(
+      'the app probes every person every 2 s and counts a miss after 1 s '
+      '(REH-42)', () {
+    // The tests below pass short intervals; these are the app's values.
+    expect(RehearsalHost.defaultProbeInterval, const Duration(seconds: 2));
+    expect(RehearsalHost.defaultProbeTimeout, const Duration(seconds: 1));
+  });
+
   group('playback and probes', () {
     const start0 = 1000000;
     var clock = start0;

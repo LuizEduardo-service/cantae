@@ -112,14 +112,20 @@ class _Person {
 /// ready, plays the room for everyone (in each person's clock) and probes
 /// each connection.
 class RehearsalHost {
+  /// Every connected person is probed this often (REH-42).
+  static const defaultProbeInterval = Duration(seconds: 2);
+
+  /// A probe with no reply by then counts as a miss (design, REH-42/43).
+  static const defaultProbeTimeout = Duration(seconds: 1);
+
   RehearsalHost({
     required RoomSessionController controller,
     required AudioPlaybackEngine engine,
     required ChunkedFileSender sender,
     int Function()? nowMs,
     Future<String> Function(String path) hashFile = sha256OfFile,
-    Duration probeInterval = const Duration(seconds: 2),
-    Duration probeTimeout = const Duration(seconds: 1),
+    Duration probeInterval = defaultProbeInterval,
+    Duration probeTimeout = defaultProbeTimeout,
   })  : _controller = controller,
         _engine = engine,
         _sender = sender,

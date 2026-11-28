@@ -75,8 +75,8 @@ class RoomRehearsals {
     required this.engine,
     required ReceivedSongStore store,
     required this.storageRoot,
-    Duration probeInterval = const Duration(seconds: 2),
-    Duration probeTimeout = const Duration(seconds: 1),
+    Duration probeInterval = RehearsalHost.defaultProbeInterval,
+    Duration probeTimeout = RehearsalHost.defaultProbeTimeout,
   })  : _store = store,
         _probeInterval = probeInterval,
         _probeTimeout = probeTimeout;
