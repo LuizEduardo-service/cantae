@@ -420,6 +420,10 @@ void main() {
       await anaReady();
       await until(() => anaRow()?.status == PersonStatus.ready);
       await until(() => anaRow()!.latencyMs != null, reason: 'no probe reply');
+      // The stopped state answering her "ready" is applied asynchronously;
+      // under load its pause/seek could land inside the first step.
+      await until(() => anaEngine.calls.contains('seekAllTo:0'),
+          reason: 'stopped state never applied');
 
       Future<void> step(String name, void Function() act, String last) async {
         masterEngine.clear();
