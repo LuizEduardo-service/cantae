@@ -16,6 +16,7 @@ import 'package:cantae/domain/entities/song_track.dart';
 import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
 import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
 import 'package:cantae/domain/session/ids.dart';
+import 'package:cantae/domain/session/participant_session.dart';
 import 'package:cantae/domain/transfer/file_transfer_state.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -54,12 +55,22 @@ import '../../fixtures/room_loopback.dart';
 // - the end of the song leaves someone playing or away from 0:00;
 // - unanswered probes never mark the connection weak, a slow reply
 //   (> 150 ms) does not either, or three good replies do not clear it.
+//
+// Failure modes, ending and leaving (REH-51, REH-52, REH-54, REH-57):
+// - the room closes before the singers hear it ended, so they take it for
+//   a drop and try to return;
+// - the master's own audio keeps playing after the end;
+// - a person who left stays on the list or keeps the slot, or nobody is
+//   told who left;
+// - a person whose connection dropped vanishes at once (no "sem rede"),
+//   still counts as connected, or never leaves the list after 2 min.
 void main() {
   late Directory tmp;
   late RoomLoopback loop;
   late RecordingAudioEngine engine;
   late RehearsalHost host;
   late RoomSessionController ana;
+  DateTime? masterTime; // null = the real clock
   late ReceivedMessages atAna;
   const anaId = ParticipantId('ana');
 
@@ -124,7 +135,11 @@ void main() {
         ),
       ],
     );
-    loop = await RoomLoopback.start();
+    masterTime = null;
+    loop = await RoomLoopback.start(
+      masterNow: () => masterTime ?? DateTime.now(),
+      masterTick: const Duration(milliseconds: 50),
+    );
     engine = RecordingAudioEngine()..durationOnLoad = 180000;
     host = RehearsalHost(
       controller: loop.master,
@@ -602,6 +617,76 @@ void main() {
 
       expect(anaRow()!.latencyMs, greaterThan(150));
       expect(anaRow()!.weak, isTrue);
+    });
+  });
+
+  group('ending and leaving', () {
+    test(
+        'ending sends "room ended" before the connection closes and stops '
+        'the master audio (REH-54)', () async {
+      await host.setSong(aveVerum);
+      await loop.join(ana, 'ana', 'Ana');
+      await atAna.next<SongManifestMessage>();
+      final order = <String>[];
+      final subs = [
+        ana.applicationMessages.listen((e) {
+          if (RoomApplicationMessage.tryDecode(e.$2) is RoomEndedMessage) {
+            order.add('ended');
+          }
+        }),
+        ana.masterConnectionLost.listen((_) => order.add('closed')),
+      ];
+      engine.clear();
+
+      await host.end();
+      await until(() => order.length == 2);
+      for (final sub in subs) {
+        await sub.cancel();
+      }
+
+      expect(order, ['ended', 'closed']);
+      expect(engine.calls, contains('stop'));
+      expect(loop.atMaster('ana')!.state, ParticipantState.disconnected);
+    });
+
+    test(
+        'a person who leaves is out at once, frees the slot and her name is '
+        'announced (REH-57)', () async {
+      final left = <String>[];
+      final sub = host.departures.listen(left.add);
+      await loop.join(ana, 'ana', 'Ana');
+      await until(() => anaRow() != null);
+
+      await send(const LeaveRoomMessage());
+      await until(() => left.isNotEmpty);
+      await sub.cancel();
+
+      expect(left, ['Ana']);
+      expect(anaRow(), isNull);
+      expect(loop.atMaster('ana')!.state, ParticipantState.disconnected);
+      expect(host.current.totalCount, 1);
+    });
+
+    test(
+        'a drop shows the person as "sem rede", out of the count, and she '
+        'leaves the list after 2 min (REH-51, REH-52)', () async {
+      await host.setSong(aveVerum);
+      await loop.join(ana, 'ana', 'Ana');
+      await until(() => anaRow() != null);
+      masterTime = DateTime.now();
+
+      loop.proxies['ana']!.cut();
+      await until(() => anaRow()?.status == PersonStatus.offline);
+      expect(host.current.totalCount, 1);
+      expect(loop.atMaster('ana')!.state, ParticipantState.away);
+
+      masterTime = masterTime!.add(const Duration(minutes: 1, seconds: 59));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect(anaRow()?.status, PersonStatus.offline, reason: 'within 2 min');
+
+      masterTime = masterTime!.add(const Duration(seconds: 2));
+      await until(() => anaRow() == null);
+      expect(loop.atMaster('ana')!.state, ParticipantState.disconnected);
     });
   });
 }

@@ -555,12 +555,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Loopback: o Cantor recebe `RoomEnded` antes do socket fechar; `LeaveRoom` libera a vaga e emite o nome; queda mostra "sem rede" e some após 2 min.
-- [ ] Gate: `flutter test`
+- [x] Loopback: o Cantor recebe `RoomEnded` antes do socket fechar; `LeaveRoom` libera a vaga e emite o nome; queda mostra "sem rede" e some após 2 min.
+- [x] Gate: `flutter test`
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(rehearsal-room): end the room and handle singers leaving`
+**Status**: ✅ Done
 
 ---
 

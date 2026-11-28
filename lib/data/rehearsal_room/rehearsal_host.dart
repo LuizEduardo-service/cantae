@@ -145,6 +145,7 @@ class RehearsalHost {
   final _authority = RoomPlaybackAuthority();
   final _subscriptions = <StreamSubscription<Object?>>[];
   final _views = StreamController<RehearsalHostView>.broadcast();
+  final _departures = StreamController<String>.broadcast();
 
   final _people = <ParticipantId, _Person>{};
 
@@ -165,6 +166,10 @@ class RehearsalHost {
   int _nextProbeId = 0;
 
   Stream<RehearsalHostView> get view => _views.stream;
+
+  /// The name of each person who left on purpose ("<nome> saiu da sala.",
+  /// REH-57).
+  Stream<String> get departures => _departures.stream;
 
   RehearsalHostView get current => RehearsalHostView(
         song: _song,
@@ -323,6 +328,18 @@ class RehearsalHost {
     );
   }
 
+  /// "Encerrar" (REH-54): every person hears the room ended before the
+  /// connections close, so nobody tries to return; this device's audio
+  /// stops.
+  Future<void> end() async {
+    _probeTimer.cancel();
+    for (final id in _connected.toList()) {
+      await _controller.sendEnvelopeTo(id, const RoomEndedMessage().encode());
+    }
+    await _engine.stop();
+    await _controller.endRoom();
+  }
+
   // --- Probes -------------------------------------------------------------
 
   /// One probe to each person connected (REH-42); no answer within the
@@ -450,6 +467,8 @@ class RehearsalHost {
         _onNaipeChoice(person, m);
       case final ClockProbeReplyMessage m:
         _onProbeReply(sender, person, m);
+      case LeaveRoomMessage():
+        _onLeave(sender, person);
       default:
         return;
     }
@@ -489,6 +508,15 @@ class RehearsalHost {
     });
   }
 
+  /// Out at once with the slot free (REH-57); a drop instead keeps the
+  /// person as "sem rede" for 2 min (REH-51/52, from the snapshots).
+  void _onLeave(ParticipantId id, _Person person) {
+    _controller.removeParticipant(id);
+    _forget(id);
+    if (!_departures.isClosed) _departures.add(person.name);
+    _emit();
+  }
+
   void _onNaipeChoice(_Person person, NaipeChoiceMessage m) {
     final song = _song;
     if (song == null || song.id != m.songId) return;
@@ -512,5 +540,6 @@ class RehearsalHost {
     }
     _applier.dispose();
     unawaited(_views.close());
+    unawaited(_departures.close());
   }
 }
