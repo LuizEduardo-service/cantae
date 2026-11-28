@@ -217,12 +217,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Failure modes first: 150 exato não é fraca, 151 é; 2 faltas não, 3 sim; uma boa no meio zera as faltas; 2 boas não recuperam, 3 sim; uma ruim no meio da recuperação recomeça a contagem.
-- [ ] Gate: `flutter test test/domain/rehearsal_room/connection_quality_tracker_test.dart`
+- [x] Failure modes first: 150 exato não é fraca, 151 é; 2 faltas não, 3 sim; uma boa no meio zera as faltas; 2 boas não recuperam, 3 sim; uma ruim no meio da recuperação recomeça a contagem.
+- [x] Gate: `flutter test test/domain/rehearsal_room/connection_quality_tracker_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): add the connection quality rule`
+**Status**: ✅ Done
 
 ---
 
