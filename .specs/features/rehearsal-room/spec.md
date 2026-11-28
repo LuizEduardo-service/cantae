@@ -220,8 +220,8 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-02 | P1: Preparar | Design | Implementing |
 | REH-03 | P1: Preparar | Design | Pending |
 | REH-04 | P1: Preparar | Design | Implementing |
-| REH-05 | P1: Preparar | Design | Pending |
-| REH-06 | P1: Preparar | Design | Pending |
+| REH-05 | P1: Preparar | Design | Implementing |
+| REH-06 | P1: Preparar | Design | Implementing |
 | REH-07 | P1: Preparar | Design | Pending |
 | REH-08 | P1: Preparar | Design | Pending |
 | REH-09 | P1: Preparar | Design | Pending |

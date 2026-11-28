@@ -280,12 +280,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Failure modes first: nenhuma → save; recebida → replace; criada → keepLocal; toda origem do enum coberta.
-- [ ] Gate: `flutter test test/domain/rehearsal_room/received_song_rule_test.dart`
+- [x] Failure modes first: nenhuma → save; recebida → replace; criada → keepLocal; toda origem do enum coberta.
+- [x] Gate: `flutter test test/domain/rehearsal_room/received_song_rule_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): decide how a received song is kept`
+**Status**: ✅ Done
 
 ---
 
