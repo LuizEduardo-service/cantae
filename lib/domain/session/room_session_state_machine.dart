@@ -237,15 +237,19 @@ class RoomSessionStateMachine {
     return const Result.success(Unit());
   }
 
-  /// Starts the return of [id] (REH-47): only an `away` participant within
-  /// [awayTtl], on this protocol version. Gives the previous key, so the
-  /// controller can check the proof.
+  /// Starts the return of [id] (REH-47): an `away` participant within
+  /// [awayTtl], or one still `connected` here whose socket went stale (a
+  /// Wi‑Fi drop often sends no close), on this protocol version. Gives the
+  /// key the proof must use: the previous one, or the current one.
   Result<Uint8List, Failure> beginRejoin(
     ParticipantId id,
     int protocolVersion,
     DateTime now,
   ) {
-    final previousKey = _participants[id]?.previousSessionKey;
+    final session = _participants[id];
+    final previousKey = session?.state == ParticipantState.connected
+        ? session?.sessionKey
+        : session?.previousSessionKey;
     if (!_canReturn(id, now) ||
         protocolVersion != roomProtocolVersion ||
         previousKey == null) {
@@ -266,12 +270,14 @@ class RoomSessionStateMachine {
       approvedSince: now,
       lastActivityAt: now,
       clearAway: true,
+      clearSessionKey: true,
     );
     return const Result.success(Unit());
   }
 
   bool _canReturn(ParticipantId id, DateTime now) {
     final session = _participants[id];
+    if (session?.state == ParticipantState.connected) return true;
     final awaySince = session?.awaySince;
     return session != null &&
         session.state == ParticipantState.away &&

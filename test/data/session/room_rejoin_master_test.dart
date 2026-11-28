@@ -192,6 +192,71 @@ void main() {
     expect(payload, Uint8List.fromList([1, 2]));
   });
 
+  // Regression (ponytail review, phase 3): after a Wi‑Fi drop the master's
+  // socket often stays open, so it still sees Ana connected. Her return,
+  // proving the current key, must not be refused, and the stale socket must
+  // close without moving her to away.
+  test(
+      'a return while the master still sees the singer connected replaces '
+      'the stale connection (REH-47)', () async {
+    final currentKey = ana.debugSessionKey!;
+    final staleClosed = anaTransport.closedConnections.first
+        .timeout(const Duration(seconds: 5));
+    final client = await _RawClient.connect(room.port);
+    snapshots.clear();
+
+    await client.send(const RejoinRequestMessage(deviceId: 'ana'));
+    final challenge = await client.next<RejoinChallengeMessage>();
+    await client.send(
+        RejoinProofMessage(hmac: proofFor(currentKey, challenge.nonce, 'ana')));
+    final init = await client.next<HandshakeInitMessage>();
+    final handshake = HandshakeService();
+    final pair = await handshake.generateEphemeralKeyPair();
+    final newKey = (await handshake.deriveSessionKey(pair, init.publicKey))
+        .when(success: (k) => k, failure: (_) => fail('handshake failed'));
+    await client.send(HandshakeResponseMessage(publicKey: pair.publicKeyBytes));
+    await until(() =>
+        anaAtMaster()?.state == ParticipantState.connected &&
+        snapshots.isNotEmpty);
+    await staleClosed;
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+
+    expect(anaAtMaster()!.state, ParticipantState.connected,
+        reason: 'closing the stale socket must not make her away');
+    expect(
+        snapshots.any((s) => s.participants.any((p) =>
+            p.id == anaId && p.state == ParticipantState.pendingApproval)),
+        isFalse,
+        reason: 'no new approval');
+
+    final received =
+        master.applicationMessages.first.timeout(const Duration(seconds: 5));
+    final envelope =
+        EnvelopeAuthenticator().sign(anaId, 0, Uint8List.fromList([3]), newKey);
+    await client.send(EnvelopeMessage(
+      requiresMasterRole: false,
+      senderId: anaId,
+      sequence: 0,
+      hmac: envelope.hmac,
+      payload: envelope.payload,
+    ));
+    expect((await received).$2, Uint8List.fromList([3]));
+  });
+
+  test('a wrong proof while still connected keeps the singer connected',
+      () async {
+    final client = await _RawClient.connect(room.port);
+
+    await client.send(const RejoinRequestMessage(deviceId: 'ana'));
+    final challenge = await client.next<RejoinChallengeMessage>();
+    await client.send(RejoinProofMessage(
+        hmac: proofFor(Uint8List(32), challenge.nonce, 'ana')));
+
+    final refusal = await client.next<JoinRejectedMessage>();
+    expect(refusal.reasonCode, 'session.rejoin-refused');
+    expect(anaAtMaster()!.state, ParticipantState.connected);
+  });
+
   test('a wrong proof is refused and the connection closed (REH-48)', () async {
     await dropAna();
     final client = await _RawClient.connect(room.port);

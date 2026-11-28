@@ -154,7 +154,7 @@ sequenceDiagram
 - `RoomSessionStateMachine`:
   - `disconnect(id, now)`: `connected` → `away` (guarda a chave em `previousSessionKey`, `awaySince = now`); outros → `disconnected` como hoje.
   - `leave(id)`: qualquer estado → `disconnected` e apaga as chaves (saída voluntária; REH-48/57).
-  - `beginRejoin(id, protocolVersion, now)`: só `away` há ≤ 2 min e mesma versão; senão `session.rejoin-refused`. Devolve a chave anterior para o controlador conferir a prova.
+  - `beginRejoin(id, protocolVersion, now)`: `away` há ≤ 2 min, ou ainda `connected` aqui (socket meio-aberto depois de uma queda de Wi‑Fi sem aviso), e mesma versão; senão `session.rejoin-refused`. Devolve a chave que a prova deve usar: a anterior (`away`) ou a atual (`connected`). Ao aceitar, o controlador tira o socket velho dos mapas antes de fechá-lo, para o fechamento não marcar o aparelho como `away`.
   - `acceptRejoin(id, now)`: `away` → `approved` (segue o handshake normal; `completeHandshake` zera `lastAcceptedSequence` para −1).
   - `tick`: `away` há > 2 min → `disconnected` (REH-52).
   - `_admittedCount` conta `away` (REH-51/65).

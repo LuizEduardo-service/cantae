@@ -100,6 +100,7 @@
 
 ### AD-017 — Return to the room within 2 min by proving the previous session key
 **Decision:** A dropped connection moves the participant to `away`, keeping its previous session key for 2 min and holding its slot. The device returns with `RejoinRequest` → `RejoinChallenge(nonce)` → `RejoinProof(HMAC-SHA-256(previousKey, nonce ‖ deviceId))`, then a fresh X25519 handshake with new keys and sequence counters reset. Leaving on purpose (`LeaveRoom`) and the master ending the room (`RoomEnded`) are explicit authenticated messages; neither allows a return.
+**Amended (rehearsal-room ponytail review, phase 3, user decision 2026-11-28):** a device the master still sees `connected` may also return by proving its **current** key: a Wi‑Fi drop often leaves the master's socket half-open, and waiting for the master to notice could take minutes. The stale socket is dropped without marking the device `away`.
 **Rationale:** rehearsal-room context D3 (no new approval within 2 min). The proof keeps the bypass limited to the device that held the key. A key is never reused across connections.
 
 ---

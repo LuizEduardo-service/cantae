@@ -16,7 +16,8 @@ import 'package:flutter_test/flutter_test.dart';
 // - a device that left on purpose returns without a new approval;
 // - a device that never got in "returns" and skips the approval;
 // - a device on another protocol version returns;
-// - a device still connected starts a return (and steals its own slot);
+// - a device the master still sees connected (its socket half-open after a
+//   Wi‑Fi drop) cannot return until the master notices the drop;
 // - a 9th request gets in while one of the 8 is away for < 2 min;
 // - an away device is never freed: the slot stays held after 2 min;
 // - after the return the new channel restarts its sequence at 0 and the
@@ -129,13 +130,30 @@ void main() {
         'session.rejoin-refused');
   });
 
-  test('a return of a device still connected is refused', () {
+  // Test updated per user decision 2026-11-28 (ponytail review, phase 3): a
+  // Wi‑Fi drop often leaves the master's socket open, so the master still
+  // sees the singer connected. A return proving the CURRENT key is the same
+  // device and must not wait for the master to notice the drop.
+  test(
+      'a return of a device the master still sees connected hands back the '
+      'current key', () {
     final m = newMachine();
     connect(m, 'ana', oldKey);
 
-    expect(code(m.beginRejoin(ana, roomProtocolVersion, now)),
+    final result = m.beginRejoin(ana, roomProtocolVersion, now);
+    expect(result.when(success: (k) => k, failure: (_) => null), oldKey);
+
+    expect(code(m.acceptRejoin(ana, now)), isNull);
+    final s = m.participant(ana)!;
+    expect(s.state, ParticipantState.approved);
+    expect(s.sessionKey, isNull, reason: 'the stale key stops working');
+  });
+
+  test('a still-connected return on another protocol version is refused', () {
+    final m = newMachine();
+    connect(m, 'ana', oldKey);
+    expect(code(m.beginRejoin(ana, roomProtocolVersion + 1, now)),
         'session.rejoin-refused');
-    expect(code(m.acceptRejoin(ana, now)), 'session.rejoin-refused');
     expect(m.participant(ana)!.state, ParticipantState.connected);
   });
 

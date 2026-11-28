@@ -795,6 +795,9 @@ class RoomSessionController {
       await _refuseRejoin(connection);
       return;
     }
+    // A stale socket of the same device (no close after a Wi‑Fi drop)
+    // leaves the maps first, so its close does not make the device away.
+    _closeConnectionFor(pending.id);
     _connectionByParticipant[pending.id] = connection;
     _participantByConnection[connection] = pending.id;
     await _sendHandshakeInit(pending.id);
