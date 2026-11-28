@@ -5,6 +5,7 @@ import 'package:cantae/domain/entities/rehearsal_log.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/repositories/rehearsal_repository.dart';
 import 'package:cantae/domain/repositories/song_repository.dart';
+import 'package:cantae/presentation/providers/active_room_notifier.dart';
 import 'package:cantae/presentation/providers/rehearsal_providers.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
 import 'package:cantae/presentation/screens/history/rehearsal_history_screen.dart';
@@ -14,6 +15,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../../fixtures/room_fakes.dart';
 
 RehearsalLog _log(String id, String songId, DateTime at, int ms, int loops) =>
     RehearsalLog(
@@ -109,6 +112,7 @@ Future<({_Rehearsals rehearsals, _Songs songs})> _open(
   bool missing = false,
   bool failRead = false,
   ThemeData? theme,
+  bool inRoom = false,
 }) async {
   final rehearsals = _Rehearsals(logs ?? _twoLogs())..failRead = failRead;
   final songs = _Songs()..missing = missing;
@@ -116,6 +120,8 @@ Future<({_Rehearsals rehearsals, _Songs songs})> _open(
     overrides: [
       rehearsalRepositoryProvider.overrideWithValue(rehearsals),
       songRepositoryProvider.overrideWithValue(songs),
+      activeRoomProvider
+          .overrideWith((ref) => FakeActiveRoomNotifier(inRoom: inRoom)),
     ],
     child: MaterialApp.router(
       theme: theme ?? AppTheme.light,
@@ -197,6 +203,19 @@ void main() {
       await _tap(tester, 'Ensaiar agora');
 
       expect(find.text('route:solo-player:ave'), findsOneWidget);
+    });
+
+    testWidgets(
+        'in a room, "Ensaiar agora" stays here with "Saia da sala para usar '
+        'o Modo solo." (REH-71)', (tester) async {
+      await _open(tester, logs: [], inRoom: true);
+
+      await tester.tap(find.text('Ensaiar agora'));
+      await tester.pump();
+
+      expect(find.text('Saia da sala para usar o Modo solo.'), findsOneWidget);
+      expect(find.text('route:solo-player:ave'), findsNothing);
+      await tester.pump(const Duration(seconds: 3));
     });
 
     testWidgets('loading shows a progress indicator', (tester) async {

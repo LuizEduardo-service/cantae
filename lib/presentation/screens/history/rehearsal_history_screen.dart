@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../domain/entities/rehearsal_log.dart';
 import '../../formatting/rehearsal_format.dart';
 import '../../providers/rehearsal_history_notifier.dart';
+import '../../routing/open_solo_player.dart';
 import '../../theme/cantae_colors.dart';
 import '../../theme/cantae_spacing.dart';
 import '../../theme/cantae_typography.dart';
@@ -181,15 +182,14 @@ class _Ready extends StatelessWidget {
           : ListView(
               children: [
                 ...header,
-                EmptyState(
-                  icon: Icons.history,
-                  title: 'Nenhum ensaio registrado ainda',
-                  message: 'Ensaios no Modo solo com pelo menos 1 minuto '
-                      'de música tocando aparecem aqui.',
-                  primaryLabel: 'Ensaiar agora',
-                  onPrimary: () => context.goNamed(
-                    'solo-player',
-                    pathParameters: {'id': songId},
+                Consumer(
+                  builder: (context, ref, _) => EmptyState(
+                    icon: Icons.history,
+                    title: 'Nenhum ensaio registrado ainda',
+                    message: 'Ensaios no Modo solo com pelo menos 1 minuto '
+                        'de música tocando aparecem aqui.',
+                    primaryLabel: 'Ensaiar agora',
+                    onPrimary: () => openSoloPlayer(context, ref, songId),
                   ),
                 ),
               ],

@@ -289,7 +289,7 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-68 | Edge | Design | Implementing |
 | REH-69 | Edge | Design | Implementing |
 | REH-70 | Edge | Design | Implementing |
-| REH-71 | Edge | Design | Pending |
+| REH-71 | Edge | Design | Implementing |
 | REH-72 | Edge | Design | Implementing |
 
 **Coverage:** 72 total, 0 mapped to tasks, 71 unmapped ⚠️ (mapeamento no Tasks)

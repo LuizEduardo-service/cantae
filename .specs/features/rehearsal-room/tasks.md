@@ -807,12 +807,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: `flutter-routing`
 
 **Done when**:
-- [ ] Widget test: sem sala abre; com sala mostra o toast e não navega; nos dois pontos de entrada ("Ensaiar só", "Ensaiar agora").
-- [ ] Gate: `flutter test test/presentation/routing`
+- [x] Widget test: sem sala abre; com sala mostra o toast e não navega; nos dois pontos de entrada ("Ensaiar só", "Ensaiar agora").
+- [x] Gate: `flutter test test/presentation/routing`
 
 **Tests**: widget
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): keep Modo solo closed while in a room`
+**Status**: ✅ Done
 
 ---
 

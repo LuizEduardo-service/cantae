@@ -12,6 +12,7 @@ import 'package:cantae/domain/entities/song_origin.dart';
 import 'package:cantae/domain/entities/song_track.dart';
 import 'package:cantae/domain/repositories/rehearsal_repository.dart';
 import 'package:cantae/domain/repositories/song_repository.dart';
+import 'package:cantae/presentation/providers/active_room_notifier.dart';
 import 'package:cantae/presentation/providers/rehearsal_providers.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
 import 'package:cantae/presentation/providers/track_upload_providers.dart';
@@ -23,6 +24,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../../fixtures/room_fakes.dart';
 
 class _FakeSongRepository implements SongRepository {
   _FakeSongRepository({
@@ -180,10 +183,13 @@ Widget _wrap(
   ThemeData? theme,
   int rehearsals = 0,
   _RecordingReleaser? releaser,
+  bool inRoom = false,
 }) {
   return ProviderScope(
     overrides: [
       songRepositoryProvider.overrideWithValue(repository),
+      activeRoomProvider
+          .overrideWith((ref) => FakeActiveRoomNotifier(inRoom: inRoom)),
       libraryFileReleaserProvider
           .overrideWithValue(releaser ?? _RecordingReleaser(repository)),
       rehearsalRepositoryProvider
@@ -541,6 +547,23 @@ void main() {
       await tester.tap(find.text('Ensaiar só'));
       await tester.pumpAndSettle();
       expect(find.text('route:solo-player:s1'), findsOneWidget);
+    });
+
+    testWidgets(
+        'rodapé: in a room "Ensaiar só" stays here with "Saia da sala para '
+        'usar o Modo solo." (REH-71)', (tester) async {
+      final repo = _FakeSongRepository(
+        getById: (_) async => Result.success(_completeSong()),
+      );
+      await tester.pumpWidget(_wrap(repo, inRoom: true));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Ensaiar só'));
+      await tester.pump();
+
+      expect(find.text('Saia da sala para usar o Modo solo.'), findsOneWidget);
+      expect(find.text('route:solo-player:s1'), findsNothing);
+      await tester.pump(const Duration(seconds: 3));
     });
 
     testWidgets(

@@ -1,12 +1,16 @@
 import 'dart:async';
 
+import 'package:cantae/data/session/room_session_controller.dart';
 import 'package:cantae/domain/core/failures.dart';
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/core/unit.dart';
 import 'package:cantae/domain/entities/local_profile.dart';
 import 'package:cantae/domain/repositories/local_profile_repository.dart';
+import 'package:cantae/domain/session/handshake_service.dart';
 import 'package:cantae/domain/session/ids.dart';
 import 'package:cantae/domain/session/room_discovery.dart';
+import 'package:cantae/infrastructure/network/tcp_session_transport.dart';
+import 'package:cantae/presentation/providers/active_room_notifier.dart';
 
 /// The Wi‑Fi of a test: rooms announced by one device are seen by every
 /// [InMemoryRoomDiscovery] on the same [RoomBus], like a real scan
@@ -109,5 +113,29 @@ class InMemoryLocalProfiles implements LocalProfileRepository {
     return Result.success(
       LocalProfile(deviceId: deviceId, displayName: displayName),
     );
+  }
+}
+
+/// The active room, already set: in a room as a singer of Marina's room
+/// ([inRoom]) or in none. Nothing touches the network.
+class FakeActiveRoomNotifier extends ActiveRoomNotifier {
+  FakeActiveRoomNotifier({bool inRoom = true})
+      : super(
+          newController: (_) => throw UnimplementedError(),
+          profiles: InMemoryLocalProfiles('ana'),
+        ) {
+    if (inRoom) {
+      state = ActiveRoom(
+        role: RoomRole.member,
+        controller: RoomSessionController(
+          transport: TcpSessionTransport(),
+          discovery: InMemoryRoomDiscovery(RoomBus()),
+          handshakeService: HandshakeService(),
+          selfDeviceId: const DeviceId('ana'),
+        ),
+        roomId: const RoomId('room-marina'),
+        masterName: 'Marina',
+      );
+    }
   }
 }
