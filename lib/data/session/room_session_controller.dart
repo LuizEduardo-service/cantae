@@ -70,6 +70,14 @@ class RoomSessionController {
   final Duration _joinAnswerTimeout;
   final _masterLostController = StreamController<Unit>.broadcast();
 
+  // Visitor side: what a return to the room needs (REH-47). Forgotten when
+  // the person leaves on purpose.
+  DiscoveredRoom? _lastRoom;
+  Uint8List? _lastSessionKey;
+
+  /// Set while a return waits for the master's challenge.
+  Uint8List? _rejoinKey;
+
   RoomSessionController({
     required SessionTransport transport,
     required RoomDiscovery discovery,
@@ -195,6 +203,8 @@ class RoomSessionController {
       return Result.failure(NotFoundFailure(code: 'session.room-not-found'));
     }
     _resetJoinerSide();
+    _lastRoom = discovered;
+    _lastSessionKey = null;
     final completer = _joinCompleter = Completer<Result<Unit, Failure>>();
     _listenForMasterClose();
 
@@ -211,14 +221,7 @@ class RoomSessionController {
       unawaited(_transport.close(connection));
       return completer.future;
     }
-    _masterConnection = connection;
-    _subscriptions.add(_transport.receive(connection).listen((chunk) {
-      for (final frame in _reassemble(connection, chunk)) {
-        if (connection != _masterConnection) return;
-        final message = SessionWireMessage.tryDecode(frame);
-        if (message != null) unawaited(_handleVisitorMessage(message));
-      }
-    }));
+    _attachMasterConnection(connection);
     _joinTimer = Timer(_joinAnswerTimeout, () {
       _finishJoin(
           Result.failure(NetworkFailure(code: 'session.request-expired')));
@@ -237,6 +240,91 @@ class RoomSessionController {
     return completer.future;
   }
 
+  /// Returns to the room this device dropped from (REH-46/47): connects to
+  /// its last address, or finds the room again by its id, proves the
+  /// previous session key and makes a new handshake. Completes with
+  /// success once the new secure connection is ready, or with
+  /// `session.rejoin-refused` (no room to return to, or the master said
+  /// no), `session.rejoin-timeout` (nothing within [timeout]),
+  /// `session.connect-failed` or `session.connection-lost`.
+  Future<Result<Unit, Failure>> rejoin({
+    Duration timeout = const Duration(seconds: 5),
+  }) async {
+    final target = _lastRoom;
+    final key = _lastSessionKey;
+    if (target == null || key == null) {
+      return Result.failure(ValidationFailure(code: 'session.rejoin-refused'));
+    }
+    _resetJoinerSide();
+    _rejoinKey = key;
+    final completer = _joinCompleter = Completer<Result<Unit, Failure>>();
+    _listenForMasterClose();
+    _joinTimer = Timer(timeout, () {
+      _finishJoin(
+          Result.failure(NetworkFailure(code: 'session.rejoin-timeout')));
+      _dropMasterConnection();
+    });
+
+    final connection = await _connectToRoom(target, timeout);
+    if (connection == null) {
+      _finishJoin(
+          Result.failure(NetworkFailure(code: 'session.connect-failed')));
+      return completer.future;
+    }
+    if (completer.isCompleted) {
+      unawaited(_transport.close(connection));
+      return completer.future;
+    }
+    _attachMasterConnection(connection);
+    await _sendMessage(
+      connection,
+      RejoinRequestMessage(deviceId: _selfDeviceId.value),
+    );
+    return completer.future;
+  }
+
+  /// Connects to [room]; if its address no longer answers, looks for the
+  /// same room id at another address (the master's Wi‑Fi address changed).
+  Future<ParticipantId?> _connectToRoom(
+    DiscoveredRoom room,
+    Duration timeout,
+  ) async {
+    try {
+      return await _transport.connect(room.host, room.port);
+    } on Object {
+      // Old address gone; try to find the room again below.
+    }
+    final DiscoveredRoom moved;
+    try {
+      moved = await _discovery
+          .discover()
+          .firstWhere((r) =>
+              r.id == room.id &&
+              r.available &&
+              (r.host != room.host || r.port != room.port))
+          .timeout(timeout);
+    } on Object {
+      return null;
+    }
+    _lastRoom = moved;
+    try {
+      return await _transport.connect(moved.host, moved.port);
+    } on Object {
+      return null;
+    }
+  }
+
+  void _attachMasterConnection(ParticipantId connection) {
+    _masterConnection = connection;
+    _subscriptions.add(_transport.receive(connection).listen((chunk) {
+      for (final frame in _reassemble(connection, chunk)) {
+        if (connection != _masterConnection) return;
+        final message = SessionWireMessage.tryDecode(frame);
+        if (message != null) unawaited(_handleVisitorMessage(message));
+      }
+    }));
+  }
+
   /// "Cancelar pedido" (ROOM-30): ends a request still waiting.
   Future<void> cancelJoin() async {
     _finishJoin(
@@ -246,9 +334,15 @@ class RoomSessionController {
 
   /// "Sair da sala" (ROOM-43): closes this device's connection to the master.
   /// Leaving on purpose is not reported on [masterConnectionLost].
+  /// No return is possible afterwards (REH-48).
   Future<void> leaveRoom() async {
+    _finishJoin(
+        Result.failure(ValidationFailure(code: 'session.join-cancelled')));
     _dropMasterConnection();
     _visitorSessionKey = null;
+    _lastRoom = null;
+    _lastSessionKey = null;
+    _rejoinKey = null;
   }
 
   /// Fires once when the master's connection closes after this device got
@@ -270,6 +364,7 @@ class RoomSessionController {
         Result.failure(ValidationFailure(code: 'session.join-cancelled')));
     _dropMasterConnection();
     _visitorSessionKey = null;
+    _rejoinKey = null;
     _visitorNextSequence = 0;
     _visitorLastAcceptedFromMaster = -1;
   }
@@ -600,6 +695,20 @@ class RoomSessionController {
       return;
     }
 
+    if (message is RejoinChallengeMessage) {
+      final key = _rejoinKey;
+      final connection = _masterConnection;
+      _rejoinKey = null;
+      if (key == null || connection == null) return;
+      await _sendMessage(
+        connection,
+        RejoinProofMessage(
+          hmac: rejoinProof(key, message.nonce, _selfDeviceId.value),
+        ),
+      );
+      return;
+    }
+
     if (message is HandshakeInitMessage) {
       final keyPair = await _handshakeService.generateEphemeralKeyPair();
       final derived = await _handshakeService.deriveSessionKey(
@@ -609,6 +718,7 @@ class RoomSessionController {
       await derived.when(
         success: (key) async {
           _visitorSessionKey = key;
+          _lastSessionKey = key;
           await _sendMessage(
             _masterConnection!,
             HandshakeResponseMessage(publicKey: keyPair.publicKeyBytes),

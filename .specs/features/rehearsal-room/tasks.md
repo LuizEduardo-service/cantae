@@ -407,12 +407,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Integração loopback com dois controladores: queda → `rejoin()` → envelopes nos dois sentidos com a chave nova (a antiga é recusada); `rejoin` com timeout sem resposta → `session.rejoin-timeout`; sala encerrada → recusa.
-- [ ] Gate: `flutter test`
+- [x] Integração loopback com dois controladores: queda → `rejoin()` → envelopes nos dois sentidos com a chave nova (a antiga é recusada); `rejoin` com timeout sem resposta → `session.rejoin-timeout`; sala encerrada → recusa.
+- [x] Gate: `flutter test`
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(rehearsal-room): let a singer return to the room`
+**Status**: ✅ Done
 
 ---
 
