@@ -723,12 +723,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Testes com `RecordingAudioEngine`: volumes por escolha; troca de música limpa naipe e volta mix a 0,5; silêncio zera e volta; eventos "Naipe: Tenor", "Áudio silenciado", "Áudio de volta".
-- [ ] Gate: `flutter test test/presentation/providers/room_listening_test.dart`
+- [x] Testes com `RecordingAudioEngine`: volumes por escolha; troca de música limpa naipe e volta mix a 0,5; silêncio zera e volta; eventos "Naipe: Tenor", "Áudio silenciado", "Áudio de volta".
+- [x] Gate: `flutter test test/presentation/providers/room_listening_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): apply the naipe and mix on this device`
+**Status**: ✅ Done
 
 ---
 
