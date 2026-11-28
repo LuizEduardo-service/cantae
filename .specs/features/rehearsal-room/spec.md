@@ -235,14 +235,14 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-17 | P1: Iniciar/pausar | Design | Pending |
 | REH-18 | P1: Iniciar/pausar | Design | Pending |
 | REH-19 | P1: Iniciar/pausar | Design | Pending |
-| REH-20 | P1: Iniciar/pausar | Design | Pending |
+| REH-20 | P1: Iniciar/pausar | Design | Implementing |
 | REH-21 | P1: Iniciar/pausar | Design | Pending |
-| REH-22 | P1: Iniciar/pausar | Design | Pending |
+| REH-22 | P1: Iniciar/pausar | Design | Implementing |
 | REH-23 | P1: Iniciar/pausar | Design | Pending |
 | REH-24 | P1: Iniciar/pausar | Design | Pending |
 | REH-25 | P1: Iniciar/pausar | Design | Pending |
 | REH-26 | P1: Iniciar/pausar | Design | Pending |
-| REH-27 | P1: Iniciar/pausar | Design | Pending |
+| REH-27 | P1: Iniciar/pausar | Design | Implementing |
 | REH-28 | P1: Iniciar/pausar | Design | Pending |
 | REH-29 | P1: Naipe/mix/letra | Design | Pending |
 | REH-30 | P1: Naipe/mix/letra | Design | Pending |

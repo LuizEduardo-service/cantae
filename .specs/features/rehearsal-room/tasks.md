@@ -132,12 +132,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Failure modes listed in the test header first: posição tocando antes/depois da âncora, limite em `durationMs`, pausado/parado ignoram o tempo, `shiftedBy` só move o instante.
-- [ ] Gate: `flutter test test/domain/rehearsal_room/room_playback_state_test.dart`
+- [x] Failure modes listed in the test header first: posição tocando antes/depois da âncora, limite em `durationMs`, pausado/parado ignoram o tempo, `shiftedBy` só move o instante.
+- [x] Gate: `flutter test test/domain/rehearsal_room/room_playback_state_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): add the room playback state`
+**Status**: ✅ Done
 
 ---
 
