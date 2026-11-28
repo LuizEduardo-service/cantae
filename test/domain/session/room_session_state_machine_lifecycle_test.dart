@@ -38,7 +38,7 @@ void main() {
     test('unknown participant id fails with session.participant-not-found', () {
       final machine = newMachine();
 
-      final result = machine.disconnect(const ParticipantId('ghost'));
+      final result = machine.disconnect(const ParticipantId('ghost'), now);
 
       expect(result.isFailure, isTrue);
       result.when(
@@ -48,23 +48,39 @@ void main() {
     });
 
     test(
-        'a connected participant is transitioned to disconnected with its session key invalidated (NET-17)',
+        'a connected participant is transitioned to away with its session key invalidated and held as the previous key (NET-17, REH-51)',
         () {
       final machine = connectedMachine('device-1');
 
-      final result = machine.disconnect(const ParticipantId('device-1'));
+      final result = machine.disconnect(const ParticipantId('device-1'), now);
 
       expect(result.isSuccess, isTrue);
       final session = machine.participant(const ParticipantId('device-1'));
-      expect(session!.state, equals(ParticipantState.disconnected));
+      expect(session!.state, equals(ParticipantState.away));
       expect(session.sessionKey, isNull);
+      expect(session.previousSessionKey, equals(key));
+    });
+
+    test('a pending or approved participant goes straight to disconnected', () {
+      final machine = newMachine();
+      machine.requestJoin(const DeviceId('pending-device'), '1234', now);
+      machine.requestJoin(const DeviceId('approved-device'), '1234', now);
+      machine.approve(const ParticipantId('approved-device'), now);
+
+      for (final id in ['pending-device', 'approved-device']) {
+        machine.disconnect(ParticipantId(id), now);
+        final session = machine.participant(ParticipantId(id));
+        expect(session!.state, equals(ParticipantState.disconnected));
+        expect(session.sessionKey, isNull);
+        expect(session.previousSessionKey, isNull);
+      }
     });
 
     test(
         'an old session key no longer authenticates envelopes after disconnect (NET-17)',
         () {
       final machine = connectedMachine('device-1');
-      machine.disconnect(const ParticipantId('device-1'));
+      machine.disconnect(const ParticipantId('device-1'), now);
 
       final envelope = authenticator.sign(
         const ParticipantId('device-1'),
@@ -89,7 +105,7 @@ void main() {
         'a rejoin after disconnect is a brand-new pendingApproval request with no session key',
         () {
       final machine = connectedMachine('device-1');
-      machine.disconnect(const ParticipantId('device-1'));
+      machine.disconnect(const ParticipantId('device-1'), now);
 
       final rejoinResult = machine.requestJoin(
         const DeviceId('device-1'),

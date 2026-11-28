@@ -615,7 +615,8 @@ class RoomSessionController {
     final participantId = _participantByConnection.remove(connection);
     if (participantId != null) {
       _connectionByParticipant.remove(participantId);
-      _stateMachine?.disconnect(participantId);
+      // Out at once until the controller handles the return (rehearsal-room T13).
+      _stateMachine?.leave(participantId);
       _emitSnapshot();
     }
   }

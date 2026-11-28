@@ -16,6 +16,10 @@ class RoomSessionStateMachine {
   static const connectedInactivityTtl = Duration(minutes: 30);
   static const handshakeTtl = Duration(seconds: 10);
 
+  /// How long a dropped participant keeps its slot and may return without
+  /// a new approval (REH-47, REH-52).
+  static const awayTtl = Duration(minutes: 2);
+
   Room _room;
   final Map<ParticipantId, ParticipantSession> _participants = {};
   final EnvelopeAuthenticator _authenticator;
@@ -62,7 +66,8 @@ class RoomSessionStateMachine {
       );
     }
 
-    if (_admittedCount() >= maxApprovedParticipants) {
+    // An away device asking again holds its own slot: not counted twice.
+    if (_admittedCount(excluding: participantId) >= maxApprovedParticipants) {
       return Result.failure(ValidationFailure(code: 'session.room-full'));
     }
 
@@ -138,9 +143,11 @@ class RoomSessionStateMachine {
       );
     }
 
+    // A returning device's new channel restarts its sequence at 0.
     _participants[id] = session.copyWith(
       state: ParticipantState.connected,
       sessionKey: sessionKey,
+      lastAcceptedSequence: -1,
       clearApprovedSince: true,
     );
     return const Result.success(Unit());
@@ -183,20 +190,93 @@ class RoomSessionStateMachine {
     return const Result.success(Unit());
   }
 
-  Result<Unit, Failure> disconnect(ParticipantId id) {
+  /// The connection of [id] dropped. A connected participant becomes
+  /// `away`, holding its slot and its key for [awayTtl] (REH-51); anyone
+  /// else is out.
+  Result<Unit, Failure> disconnect(ParticipantId id, DateTime now) {
     final session = _participants[id];
     if (session == null) {
       return Result.failure(
         NotFoundFailure(code: 'session.participant-not-found'),
       );
     }
+    if (session.state == ParticipantState.connected) {
+      _participants[id] = session.copyWith(
+        state: ParticipantState.away,
+        previousSessionKey: session.sessionKey,
+        awaySince: now,
+        clearSessionKey: true,
+      );
+      return const Result.success(Unit());
+    }
 
     _participants[id] = session.copyWith(
       state: ParticipantState.disconnected,
       clearSessionKey: true,
       clearPendingSince: true,
+      clearAway: true,
     );
     return const Result.success(Unit());
+  }
+
+  /// [id] left on purpose: out at once, slot free, no return (REH-48/57).
+  Result<Unit, Failure> leave(ParticipantId id) {
+    final session = _participants[id];
+    if (session == null) {
+      return Result.failure(
+        NotFoundFailure(code: 'session.participant-not-found'),
+      );
+    }
+    _participants[id] = session.copyWith(
+      state: ParticipantState.disconnected,
+      clearSessionKey: true,
+      clearPendingSince: true,
+      clearApprovedSince: true,
+      clearAway: true,
+    );
+    return const Result.success(Unit());
+  }
+
+  /// Starts the return of [id] (REH-47): only an `away` participant within
+  /// [awayTtl], on this protocol version. Gives the previous key, so the
+  /// controller can check the proof.
+  Result<Uint8List, Failure> beginRejoin(
+    ParticipantId id,
+    int protocolVersion,
+    DateTime now,
+  ) {
+    final previousKey = _participants[id]?.previousSessionKey;
+    if (!_canReturn(id, now) ||
+        protocolVersion != roomProtocolVersion ||
+        previousKey == null) {
+      return Result.failure(ValidationFailure(code: 'session.rejoin-refused'));
+    }
+    return Result.success(previousKey);
+  }
+
+  /// The proof matched: [id] goes on to the normal handshake, with no new
+  /// approval. The previous key is forgotten (AD-017).
+  Result<Unit, Failure> acceptRejoin(ParticipantId id, DateTime now) {
+    final session = _participants[id];
+    if (session == null || !_canReturn(id, now)) {
+      return Result.failure(ValidationFailure(code: 'session.rejoin-refused'));
+    }
+    _participants[id] = session.copyWith(
+      state: ParticipantState.approved,
+      approvedSince: now,
+      lastActivityAt: now,
+      clearAway: true,
+    );
+    return const Result.success(Unit());
+  }
+
+  bool _canReturn(ParticipantId id, DateTime now) {
+    final session = _participants[id];
+    final awaySince = session?.awaySince;
+    return session != null &&
+        session.state == ParticipantState.away &&
+        awaySince != null &&
+        now.difference(awaySince) <= awayTtl;
   }
 
   Unit endRoom() {
@@ -205,6 +285,7 @@ class RoomSessionStateMachine {
         state: ParticipantState.disconnected,
         clearSessionKey: true,
         clearPendingSince: true,
+        clearAway: true,
       );
     }
     _room = _room.copyWith(state: RoomLifecycle.ended);
@@ -237,6 +318,17 @@ class RoomSessionStateMachine {
         );
         continue;
       }
+      final awaySince = session.awaySince;
+      if (session.state == ParticipantState.away &&
+          awaySince != null &&
+          now.difference(awaySince) > awayTtl) {
+        // REH-52: the return window is over; the slot is free.
+        _participants[entry.key] = session.copyWith(
+          state: ParticipantState.disconnected,
+          clearAway: true,
+        );
+        continue;
+      }
       if (session.state == ParticipantState.connected &&
           now.difference(session.lastActivityAt) > connectedInactivityTtl) {
         _participants[entry.key] = session.copyWith(
@@ -250,13 +342,17 @@ class RoomSessionStateMachine {
   bool _isRejoinable(ParticipantState state) =>
       state == ParticipantState.rejected ||
       state == ParticipantState.disconnected ||
-      state == ParticipantState.expired;
+      state == ParticipantState.expired ||
+      state == ParticipantState.away;
 
-  int _admittedCount() => _participants.values
+  /// Away participants hold their slot (REH-51/65).
+  int _admittedCount({ParticipantId? excluding}) => _participants.values
       .where(
         (p) =>
-            p.state == ParticipantState.approved ||
-            p.state == ParticipantState.connected,
+            p.id != excluding &&
+            (p.state == ParticipantState.approved ||
+                p.state == ParticipantState.connected ||
+                p.state == ParticipantState.away),
       )
       .length;
 }

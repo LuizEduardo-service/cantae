@@ -3,7 +3,7 @@ import '../core/result.dart';
 
 /// Version of the room wire protocol (AD-015). Bump it on any change to the
 /// session wire format; the master refuses a different version.
-const int roomProtocolVersion = 1;
+const int roomProtocolVersion = 2;
 
 /// Longest name shown in a room (ROOM-02).
 const int displayNameMaxLength = 40;

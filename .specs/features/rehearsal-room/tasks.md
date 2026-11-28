@@ -343,13 +343,14 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Failure modes first (red before code): volta depois de 2 min; volta de quem saiu; volta de quem nunca entrou; versão diferente; volta de `connected`; 9º pedido com um `away` → `room-full`; `away` vira `disconnected` no tick > 2 min; sequência 0 aceita depois da volta (regressão do risco de `completeHandshake`).
-- [ ] Os testes existentes da máquina de estados e da room-entry continuam passando (os que fixam a versão 1 passam a usar a constante).
-- [ ] Gate: `flutter test`
+- [x] Failure modes first (red before code): volta depois de 2 min; volta de quem saiu; volta de quem nunca entrou; versão diferente; volta de `connected`; 9º pedido com um `away` → `room-full`; `away` vira `disconnected` no tick > 2 min; sequência 0 aceita depois da volta (regressão do risco de `completeHandshake`).
+- [x] Os testes existentes da máquina de estados e da room-entry continuam passando (os que fixam a versão 1 passam a usar a constante).
+- [x] Gate: `flutter test`
 
 **Tests**: unit
 **Gate**: full
 **Commit**: `feat(rehearsal-room): hold a dropped participant's place for two minutes`
+**Status**: ✅ Done
 
 ---
 
