@@ -744,12 +744,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Testes por estado e transição, incluindo "N de M prontos · Pedro ainda carregando", "Tocando · 0:52 de 2:58", "Pausado · …", frase de início desativado.
-- [ ] Gate: `flutter test test/presentation/providers/master_room_notifier_test.dart`
+- [x] Testes por estado e transição, incluindo "N de M prontos · Pedro ainda carregando", "Tocando · 0:52 de 2:58", "Pausado · …", frase de início desativado.
+- [x] Gate: `flutter test test/presentation/providers/master_room_notifier_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): add the master room state`
+**Status**: ✅ Done
 
 ---
 

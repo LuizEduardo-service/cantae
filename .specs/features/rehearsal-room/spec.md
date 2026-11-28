@@ -230,7 +230,7 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-09 | P1: Preparar | Design | Implementing |
 | REH-10 | P1: Preparar | Design | Implementing |
 | REH-11 | P1: Preparar | Design | Implementing |
-| REH-12 | P1: Preparar | Design | Pending |
+| REH-12 | P1: Preparar | Design | Implementing |
 | REH-13 | P1: Preparar | Design | Implementing |
 | REH-14 | P1: Preparar | Design | Implementing |
 | REH-15 | P1: Preparar | Design | Implementing |
@@ -257,7 +257,7 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-36 | P1: Naipe/mix/letra | Design | Implementing |
 | REH-37 | P1: Naipe/mix/letra | Design | Pending |
 | REH-38 | P1: Naipe/mix/letra | Design | Pending |
-| REH-39 | P1: Naipe/mix/letra | Design | Pending |
+| REH-39 | P1: Naipe/mix/letra | Design | Implementing |
 | REH-40 | P1: Conexão | Design | Implementing |
 | REH-41 | P1: Conexão | Design | Implementing |
 | REH-42 | P1: Conexão | Design | Implementing |
@@ -271,7 +271,7 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-50 | P1: Conexão | Design | Implementing |
 | REH-51 | P1: Conexão | Design | Implementing |
 | REH-52 | P1: Conexão | Design | Implementing |
-| REH-53 | P1: Encerrar/sair | Design | Pending |
+| REH-53 | P1: Encerrar/sair | Design | Implementing |
 | REH-54 | P1: Encerrar/sair | Design | Implementing |
 | REH-55 | P1: Encerrar/sair | Design | Implementing |
 | REH-56 | P1: Encerrar/sair | Design | Implementing |
