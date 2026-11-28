@@ -16,6 +16,10 @@ const Set<String> _reservedNaipeNames = {
   'playback',
 };
 
+/// The key that identifies a custom naipe by name: trimmed and lowercased,
+/// the same rule as `custom_naipes.name_key` and [validateCustomNaipeName].
+String customNaipeNameKey(String name) => name.trim().toLowerCase();
+
 /// Checks the song form (UPL-05). Both values come back trimmed.
 Result<({String name, String author}), ValidationFailure> validateSongFields({
   required String name,

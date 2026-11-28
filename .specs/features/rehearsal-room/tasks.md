@@ -259,12 +259,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Failure modes first: todas presentes → vazio; nenhuma → todas; duas faixas com o mesmo hash pedem uma vez; `toSong` mantém atraso, naipe próprio, Playback, letra e `origin: received`; caminho faltando → `room.track-missing`.
-- [ ] Gate: `flutter test test/domain/rehearsal_room/manifest_planner_test.dart`
+- [x] Failure modes first: todas presentes → vazio; nenhuma → todas; duas faixas com o mesmo hash pedem uma vez; `toSong` mantém atraso, naipe próprio, Playback, letra e `origin: received`; caminho faltando → `room.track-missing`.
+- [x] Gate: `flutter test test/domain/rehearsal_room/manifest_planner_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): plan the tracks a singer still needs`
+**Status**: ✅ Done
 
 ---
 

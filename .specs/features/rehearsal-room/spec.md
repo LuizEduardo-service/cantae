@@ -217,15 +217,15 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
 | REH-01 | P1: Preparar | Design | Implementing |
-| REH-02 | P1: Preparar | Design | Pending |
+| REH-02 | P1: Preparar | Design | Implementing |
 | REH-03 | P1: Preparar | Design | Pending |
-| REH-04 | P1: Preparar | Design | Pending |
+| REH-04 | P1: Preparar | Design | Implementing |
 | REH-05 | P1: Preparar | Design | Pending |
 | REH-06 | P1: Preparar | Design | Pending |
 | REH-07 | P1: Preparar | Design | Pending |
 | REH-08 | P1: Preparar | Design | Pending |
 | REH-09 | P1: Preparar | Design | Pending |
-| REH-10 | P1: Preparar | Design | Pending |
+| REH-10 | P1: Preparar | Design | Implementing |
 | REH-11 | P1: Preparar | Design | Pending |
 | REH-12 | P1: Preparar | Design | Pending |
 | REH-13 | P1: Preparar | Design | Implementing |
