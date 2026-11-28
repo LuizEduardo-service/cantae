@@ -277,11 +277,11 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-56 | P1: Encerrar/sair | Design | Implementing |
 | REH-57 | P1: Encerrar/sair | Design | Implementing |
 | REH-58 | P1: Encerrar/sair | Design | Pending |
-| REH-59 | P2: Tela bloqueada | Design | Pending |
-| REH-60 | P2: Tela bloqueada | Design | Pending |
-| REH-61 | P2: Tela bloqueada | Design | Pending |
-| REH-62 | P2: Tela bloqueada | Design | Pending |
-| REH-63 | P2: Tela bloqueada | Design | Pending |
+| REH-59 | P2: Tela bloqueada | Design | Implementing |
+| REH-60 | P2: Tela bloqueada | Design | Implementing |
+| REH-61 | P2: Tela bloqueada | Design | Implementing |
+| REH-62 | P2: Tela bloqueada | Design | Implementing |
+| REH-63 | P2: Tela bloqueada | Design | Implementing |
 | REH-64 | P2: Tela bloqueada | Design | Implementing |
 | REH-65 | Edge | Design | Implementing |
 | REH-66 | Edge | Design | Implementing |

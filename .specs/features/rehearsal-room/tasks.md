@@ -786,12 +786,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Testes com `PlaybackRemote` falso: publicação com "Sala de Marina"; `RemotePause` no Mestre → pausa para todos; no Cantor → só silêncio; `RemoteSeek` sem efeito; `clear` ao sair.
-- [ ] Gate: `flutter test test/presentation/providers/room_now_playing_bridge_test.dart`
+- [x] Testes com `PlaybackRemote` falso: publicação com "Sala de Marina"; `RemotePause` no Mestre → pausa para todos; no Cantor → só silêncio; `RemoteSeek` sem efeito; `clear` ao sair.
+- [x] Gate: `flutter test test/presentation/providers/room_now_playing_bridge_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): show the room on the lock screen`
+**Status**: ✅ Done
 
 ---
 
