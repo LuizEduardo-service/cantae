@@ -576,12 +576,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Loopback com `RehearsalHost` real e arquivos temporários: primeira sala baixa tudo; segunda com o mesmo hash não transfere nenhum byte; hash corrompido → falha → "Tentar de novo" pede só o que falta; troca de música no meio apaga os `.partial`.
-- [ ] Gate: `flutter test test/data/rehearsal_room/rehearsal_member_test.dart`
+- [x] Loopback com `RehearsalHost` real e arquivos temporários: primeira sala baixa tudo; segunda com o mesmo hash não transfere nenhum byte; hash corrompido → falha → "Tentar de novo" pede só o que falta; troca de música no meio apaga os `.partial`.
+- [x] Gate: `flutter test test/data/rehearsal_room/rehearsal_member_test.dart`
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): receive and load the room song`
+**Status**: ✅ Done
 
 ---
 
