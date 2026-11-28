@@ -175,12 +175,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Failure modes first: âncora no futuro, no passado (entra `lateLeadMs` à frente na posição certa), exatamente agora, posição ≥ duração → `Finished`, pausado/parado → `HoldAt`, duração 0.
-- [ ] Gate: `flutter test test/domain/rehearsal_room/playback_alignment_test.dart`
+- [x] Failure modes first: âncora no futuro, no passado (entra `lateLeadMs` à frente na posição certa), exatamente agora, posição ≥ duração → `Finished`, pausado/parado → `HoldAt`, duração 0.
+- [x] Gate: `flutter test test/domain/rehearsal_room/playback_alignment_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): add the playback alignment plan`
+**Status**: ✅ Done
 
 ---
 

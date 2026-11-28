@@ -241,9 +241,9 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-23 | P1: Iniciar/pausar | Design | Pending |
 | REH-24 | P1: Iniciar/pausar | Design | Implementing |
 | REH-25 | P1: Iniciar/pausar | Design | Implementing |
-| REH-26 | P1: Iniciar/pausar | Design | Pending |
+| REH-26 | P1: Iniciar/pausar | Design | Implementing |
 | REH-27 | P1: Iniciar/pausar | Design | Implementing |
-| REH-28 | P1: Iniciar/pausar | Design | Pending |
+| REH-28 | P1: Iniciar/pausar | Design | Implementing |
 | REH-29 | P1: Naipe/mix/letra | Design | Pending |
 | REH-30 | P1: Naipe/mix/letra | Design | Pending |
 | REH-31 | P1: Naipe/mix/letra | Design | Pending |
@@ -264,7 +264,7 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-46 | P1: Conexão | Design | Pending |
 | REH-47 | P1: Conexão | Design | Pending |
 | REH-48 | P1: Conexão | Design | Pending |
-| REH-49 | P1: Conexão | Design | Pending |
+| REH-49 | P1: Conexão | Design | Implementing |
 | REH-50 | P1: Conexão | Design | Pending |
 | REH-51 | P1: Conexão | Design | Pending |
 | REH-52 | P1: Conexão | Design | Pending |
