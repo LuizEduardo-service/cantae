@@ -101,6 +101,10 @@ class _Person {
 
   /// Track sends for this person run one after the other.
   Future<void> sends = Future.value();
+
+  /// A playing state waits for the first clock sample (or its miss), so it
+  /// never goes out unshifted when a sample is about to arrive.
+  bool stateDue = false;
 }
 
 /// The master's side of the rehearsal room (design "RehearsalHost"): sends
@@ -306,13 +310,32 @@ class RehearsalHost {
         success: (state) {
           unawaited(_applier.apply(state));
           for (final id in _connected) {
-            if (_people[id]?.status == PersonStatus.ready) _sendStateTo(id);
+            if (_people[id]?.status == PersonStatus.ready) _sendStateOnTime(id);
           }
           _emit();
           return const Result.success(Unit());
         },
         failure: (f) => Result.failure(f),
       );
+
+  /// Sends the state now, or — while playing with no clock sample yet —
+  /// once the first probe answers or misses.
+  void _sendStateOnTime(ParticipantId id) {
+    final person = _people[id];
+    if (person == null) return;
+    if (_authority.state.phase == RoomPhase.playing &&
+        person.clock.offsetMs == null) {
+      person.stateDue = true;
+      return;
+    }
+    _sendStateTo(id);
+  }
+
+  void _sendDueState(ParticipantId id, _Person person) {
+    if (!person.stateDue) return;
+    person.stateDue = false;
+    if (person.status == PersonStatus.ready) _sendStateTo(id);
+  }
 
   /// The current state in [id]'s clock (AD-016); 0 before any probe answer.
   /// Only a playing state's instant matters, so only that one is shifted
@@ -346,15 +369,19 @@ class RehearsalHost {
   /// probe timeout counts as a miss (REH-43).
   void _probeAll() {
     for (final id in _connected) {
-      final probeId = _nextProbeId++;
-      final t0 = _nowMs();
-      _probes[probeId] = (
-        to: id,
-        t0: t0,
-        timeout: Timer(_probeTimeout, () => _onProbeMissed(probeId)),
-      );
-      _send(id, ClockProbeMessage(probeId: probeId, t0: t0));
+      _probe(id);
     }
+  }
+
+  void _probe(ParticipantId id) {
+    final probeId = _nextProbeId++;
+    final t0 = _nowMs();
+    _probes[probeId] = (
+      to: id,
+      t0: t0,
+      timeout: Timer(_probeTimeout, () => _onProbeMissed(probeId)),
+    );
+    _send(id, ClockProbeMessage(probeId: probeId, t0: t0));
   }
 
   void _onProbeMissed(int probeId) {
@@ -362,6 +389,8 @@ class RehearsalHost {
     final person = probe == null ? null : _people[probe.to];
     if (person == null) return;
     person.quality.onMiss();
+    // No sample to shift by: send unshifted rather than never.
+    _sendDueState(probe!.to, person);
     _emit();
   }
 
@@ -377,6 +406,7 @@ class RehearsalHost {
     person.clock.addSample(t0: probe.t0, t1: m.t1, t3: _nowMs());
     final latency = person.clock.latencyMs;
     if (latency != null) person.quality.onReply(latency);
+    _sendDueState(sender, person);
     _emit();
   }
 
@@ -409,6 +439,8 @@ class RehearsalHost {
         _connected.add(id);
         person.status = PersonStatus.loading;
         _sendManifestTo(id);
+        // The first clock sample must not wait for the periodic probe.
+        _probe(id);
         return true;
       case ParticipantState.away || ParticipantState.approved:
         final person = _people[id];
@@ -457,7 +489,7 @@ class RehearsalHost {
         if (!_isCurrent(m.songId, m.songRevision)) return;
         person.status = PersonStatus.ready;
         // Covers a late join and the return after a drop (REH-26/49).
-        _sendStateTo(sender);
+        _sendStateOnTime(sender);
         _emit();
       case final LoadFailedMessage m:
         if (!_isCurrent(m.songId, m.songRevision)) return;

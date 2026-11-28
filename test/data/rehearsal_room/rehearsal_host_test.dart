@@ -560,6 +560,30 @@ void main() {
       expect(current.anchorEpochMs, start0 + 2000);
     });
 
+    // Regression (ponytail review, phase 5): the first periodic probe left
+    // up to 2 s after the connection, so a singer who already had the song
+    // got ready first and received the playing state with offset 0 — off by
+    // the whole clock difference until the next state change.
+    test(
+        'a singer ready before any periodic probe still gets the playing '
+        'state in her own clock (REH-18, REH-26)', () async {
+      const anaAhead = 7000;
+      clockedHost(); // the periodic probe never fires during this test
+      answerProbes(() => clock + anaAhead);
+      await host.setSong(aveVerum);
+      expect(host.start().isSuccess, isTrue);
+      await loop.join(ana, 'ana', 'Ana');
+      final m = (await atAna.next<SongManifestMessage>()).manifest;
+
+      await send(ReadyMessage(songId: m.songId, songRevision: m.songRevision));
+      final current = await stateAtAna(1);
+
+      expect(current.phase, RoomPhase.playing);
+      expect(current.anchorEpochMs, start0 + 2000 + anaAhead);
+      expect(answers, greaterThanOrEqualTo(1),
+          reason: 'probed as soon as she connected');
+    });
+
     test('the end of the song stops everyone at 0:00 (REH-25)', () async {
       clockedHost();
       await readyAna();
