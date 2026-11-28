@@ -153,13 +153,14 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Failure modes first: start tocando, pause parado, trocar música tocando (`room.song-change-while-playing`), start sem música, revisão nunca volta.
-- [ ] Start âncora = posição atual em `now + 2000`; pause = `positionAt(now)`; continue = posição pausada; end = parado em 0; changeSong = nova `songRevision`, parado em 0.
-- [ ] Gate: `flutter test test/domain/rehearsal_room/room_playback_authority_test.dart`
+- [x] Failure modes first: start tocando, pause parado, trocar música tocando (`room.song-change-while-playing`), start sem música, revisão nunca volta.
+- [x] Start âncora = posição atual em `now + 2000`; pause = `positionAt(now)`; continue = posição pausada; end = parado em 0; changeSong = nova `songRevision`, parado em 0.
+- [x] Gate: `flutter test test/domain/rehearsal_room/room_playback_authority_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): add the master playback authority`
+**Status**: ✅ Done
 
 ---
 
