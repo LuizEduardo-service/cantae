@@ -3,10 +3,14 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:cantae/data/rehearsal_room/received_song_store.dart';
+import 'package:cantae/data/rehearsal_room/rehearsal_host.dart';
+import 'package:cantae/data/rehearsal_room/rehearsal_member.dart';
 import 'package:cantae/data/repositories/drift_custom_naipe_repository.dart';
 import 'package:cantae/data/repositories/drift_song_repository.dart';
 import 'package:cantae/data/session/room_application_message.dart';
 import 'package:cantae/data/session/room_session_controller.dart';
+import 'package:cantae/data/transfer/chunked_file_receiver.dart';
+import 'package:cantae/data/transfer/chunked_file_sender.dart';
 import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_track.dart';
@@ -50,6 +54,7 @@ class RoomPhone {
     RecordingAudioEngine? engine,
     Duration probeInterval = const Duration(hours: 1),
     Duration probeTimeout = const Duration(seconds: 1),
+    bool rehearsalClock = false,
     List<Override> overrides = const [],
   }) async {
     final recording =
@@ -58,22 +63,33 @@ class RoomPhone {
     final root = Directory('${tmp.path}/$deviceId/library/tracks')
       ..createSync(recursive: true);
     late final RoomPhone phone;
+    int nowMs() => phone.nowMs ?? DateTime.now().millisecondsSinceEpoch;
+    final store = ReceivedSongStore(
+      songs: DriftSongRepository(db),
+      customNaipes: DriftCustomNaipeRepository(db),
+    );
     final container = ProviderContainer(overrides: [
       // The phone's library is its in-memory database.
       appDatabaseProvider.overrideWithValue(db),
       roomDiscoveryProvider.overrideWithValue(InMemoryRoomDiscovery(bus)),
       localProfileRepositoryProvider
           .overrideWithValue(InMemoryLocalProfiles(deviceId)),
-      roomRehearsalsProvider.overrideWithValue(RoomRehearsals(
-        engine: recording,
-        store: ReceivedSongStore(
-          songs: DriftSongRepository(db),
-          customNaipes: DriftCustomNaipeRepository(db),
-        ),
-        storageRoot: () async => root,
-        probeInterval: probeInterval,
-        probeTimeout: probeTimeout,
-      )),
+      roomRehearsalsProvider.overrideWithValue(rehearsalClock
+          ? _ClockedRehearsals(
+              engine: recording,
+              store: store,
+              root: root,
+              nowMs: nowMs,
+              probeInterval: probeInterval,
+              probeTimeout: probeTimeout,
+            )
+          : RoomRehearsals(
+              engine: recording,
+              store: store,
+              storageRoot: () async => root,
+              probeInterval: probeInterval,
+              probeTimeout: probeTimeout,
+            )),
       clockProvider.overrideWithValue(() => DateTime.fromMillisecondsSinceEpoch(
           phone.nowMs ?? DateTime.now().millisecondsSinceEpoch)),
       ...overrides,
@@ -119,6 +135,55 @@ class RoomPhone {
     await _db.close();
     await engine.close();
   }
+}
+
+/// [RoomRehearsals] whose host and member read [nowMs] (the phone's test
+/// clock) instead of the system clock, so two phones share one clock.
+class _ClockedRehearsals extends RoomRehearsals {
+  _ClockedRehearsals({
+    required super.engine,
+    required this.store,
+    required this.root,
+    required this.nowMs,
+    required this.probeInterval,
+    required this.probeTimeout,
+  }) : super(
+          store: store,
+          storageRoot: () async => root,
+          probeInterval: probeInterval,
+          probeTimeout: probeTimeout,
+        );
+
+  final ReceivedSongStore store;
+  final Directory root;
+  final int Function() nowMs;
+  final Duration probeInterval;
+  final Duration probeTimeout;
+
+  @override
+  RehearsalHost host(RoomSessionController controller) => RehearsalHost(
+        controller: controller,
+        engine: engine,
+        sender: ChunkedFileSender(controller: controller),
+        nowMs: nowMs,
+        probeInterval: probeInterval,
+        probeTimeout: probeTimeout,
+      );
+
+  @override
+  Future<RehearsalMember> member(RoomSessionController controller) async =>
+      RehearsalMember(
+        controller: controller,
+        engine: engine,
+        receiver: ChunkedFileReceiver(
+          controller: controller,
+          storageRoot: root,
+          maxWholeTrackRetries: 0,
+        ),
+        store: store,
+        storageRoot: root,
+        nowMs: nowMs,
+      );
 }
 
 /// A singer phone driven by hand: it joins, and answers only what the test

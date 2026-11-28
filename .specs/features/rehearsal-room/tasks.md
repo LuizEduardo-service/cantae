@@ -891,13 +891,14 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Criar sala com música → Cantor entra → recebe e fica pronto (música na Biblioteca dele) → Iniciar (mesmo instante nos dois motores, ≥ 2 s) → Pausar (mesma posição) → Continuar → queda e volta sem pedido → mensagem forjada sem efeito → Encerrar (Cantor na Biblioteca com toast).
-- [ ] Artifact: log `[rehearsal-e2e] ...` com instantes e posições impressos.
-- [ ] Gate: `flutter test test/e2e`
+- [x] Criar sala com música → Cantor entra → recebe e fica pronto (música na Biblioteca dele) → Iniciar (mesmo instante nos dois motores, ≥ 2 s) → Pausar (mesma posição) → Continuar → queda e volta sem pedido → mensagem forjada sem efeito → Encerrar (Cantor na Biblioteca com toast).
+- [x] Artifact: log `[rehearsal-e2e] ...` com instantes e posições impressos.
+- [x] Gate: `flutter test test/e2e`
 
 **Tests**: e2e
 **Gate**: full
 **Commit**: `test(rehearsal-room): cover the rehearsal room end to end`
+**Status**: ✅ Done
 
 ---
 
