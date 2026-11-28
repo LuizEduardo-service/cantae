@@ -64,3 +64,38 @@ Not checked: behaviour against a real engine (phase 4+).
 Verdict: fixed 1; 2 goes into T23/T24. Ship.
 Lean: nothing to delete; T15 already removed ~770 lines.
 Not checked: a real Wi‑Fi drop on devices (device script, T38).
+
+---
+
+## Fases 5 e 6 — orquestração do Mestre e do Cantor (`99eab53..abf0ce2`)
+
+**What this change does:** `RehearsalHost` runs the master's side: it hashes and loads the song, sends the song data to each person, answers track requests one by one, follows who is ready, plays and pauses the room for everyone in each person's clock, probes every connection every 2 s and ends the room. `RehearsalMember` runs the singer's side: it requests only the missing tracks, keeps and loads the song, follows the room state, shows weak after 5 s of silence and, after 10 s or a closed socket, keeps the audio going while it tries to return for 2 min. About 1100 lines of code, 1600 of tests. The batch also fixed the receiver writing after a cancel (`93832c5`).
+
+**Must fix**
+
+1. **A singer ready before the first probe played off by the whole clock difference** (`rehearsal_host.dart` `_onParticipant`, `ReadyMessage`)
+   - **What this is:** the master shifts the room state into each singer's clock with the offset measured by the probes.
+   - **Problem:** the first periodic probe left up to 2 s after the connection. A singer who already had the song got ready first and received the playing state with offset 0. With phones 300 ms apart she played 300 ms off until the next state change, possibly the whole song.
+   - **Fix:** probe as soon as a person connects; hold a playing state until the first sample arrives, or send it unshifted if that probe misses.
+   - **Status:** fixed in `4573d73`, regression test first (Ana 7 s ahead, no periodic probe).
+
+2. **A cancelled reception left a `.partial` behind** (`chunked_file_receiver.dart` chunk handler)
+   - **What this is:** on a song change the singer cancels its receptions and deletes their `.partial` files (REH-66).
+   - **Problem:** a chunk write already running at the cancel finished after the delete, and the default writer created the file again. It showed up as a flaky "partial kept" failure in `rehearsal_member_test` (1 run in 3).
+   - **Fix:** the receiver deletes the `.partial` itself after a write that finishes once cancelled. Same listener now decodes with `tryDecode`, so a malformed payload cannot throw there.
+   - **Status:** fixed in `f2d019a`, regression test first with a held writer; the member test then passed 6 of 6.
+
+**Accepted shortcut (not fixed)**
+
+- A track send already in flight when the master changes song cannot be cancelled by `ChunkedFileSender`. After fix 2 the singer stops acknowledging, so the send gives up after its ACK retries (5 × 2 s): the new song reaches that person up to ~10 s later. Fixing it means a cancel path through the sender, which the feature does not need yet.
+
+**Carried to later tasks**
+
+- T28: production wiring must build each singer's `ChunkedFileReceiver` with `maxWholeTrackRetries: 0` (the member asserts it and asks the master again itself) and create the `RehearsalMember` before the join completes (the song data arrives right after the handshake).
+- T30/T31: neither view carries a ticking position; compute it with `state.positionAt(now, durationMs)` on a UI ticker.
+
+**Checked and fine:** master-only messages from a singer ignored (REH-15); requests and ready for an old revision ignored; hash cache per file path (library files are content-addressed); the return loop stops on leave, end and dispose; "Reconectar agora" ends the wait; a dropped singer's engine is never touched; same revision after a return answers ready at once.
+
+Verdict: fixed 1 and 2. Ship.
+Lean: nothing to delete.
+Not checked: audible start difference on two phones (device script, T38).
