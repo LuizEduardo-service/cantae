@@ -681,12 +681,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Widget test: rótulos em 0,3 / 0,5 / 0,7, `onChanged`, dois temas, área de toque, valor anunciado.
-- [ ] Gate: `flutter test test/presentation/widgets/mix_slider_test.dart`
+- [x] Widget test: rótulos em 0,3 / 0,5 / 0,7, `onChanged`, dois temas, área de toque, valor anunciado.
+- [x] Gate: `flutter test test/presentation/widgets/mix_slider_test.dart`
 
 **Tests**: widget
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): add the mix slider`
+**Status**: ✅ Done
 
 ---
 
