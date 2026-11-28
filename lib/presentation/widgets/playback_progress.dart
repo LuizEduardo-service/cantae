@@ -16,7 +16,7 @@ class PlaybackProgress extends StatefulWidget {
     super.key,
     required this.positionMs,
     required this.durationMs,
-    required this.onSeek,
+    this.onSeek,
     this.loopStartMs,
     this.loopEndMs,
     this.caption,
@@ -24,7 +24,10 @@ class PlaybackProgress extends StatefulWidget {
 
   final int positionMs;
   final int durationMs;
-  final ValueChanged<int> onSeek;
+
+  /// Null makes the bar read only: it follows [positionMs] and cannot be
+  /// dragged (the Tela do Cantor, REH-27).
+  final ValueChanged<int>? onSeek;
   final int? loopStartMs;
   final int? loopEndMs;
   final String? caption;
@@ -46,7 +49,8 @@ class _PlaybackProgressState extends State<PlaybackProgress> {
     final shownMs =
         (_dragMs ?? widget.positionMs.toDouble()).clamp(0.0, _maxMs);
     final hasLoop = widget.loopStartMs != null && widget.loopEndMs != null;
-    final canSeek = widget.durationMs > 0;
+    final onSeek = widget.onSeek;
+    final canSeek = onSeek != null && widget.durationMs > 0;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -68,6 +72,10 @@ class _PlaybackProgressState extends State<PlaybackProgress> {
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
             showValueIndicator: ShowValueIndicator.never,
+            // Read only, the bar keeps its colors instead of looking off.
+            disabledActiveTrackColor: colors.accent,
+            disabledInactiveTrackColor: colors.fillSecondary,
+            disabledThumbColor: colors.accent,
             trackShape: PlaybackLoopTrackShape(
               loopStart: hasLoop ? _fraction(widget.loopStartMs) : null,
               loopEnd: hasLoop ? _fraction(widget.loopEndMs) : null,
@@ -87,7 +95,7 @@ class _PlaybackProgressState extends State<PlaybackProgress> {
             onChangeEnd: canSeek
                 ? (value) {
                     setState(() => _dragMs = null);
-                    widget.onSeek(value.round());
+                    onSeek(value.round());
                   }
                 : null,
           ),

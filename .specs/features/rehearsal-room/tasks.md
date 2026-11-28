@@ -849,12 +849,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`, `flutter-widget-performance`
 
 **Done when**:
-- [ ] Widget tests: cada estado com texto e ação, sem rede tocando e pausado, Reconectar agora, Sair confirma, dois temas, 360 dp a 130 %, semântica.
-- [ ] Gate: `flutter test test/presentation/screens/room_singer`
+- [x] Widget tests: cada estado com texto e ação, sem rede tocando e pausado, Reconectar agora, Sair confirma, dois temas, 360 dp a 130 %, semântica.
+- [x] Gate: `flutter test test/presentation/screens/room_singer`
 
 **Tests**: widget
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): add the Tela do Cantor screen`
+**Status**: ✅ Done
 
 ---
 

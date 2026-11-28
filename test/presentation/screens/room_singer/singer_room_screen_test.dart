@@ -1,0 +1,532 @@
+import 'dart:async';
+
+import 'package:cantae/data/rehearsal_room/rehearsal_member.dart';
+import 'package:cantae/domain/audio/playback_remote.dart';
+import 'package:cantae/domain/entities/lyric_line.dart';
+import 'package:cantae/domain/entities/naipe.dart';
+import 'package:cantae/domain/entities/song.dart';
+import 'package:cantae/domain/entities/song_track.dart';
+import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
+import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
+import 'package:cantae/domain/rehearsal_room/room_song_manifest.dart';
+import 'package:cantae/presentation/providers/active_room_notifier.dart';
+import 'package:cantae/presentation/providers/background_audio_providers.dart';
+import 'package:cantae/presentation/providers/room_exit_notice.dart';
+import 'package:cantae/presentation/providers/room_listening.dart';
+import 'package:cantae/presentation/providers/singer_room_notifier.dart';
+import 'package:cantae/presentation/screens/room_singer/singer_room_screen.dart';
+import 'package:cantae/presentation/theme/app_theme.dart';
+import 'package:cantae/presentation/widgets/buttons.dart';
+import 'package:cantae/presentation/widgets/lyric_view.dart';
+import 'package:cantae/presentation/widgets/mix_slider.dart';
+import 'package:cantae/presentation/widgets/naipe_selector.dart';
+import 'package:cantae/presentation/widgets/playback_progress.dart';
+import 'package:cantae/presentation/widgets/status_pill.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../fixtures/room_fakes.dart';
+
+// States of the Tela do Cantor (UI_SPEC §6.10 / §6.10b) and what can go
+// wrong:
+// - waiting: "Aguardando o Mestre escolher a música" with "Mestre: Marina"
+//   (REH-11); loading: says it is loading;
+// - load failed: "Não deu para carregar a música." and "Tentar de novo"
+//   does not retry (REH-09/10);
+// - ready / playing: the PlaybackProgress follows the room but can be
+//   dragged (REH-27); only the song naipes, "Escolha seu naipe" (REH-29/
+//   30); the LyricView with "Próxima é sua" (REH-37) or "Esta música não tem
+//   letra sincronizada." (REH-38); naipe, mix and "Silenciar" do not reach
+//   the notifier;
+// - "Sincronizado" / "Conexão fraca" / "× Sem rede" pills (REH-40/41/45);
+// - offline, playing and paused: the card "Seu áudio continua tocando" or
+//   "Seu áudio está pausado.", the body and "Reconectando… tentativa N",
+//   and "Reconectar agora" as the one primary action (REH-45/46/68);
+// - rejoin failed: "Não deu para voltar à sala." with "Sair" and "Pedir
+//   para entrar de novo", which must close the room and open Entrar em
+//   sala; "Sair" lands on the Biblioteca with the message (REH-50);
+// - "Sair" leaves without asking, or "Continuar na sala" leaves anyway;
+//   system back skips the question (REH-56);
+// - the master ends the room: the singer stays, or the Biblioteca does not
+//   get "O Mestre encerrou a sala." (REH-55);
+// - not in a room: the screen stays instead of going to the Biblioteca;
+// - toasts not shown; more than one primary; a theme or 360 dp 130 %
+//   breaks; a position tick rebuilds more than the progress and the
+//   lyrics; the lock screen bridge is not running.
+const _ave = Song(
+  id: 'ave-verum',
+  name: 'Ave Verum Corpus',
+  author: 'W. A. Mozart',
+  tracks: [
+    SongTrack(id: 't-s', filePath: 's.mp3', naipe: Naipe.soprano),
+    SongTrack(id: 't-t', filePath: 't.mp3', naipe: Naipe.tenor),
+    SongTrack(id: 't-b', filePath: 'b.mp3', naipe: Naipe.bass),
+  ],
+);
+
+const _lyrics = [
+  LyricLine(text: 'Ave verum corpus', onsetMs: 1000, naipe: Naipe.soprano),
+  LyricLine(text: 'natum de Maria', onsetMs: 5000, naipe: Naipe.tenor),
+];
+
+RoomSongManifest _manifest({List<LyricLine> lyrics = _lyrics}) =>
+    RoomSongManifest(
+      songId: 'ave-verum',
+      songRevision: 1,
+      name: 'Ave Verum Corpus',
+      author: 'W. A. Mozart',
+      version: '',
+      tracks: const [],
+      lyrics: lyrics,
+    );
+
+SingerRoomState _state({
+  MemberLoad load = MemberLoad.ready,
+  RoomPhase phase = RoomPhase.stopped,
+  MemberConnection connection = MemberConnection.synced,
+  int attempt = 0,
+  List<LyricLine> lyrics = _lyrics,
+  RoomListeningState listening = const RoomListeningState(),
+}) =>
+    SingerRoomState(
+      inRoom: true,
+      masterName: 'Marina',
+      listening: listening,
+      view: RehearsalMemberView(
+        manifest: load == MemberLoad.waiting ? null : _manifest(lyrics: lyrics),
+        song: load == MemberLoad.ready ? _ave : null,
+        load: load,
+        state: RoomPlaybackState(songId: 'ave-verum', phase: phase),
+        durationMs: load == MemberLoad.ready ? 178000 : 0,
+        connection: connection,
+        attempt: attempt,
+      ),
+    );
+
+class _FakeSinger extends StateNotifier<SingerRoomState>
+    implements SingerRoomNotifier {
+  _FakeSinger(super.state);
+
+  final calls = <String>[];
+  final positionValue = ValueNotifier<int>(0);
+  final toastController = StreamController<String>.broadcast();
+
+  void emit(SingerRoomState next) => state = next;
+
+  @override
+  ValueListenable<int> get position => positionValue;
+
+  @override
+  Stream<String> get toasts => toastController.stream;
+
+  @override
+  Future<void> chooseNaipe(NaipeKey key) async =>
+      calls.add('naipe:${key.naipe.name}');
+
+  @override
+  Future<void> setMix(double mix) async => calls.add('mix');
+
+  @override
+  Future<void> toggleSilence() async => calls.add('silence');
+
+  @override
+  Future<void> setSilenced(bool silenced) async =>
+      calls.add('silenced:$silenced');
+
+  @override
+  Future<void> retryLoad() async => calls.add('retry');
+
+  @override
+  Future<void> reconnectNow() async => calls.add('reconnect');
+
+  @override
+  Future<void> leave() async {
+    calls.add('leave');
+    state = SingerRoomState(inRoom: false, masterName: state.masterName);
+  }
+}
+
+class _FakeRemote implements PlaybackRemote {
+  final published = <NowPlaying>[];
+
+  @override
+  void publish(NowPlaying info) => published.add(info);
+
+  @override
+  void clear() {}
+
+  @override
+  Stream<RemoteCommand> get commands => const Stream.empty();
+}
+
+void main() {
+  late _FakeSinger singer;
+
+  Future<void> pump(
+    WidgetTester tester,
+    SingerRoomState initial, {
+    ThemeData? theme,
+    double textScale = 1,
+    Size size = const Size(800, 2000),
+    List<Override> extra = const [],
+    bool memberRoom = false,
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(
+      initialLocation: '/',
+      routes: [
+        GoRoute(
+          path: '/',
+          name: 'library',
+          builder: (_, __) => const Text('route:library'),
+          routes: [
+            GoRoute(
+              path: 'room/member',
+              name: 'room-member',
+              builder: (_, __) => const SingerRoomScreen(),
+            ),
+            GoRoute(
+              path: 'room/join',
+              name: 'room-join',
+              builder: (_, __) => const Text('route:room-join'),
+            ),
+          ],
+        ),
+      ],
+    );
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        singerRoomProvider.overrideWith((ref) => singer = _FakeSinger(initial)),
+        activeRoomProvider.overrideWith(
+          (ref) => FakeActiveRoomNotifier(inRoom: memberRoom),
+        ),
+        ...extra,
+      ],
+      child: MediaQuery(
+        data: MediaQueryData.fromView(tester.view)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
+        child: MaterialApp.router(
+          theme: theme ?? AppTheme.light,
+          routerConfig: router,
+        ),
+      ),
+    ));
+    router.pushNamed('room-member');
+    await tester.pumpAndSettle();
+  }
+
+  String? notice(WidgetTester tester) =>
+      ProviderScope.containerOf(tester.element(find.byType(Text).first))
+          .read(roomExitNoticeProvider);
+
+  StatusPill pill(WidgetTester tester) =>
+      tester.widget<StatusPill>(find.byType(StatusPill));
+
+  testWidgets(
+      'waiting: "Aguardando o Mestre escolher a música", "Mestre: Marina" '
+      'and "Sincronizado" (REH-11, REH-40)', (tester) async {
+    await pump(tester, _state(load: MemberLoad.waiting));
+
+    expect(find.text('Aguardando o Mestre escolher a música'), findsOneWidget);
+    expect(find.text('Mestre: Marina'), findsOneWidget);
+    expect(pill(tester).label, 'Sincronizado');
+    expect(pill(tester).variant, StatusPillVariant.synced);
+    expect(find.byType(PrimaryButton), findsNothing);
+    expect(find.byType(PlaybackProgress), findsNothing);
+  });
+
+  testWidgets('loading: the song name and that it is loading', (tester) async {
+    await pump(tester, _state(load: MemberLoad.loading));
+
+    expect(find.text('Ave Verum Corpus'), findsOneWidget);
+    expect(find.text('Carregando a música…'), findsOneWidget);
+  });
+
+  testWidgets(
+      'load failed: "Não deu para carregar a música." and "Tentar de novo" '
+      'retries (REH-09, REH-10)', (tester) async {
+    await pump(tester, _state(load: MemberLoad.failed));
+
+    expect(find.text('Não deu para carregar a música.'), findsOneWidget);
+    await tester.tap(find.text('Tentar de novo'));
+    await tester.pump();
+
+    expect(singer.calls, ['retry']);
+  });
+
+  testWidgets(
+      'ready: read-only progress, only the song naipes and "Escolha seu '
+      'naipe" (REH-27, REH-29, REH-30)', (tester) async {
+    await pump(tester, _state());
+
+    expect(find.text('Ave Verum Corpus'), findsOneWidget);
+    final progress =
+        tester.widget<PlaybackProgress>(find.byType(PlaybackProgress));
+    expect(progress.onSeek, isNull);
+    expect(progress.durationMs, 178000);
+    expect(find.text('Escolha seu naipe'), findsOneWidget);
+    expect(find.text('Soprano'), findsOneWidget);
+    expect(find.text('Tenor'), findsOneWidget);
+    expect(find.text('Baixo'), findsOneWidget);
+    expect(find.text('Contralto'), findsNothing);
+    expect(find.byType(PrimaryButton), findsNothing);
+  });
+
+  testWidgets(
+      'playing: the progress and the lyrics follow the room, with "Próxima '
+      'é sua" for the chosen naipe (REH-27, REH-37)', (tester) async {
+    await pump(
+      tester,
+      _state(
+        phase: RoomPhase.playing,
+        listening: const RoomListeningState(naipe: NaipeKey(Naipe.tenor)),
+      ),
+    );
+    singer.positionValue.value = 2000;
+    await tester.pump();
+
+    expect(find.text('0:02.0'), findsOneWidget);
+    expect(find.byType(LyricView), findsOneWidget);
+    expect(find.text('Ave verum corpus'), findsOneWidget);
+    expect(find.text('Próxima é sua'), findsOneWidget);
+    expect(find.text('Escolha seu naipe'), findsNothing);
+  });
+
+  testWidgets('a song without timed lines says so (REH-38)', (tester) async {
+    await pump(tester, _state(lyrics: const []));
+
+    expect(
+        find.text('Esta música não tem letra sincronizada.'), findsOneWidget);
+    expect(find.byType(LyricView), findsNothing);
+  });
+
+  testWidgets('naipe, mix and "Silenciar" reach the room (REH-31, 32, 36)',
+      (tester) async {
+    await pump(tester, _state());
+
+    await tester.tap(find.text('Tenor'));
+    await tester.drag(find.byType(Slider).last, const Offset(-200, 0));
+    await tester.tap(find.text('Silenciar'));
+    await tester.pump();
+
+    expect(singer.calls, containsAllInOrder(['naipe:tenor', 'mix', 'silence']));
+  });
+
+  testWidgets('weak connection: "Conexão fraca" (REH-41)', (tester) async {
+    await pump(tester, _state(connection: MemberConnection.weak));
+
+    expect(pill(tester).label, 'Conexão fraca');
+    expect(pill(tester).variant, StatusPillVariant.weak);
+  });
+
+  testWidgets(
+      'offline while playing: "× Sem rede", the card and "Reconectar agora" '
+      '(REH-45, REH-46)', (tester) async {
+    await pump(
+      tester,
+      _state(
+        phase: RoomPhase.playing,
+        connection: MemberConnection.offline,
+        attempt: 3,
+      ),
+    );
+
+    expect(pill(tester).label, '× Sem rede');
+    expect(pill(tester).variant, StatusPillVariant.offline);
+    expect(find.text('Seu áudio continua tocando'), findsOneWidget);
+    expect(
+      find.text('A faixa já está no aparelho. Pausas do Mestre chegam quando '
+          'a rede voltar.'),
+      findsOneWidget,
+    );
+    expect(find.text('Reconectando… tentativa 3'), findsOneWidget);
+    expect(find.byType(MixSlider), findsOneWidget);
+    expect(find.byType(PrimaryButton), findsOneWidget);
+
+    await tester.tap(find.text('Reconectar agora'));
+    await tester.pump();
+    expect(singer.calls, ['reconnect']);
+  });
+
+  testWidgets('offline while paused: "Seu áudio está pausado." (REH-68)',
+      (tester) async {
+    await pump(
+      tester,
+      _state(
+        phase: RoomPhase.paused,
+        connection: MemberConnection.offline,
+        attempt: 1,
+      ),
+    );
+
+    expect(find.text('Seu áudio está pausado.'), findsOneWidget);
+    expect(find.text('Seu áudio continua tocando'), findsNothing);
+    expect(find.text('Reconectando… tentativa 1'), findsOneWidget);
+  });
+
+  testWidgets(
+      'rejoin failed: "Pedir para entrar de novo" closes the room and opens '
+      'Entrar em sala (REH-50)', (tester) async {
+    await pump(tester, _state(connection: MemberConnection.rejoinFailed));
+
+    expect(find.text('Não deu para voltar à sala.'), findsOneWidget);
+    expect(find.byType(PrimaryButton), findsOneWidget);
+    await tester.tap(find.text('Pedir para entrar de novo'));
+    await tester.pumpAndSettle();
+
+    expect(singer.calls, ['leave']);
+    expect(find.text('route:room-join'), findsOneWidget);
+  });
+
+  testWidgets(
+      'rejoin failed: "Sair" lands on the Biblioteca with "Não deu para '
+      'voltar à sala." (REH-50)', (tester) async {
+    await pump(tester, _state(connection: MemberConnection.rejoinFailed));
+
+    await tester.tap(find.widgetWithText(SecondaryButton, 'Sair'));
+    await tester.pumpAndSettle();
+
+    expect(singer.calls, ['leave']);
+    expect(find.text('route:library'), findsOneWidget);
+    expect(notice(tester), 'Não deu para voltar à sala.');
+  });
+
+  testWidgets(
+      '"Sair" asks "Sair da sala? Seu áudio para.", then leaves for the '
+      'Biblioteca (REH-56)', (tester) async {
+    await pump(tester, _state());
+
+    await tester.tap(find.text('Sair'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sair da sala?'), findsOneWidget);
+    expect(find.text('Seu áudio para.'), findsOneWidget);
+    expect(singer.calls, isEmpty);
+
+    await tester.tap(find.text('Sair da sala'));
+    await tester.pumpAndSettle();
+
+    expect(singer.calls, ['leave']);
+    expect(find.text('route:library'), findsOneWidget);
+    expect(notice(tester), isNull);
+  });
+
+  testWidgets('"Continuar na sala" keeps the room; system back asks too',
+      (tester) async {
+    await pump(tester, _state());
+
+    await tester.tap(find.text('Sair'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continuar na sala'));
+    await tester.pumpAndSettle();
+    expect(singer.calls, isEmpty);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Sair da sala?'), findsOneWidget);
+    expect(singer.calls, isEmpty);
+  });
+
+  testWidgets(
+      'the master ends the room: Biblioteca with "O Mestre encerrou a '
+      'sala." (REH-55)', (tester) async {
+    await pump(tester, _state(phase: RoomPhase.playing));
+
+    singer.toastController.add('O Mestre encerrou a sala.');
+    singer.emit(const SingerRoomState(
+      inRoom: false,
+      ended: true,
+      masterName: 'Marina',
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('route:library'), findsOneWidget);
+    expect(notice(tester), 'O Mestre encerrou a sala.');
+    // Shown once, on the Biblioteca, not on the closing screen.
+    expect(find.text('O Mestre encerrou a sala.'), findsNothing);
+  });
+
+  testWidgets('not in a room: goes to the Biblioteca', (tester) async {
+    await pump(tester, const SingerRoomState(inRoom: false));
+
+    expect(find.text('route:library'), findsOneWidget);
+  });
+
+  testWidgets('toasts from the room are shown (REH-31)', (tester) async {
+    await pump(tester, _state());
+
+    singer.toastController.add('Naipe: Tenor');
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Naipe: Tenor'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('a position tick rebuilds only the progress and the lyrics',
+      (tester) async {
+    await pump(tester, _state(phase: RoomPhase.playing));
+    final rebuilt = <Type>{};
+    debugOnRebuildDirtyWidget =
+        (element, _) => rebuilt.add(element.widget.runtimeType);
+    addTearDown(() => debugOnRebuildDirtyWidget = null);
+
+    singer.positionValue.value = 6000;
+    await tester.pump();
+
+    expect(find.text('0:06.0'), findsOneWidget);
+    expect(rebuilt, contains(PlaybackProgress));
+    expect(rebuilt, contains(LyricView));
+    expect(rebuilt, isNot(contains(MixSlider)));
+    expect(rebuilt, isNot(contains(NaipeSelector)));
+    expect(rebuilt, isNot(contains(StatusPill)));
+    expect(rebuilt, isNot(contains(SingerRoomScreen)));
+  });
+
+  testWidgets('the lock screen shows the room while the screen is open',
+      (tester) async {
+    final remote = _FakeRemote();
+    await pump(
+      tester,
+      _state(),
+      memberRoom: true,
+      extra: [playbackRemoteProvider.overrideWithValue(remote)],
+    );
+
+    expect(remote.published, isNotEmpty);
+    expect(remote.published.last.title, 'Ave Verum Corpus');
+    expect(remote.published.last.subtitle, 'Sala de Marina');
+  });
+
+  for (final (name, theme) in [
+    ('light', AppTheme.light),
+    ('dark', AppTheme.dark),
+  ]) {
+    testWidgets('fits 360 dp at 130 % in the $name theme', (tester) async {
+      for (final state in [
+        _state(phase: RoomPhase.playing),
+        _state(
+          phase: RoomPhase.playing,
+          connection: MemberConnection.offline,
+          attempt: 12,
+        ),
+        _state(connection: MemberConnection.rejoinFailed),
+      ]) {
+        await pump(
+          tester,
+          state,
+          theme: theme,
+          textScale: 1.3,
+          size: const Size(360, 800),
+        );
+        expect(tester.takeException(), isNull);
+        expect(
+            find.byType(PrimaryButton).evaluate().length, lessThanOrEqualTo(1));
+      }
+    });
+  }
+}
