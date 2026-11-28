@@ -11,6 +11,7 @@ import 'package:cantae/data/transfer/library_storage_paths.dart';
 import 'package:cantae/domain/audio/audio_playback_engine.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/rehearsal_room/manifest_planner.dart';
+import 'package:cantae/domain/rehearsal_room/reconnect_policy.dart';
 import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
 import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
 import 'package:cantae/domain/rehearsal_room/room_song_manifest.dart';
@@ -35,6 +36,16 @@ enum MemberConnection {
 
   /// "Conexão fraca": nothing from the master for 5 s (REH-41).
   weak,
+
+  /// "× Sem rede": the connection dropped; the audio goes on and the
+  /// member tries to return (REH-45/46).
+  offline,
+
+  /// "Não deu para voltar à sala." (REH-50).
+  rejoinFailed,
+
+  /// "O Mestre encerrou a sala." (REH-55).
+  ended,
 }
 
 /// What the singer's room screen shows.
@@ -58,6 +69,10 @@ final class RehearsalMemberView {
   final int durationMs;
   final MemberConnection connection;
 
+  /// "Reconectando… tentativa N" while [connection] is offline; 0 when no
+  /// return was needed.
+  final int attempt;
+
   const RehearsalMemberView({
     required this.manifest,
     required this.song,
@@ -66,6 +81,7 @@ final class RehearsalMemberView {
     this.state,
     this.durationMs = 0,
     this.connection = MemberConnection.synced,
+    this.attempt = 0,
   });
 }
 
@@ -97,16 +113,22 @@ class RehearsalMember {
     required Directory storageRoot,
     int Function()? nowMs,
     Duration watchdogInterval = const Duration(seconds: 1),
+    Duration? retryDelay,
+    Duration? attemptTimeout,
   })  : assert(receiver.maxWholeTrackRetries == 0),
         _controller = controller,
         _engine = engine,
         _receiver = receiver,
         _store = store,
         _storageRoot = storageRoot,
-        _nowMs = nowMs ?? _systemNowMs {
+        _nowMs = nowMs ?? _systemNowMs,
+        _retryDelay = retryDelay,
+        _attemptTimeout = attemptTimeout {
     _applier = PlaybackApplier(engine: engine, nowMs: _nowMs);
     _lastHeardMs = _nowMs();
-    _subscriptions.add(controller.applicationMessages.listen(_onMessage));
+    _subscriptions
+      ..add(controller.applicationMessages.listen(_onMessage))
+      ..add(controller.masterConnectionLost.listen((_) => _lost()));
     _watchdog = Timer.periodic(watchdogInterval, (_) => _checkSilence());
   }
 
@@ -118,6 +140,10 @@ class RehearsalMember {
   /// Silence from the master that shows "Conexão fraca" (REH-41).
   static const weakAfterMs = 5000;
 
+  /// Silence after which the connection counts as dropped even if the
+  /// socket is still open (5 missed probes, REH-72).
+  static const lostAfterMs = 10000;
+
   final RoomSessionController _controller;
   final AudioPlaybackEngine _engine;
   final ChunkedFileReceiver _receiver;
@@ -126,6 +152,17 @@ class RehearsalMember {
   final int Function() _nowMs;
   late final PlaybackApplier _applier;
   late final Timer _watchdog;
+  final Duration? _retryDelay;
+  final Duration? _attemptTimeout;
+
+  /// Set while offline: the pace and the count of the attempts to return.
+  ReconnectPolicy? _policy;
+
+  /// Completed to end the wait between two attempts ("Reconectar agora").
+  Completer<void>? _wake;
+
+  /// Left, ended or disposed: no return is tried any more.
+  bool _closed = false;
   late int _lastHeardMs;
   RoomPlaybackState? _state;
   MemberConnection _connection = MemberConnection.synced;
@@ -152,6 +189,7 @@ class RehearsalMember {
         state: _state,
         durationMs: _load == MemberLoad.ready ? _engine.durationMs ?? 0 : 0,
         connection: _connection,
+        attempt: _policy?.attempt ?? 0,
       );
 
   /// "Tentar de novo" (REH-10): asks again only for what is missing.
@@ -159,6 +197,25 @@ class RehearsalMember {
     final manifest = _manifest;
     if (_load != MemberLoad.failed || manifest == null) return;
     await _startPreparing(manifest);
+  }
+
+  /// "Reconectar agora" (REH-46): ends the wait for the next attempt.
+  Future<void> reconnectNow() async {
+    final wake = _wake;
+    if (_connection == MemberConnection.offline &&
+        wake != null &&
+        !wake.isCompleted) {
+      wake.complete();
+    }
+  }
+
+  /// "Sair" (REH-56): tells the master, closes the connection and stops the
+  /// audio. No return is tried afterwards.
+  Future<void> leave() async {
+    _stopReturning();
+    await _send(const LeaveRoomMessage());
+    await _controller.leaveRoom();
+    await _engine.stop();
   }
 
   /// Tells the master the naipe chosen here (REH-34).
@@ -185,6 +242,8 @@ class RehearsalMember {
       case final ClockProbeMessage m:
         unawaited(
             _send(ClockProbeReplyMessage(probeId: m.probeId, t1: _nowMs())));
+      case RoomEndedMessage():
+        unawaited(_onEnded());
       default:
         return;
     }
@@ -218,11 +277,84 @@ class RehearsalMember {
   }
 
   void _checkSilence() {
+    final listening = _connection == MemberConnection.synced ||
+        _connection == MemberConnection.weak;
+    if (!listening) return;
     final silentMs = _nowMs() - _lastHeardMs;
-    if (_connection == MemberConnection.synced && silentMs >= weakAfterMs) {
+    if (silentMs >= lostAfterMs) {
+      // The socket may never close after a Wi‑Fi drop; the first attempt
+      // to return closes it (REH-72).
+      _lost();
+    } else if (_connection == MemberConnection.synced &&
+        silentMs >= weakAfterMs) {
       _connection = MemberConnection.weak;
       _emit();
     }
+  }
+
+  // --- Away from the room ---------------------------------------------------
+
+  /// The connection dropped without "room ended": the engine is left alone
+  /// (REH-45) and the member tries to return (REH-46).
+  void _lost() {
+    if (_closed || _connection == MemberConnection.offline) return;
+    _connection = MemberConnection.offline;
+    _policy = ReconnectPolicy(lostAtMs: _nowMs());
+    _emit();
+    unawaited(_returnToRoom(_policy!));
+  }
+
+  /// One attempt after another, [ReconnectPolicy.retryDelay] apart, each
+  /// waiting up to [ReconnectPolicy.attemptTimeout], for 2 min (REH-46/50).
+  /// Back in, the master sends the song again and, once ready, the room
+  /// state (REH-49).
+  Future<void> _returnToRoom(ReconnectPolicy policy) async {
+    while (!_closed && _policy == policy) {
+      if (policy.expired(_nowMs())) return _endReturn(policy, null);
+      final result = await _controller.rejoin(
+        timeout: _attemptTimeout ?? policy.attemptTimeout,
+      );
+      if (_closed || _policy != policy) return;
+      final code = result.when(success: (_) => null, failure: (f) => f.code);
+      if (code == null) return _endReturn(policy, MemberConnection.synced);
+      if (code == 'session.rejoin-refused') return _endReturn(policy, null);
+      final wake = _wake = Completer<void>();
+      final timer = Timer(_retryDelay ?? policy.retryDelay, () {
+        if (!wake.isCompleted) wake.complete();
+      });
+      await wake.future;
+      timer.cancel();
+      if (_closed || _policy != policy) return;
+      policy.nextAttempt();
+      _emit();
+    }
+  }
+
+  /// [to] = synced when back in; `null` = the return failed.
+  void _endReturn(ReconnectPolicy policy, MemberConnection? to) {
+    if (_policy != policy) return;
+    if (to == MemberConnection.synced) {
+      _policy = null;
+      _lastHeardMs = _nowMs();
+    }
+    _connection = to ?? MemberConnection.rejoinFailed;
+    _emit();
+  }
+
+  /// "O Mestre encerrou a sala." (REH-55): the audio stops and no return
+  /// is tried.
+  Future<void> _onEnded() async {
+    _stopReturning();
+    _connection = MemberConnection.ended;
+    _emit();
+    await _controller.leaveRoom();
+    await _engine.stop();
+  }
+
+  void _stopReturning() {
+    _closed = true;
+    final wake = _wake;
+    if (wake != null && !wake.isCompleted) wake.complete();
   }
 
   // --- Preparation ----------------------------------------------------------
@@ -418,6 +550,7 @@ class RehearsalMember {
   }
 
   void dispose() {
+    _stopReturning();
     _watchdog.cancel();
     _preparation++;
     for (final reception in _receptions) {

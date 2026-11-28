@@ -263,7 +263,7 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-42 | P1: Conexão | Design | Implementing |
 | REH-43 | P1: Conexão | Design | Implementing |
 | REH-44 | P1: Conexão | Design | Implementing |
-| REH-45 | P1: Conexão | Design | Pending |
+| REH-45 | P1: Conexão | Design | Implementing |
 | REH-46 | P1: Conexão | Design | Implementing |
 | REH-47 | P1: Conexão | Design | Implementing |
 | REH-48 | P1: Conexão | Design | Implementing |
@@ -273,8 +273,8 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-52 | P1: Conexão | Design | Implementing |
 | REH-53 | P1: Encerrar/sair | Design | Pending |
 | REH-54 | P1: Encerrar/sair | Design | Implementing |
-| REH-55 | P1: Encerrar/sair | Design | Pending |
-| REH-56 | P1: Encerrar/sair | Design | Pending |
+| REH-55 | P1: Encerrar/sair | Design | Implementing |
+| REH-56 | P1: Encerrar/sair | Design | Implementing |
 | REH-57 | P1: Encerrar/sair | Design | Implementing |
 | REH-58 | P1: Encerrar/sair | Design | Pending |
 | REH-59 | P2: Tela bloqueada | Design | Pending |
@@ -286,7 +286,7 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-65 | Edge | Design | Implementing |
 | REH-66 | Edge | Design | Implementing |
 | REH-67 | Edge | Design | Implementing |
-| REH-68 | Edge | Design | Pending |
+| REH-68 | Edge | Design | Implementing |
 | REH-69 | Edge | Design | Implementing |
 | REH-70 | Edge | Design | Implementing |
 | REH-71 | Edge | Design | Pending |

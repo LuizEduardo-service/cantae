@@ -17,7 +17,9 @@ import 'package:cantae/domain/entities/song_origin.dart';
 import 'package:cantae/domain/entities/song_track.dart';
 import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
 import 'package:cantae/domain/rehearsal_room/room_song_manifest.dart';
+import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
 import 'package:cantae/domain/session/ids.dart';
+import 'package:cantae/domain/session/participant_session.dart';
 import 'package:cantae/infrastructure/database/app_database.dart';
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart' hide isNull;
@@ -51,6 +53,20 @@ import '../../fixtures/room_loopback.dart';
 //   the state into the singer's clock;
 // - silence from the master is never shown, or is shown before 5 s, or
 //   "Conexão fraca" stays after the master is heard again.
+//
+// Failure modes, away from the room (REH-45, REH-46, REH-49, REH-50,
+// REH-55, REH-56, REH-68, REH-72):
+// - a drop stops or pauses the singer's audio;
+// - the singer gives up after one attempt, never counts the attempts, or
+//   "Reconectar agora" waits for the next scheduled one;
+// - after the return the singer keeps playing although the master paused
+//   during the drop;
+// - a paused singer that drops shows as playing;
+// - the attempts go on past 2 min, or after the master refused;
+// - "room ended" is taken as a drop and the singer tries to return;
+// - leaving is not told to the master;
+// - a Wi‑Fi drop that leaves the socket open keeps the singer on
+//   "Conexão fraca" for ever.
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
@@ -87,6 +103,28 @@ void main() {
         root: anaRoot,
         sha256: shaOf(f),
         extension: extension,
+      );
+
+  RehearsalMember newMember({
+    Duration retryDelay = const Duration(milliseconds: 50),
+  }) =>
+      RehearsalMember(
+        controller: ana,
+        engine: anaEngine,
+        receiver: ChunkedFileReceiver(
+          controller: ana,
+          storageRoot: anaRoot,
+          maxWholeTrackRetries: 0,
+        ),
+        store: ReceivedSongStore(
+          songs: DriftSongRepository(db),
+          customNaipes: DriftCustomNaipeRepository(db),
+        ),
+        storageRoot: anaRoot,
+        nowMs: anaNow,
+        watchdogInterval: const Duration(milliseconds: 20),
+        retryDelay: retryDelay,
+        attemptTimeout: const Duration(milliseconds: 300),
       );
 
   setUp(() async {
@@ -160,22 +198,7 @@ void main() {
     atAna = ReceivedMessages(ana);
     db = AppDatabase(NativeDatabase.memory());
     anaEngine = RecordingAudioEngine()..durationOnLoad = 180000;
-    member = RehearsalMember(
-      controller: ana,
-      engine: anaEngine,
-      receiver: ChunkedFileReceiver(
-        controller: ana,
-        storageRoot: anaRoot,
-        maxWholeTrackRetries: 0,
-      ),
-      store: ReceivedSongStore(
-        songs: DriftSongRepository(db),
-        customNaipes: DriftCustomNaipeRepository(db),
-      ),
-      storageRoot: anaRoot,
-      nowMs: anaNow,
-      watchdogInterval: const Duration(milliseconds: 20),
-    );
+    member = newMember();
   });
 
   tearDown(() async {
@@ -453,6 +476,167 @@ void main() {
 
       host.start();
       await until(() => member.current.connection == MemberConnection.synced);
+    });
+  });
+
+  group('away from the room', () {
+    const c0 = 7000000;
+    late CuttingProxy proxy;
+
+    /// Ana is in the room with Ubi Caritas loaded and ready.
+    Future<void> readyInRoom() async {
+      clock = c0;
+      await host.setSong(ubiCaritas);
+      await loop.join(ana, 'ana', 'Ana');
+      proxy = loop.proxies['ana']!;
+      await anaReady();
+      await until(() => anaRow()?.status == PersonStatus.ready);
+    }
+
+    /// The network goes away: the connection drops and nothing answers.
+    Future<void> dropNetwork() async {
+      proxy
+        ..blocked = true
+        ..cut();
+      await until(() => member.current.connection == MemberConnection.offline);
+    }
+
+    test(
+        'a drop while playing leaves the audio alone and counts the '
+        'attempts; a pause during the drop is applied on the return '
+        '(REH-45, REH-46, REH-49)', () async {
+      await readyInRoom();
+      host.start();
+      await until(() => anaEngine.calls.contains('playAt:${c0 + 2000}'));
+      anaEngine.clear();
+
+      await dropNetwork();
+      expect(member.current.attempt, 1);
+      await until(() => member.current.attempt >= 2);
+      expect(anaEngine.calls, isEmpty, reason: 'the audio keeps playing');
+      expect(member.current.state!.phase, RoomPhase.playing);
+
+      clock = c0 + 2000 + 5000;
+      host.pause();
+      proxy.blocked = false;
+      await until(() => member.current.connection == MemberConnection.synced);
+      await until(() => anaEngine.calls.contains('seekAllTo:5000'));
+
+      expect(anaEngine.calls, ['pause', 'seekAllTo:5000']);
+      expect(member.current.state!.phase, RoomPhase.paused);
+      expect(loop.atMaster('ana')!.state, ParticipantState.connected);
+    });
+
+    test('a paused singer that drops stays paused (REH-68)', () async {
+      await readyInRoom();
+      host.start();
+      clock = c0 + 4000;
+      host.pause();
+      await until(() => member.current.state?.phase == RoomPhase.paused);
+      anaEngine.clear();
+
+      await dropNetwork();
+
+      expect(member.current.state!.phase, RoomPhase.paused);
+      expect(anaEngine.calls, isEmpty);
+    });
+
+    test('"Reconectar agora" tries at once (REH-46)', () async {
+      member.dispose();
+      member = newMember(retryDelay: const Duration(hours: 1));
+      await readyInRoom();
+
+      await dropNetwork();
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      expect(member.current.attempt, 1, reason: 'waiting for the next try');
+
+      await member.reconnectNow();
+      await until(() => member.current.attempt == 2);
+    });
+
+    test('the attempts stop after 2 min with "rejoinFailed" (REH-50)',
+        () async {
+      await readyInRoom();
+      await dropNetwork();
+      final lostAt = clock!;
+
+      clock = lostAt + 120000;
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(member.current.connection, MemberConnection.offline);
+
+      clock = lostAt + 120001;
+      await until(
+          () => member.current.connection == MemberConnection.rejoinFailed);
+    });
+
+    test('a return the master refuses ends in "rejoinFailed" (REH-50)',
+        () async {
+      await readyInRoom();
+      await dropNetwork();
+      await loop.master.endRoom(); // Ana's place is gone.
+
+      proxy.blocked = false;
+      await until(
+          () => member.current.connection == MemberConnection.rejoinFailed);
+    });
+
+    test('"room ended" stops the audio and no return is tried (REH-55)',
+        () async {
+      await readyInRoom();
+      anaEngine.clear();
+
+      await host.end();
+      await until(() => member.current.connection == MemberConnection.ended);
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+
+      expect(member.current.connection, MemberConnection.ended);
+      expect(anaEngine.calls, contains('stop'));
+      expect(member.current.attempt, 0);
+    });
+
+    test('leaving tells the master and stops the audio (REH-56)', () async {
+      final left = <String>[];
+      host.departures.listen(left.add);
+      await readyInRoom();
+      anaEngine.clear();
+
+      await member.leave();
+      await until(() => left.isNotEmpty);
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+
+      expect(left, ['Ana']);
+      expect(anaEngine.calls, contains('stop'));
+      expect(member.current.connection, isNot(MemberConnection.offline));
+      expect(loop.atMaster('ana')!.state, ParticipantState.disconnected);
+    });
+
+    test(
+        '10 s of silence with the socket still open: the singer closes it '
+        'and returns (REH-72)', () async {
+      await readyInRoom();
+      final seen = <MemberConnection>[];
+      member.view.listen((v) {
+        if (seen.isEmpty || seen.last != v.connection) seen.add(v.connection);
+      });
+      anaEngine.clear();
+      proxy.stall(); // Wi‑Fi gone, no close on either side.
+      final silentFrom = clock!;
+
+      clock = silentFrom + 9999;
+      await until(() => member.current.connection == MemberConnection.weak);
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(seen, [MemberConnection.weak]);
+
+      clock = silentFrom + 10000;
+      await until(() => seen.contains(MemberConnection.synced));
+
+      expect(seen, [
+        MemberConnection.weak,
+        MemberConnection.offline,
+        MemberConnection.synced,
+      ]);
+      expect(anaEngine.calls.where((c) => c == 'stop'), isEmpty);
+      await until(() => anaRow()?.status == PersonStatus.ready);
     });
   });
 }

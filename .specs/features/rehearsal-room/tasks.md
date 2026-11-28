@@ -618,12 +618,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Loopback: derrubar o socket tocando → motor continua, `offline`, tentativa 1, 2…; Mestre pausa durante a queda → na volta o Cantor pausa na posição; pausado e sem rede → estado "pausado"; > 2 min → `rejoinFailed`; `RoomEnded` → sem nenhuma tentativa de volta; `leave` → Mestre recebe a saída.
-- [ ] Gate: `flutter test`
+- [x] Loopback: derrubar o socket tocando → motor continua, `offline`, tentativa 1, 2…; Mestre pausa durante a queda → na volta o Cantor pausa na posição; pausado e sem rede → estado "pausado"; > 2 min → `rejoinFailed`; `RoomEnded` → sem nenhuma tentativa de volta; `leave` → Mestre recebe a saída.
+- [x] Gate: `flutter test`
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(rehearsal-room): keep playing offline and return to the room`
+**Status**: ✅ Done
 
 ---
 

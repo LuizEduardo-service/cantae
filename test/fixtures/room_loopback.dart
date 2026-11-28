@@ -35,11 +35,18 @@ class CuttingProxy {
   final ServerSocket _server;
   final _pairs = <_ProxiedPair>[];
 
+  /// While true, every new connection is closed at once (no network).
+  bool blocked = false;
+
   int get port => _server.port;
 
   static Future<CuttingProxy> to(int targetPort) async {
     final proxy = CuttingProxy._(await ServerSocket.bind('127.0.0.1', 0));
     proxy._server.listen((client) async {
+      if (proxy.blocked) {
+        client.destroy();
+        return;
+      }
       final upstream = await Socket.connect('127.0.0.1', targetPort);
       final pair = _ProxiedPair(client, upstream);
       proxy._pairs.add(pair);
