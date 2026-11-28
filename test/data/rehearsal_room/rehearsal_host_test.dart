@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
@@ -39,6 +40,20 @@ import '../../fixtures/room_loopback.dart';
 //   to start;
 // - the ready count does not count the master, or counts a person who is
 //   still loading.
+//
+// Failure modes, playback and probes (REH-18, REH-19, REH-21..REH-26,
+// REH-42..REH-44):
+// - the state reaches a singer in the master's clock, so a phone whose
+//   clock is ahead starts late (or early);
+// - the start is anchored less than 2 s ahead, or the master's own engine
+//   is scheduled for another instant;
+// - pause and continue leave the singer at another position than the
+//   master;
+// - a person still loading gets the state, or a person who becomes ready
+//   while the song plays waits for the next start;
+// - the end of the song leaves someone playing or away from 0:00;
+// - unanswered probes never mark the connection weak, a slow reply
+//   (> 150 ms) does not either, or three good replies do not clear it.
 void main() {
   late Directory tmp;
   late RoomLoopback loop;
@@ -395,10 +410,198 @@ void main() {
     expect(result.isFailure, isTrue);
     expect(host.current.localLoadFailed, isTrue);
     expect(host.current.localReady, isFalse);
+    expect(host.start().isFailure, isTrue, reason: 'Iniciar stays disabled');
 
     engine.loadError = null;
     await host.setSong(ubiCaritas);
     expect(host.current.localLoadFailed, isFalse);
     expect(host.current.localReady, isTrue, reason: 'REH-17');
+  });
+
+  group('playback and probes', () {
+    const start0 = 1000000;
+    var clock = start0;
+    StreamSubscription<Object?>? answering;
+    var answers = 0;
+
+    void clockedHost({
+      Duration probeInterval = const Duration(hours: 1),
+      Duration probeTimeout = const Duration(seconds: 1),
+      bool realClock = false,
+    }) {
+      host.dispose();
+      host = RehearsalHost(
+        controller: loop.master,
+        engine: engine,
+        sender: ChunkedFileSender(controller: loop.master),
+        nowMs: realClock ? null : () => clock,
+        probeInterval: probeInterval,
+        probeTimeout: probeTimeout,
+      );
+    }
+
+    /// Ana answers every probe, after [delay], with her clock [anaClock].
+    void answerProbes(int Function() anaClock, {Duration? delay}) {
+      answering = ana.applicationMessages.listen((event) async {
+        final m = RoomApplicationMessage.tryDecode(event.$2);
+        if (m is! ClockProbeMessage) return;
+        if (delay != null) await Future<void>.delayed(delay);
+        answers++;
+        await ana.sendEnvelope(
+          ClockProbeReplyMessage(probeId: m.probeId, t1: anaClock()).encode(),
+        );
+      });
+    }
+
+    Future<RoomPlaybackState> stateAtAna(int count) async =>
+        (await atAna.next<RoomPlaybackStateMessage>(count: count)).state;
+
+    Future<void> engineGot(String call) =>
+        until(() => engine.calls.contains(call), reason: 'engine: $call');
+
+    /// Ana joins, gets the song and says she is ready; the answer is the
+    /// room state (stopped), state #1 at Ana.
+    Future<void> readyAna() async {
+      await host.setSong(aveVerum);
+      await loop.join(ana, 'ana', 'Ana');
+      final m = (await atAna.next<SongManifestMessage>()).manifest;
+      await send(ReadyMessage(songId: m.songId, songRevision: m.songRevision));
+      await until(() => anaRow()?.status == PersonStatus.ready);
+      final stopped = await stateAtAna(1);
+      expect(stopped.phase, RoomPhase.stopped);
+    }
+
+    setUp(() {
+      clock = start0;
+      answers = 0;
+      answering = null;
+    });
+
+    tearDown(() async => answering?.cancel());
+
+    test(
+        'start, pause and continue reach the singer in her own clock, the '
+        'start 2 s ahead and the master scheduled for the same instant '
+        '(REH-18, REH-19, REH-21, REH-22, REH-23, REH-24)', () async {
+      const anaAhead = 7000; // Ana's phone clock runs 7 s ahead.
+      clockedHost(probeInterval: const Duration(milliseconds: 50));
+      answerProbes(() => clock + anaAhead);
+      await readyAna();
+      await until(() => anaRow()!.latencyMs != null);
+      engine.clear();
+
+      expect(host.start().isSuccess, isTrue);
+      final started = await stateAtAna(2);
+      await engineGot('playAt:${start0 + 2000}');
+
+      expect(engine.calls, ['seekAllTo:0', 'playAt:${start0 + 2000}']);
+      expect(started.phase, RoomPhase.playing);
+      expect(started.songId, 'song-ave-verum');
+      expect(started.anchorPositionMs, 0);
+      expect(started.anchorEpochMs, start0 + 2000 + anaAhead);
+      expect(host.current.state.phase, RoomPhase.playing);
+
+      clock = start0 + 2000 + 5000; // 5 s into the song
+      engine.clear();
+      expect(host.pause().isSuccess, isTrue);
+      final paused = await stateAtAna(3);
+      await engineGot('seekAllTo:5000');
+
+      expect(engine.calls, ['pause', 'seekAllTo:5000']);
+      expect(paused.phase, RoomPhase.paused);
+      expect(paused.anchorPositionMs, 5000);
+      expect(host.current.state.phase, RoomPhase.paused);
+      expect(host.current.state.anchorPositionMs, 5000);
+
+      clock += 30000;
+      engine.clear();
+      expect(host.start().isSuccess, isTrue);
+      final resumed = await stateAtAna(4);
+      await engineGot('playAt:${clock + 2000}');
+
+      expect(engine.calls, ['seekAllTo:5000', 'playAt:${clock + 2000}']);
+      expect(resumed.phase, RoomPhase.playing);
+      expect(resumed.anchorPositionMs, 5000);
+      expect(resumed.anchorEpochMs, clock + 2000 + anaAhead);
+    });
+
+    test(
+        'a person still loading gets no state; once ready while the song '
+        'plays she gets the current one (REH-26)', () async {
+      clockedHost();
+      await host.setSong(aveVerum);
+      await loop.join(ana, 'ana', 'Ana');
+      final m = (await atAna.next<SongManifestMessage>()).manifest;
+
+      expect(host.start().isSuccess, isTrue, reason: 'REH-17');
+      await settle();
+      expect(atAna.of<RoomPlaybackStateMessage>(), isEmpty);
+
+      await send(ReadyMessage(songId: m.songId, songRevision: m.songRevision));
+      final current = await stateAtAna(1);
+
+      expect(current.phase, RoomPhase.playing);
+      expect(current.anchorPositionMs, 0);
+      expect(current.anchorEpochMs, start0 + 2000);
+    });
+
+    test('the end of the song stops everyone at 0:00 (REH-25)', () async {
+      clockedHost();
+      await readyAna();
+      host.start();
+      await stateAtAna(2);
+      await engineGot('playAt:${start0 + 2000}');
+      engine.clear();
+
+      engine.emitPosition(180000);
+      final ended = await stateAtAna(3);
+      await engineGot('seekAllTo:0');
+
+      expect(ended.phase, RoomPhase.stopped);
+      expect(ended.anchorPositionMs, 0);
+      expect(engine.calls.last, 'seekAllTo:0');
+      expect(host.current.state.phase, RoomPhase.stopped);
+      expect(host.current.state.anchorPositionMs, 0);
+    });
+
+    test(
+        '3 probes without an answer make the connection weak; 3 good answers '
+        'clear it (REH-42, REH-43, REH-44)', () async {
+      clockedHost(
+        realClock: true,
+        probeInterval: const Duration(milliseconds: 60),
+        probeTimeout: const Duration(milliseconds: 30),
+      );
+      await loop.join(ana, 'ana', 'Ana');
+      await until(() => anaRow() != null);
+      expect(anaRow()!.weak, isFalse);
+
+      await until(() => anaRow()!.weak);
+      expect(atAna.of<ClockProbeMessage>().length, greaterThanOrEqualTo(3));
+      expect(
+          atAna.of<ClockProbeMessage>().every((p) => p.probeId >= 0), isTrue);
+
+      answerProbes(() => DateTime.now().millisecondsSinceEpoch);
+      await until(() => !anaRow()!.weak);
+      expect(answers, greaterThanOrEqualTo(3));
+      expect(anaRow()!.latencyMs, lessThanOrEqualTo(150));
+    });
+
+    test('a reply slower than 150 ms makes the connection weak (REH-43)',
+        () async {
+      clockedHost(
+        realClock: true,
+        probeInterval: const Duration(milliseconds: 100),
+      );
+      answerProbes(
+        () => DateTime.now().millisecondsSinceEpoch,
+        delay: const Duration(milliseconds: 400),
+      );
+      await loop.join(ana, 'ana', 'Ana');
+      await until(() => anaRow()?.latencyMs != null);
+
+      expect(anaRow()!.latencyMs, greaterThan(150));
+      expect(anaRow()!.weak, isTrue);
+    });
   });
 }

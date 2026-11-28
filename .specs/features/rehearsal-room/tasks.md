@@ -534,12 +534,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Loopback + relógio injetado com offset artificial no Cantor: o instante recebido = instante do Mestre + offset (± ida e volta), ≥ 2 s à frente; motor do Mestre agendado no mesmo instante; pessoa pronta com música tocando recebe o estado atual; fim → todos parados em 0; 3 sondas sem resposta → fraca; 3 boas → normal.
-- [ ] Gate: `flutter test test/data/rehearsal_room/rehearsal_host_test.dart`
+- [x] Loopback + relógio injetado com offset artificial no Cantor: o instante recebido = instante do Mestre + offset (± ida e volta), ≥ 2 s à frente; motor do Mestre agendado no mesmo instante; pessoa pronta com música tocando recebe o estado atual; fim → todos parados em 0; 3 sondas sem resposta → fraca; 3 boas → normal.
+- [x] Gate: `flutter test test/data/rehearsal_room/rehearsal_host_test.dart`
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): start and pause the room for everyone`
+**Status**: ✅ Done
 
 ---
 
