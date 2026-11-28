@@ -238,12 +238,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Failure modes first: id vazio, hash com 63/65 caracteres ou não-hex, tamanho 0 ou > 100 MB, atraso negativo, 33 faixas, naipe próprio sem nome → `room.manifest-invalid`; manifesto válido passa.
-- [ ] Gate: `flutter test test/domain/rehearsal_room/room_song_manifest_test.dart`
+- [x] Failure modes first: id vazio, hash com 63/65 caracteres ou não-hex, tamanho 0 ou > 100 MB, atraso negativo, 33 faixas, naipe próprio sem nome → `room.manifest-invalid`; manifesto válido passa.
+- [x] Gate: `flutter test test/domain/rehearsal_room/room_song_manifest_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): add the room song manifest`
+**Status**: ✅ Done
 
 ---
 

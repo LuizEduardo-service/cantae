@@ -216,7 +216,7 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| REH-01 | P1: Preparar | Design | Pending |
+| REH-01 | P1: Preparar | Design | Implementing |
 | REH-02 | P1: Preparar | Design | Pending |
 | REH-03 | P1: Preparar | Design | Pending |
 | REH-04 | P1: Preparar | Design | Pending |
@@ -282,7 +282,7 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-64 | P2: Tela bloqueada | Design | Pending |
 | REH-65 | Edge | Design | Pending |
 | REH-66 | Edge | Design | Pending |
-| REH-67 | Edge | Design | Pending |
+| REH-67 | Edge | Design | Implementing |
 | REH-68 | Edge | Design | Pending |
 | REH-69 | Edge | Design | Pending |
 | REH-70 | Edge | Design | Pending |
