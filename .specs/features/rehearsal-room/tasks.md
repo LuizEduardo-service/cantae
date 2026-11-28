@@ -492,12 +492,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] `NativeDatabase.memory()`: nova → aparece em `getAll` como recebida; recebida antiga → substituída (faixas e letra novas); criada → intocada e o `Song` devolvido é a versão do Mestre; falha de gravação → `StorageFailure`.
-- [ ] Gate: `flutter test test/data/rehearsal_room/received_song_store_test.dart`
+- [x] `NativeDatabase.memory()`: nova → aparece em `getAll` como recebida; recebida antiga → substituída (faixas e letra novas); criada → intocada e o `Song` devolvido é a versão do Mestre; falha de gravação → `StorageFailure`.
+- [x] Gate: `flutter test test/data/rehearsal_room/received_song_store_test.dart`
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): keep the received song in the library`
+**Status**: ✅ Done
 
 ---
 
