@@ -50,6 +50,10 @@ class PlaybackApplier {
         if (waiting != null) await _apply(waiting);
       });
 
+  /// Back in the room after a drop: the next state applies even with the
+  /// revision already applied, so a playing room realigns (REH-49).
+  Future<void> realign() => _queue = _queue.then((_) => _lastRevision = -1);
+
   Future<void> _apply(RoomPlaybackState state) async {
     if (state.stateRevision <= _lastRevision) return;
     final durationMs = _engine.durationMs ?? 0;

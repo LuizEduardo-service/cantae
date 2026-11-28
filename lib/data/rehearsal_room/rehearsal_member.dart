@@ -336,6 +336,7 @@ class RehearsalMember {
     if (to == MemberConnection.synced) {
       _policy = null;
       _lastHeardMs = _nowMs();
+      unawaited(_applier.realign());
     }
     _connection = to ?? MemberConnection.rejoinFailed;
     _emit();

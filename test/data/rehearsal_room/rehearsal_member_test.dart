@@ -531,6 +531,27 @@ void main() {
       expect(loop.atMaster('ana')!.state, ParticipantState.connected);
     });
 
+    test(
+        'back in while the room plays, the singer realigns to the room '
+        'position 300 ms ahead (REH-49)', () async {
+      await readyInRoom();
+      host.start();
+      await until(() => anaEngine.calls.contains('playAt:${c0 + 2000}'));
+
+      await dropNetwork();
+      anaEngine.clear();
+      clock = c0 + 2000 + 5000; // The room is at 5000 ms, still playing.
+      proxy.blocked = false;
+      await until(() => member.current.connection == MemberConnection.synced);
+      await until(() => anaEngine.calls.any((c) => c.startsWith('playAt:')));
+
+      expect(anaEngine.calls, [
+        'pause',
+        'seekAllTo:${5000 + 300}',
+        'playAt:${c0 + 2000 + 5000 + 300}',
+      ]);
+    });
+
     test('a paused singer that drops stays paused (REH-68)', () async {
       await readyInRoom();
       host.start();
