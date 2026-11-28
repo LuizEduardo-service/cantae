@@ -137,10 +137,13 @@ void main() {
     await tester.runAsync(() => master
         .read(hostRoomProvider.notifier)
         .approve(host().people.pending.single.id));
-    await _settle(tester, () => find.text('Você está na sala de Marina'));
+    // Ana lands on the Tela do Cantor (REH-58), waiting for a song.
+    await _settle(tester, () => find.text('Mestre: Marina'));
+    expect(find.text('Aguardando o Mestre escolher a música'), findsOneWidget);
     await _until(tester, () => host().people.members.isNotEmpty);
     expect(host().people.members.single.name, 'Ana');
-    _step('Marina approved → Ana is in; Marina sees members '
+    _step('Marina approved → Ana is on the Tela do Cantor; Marina sees '
+        'members '
         '${host().people.members.map((p) => p.name)}');
 
     // Bruno asks too and Marina refuses (ROOM-13, ROOM-32).
@@ -169,10 +172,11 @@ void main() {
 
     // Marina ends the room → Ana is back at the Biblioteca (ROOM-41/44).
     await tester.runAsync(() => master.read(hostRoomProvider.notifier).end());
-    await _settle(
-        tester, () => find.text('A sala foi encerrada ou a conexão caiu.'));
-    expect(find.text('Você está na sala de Marina'), findsNothing);
-    _step('Marina ended the room → Ana sees the toast and the Biblioteca');
+    await _settle(tester, () => find.text('O Mestre encerrou a sala.'));
+    expect(find.text('Mestre: Marina'), findsNothing);
+    expect(find.text('Biblioteca'), findsOneWidget);
+    _step('Marina ended the room → Ana sees "O Mestre encerrou a sala." on '
+        'the Biblioteca');
 
     // ignore: avoid_print
     print(['room-entry e2e artifact', ..._log.map((l) => '  $l')].join('\n'));

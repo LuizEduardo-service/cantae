@@ -34,7 +34,7 @@ import '../../fixtures/room_fakes.dart';
 // - the room looks open with 8 people, so a 9th approval is tried;
 // - a denied permission looks like a generic failure, and "Tentar de
 //   novo" does not try again;
-// - the master's temporary room opens a second room with a new code.
+// - coming back to Criar sala opens a second room with a new code.
 const _ave = Song(id: 'ave', name: 'Ave Verum Corpus', author: 'Mozart');
 const _cantate = Song(id: 'cantate', name: 'Cantate Domino', author: '');
 
@@ -272,7 +272,7 @@ void main() {
     expect(state().code, isNotNull);
   });
 
-  test('the temporary room shows the same room, no new code (ROOM-17)',
+  test('coming back to Criar sala shows the same room, no new code (ROOM-17)',
       () async {
     await notifier().start(masterName: 'Marina');
     final code = state().code;
@@ -282,22 +282,6 @@ void main() {
     await notifier().start(masterName: 'Marina');
 
     expect(state().code, code);
-    expect(masterDiscovery.announcements, hasLength(1));
-  });
-
-  test('resume shows the hosted room and never creates one (ROOM-39)',
-      () async {
-    expect(notifier().resume(), isFalse);
-    expect(container.read(activeRoomProvider), isNull);
-    expect(masterDiscovery.announcements, isEmpty);
-
-    await notifier().start(masterName: 'Marina');
-    final code = state().code;
-    container.invalidate(hostRoomProvider);
-
-    expect(notifier().resume(), isTrue);
-    expect(state().code, code);
-    expect(state().status, HostRoomStatus.ready);
     expect(masterDiscovery.announcements, hasLength(1));
   });
 

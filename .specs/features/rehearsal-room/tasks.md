@@ -870,12 +870,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: `flutter-routing`
 
 **Done when**:
-- [ ] Teste do roteador: criar sala abre a Sala do Mestre; entrar abre a Tela do Cantor; `grep` sem referências às telas provisórias; `room_entry_flow_test` ajustado para as telas novas e passando.
-- [ ] Gate: `flutter test`
+- [x] Teste do roteador: criar sala abre a Sala do Mestre; entrar abre a Tela do Cantor; `grep` sem referências às telas provisórias; `room_entry_flow_test` ajustado para as telas novas e passando.
+- [x] Gate: `flutter test`
 
 **Tests**: widget
 **Gate**: full
 **Commit**: `feat(rehearsal-room): open the real rooms instead of the temporary ones`
+**Status**: ✅ Done
 
 ---
 

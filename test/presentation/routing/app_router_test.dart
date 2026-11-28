@@ -6,11 +6,15 @@ import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/repositories/custom_naipe_repository.dart';
 import 'package:cantae/domain/repositories/song_repository.dart';
+import 'package:cantae/data/rehearsal_room/received_song_store.dart';
+import 'package:cantae/presentation/providers/active_room_notifier.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
 import 'package:cantae/presentation/providers/track_upload_providers.dart';
 import 'package:cantae/presentation/routing/app_router.dart';
 import 'package:cantae/presentation/screens/room_create/room_create_screen.dart';
 import 'package:cantae/presentation/screens/room_join/room_join_screen.dart';
+import 'package:cantae/presentation/screens/room_master/master_room_screen.dart';
+import 'package:cantae/presentation/screens/room_singer/singer_room_screen.dart';
 import 'package:cantae/presentation/screens/coming_soon/coming_soon_screen.dart';
 import 'package:cantae/presentation/screens/history/rehearsal_history_screen.dart';
 import 'package:cantae/presentation/screens/library/library_screen.dart';
@@ -24,6 +28,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../fixtures/recording_audio_engine.dart';
+import '../../fixtures/room_fakes.dart';
 
 class _EmptySongRepository implements SongRepository {
   @override
@@ -61,6 +68,17 @@ Future<GoRouter> _pumpRouter(WidgetTester tester) async {
     overrides: [
       songRepositoryProvider.overrideWithValue(_EmptySongRepository()),
       customNaipeRepositoryProvider.overrideWithValue(_NoCustomNaipes()),
+      activeRoomProvider.overrideWith(
+        (ref) => FakeActiveRoomNotifier(inRoom: false),
+      ),
+      roomRehearsalsProvider.overrideWithValue(RoomRehearsals(
+        engine: RecordingAudioEngine(),
+        store: ReceivedSongStore(
+          songs: _EmptySongRepository(),
+          customNaipes: _NoCustomNaipes(),
+        ),
+        storageRoot: () async => throw UnimplementedError(),
+      )),
     ],
   );
   addTearDown(container.dispose);
@@ -120,6 +138,32 @@ void main() {
       await tester.pump();
 
       expect(find.byType(RoomJoinScreen), findsOneWidget);
+    });
+
+    // REH-58: the room routes open the real rooms, not the temporary ones.
+    // With no room on this phone both go back to the Biblioteca.
+    testWidgets('room-host renders the Sala do Mestre (REH-58)',
+        (tester) async {
+      final router = await _pumpRouter(tester);
+
+      router.goNamed('room-host');
+      await tester.pump();
+
+      expect(find.byType(MasterRoomScreen), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.byType(LibraryScreen), findsOneWidget);
+    });
+
+    testWidgets('room-member renders the Tela do Cantor (REH-58)',
+        (tester) async {
+      final router = await _pumpRouter(tester);
+
+      router.goNamed('room-member');
+      await tester.pump();
+
+      expect(find.byType(SingerRoomScreen), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.byType(LibraryScreen), findsOneWidget);
     });
 
     testWidgets('profile renders ComingSoonScreen', (tester) async {

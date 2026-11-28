@@ -100,9 +100,8 @@ class HostRoomState {
       );
 }
 
-/// Criar sala and the master's temporary room (ROOM-05..21, ROOM-39..41).
-/// The room itself lives in [activeRoomProvider], so both screens show the
-/// same room and code.
+/// Criar sala (ROOM-05..21). The room itself lives in [activeRoomProvider],
+/// so the Sala do Mestre shows the same room and code.
 class HostRoomNotifier extends StateNotifier<HostRoomState> {
   HostRoomNotifier(this._ref) : super(const HostRoomState());
 
@@ -138,15 +137,6 @@ class HostRoomNotifier extends StateNotifier<HostRoomState> {
             : HostRoomStatus.failed,
       ),
     );
-  }
-
-  /// Shows the hosted room without ever creating one (the master's
-  /// temporary room). False when this device hosts no room.
-  bool resume() {
-    final active = _ref.read(activeRoomProvider);
-    if (active == null || active.role != RoomRole.host) return false;
-    _attach(active);
-    return true;
   }
 
   /// "Tentar de novo" (ROOM-21).

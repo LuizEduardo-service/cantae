@@ -208,8 +208,8 @@ class _Room extends StatelessWidget {
   }
 }
 
-/// "Pedindo para entrar · N" and "Na sala · N de 8", shared by Criar sala
-/// and the master's temporary room (ROOM-10..16, ROOM-39, ROOM-40).
+/// "Pedindo para entrar · N" and "Na sala · N de 8" on Criar sala
+/// (ROOM-10..16).
 class HostPeopleSections extends StatelessWidget {
   const HostPeopleSections({
     super.key,

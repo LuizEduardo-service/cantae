@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../domain/entities/song.dart';
 import '../../../domain/entities/song_origin.dart';
 import '../../providers/library_providers.dart';
+import '../../providers/room_exit_notice.dart';
 import '../../theme/cantae_colors.dart';
 import '../../theme/cantae_spacing.dart';
 import '../../theme/cantae_typography.dart';
@@ -16,6 +17,7 @@ import '../../widgets/nav_pill.dart';
 import '../../widgets/search_field.dart';
 import '../../widgets/segmented_control.dart';
 import '../../widgets/song_row.dart';
+import '../../widgets/toast.dart';
 
 /// The Biblioteca (library) screen — the app's home screen. Covers all 5
 /// states from `spec.md`'s P1 story: loading, populated, empty,
@@ -28,7 +30,8 @@ class LibraryScreen extends ConsumerWidget {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final songsAsync = ref.watch(songsProvider);
 
-    return CantaeScaffold(
+    return _RoomExitNoticeToast(
+        child: CantaeScaffold(
       topLeft: Text(
         'Biblioteca',
         style: CantaeTypography.titlePage.copyWith(color: colors.text),
@@ -64,7 +67,7 @@ class LibraryScreen extends ConsumerWidget {
         data: (songs) => songs.isEmpty ? null : _buildFooter(context),
         orElse: () => _buildFooter(context),
       ),
-    );
+    ));
   }
 
   Widget _buildFooter(BuildContext context) {
@@ -85,6 +88,43 @@ class LibraryScreen extends ConsumerWidget {
         ),
       ],
     );
+  }
+}
+
+/// Says why the person is back here after a room closed on its own ("O
+/// Mestre encerrou a sala.", "Não deu para voltar à sala."), once: the
+/// closing room screen could not show it (REH-50, REH-55).
+class _RoomExitNoticeToast extends ConsumerStatefulWidget {
+  const _RoomExitNoticeToast({required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<_RoomExitNoticeToast> createState() =>
+      _RoomExitNoticeToastState();
+}
+
+class _RoomExitNoticeToastState extends ConsumerState<_RoomExitNoticeToast> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _show());
+  }
+
+  void _show() {
+    if (!mounted) return;
+    final notice = ref.read(roomExitNoticeProvider);
+    if (notice == null) return;
+    ref.read(roomExitNoticeProvider.notifier).state = null;
+    Toast.show(context, notice);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen<String?>(roomExitNoticeProvider, (_, next) {
+      if (next != null) _show();
+    });
+    return widget.child;
   }
 }
 
