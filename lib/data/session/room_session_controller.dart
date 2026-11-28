@@ -208,7 +208,8 @@ class RoomSessionController {
     _subscriptions.add(_transport.receive(connection).listen((chunk) {
       for (final frame in _reassemble(connection, chunk)) {
         if (connection != _masterConnection) return;
-        unawaited(_handleVisitorMessage(SessionWireMessage.decode(frame)));
+        final message = SessionWireMessage.tryDecode(frame);
+        if (message != null) unawaited(_handleVisitorMessage(message));
       }
     }));
     _joinTimer = Timer(_joinAnswerTimeout, () {
@@ -475,9 +476,10 @@ class RoomSessionController {
   void _handleIncomingConnection(ParticipantId connection) {
     _subscriptions.add(_transport.receive(connection).listen((chunk) {
       for (final frame in _reassemble(connection, chunk)) {
-        unawaited(
-          _handleMasterMessage(connection, SessionWireMessage.decode(frame)),
-        );
+        final message = SessionWireMessage.tryDecode(frame);
+        if (message != null) {
+          unawaited(_handleMasterMessage(connection, message));
+        }
       }
     }));
   }

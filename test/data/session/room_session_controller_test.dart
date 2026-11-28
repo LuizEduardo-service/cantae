@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cantae/domain/core/failures.dart';
 import 'package:cantae/domain/core/unit.dart';
 import 'package:cantae/domain/core/result.dart';
+import 'package:cantae/data/session/frame_codec.dart';
 import 'package:cantae/data/session/room_session_controller.dart';
 import 'package:cantae/domain/session/handshake_service.dart';
 import 'package:cantae/domain/session/ids.dart';
@@ -691,6 +692,60 @@ void main() {
       expect(sent.isSuccess, isTrue);
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
+  });
+
+  // Regression (user decision 2026-11-28): a truncated or garbage frame made
+  // SessionWireMessage.decode throw a RangeError inside the transport
+  // listener, with no try/catch: an uncaught error on that connection. Bad
+  // frames must be dropped and the connection keep working both ways.
+  test(
+      'garbage and truncated frames are dropped and the connection keeps '
+      'working', () async {
+    final bus = StreamController<DiscoveredRoom>.broadcast();
+    final masterTransport = TcpSessionTransport();
+    final visitorTransport = TcpSessionTransport();
+    final master = RoomSessionController(
+      transport: masterTransport,
+      discovery: _FakeRoomDiscovery(bus),
+      handshakeService: HandshakeService(),
+      selfDeviceId: const DeviceId('master-device'),
+    );
+    final visitor = RoomSessionController(
+      transport: visitorTransport,
+      discovery: _FakeRoomDiscovery(bus),
+      handshakeService: HandshakeService(),
+      selfDeviceId: const DeviceId('visitor-device'),
+    );
+    addTearDown(() {
+      master.dispose();
+      visitor.dispose();
+      bus.close();
+    });
+    final masterSide = masterTransport.incomingConnections.first;
+    final pending = await _connectAndApprove(master, visitor, bus);
+    final toVisitor = await masterSide;
+    final garbage = [
+      Uint8List(0),
+      Uint8List.fromList([0x7F, 1, 2, 3]),
+      Uint8List.fromList([0x05, 0, 0, 9]),
+      Uint8List.fromList([0x01, 0, 40, 1]),
+    ];
+
+    for (final frame in garbage) {
+      await visitorTransport.send(
+          visitor.debugMasterConnection!, encodeFrame(frame));
+      await masterTransport.send(toVisitor, encodeFrame(frame));
+    }
+
+    final atMaster =
+        master.applicationMessages.first.timeout(const Duration(seconds: 5));
+    await visitor.sendEnvelope(Uint8List.fromList([1, 2, 3]));
+    expect((await atMaster).$2, Uint8List.fromList([1, 2, 3]));
+
+    final atVisitor =
+        visitor.applicationMessages.first.timeout(const Duration(seconds: 5));
+    await master.sendEnvelopeTo(pending.id, Uint8List.fromList([7, 8]));
+    expect((await atVisitor).$2, Uint8List.fromList([7, 8]));
   });
 }
 

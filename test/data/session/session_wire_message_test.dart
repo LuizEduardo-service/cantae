@@ -124,4 +124,99 @@ void main() {
       expect(decoded.displayName, '');
     });
   });
+
+  // Failure modes (REH-47): a return message loses a field on the wire; a
+  // nonce that is not 32 bytes is accepted (a short nonce weakens the proof);
+  // truncated or garbage bytes throw out of tryDecode and kill the listener.
+  group('return to the room', () {
+    final nonce = Uint8List.fromList(List.generate(32, (i) => 200 - i));
+    final proof = Uint8List.fromList(List.generate(32, (i) => i * 3));
+
+    test('RejoinRequestMessage round-trips device id and version', () {
+      final decoded = SessionWireMessage.decode(const RejoinRequestMessage(
+        deviceId: 'ana-device',
+        protocolVersion: 3,
+      ).encode()) as RejoinRequestMessage;
+
+      expect(decoded.deviceId, 'ana-device');
+      expect(decoded.protocolVersion, 3);
+    });
+
+    test('RejoinChallengeMessage round-trips the 32-byte nonce', () {
+      final decoded = SessionWireMessage.decode(
+              RejoinChallengeMessage(nonce: nonce).encode())
+          as RejoinChallengeMessage;
+
+      expect(decoded.nonce, nonce);
+    });
+
+    test('RejoinProofMessage round-trips the hmac', () {
+      final decoded =
+          SessionWireMessage.decode(RejoinProofMessage(hmac: proof).encode())
+              as RejoinProofMessage;
+
+      expect(decoded.hmac, proof);
+    });
+
+    test('a nonce of another length is refused', () {
+      for (final length in [0, 16, 31, 33]) {
+        final bytes = RejoinChallengeMessage(nonce: Uint8List(length)).encode();
+        expect(SessionWireMessage.tryDecode(bytes), isNull,
+            reason: 'nonce of $length bytes');
+      }
+    });
+
+    test('a proof that is not 32 bytes is refused', () {
+      final bytes = RejoinProofMessage(hmac: Uint8List(31)).encode();
+      expect(SessionWireMessage.tryDecode(bytes), isNull);
+    });
+
+    test('truncated bytes of each return message give null, no exception', () {
+      final messages = <SessionWireMessage>[
+        const RejoinRequestMessage(deviceId: 'ana-device'),
+        RejoinChallengeMessage(nonce: nonce),
+        RejoinProofMessage(hmac: proof),
+      ];
+      for (final m in messages) {
+        final bytes = m.encode();
+        for (var cut = 0; cut < bytes.length; cut++) {
+          expect(
+              SessionWireMessage.tryDecode(
+                  Uint8List.sublistView(bytes, 0, cut)),
+              isNull,
+              reason: '${m.runtimeType} cut at $cut');
+        }
+      }
+    });
+  });
+
+  // Failure modes (user decision 2026-11-28): a truncated or garbage frame
+  // throws a RangeError out of decode and kills the connection listener.
+  group('tryDecode', () {
+    test('an empty frame, an unknown tag and truncated messages give null', () {
+      expect(SessionWireMessage.tryDecode(Uint8List(0)), isNull);
+      expect(SessionWireMessage.tryDecode(Uint8List.fromList([0x7F, 1, 2])),
+          isNull);
+      final envelope = EnvelopeMessage(
+        requiresMasterRole: false,
+        senderId: const ParticipantId('d'),
+        sequence: 1,
+        hmac: Uint8List(32),
+        payload: Uint8List.fromList([1, 2, 3]),
+      ).encode();
+      for (var cut = 1; cut < envelope.length; cut++) {
+        expect(
+            SessionWireMessage.tryDecode(
+                Uint8List.sublistView(envelope, 0, cut)),
+            isNull,
+            reason: 'envelope cut at $cut');
+      }
+    });
+
+    test('a well-formed message decodes', () {
+      final decoded = SessionWireMessage.tryDecode(
+          const JoinRejectedMessage(reasonCode: 'session.rejected').encode());
+      expect((decoded! as JoinRejectedMessage).reasonCode, 'session.rejected');
+    });
+  });
 }

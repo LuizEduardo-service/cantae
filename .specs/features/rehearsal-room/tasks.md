@@ -365,12 +365,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Round-trip das três; nonce com tamanho diferente de 32 rejeitado; bytes truncados não lançam fora do `decode` (mesma política das mensagens existentes).
-- [ ] Gate: `flutter test test/data/session/session_wire_message_test.dart`
+- [x] Round-trip das três; nonce com tamanho diferente de 32 rejeitado; bytes truncados não lançam fora do `decode` (mesma política das mensagens existentes).
+- [x] Gate: `flutter test test/data/session/session_wire_message_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): add the rejoin session messages`
+**Status**: ✅ Done
 
 ---
 
