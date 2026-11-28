@@ -116,22 +116,23 @@ class InMemoryLocalProfiles implements LocalProfileRepository {
   }
 }
 
-/// The active room, already set: in a room as a singer of Marina's room
-/// ([inRoom]) or in none. Nothing touches the network.
+/// The active room, already set: in Marina's room ([inRoom]) as a singer
+/// or, with [role] host, as Marina herself; or in none. Nothing touches the
+/// network.
 class FakeActiveRoomNotifier extends ActiveRoomNotifier {
-  FakeActiveRoomNotifier({bool inRoom = true})
+  FakeActiveRoomNotifier({bool inRoom = true, RoomRole role = RoomRole.member})
       : super(
           newController: (_) => throw UnimplementedError(),
           profiles: InMemoryLocalProfiles('ana'),
         ) {
     if (inRoom) {
       state = ActiveRoom(
-        role: RoomRole.member,
+        role: role,
         controller: RoomSessionController(
           transport: TcpSessionTransport(),
           discovery: InMemoryRoomDiscovery(RoomBus()),
           handshakeService: HandshakeService(),
-          selfDeviceId: const DeviceId('ana'),
+          selfDeviceId: DeviceId(role == RoomRole.host ? 'marina' : 'ana'),
         ),
         roomId: const RoomId('room-marina'),
         masterName: 'Marina',

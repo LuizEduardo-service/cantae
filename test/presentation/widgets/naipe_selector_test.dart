@@ -1,0 +1,128 @@
+import 'dart:ui' show Tristate;
+
+import 'package:cantae/domain/entities/naipe.dart';
+import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
+import 'package:cantae/presentation/theme/app_theme.dart';
+import 'package:cantae/presentation/widgets/naipe_selector.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+// Failure modes (REH-29, REH-30, REH-31):
+// - a naipe of the song is missing, or one the song lacks shows up;
+// - a segment looks chosen before the person picks one;
+// - tapping a naipe does not report it;
+// - on a narrow screen with a large font the names are cut instead of
+//   falling back to the letter, or the letter is all the screen reader says;
+// - the selector breaks in the dark theme.
+const _satb = [
+  NaipeKey(Naipe.soprano),
+  NaipeKey(Naipe.contralto),
+  NaipeKey(Naipe.tenor),
+  NaipeKey(Naipe.bass),
+];
+
+Future<void> _pump(
+  WidgetTester tester, {
+  List<NaipeKey> options = _satb,
+  NaipeKey? selected,
+  ValueChanged<NaipeKey>? onChanged,
+  double width = 800,
+  double textScale = 1,
+  ThemeData? theme,
+}) async {
+  tester.view.physicalSize = Size(width, 800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(MaterialApp(
+    theme: theme ?? AppTheme.light,
+    home: MediaQuery(
+      data: MediaQueryData(
+        size: Size(width, 800),
+        textScaler: TextScaler.linear(textScale),
+      ),
+      child: Scaffold(
+        body: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: NaipeSelector(
+            options: options,
+            selected: selected,
+            onChanged: onChanged ?? (_) {},
+          ),
+        ),
+      ),
+    ),
+  ));
+}
+
+void main() {
+  testWidgets('shows only the song naipes, by name, when they fit (REH-29)',
+      (tester) async {
+    await _pump(tester, options: const [
+      NaipeKey(Naipe.soprano),
+      NaipeKey(Naipe.tenor),
+      NaipeKey(Naipe.custom, customName: 'Solista'),
+    ]);
+
+    expect(find.text('Soprano'), findsOneWidget);
+    expect(find.text('Tenor'), findsOneWidget);
+    expect(find.text('Solista'), findsOneWidget);
+    expect(find.text('Contralto'), findsNothing);
+    expect(find.text('Baixo'), findsNothing);
+  });
+
+  testWidgets('nothing is chosen until the person picks (REH-30)',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester);
+
+    for (final name in ['Soprano', 'Contralto', 'Tenor', 'Baixo']) {
+      expect(
+        tester.getSemantics(find.text(name)).flagsCollection.isSelected,
+        isNot(Tristate.isTrue),
+      );
+    }
+    semantics.dispose();
+  });
+
+  testWidgets('tapping a naipe reports it and marks it chosen (REH-31)',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    NaipeKey? picked;
+    await _pump(tester, onChanged: (k) => picked = k);
+
+    await tester.tap(find.text('Tenor'));
+    expect(picked, const NaipeKey(Naipe.tenor));
+
+    await _pump(tester, selected: const NaipeKey(Naipe.tenor));
+    final tenor = tester.getSemantics(find.text('Tenor'));
+    expect(tenor.flagsCollection.isSelected, Tristate.isTrue);
+    expect(
+      tester.getSemantics(find.text('Soprano')).flagsCollection.isSelected,
+      Tristate.isFalse,
+    );
+    semantics.dispose();
+  });
+
+  testWidgets(
+      '360 dp at 130 %: letters on screen, full names for the screen reader',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester, width: 360, textScale: 1.3);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Contralto'), findsNothing);
+    for (final letter in ['S', 'C', 'T', 'B']) {
+      expect(find.text(letter), findsOneWidget);
+    }
+    expect(find.bySemanticsLabel('Contralto'), findsOneWidget);
+    expect(find.bySemanticsLabel('Baixo'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('renders in the dark theme', (tester) async {
+    await _pump(tester, theme: AppTheme.dark);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Soprano'), findsOneWidget);
+  });
+}

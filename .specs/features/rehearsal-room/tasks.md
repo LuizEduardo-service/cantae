@@ -828,12 +828,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`, `flutter-widget-performance`
 
 **Done when**:
-- [ ] Widget tests: cada estado com texto e ação, uma só ação primária, Encerrar confirma, dois temas, 360 dp a 130 %, semântica; posição reconstrói só o cabeçalho.
-- [ ] Gate: `flutter test test/presentation/screens/room_master`
+- [x] Widget tests: cada estado com texto e ação, uma só ação primária, Encerrar confirma, dois temas, 360 dp a 130 %, semântica; posição reconstrói só o cabeçalho.
+- [x] Gate: `flutter test test/presentation/screens/room_master`
 
 **Tests**: widget
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): add the Sala do Mestre screen`
+**Status**: ✅ Done
 
 ---
 

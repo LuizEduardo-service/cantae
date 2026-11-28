@@ -2,6 +2,7 @@ import 'package:cantae/domain/audio/lyric_cursor.dart';
 import 'package:cantae/domain/entities/lyric_line.dart';
 import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
+import 'package:cantae/presentation/theme/voice_part_colors.dart';
 import 'package:cantae/presentation/widgets/lyric_view.dart';
 import 'package:cantae/presentation/widgets/voice_part_badge.dart';
 import 'package:flutter/material.dart';
@@ -22,6 +23,7 @@ Widget _view(
   List<LyricLine> lines,
   int positionMs, {
   ThemeData? theme,
+  Naipe? userVoicePart,
 }) =>
     MaterialApp(
       theme: theme ?? AppTheme.light,
@@ -29,6 +31,7 @@ Widget _view(
         body: LyricView(
           lines: lines,
           cursor: LyricCursor.at(lines, positionMs),
+          userVoicePart: userVoicePart,
         ),
       ),
     );
@@ -97,6 +100,43 @@ void main() {
       expect(node.flagsCollection.isLiveRegion, isTrue);
       expect(node.label, contains('natum de Maria Virgine'));
       handle.dispose();
+    });
+
+    // Failure modes (REH-37): "Próxima é sua" shows for another naipe's
+    // line, or without a chosen naipe; it is missing when the next line is
+    // the person's; it is told by color only.
+    testWidgets(
+        '"Próxima é sua" when the next line is in the person naipe (REH-37)',
+        (tester) async {
+      await tester.pumpWidget(_view(_lines, 2500, userVoicePart: Naipe.tenor));
+
+      expect(find.text('Próxima é sua'), findsOneWidget);
+      expect(find.text('Próxima'), findsNothing);
+      final label = tester.widget<Text>(find.text('Próxima é sua'));
+      expect(
+        label.style?.color,
+        VoicePartColors.of(VoicePart.tenor, Brightness.light).background,
+      );
+    });
+
+    testWidgets('plain "Próxima" for another naipe or with none chosen',
+        (tester) async {
+      await tester
+          .pumpWidget(_view(_lines, 2500, userVoicePart: Naipe.soprano));
+      expect(find.text('Próxima'), findsOneWidget);
+      expect(find.text('Próxima é sua'), findsNothing);
+
+      await tester.pumpWidget(_view(_lines, 2500));
+      expect(find.text('Próxima'), findsOneWidget);
+      expect(find.text('Próxima é sua'), findsNothing);
+    });
+
+    testWidgets('"Próxima é sua" in the dark theme', (tester) async {
+      await tester.pumpWidget(_view(_lines, 2500,
+          theme: AppTheme.dark, userVoicePart: Naipe.tenor));
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Próxima é sua'), findsOneWidget);
     });
 
     testWidgets('renders under the dark theme', (tester) async {
