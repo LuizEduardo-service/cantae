@@ -644,5 +644,88 @@ void main() {
       expect(partial.existsSync(), isFalse);
       expect(acks, isEmpty);
     });
+
+    // Regression (ponytail review, phase 6): a chunk write already running
+    // when the reception was cancelled finished after the singer deleted
+    // the `.partial`, and the default writer created it again (REH-66,
+    // flaky "partial kept" in rehearsal_member_test).
+    test('a chunk write still running at cancel leaves no partial file behind',
+        () async {
+      final bus = StreamController<DiscoveredRoom>.broadcast();
+      final master = RoomSessionController(
+        transport: TcpSessionTransport(),
+        discovery: _FakeRoomDiscovery(bus),
+        handshakeService: HandshakeService(),
+        selfDeviceId: const DeviceId('master-device'),
+      );
+      final visitor = RoomSessionController(
+        transport: TcpSessionTransport(),
+        discovery: _FakeRoomDiscovery(bus),
+        handshakeService: HandshakeService(),
+        selfDeviceId: const DeviceId('visitor-device'),
+      );
+      addTearDown(() {
+        master.dispose();
+        visitor.dispose();
+        bus.close();
+      });
+      final participant = await _connectAndApprove(master, visitor, bus);
+      final storageRoot =
+          Directory.systemTemp.createTempSync('receiver_cancel_write');
+      addTearDown(() => storageRoot.deleteSync(recursive: true));
+      final partial =
+          File('${storageRoot.path}${Platform.pathSeparator}track-old.partial');
+
+      final writeStarted = Completer<void>();
+      final release = Completer<void>();
+      Future<void> heldWriter({
+        required String partialFilePath,
+        required int chunkIndex,
+        required int chunkSize,
+        required Uint8List bytes,
+      }) async {
+        if (!writeStarted.isCompleted) writeStarted.complete();
+        await release.future;
+        final file = File(partialFilePath);
+        if (!file.existsSync()) file.createSync(recursive: true);
+        file.writeAsBytesSync(bytes, mode: FileMode.append);
+      }
+
+      final bytes = Uint8List.fromList(List.generate(10, (i) => i));
+      final subscription = ChunkedFileReceiver(
+        controller: visitor,
+        storageRoot: storageRoot,
+        writeChunk: heldWriter,
+      )
+          .receiveTrack(
+            trackId: 'track-old',
+            expectedSha256: sha256.convert(bytes).toString(),
+            totalSizeBytes: bytes.length,
+          )
+          .listen((_) {});
+      await master.sendEnvelopeTo(
+        participant.id,
+        TransferBeginMessage(
+          songId: 'song-1',
+          trackId: 'track-old',
+          totalSizeBytes: bytes.length,
+          sha256Declared: sha256.convert(bytes).toString(),
+          chunkSize: 4,
+        ).encode(),
+      );
+      await master.sendEnvelopeTo(
+        participant.id,
+        ChunkDataMessage(trackId: 'track-old', chunkIndex: 0, bytes: bytes)
+            .encode(),
+      );
+      await writeStarted.future.timeout(const Duration(seconds: 5));
+
+      await subscription.cancel();
+      if (partial.existsSync()) partial.deleteSync(); // what the singer does
+      release.complete();
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+
+      expect(partial.existsSync(), isFalse);
+    });
   });
 }

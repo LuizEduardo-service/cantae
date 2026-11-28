@@ -127,8 +127,13 @@ class ChunkedFileReceiver {
       return result;
     }
 
+    // Set when the caller cancels; a chunk write already running then cleans
+    // up its own `.partial` instead of leaving it behind (REH-66).
+    var cancelled = false;
+
     final subscription = _controller.applicationMessages
-        .map((event) => RoomApplicationMessage.decode(event.$2))
+        .map((event) => RoomApplicationMessage.tryDecode(event.$2))
+        .where((message) => message != null)
         .listen((message) async {
       final completer = attemptCompleter;
       if (completer == null || completer.isCompleted) {
@@ -176,7 +181,14 @@ class ChunkedFileReceiver {
             bytes: message.bytes,
           );
         } catch (_) {
-          completer.complete(_AttemptOutcome.storageFailure);
+          if (!completer.isCompleted) {
+            completer.complete(_AttemptOutcome.storageFailure);
+          }
+          return;
+        }
+        if (cancelled) {
+          final partial = File(partialPath);
+          if (await partial.exists()) await partial.delete();
           return;
         }
         receivedChunks.add(message.chunkIndex);
@@ -202,6 +214,7 @@ class ChunkedFileReceiver {
     // The caller stopped listening (e.g. the room's song was replaced):
     // nothing more is written or acknowledged for this track.
     progress.onCancel = () {
+      cancelled = true;
       unawaited(subscription.cancel());
       final completer = attemptCompleter;
       if (completer != null && !completer.isCompleted) {
