@@ -301,12 +301,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Failure modes first: sem naipe → 1,0 em tudo; naipe escolhido → mix / 1 − mix; Playback é coro; silenciado → 0; mix fora de 0..1 é limitado; opções S/C/T/B na ordem e depois próprios por nome, sem repetir; naipe fora da música não é opção; rótulo em 0,4 / 0,6 exatos é "meio a meio".
-- [ ] Gate: `flutter test test/domain/rehearsal_room/room_mix_plan_test.dart`
+- [x] Failure modes first: sem naipe → 1,0 em tudo; naipe escolhido → mix / 1 − mix; Playback é coro; silenciado → 0; mix fora de 0..1 é limitado; opções S/C/T/B na ordem e depois próprios por nome, sem repetir; naipe fora da música não é opção; rótulo em 0,4 / 0,6 exatos é "meio a meio".
+- [x] Gate: `flutter test test/domain/rehearsal_room/room_mix_plan_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): add the room mix plan`
+**Status**: ✅ Done
 
 ---
 
