@@ -261,11 +261,11 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | REH-43 | P1: Conexão | Design | Implementing |
 | REH-44 | P1: Conexão | Design | Implementing |
 | REH-45 | P1: Conexão | Design | Pending |
-| REH-46 | P1: Conexão | Design | Pending |
+| REH-46 | P1: Conexão | Design | Implementing |
 | REH-47 | P1: Conexão | Design | Pending |
 | REH-48 | P1: Conexão | Design | Pending |
 | REH-49 | P1: Conexão | Design | Implementing |
-| REH-50 | P1: Conexão | Design | Pending |
+| REH-50 | P1: Conexão | Design | Implementing |
 | REH-51 | P1: Conexão | Design | Pending |
 | REH-52 | P1: Conexão | Design | Pending |
 | REH-53 | P1: Encerrar/sair | Design | Pending |

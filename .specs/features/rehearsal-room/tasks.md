@@ -322,12 +322,13 @@ T36 → T37 → T38
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Failure modes first: 120 000 ms exatos não expirou, 120 001 sim; contador começa em 1 e cresce por tentativa.
-- [ ] Gate: `flutter test test/domain/rehearsal_room/reconnect_policy_test.dart`
+- [x] Failure modes first: 120 000 ms exatos não expirou, 120 001 sim; contador começa em 1 e cresce por tentativa.
+- [x] Gate: `flutter test test/domain/rehearsal_room/reconnect_policy_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room): add the reconnect policy`
+**Status**: ✅ Done
 
 ---
 
