@@ -182,6 +182,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: lib/domain/rehearsal_room/reconnect_policy.dart:22 (domain)
 - last seen: 2026-11-28T21:18:34Z
 
+### L-031 - When a wrapper re-declares a component's default values, forward them only when given or test the defaults at the layer production constructs.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `presentation/providers` · harmful: 0
+- features: rehearsal-room
+- evidence: M11, M22 lib/presentation/providers/active_room_notifier.dart:78-79 (presentation/providers)
+- last seen: 2026-11-29T02:46:52Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 31,
+  "next_id": 32,
   "lessons": [
     {
       "id": "L-003",
@@ -508,6 +508,24 @@
       ],
       "created": "2026-11-28T21:18:34Z",
       "last_seen": "2026-11-28T21:18:34Z"
+    },
+    {
+      "id": "L-031",
+      "key": "surviving_mutant::when a wrapper re declares a component s default values forward them only when given or test the defaults at the layer production constructs",
+      "text": "When a wrapper re-declares a component's default values, forward them only when given or test the defaults at the layer production constructs.",
+      "signal": "surviving_mutant",
+      "scope": "presentation/providers",
+      "status": "candidate",
+      "features": [
+        "rehearsal-room"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M11, M22 lib/presentation/providers/active_room_notifier.dart:78-79 (presentation/providers)"
+      ],
+      "created": "2026-11-29T02:46:52Z",
+      "last_seen": "2026-11-29T02:46:52Z"
     }
   ]
 }
