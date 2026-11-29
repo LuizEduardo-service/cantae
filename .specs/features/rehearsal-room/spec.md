@@ -219,78 +219,78 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| REH-01 | P1: Preparar | Design | Implementing |
-| REH-02 | P1: Preparar | Design | Implementing |
-| REH-03 | P1: Preparar | Design | Implementing |
-| REH-04 | P1: Preparar | Design | Implementing |
-| REH-05 | P1: Preparar | Design | Implementing |
-| REH-06 | P1: Preparar | Design | Implementing |
-| REH-07 | P1: Preparar | Design | Implementing |
-| REH-08 | P1: Preparar | Design | Implementing |
-| REH-09 | P1: Preparar | Design | Implementing |
-| REH-10 | P1: Preparar | Design | Implementing |
-| REH-11 | P1: Preparar | Design | Implementing |
-| REH-12 | P1: Preparar | Design | Implementing |
-| REH-13 | P1: Preparar | Design | Implementing |
-| REH-14 | P1: Preparar | Design | Implementing |
-| REH-15 | P1: Preparar | Design | Implementing |
-| REH-16 | P1: Iniciar/pausar | Design | Implementing |
-| REH-17 | P1: Iniciar/pausar | Design | Implementing |
-| REH-18 | P1: Iniciar/pausar | Design | Implementing |
-| REH-19 | P1: Iniciar/pausar | Design | Implementing |
-| REH-20 | P1: Iniciar/pausar | Design | Implementing |
-| REH-21 | P1: Iniciar/pausar | Design | Implementing |
-| REH-22 | P1: Iniciar/pausar | Design | Implementing |
-| REH-23 | P1: Iniciar/pausar | Design | Implementing |
-| REH-24 | P1: Iniciar/pausar | Design | Implementing |
-| REH-25 | P1: Iniciar/pausar | Design | Implementing |
-| REH-26 | P1: Iniciar/pausar | Design | Implementing |
-| REH-27 | P1: Iniciar/pausar | Design | Implementing |
-| REH-28 | P1: Iniciar/pausar | Design | Implementing |
-| REH-29 | P1: Naipe/mix/letra | Design | Implementing |
-| REH-30 | P1: Naipe/mix/letra | Design | Implementing |
-| REH-31 | P1: Naipe/mix/letra | Design | Implementing |
-| REH-32 | P1: Naipe/mix/letra | Design | Implementing |
-| REH-33 | P1: Naipe/mix/letra | Design | Implementing |
-| REH-34 | P1: Naipe/mix/letra | Design | Implementing |
-| REH-35 | P1: Naipe/mix/letra | Design | Implementing |
-| REH-36 | P1: Naipe/mix/letra | Design | Implementing |
-| REH-37 | P1: Naipe/mix/letra | Design | Implementing |
-| REH-38 | P1: Naipe/mix/letra | Design | Implementing |
-| REH-39 | P1: Naipe/mix/letra | Design | Implementing |
-| REH-40 | P1: Conexão | Design | Implementing |
-| REH-41 | P1: Conexão | Design | Implementing |
-| REH-42 | P1: Conexão | Design | Implementing |
-| REH-43 | P1: Conexão | Design | Implementing |
-| REH-44 | P1: Conexão | Design | Implementing |
-| REH-45 | P1: Conexão | Design | Implementing |
-| REH-46 | P1: Conexão | Design | Implementing |
-| REH-47 | P1: Conexão | Design | Implementing |
-| REH-48 | P1: Conexão | Design | Implementing |
-| REH-49 | P1: Conexão | Design | Implementing |
-| REH-50 | P1: Conexão | Design | Implementing |
-| REH-51 | P1: Conexão | Design | Implementing |
-| REH-52 | P1: Conexão | Design | Implementing |
-| REH-53 | P1: Encerrar/sair | Design | Implementing |
-| REH-54 | P1: Encerrar/sair | Design | Implementing |
-| REH-55 | P1: Encerrar/sair | Design | Implementing |
-| REH-56 | P1: Encerrar/sair | Design | Implementing |
-| REH-57 | P1: Encerrar/sair | Design | Implementing |
-| REH-58 | P1: Encerrar/sair | Design | Implementing |
-| REH-59 | P2: Tela bloqueada | Design | Implementing |
-| REH-60 | P2: Tela bloqueada | Design | Implementing |
-| REH-61 | P2: Tela bloqueada | Design | Implementing |
-| REH-62 | P2: Tela bloqueada | Design | Implementing |
-| REH-63 | P2: Tela bloqueada | Design | Implementing |
-| REH-64 | P2: Tela bloqueada | Design | Implementing |
-| REH-65 | Edge | Design | Implementing |
-| REH-66 | Edge | Design | Implementing |
-| REH-67 | Edge | Design | Implementing |
-| REH-68 | Edge | Design | Implementing |
-| REH-69 | Edge | Design | Implementing |
-| REH-70 | Edge | Design | Implementing |
-| REH-71 | Edge | Design | Implementing |
-| REH-72 | Edge | Design | Implementing |
+| REH-01 | P1: Preparar | Design | Verified |
+| REH-02 | P1: Preparar | Design | Verified |
+| REH-03 | P1: Preparar | Design | Verified |
+| REH-04 | P1: Preparar | Design | Verified |
+| REH-05 | P1: Preparar | Design | Verified |
+| REH-06 | P1: Preparar | Design | Verified |
+| REH-07 | P1: Preparar | Design | Verified |
+| REH-08 | P1: Preparar | Design | Verified |
+| REH-09 | P1: Preparar | Design | Verified |
+| REH-10 | P1: Preparar | Design | Verified |
+| REH-11 | P1: Preparar | Design | Verified |
+| REH-12 | P1: Preparar | Design | Verified |
+| REH-13 | P1: Preparar | Design | Verified |
+| REH-14 | P1: Preparar | Design | Verified |
+| REH-15 | P1: Preparar | Design | Verified |
+| REH-16 | P1: Iniciar/pausar | Design | Verified |
+| REH-17 | P1: Iniciar/pausar | Design | Verified |
+| REH-18 | P1: Iniciar/pausar | Design | Verified |
+| REH-19 | P1: Iniciar/pausar | Design | Verified |
+| REH-20 | P1: Iniciar/pausar | Design | Verified |
+| REH-21 | P1: Iniciar/pausar | Design | Verified |
+| REH-22 | P1: Iniciar/pausar | Design | Verified |
+| REH-23 | P1: Iniciar/pausar | Design | Verified |
+| REH-24 | P1: Iniciar/pausar | Design | Verified |
+| REH-25 | P1: Iniciar/pausar | Design | Verified |
+| REH-26 | P1: Iniciar/pausar | Design | Verified |
+| REH-27 | P1: Iniciar/pausar | Design | Verified |
+| REH-28 | P1: Iniciar/pausar | Design | Verified |
+| REH-29 | P1: Naipe/mix/letra | Design | Verified |
+| REH-30 | P1: Naipe/mix/letra | Design | Verified |
+| REH-31 | P1: Naipe/mix/letra | Design | Verified |
+| REH-32 | P1: Naipe/mix/letra | Design | Verified |
+| REH-33 | P1: Naipe/mix/letra | Design | Verified |
+| REH-34 | P1: Naipe/mix/letra | Design | Verified |
+| REH-35 | P1: Naipe/mix/letra | Design | Verified |
+| REH-36 | P1: Naipe/mix/letra | Design | Verified |
+| REH-37 | P1: Naipe/mix/letra | Design | Verified |
+| REH-38 | P1: Naipe/mix/letra | Design | Verified |
+| REH-39 | P1: Naipe/mix/letra | Design | Verified |
+| REH-40 | P1: Conexão | Design | Verified |
+| REH-41 | P1: Conexão | Design | Verified |
+| REH-42 | P1: Conexão | Design | Verified |
+| REH-43 | P1: Conexão | Design | Verified |
+| REH-44 | P1: Conexão | Design | Verified |
+| REH-45 | P1: Conexão | Design | Verified |
+| REH-46 | P1: Conexão | Design | Verified |
+| REH-47 | P1: Conexão | Design | Verified |
+| REH-48 | P1: Conexão | Design | Verified |
+| REH-49 | P1: Conexão | Design | Verified |
+| REH-50 | P1: Conexão | Design | Verified |
+| REH-51 | P1: Conexão | Design | Verified |
+| REH-52 | P1: Conexão | Design | Verified |
+| REH-53 | P1: Encerrar/sair | Design | Verified |
+| REH-54 | P1: Encerrar/sair | Design | Verified |
+| REH-55 | P1: Encerrar/sair | Design | Verified |
+| REH-56 | P1: Encerrar/sair | Design | Verified |
+| REH-57 | P1: Encerrar/sair | Design | Verified |
+| REH-58 | P1: Encerrar/sair | Design | Verified |
+| REH-59 | P2: Tela bloqueada | Design | Verified |
+| REH-60 | P2: Tela bloqueada | Design | Verified |
+| REH-61 | P2: Tela bloqueada | Design | Verified |
+| REH-62 | P2: Tela bloqueada | Design | Verified |
+| REH-63 | P2: Tela bloqueada | Design | Verified |
+| REH-64 | P2: Tela bloqueada | Design | Verified |
+| REH-65 | Edge | Design | Verified |
+| REH-66 | Edge | Design | Verified |
+| REH-67 | Edge | Design | Verified |
+| REH-68 | Edge | Design | Verified |
+| REH-69 | Edge | Design | Verified |
+| REH-70 | Edge | Design | Verified |
+| REH-71 | Edge | Design | Verified |
+| REH-72 | Edge | Design | Verified |
 
 **Coverage:** 72 total, 0 mapped to tasks, 71 unmapped ⚠️ (mapeamento no Tasks)
 
