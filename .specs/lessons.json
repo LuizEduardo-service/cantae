@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 32,
+  "next_id": 33,
   "lessons": [
     {
       "id": "L-003",
@@ -526,6 +526,24 @@
       ],
       "created": "2026-11-29T02:46:52Z",
       "last_seen": "2026-11-29T02:46:52Z"
+    },
+    {
+      "id": "L-032",
+      "key": "gate_fail::in an async stream listener check completer iscompleted again after every await before completing it",
+      "text": "In an async stream listener, check Completer.isCompleted again after every await before completing it.",
+      "signal": "gate_fail",
+      "scope": "data/transfer",
+      "status": "candidate",
+      "features": [
+        "rehearsal-room"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "lib/data/transfer/chunked_file_receiver.dart:204 (G7, validation.md iteration 2) (data/transfer)"
+      ],
+      "created": "2026-11-29T03:07:23Z",
+      "last_seen": "2026-11-29T03:07:23Z"
     }
   ]
 }

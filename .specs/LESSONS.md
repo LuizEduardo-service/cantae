@@ -188,6 +188,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: M11, M22 lib/presentation/providers/active_room_notifier.dart:78-79 (presentation/providers)
 - last seen: 2026-11-29T02:46:52Z
 
+### L-032 - In an async stream listener, check Completer.isCompleted again after every await before completing it.
+- signal: `gate_fail` · recurrence: 1 feature(s) · scope: `data/transfer` · harmful: 0
+- features: rehearsal-room
+- evidence: lib/data/transfer/chunked_file_receiver.dart:204 (G7, validation.md iteration 2) (data/transfer)
+- last seen: 2026-11-29T03:07:23Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
