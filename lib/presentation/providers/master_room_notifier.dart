@@ -118,8 +118,8 @@ class MasterRoomState {
         .where((p) => p.weak && p.status != PersonStatus.offline)
         .firstOrNull;
     if (weak == null) return null;
-    return '${weak.name} está com conexão fraca. O áudio dele já carregou '
-        'e continua tocando. Peça para chegar perto do roteador.';
+    return '${weak.name} está com conexão fraca. O áudio já carregou e '
+        'continua tocando. Peça para chegar perto do roteador.';
   }
 
   /// The header line (REH-07/21/23): "Tocando · 0:52 de 2:58" while

@@ -47,7 +47,7 @@ Escritas na seção "Assumptions & Open Questions" da spec: pausar/continuar, fi
 ## Specific References
 
 - UI_SPEC §6.9, §6.10, §6.10b; COMPONENTS.md `ParticipantRow`, `MixSlider`, `StatusPill`, `LyricView`, `SegmentedControl`.
-- Banner degradado de UI_GUIDELINES §"Degradado (rede)": "Pedro está com conexão fraca. O áudio dele já carregou e continua tocando. Peça para chegar perto do roteador."
+- Banner degradado de UI_GUIDELINES §"Degradado (rede)": "Pedro está com conexão fraca. O áudio já carregou e continua tocando. Peça para chegar perto do roteador."
 - PRD §6.5 (mensagens `estado_sala`, `escolher_naipe`, `preparar_reproducao`, `pronto_para_tocar`, `tocar_agora`, `encerrar_sessao`) e §7.1–7.2 (preparação + disparo com margem ≥ 2 s).
 
 ---

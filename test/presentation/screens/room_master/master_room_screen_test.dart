@@ -392,7 +392,7 @@ void main() {
     );
 
     expect(
-      find.text('Pedro está com conexão fraca. O áudio dele já carregou e '
+      find.text('Pedro está com conexão fraca. O áudio já carregou e '
           'continua tocando. Peça para chegar perto do roteador.'),
       findsOneWidget,
     );

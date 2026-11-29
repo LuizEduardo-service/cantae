@@ -262,7 +262,7 @@ void main() {
     await until(() => state(p).weakBanner != null);
     expect(
         state(p).weakBanner,
-        'Pedro está com conexão fraca. O áudio dele já carregou e continua '
+        'Pedro está com conexão fraca. O áudio já carregou e continua '
         'tocando. Peça para chegar perto do roteador.');
   });
 
