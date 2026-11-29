@@ -36,7 +36,7 @@ Confirma nos celulares o que o computador não consegue provar: a diferença aud
 10. **Queda longa:** desligar o Wi‑Fi do Cantor por mais de 2 min.
     - **Esperado:** depois de 2 min, "Não deu para voltar à sala." com "Sair" e "Pedir para entrar de novo". No Mestre, Ana some da lista. "Pedir para entrar de novo" (com o Wi‑Fi religado) abre Entrar em sala; o pedido aparece no Mestre como um pedido novo.
 11. **Queda sem aviso:** com Ana na sala tocando, afastar o Cantor do roteador até o Wi‑Fi ficar ligado mas sem passar dados (ou bloquear o tráfego no roteador).
-    - **Esperado:** depois de uns 5 s, "Conexão fraca"; depois de uns 10 s, "× Sem rede" e as tentativas. No Mestre, a latência de Ana em laranja e o aviso "Ana está com conexão fraca. O áudio dele já carregou e continua tocando. Peça para chegar perto do roteador.".
+    - **Esperado:** depois de uns 5 s, "Conexão fraca"; depois de uns 10 s, "× Sem rede" e as tentativas. No Mestre, a latência de Ana em laranja e o aviso "Ana está com conexão fraca. O áudio já carregou e continua tocando. Peça para chegar perto do roteador.".
 12. **Tela bloqueada, Mestre:** tocando, bloquear a tela do Mestre.
     - **Esperado:** o áudio continua; a notificação mostra "Ave Verum Corpus" e "Sala de Marina"; Pausar na notificação pausa **os dois** aparelhos; Tocar retoma os dois; arrastar a barra da notificação não muda nada; aparece **um só** controle de mídia do Cantaê (REH-64).
 13. **Tela bloqueada, Cantor:** tocando, bloquear a tela do Cantor.

@@ -75,16 +75,18 @@ class RoomRehearsals {
     required this.engine,
     required ReceivedSongStore store,
     required this.storageRoot,
-    Duration probeInterval = RehearsalHost.defaultProbeInterval,
-    Duration probeTimeout = RehearsalHost.defaultProbeTimeout,
+    Duration? probeInterval,
+    Duration? probeTimeout,
   })  : _store = store,
         _probeInterval = probeInterval,
         _probeTimeout = probeTimeout;
 
   final AudioPlaybackEngine engine;
   final ReceivedSongStore _store;
-  final Duration _probeInterval;
-  final Duration _probeTimeout;
+
+  /// Null keeps the host's own values (REH-42); tests pass short ones.
+  final Duration? _probeInterval;
+  final Duration? _probeTimeout;
 
   /// Where received tracks are kept (`library/tracks/`).
   final Future<Directory> Function() storageRoot;
@@ -93,8 +95,8 @@ class RoomRehearsals {
         controller: controller,
         engine: engine,
         sender: ChunkedFileSender(controller: controller),
-        probeInterval: _probeInterval,
-        probeTimeout: _probeTimeout,
+        probeInterval: _probeInterval ?? RehearsalHost.defaultProbeInterval,
+        probeTimeout: _probeTimeout ?? RehearsalHost.defaultProbeTimeout,
       );
 
   /// The receiver never retries a whole track itself: the member asks the
