@@ -727,5 +727,92 @@ void main() {
 
       expect(partial.existsSync(), isFalse);
     });
+
+    // Regression (validation G7): the chunk handlers run concurrently. When
+    // the last two chunks finished writing together, both saw every chunk
+    // received after their ack and both completed the attempt: "Bad state:
+    // Future already completed" (seen as a flaky REH-72 test under load).
+    test('the last two chunks finishing together complete the track once',
+        () async {
+      final bus = StreamController<DiscoveredRoom>.broadcast();
+      final master = RoomSessionController(
+        transport: TcpSessionTransport(),
+        discovery: _FakeRoomDiscovery(bus),
+        handshakeService: HandshakeService(),
+        selfDeviceId: const DeviceId('master-device'),
+      );
+      final visitor = RoomSessionController(
+        transport: TcpSessionTransport(),
+        discovery: _FakeRoomDiscovery(bus),
+        handshakeService: HandshakeService(),
+        selfDeviceId: const DeviceId('visitor-device'),
+      );
+      addTearDown(() {
+        master.dispose();
+        visitor.dispose();
+        bus.close();
+      });
+      final participant = await _connectAndApprove(master, visitor, bus);
+      final storageRoot =
+          Directory.systemTemp.createTempSync('receiver_last_two');
+      addTearDown(() => storageRoot.deleteSync(recursive: true));
+
+      // Both writes wait until both have started, then finish together.
+      var started = 0;
+      final bothStarted = Completer<void>();
+      Future<void> pairedWriter({
+        required String partialFilePath,
+        required int chunkIndex,
+        required int chunkSize,
+        required Uint8List bytes,
+      }) async {
+        if (++started == 2) bothStarted.complete();
+        await bothStarted.future;
+        final file = File(partialFilePath);
+        if (!file.existsSync()) file.createSync(recursive: true);
+        final raf = file.openSync(mode: FileMode.append);
+        raf
+          ..setPositionSync(chunkIndex * chunkSize)
+          ..writeFromSync(bytes)
+          ..closeSync();
+      }
+
+      final bytes = Uint8List.fromList(List.generate(8, (i) => i));
+      final sha = sha256.convert(bytes).toString();
+      final phases = <TransferPhase>[];
+      final done = Completer<void>();
+      ChunkedFileReceiver(
+        controller: visitor,
+        storageRoot: storageRoot,
+        writeChunk: pairedWriter,
+      )
+          .receiveTrack(
+              trackId: 'track-2', expectedSha256: sha, totalSizeBytes: 8)
+          .listen((p) => phases.add(p.phase), onDone: done.complete);
+      await master.sendEnvelopeTo(
+        participant.id,
+        TransferBeginMessage(
+          songId: 'song-1',
+          trackId: 'track-2',
+          totalSizeBytes: 8,
+          sha256Declared: sha,
+          chunkSize: 4,
+        ).encode(),
+      );
+      for (final i in [0, 1]) {
+        await master.sendEnvelopeTo(
+          participant.id,
+          ChunkDataMessage(
+            trackId: 'track-2',
+            chunkIndex: i,
+            bytes: Uint8List.sublistView(bytes, i * 4, i * 4 + 4),
+          ).encode(),
+        );
+      }
+
+      await done.future.timeout(const Duration(seconds: 5));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect(phases.last, TransferPhase.available);
+    });
   });
 }

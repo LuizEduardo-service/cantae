@@ -200,7 +200,9 @@ class ChunkedFileReceiver {
           ChunkAckMessage(trackId: trackId, chunkIndex: message.chunkIndex)
               .encode(),
         );
-        if (receivedChunks.length == totalChunks) {
+        // Handlers run concurrently: the other last chunk or a cancel may
+        // have completed the attempt during the ack.
+        if (receivedChunks.length == totalChunks && !completer.isCompleted) {
           completer.complete(_AttemptOutcome.allChunksReceived);
         }
       }
