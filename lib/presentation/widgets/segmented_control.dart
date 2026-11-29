@@ -33,7 +33,9 @@ class SegmentedControl<T> extends StatelessWidget {
   });
 
   static const double _height = 42;
-  static const double _trackPadding = 3;
+
+  /// Room between the track edge and the segments, on each side.
+  static const double trackPadding = 3;
 
   final List<SegmentedOption<T>> options;
   final T selected;
@@ -45,7 +47,7 @@ class SegmentedControl<T> extends StatelessWidget {
 
     return Container(
       height: _height,
-      padding: const EdgeInsets.all(_trackPadding),
+      padding: const EdgeInsets.all(trackPadding),
       decoration: BoxDecoration(
         color: colors.fillField,
         borderRadius: BorderRadius.circular(CantaeRadii.radiusSm),
@@ -59,6 +61,10 @@ class SegmentedControl<T> extends StatelessWidget {
               selected: isSelected,
               inMutuallyExclusiveGroup: true,
               label: option.semanticLabel ?? option.label,
+              // The label is read once: the visible Text does not merge
+              // into it.
+              excludeSemantics: true,
+              onTap: () => onChanged(option.value),
               child: GestureDetector(
                 onTap: () => onChanged(option.value),
                 child: AnimatedContainer(
@@ -82,13 +88,10 @@ class SegmentedControl<T> extends StatelessWidget {
                         : null,
                   ),
                   alignment: Alignment.center,
-                  child: ExcludeSemantics(
-                    excluding: option.semanticLabel != null,
-                    child: Text(
-                      option.label,
-                      style: CantaeTypography.label.copyWith(
-                        color: isSelected ? colors.text : colors.text2,
-                      ),
+                  child: Text(
+                    option.label,
+                    style: CantaeTypography.label.copyWith(
+                      color: isSelected ? colors.text : colors.text2,
                     ),
                   ),
                 ),

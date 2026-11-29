@@ -77,7 +77,7 @@ Toda tela com dados implementa os estados abaixo (detalhe por tela em `UI_SPEC.m
 |---|---|
 | **Vazio** | Ícone discreto + título curto + uma frase + **uma** ação que resolve. Nunca tela em branco. |
 | **Carregando** | Esqueleto ou texto "Carregando…" com o que está carregando. |
-| **Degradado (rede)** | Banner com: o que houve, o efeito para o usuário, o que fazer. Ex.: "Pedro está com conexão fraca. O áudio dele já carregou e continua tocando. Peça para chegar perto do roteador." |
+| **Degradado (rede)** | Banner com: o que houve, o efeito para o usuário, o que fazer. Ex.: "Pedro está com conexão fraca. O áudio já carregou e continua tocando. Peça para chegar perto do roteador." |
 | **Erro** | Banner `dangerBg` com causa e ação ("Tentar de novo", "Abrir ajustes"). |
 | **Sem permissão** | Explica a permissão em termos de benefício e leva aos ajustes. |
 | **Bloqueado por papel** | Texto fixo dizendo quem pode fazer a ação ("Escolher naipe fica com os cantores"). |

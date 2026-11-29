@@ -8,6 +8,8 @@
 // replaced by an in-memory Wi‑Fi (RoomBus), since it needs real devices.
 //
 // Artifact: the test prints each step with what each side saw.
+import 'dart:io';
+
 import 'package:cantae/data/repositories/drift_local_profile_repository.dart';
 import 'package:cantae/data/session/room_session_controller.dart';
 import 'package:cantae/domain/core/failures.dart';
@@ -18,6 +20,7 @@ import 'package:cantae/domain/session/ids.dart';
 import 'package:cantae/domain/session/system_settings.dart';
 import 'package:cantae/infrastructure/database/app_database.dart';
 import 'package:cantae/infrastructure/network/tcp_session_transport.dart';
+import 'package:cantae/presentation/providers/active_room_notifier.dart';
 import 'package:cantae/presentation/providers/host_room_notifier.dart';
 import 'package:cantae/presentation/providers/room_providers.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
@@ -67,6 +70,8 @@ void main() {
     // Ana's phone: the real app.
     final anaDb = AppDatabase(NativeDatabase.memory());
     addTearDown(anaDb.close);
+    final anaRoot = Directory.systemTemp.createTempSync('room_entry_ana_');
+    addTearDown(() => anaRoot.deleteSync(recursive: true));
     final ana = ProviderContainer(overrides: [
       appDatabaseProvider.overrideWithValue(anaDb),
       roomDiscoveryProvider.overrideWithValue(InMemoryRoomDiscovery(bus)),
@@ -74,6 +79,9 @@ void main() {
         DriftLocalProfileRepository(anaDb, newId: () => 'ana-phone'),
       ),
       systemSettingsProvider.overrideWithValue(_NoSettings()),
+      // The room's rehearsal keeps received tracks here (no path_provider
+      // in tests).
+      libraryStorageRootProvider.overrideWithValue(() async => anaRoot),
     ]);
     addTearDown(ana.dispose);
 
@@ -129,10 +137,13 @@ void main() {
     await tester.runAsync(() => master
         .read(hostRoomProvider.notifier)
         .approve(host().people.pending.single.id));
-    await _settle(tester, () => find.text('Você está na sala de Marina'));
+    // Ana lands on the Tela do Cantor (REH-58), waiting for a song.
+    await _settle(tester, () => find.text('Mestre: Marina'));
+    expect(find.text('Aguardando o Mestre escolher a música'), findsOneWidget);
     await _until(tester, () => host().people.members.isNotEmpty);
     expect(host().people.members.single.name, 'Ana');
-    _step('Marina approved → Ana is in; Marina sees members '
+    _step('Marina approved → Ana is on the Tela do Cantor; Marina sees '
+        'members '
         '${host().people.members.map((p) => p.name)}');
 
     // Bruno asks too and Marina refuses (ROOM-13, ROOM-32).
@@ -161,10 +172,11 @@ void main() {
 
     // Marina ends the room → Ana is back at the Biblioteca (ROOM-41/44).
     await tester.runAsync(() => master.read(hostRoomProvider.notifier).end());
-    await _settle(
-        tester, () => find.text('A sala foi encerrada ou a conexão caiu.'));
-    expect(find.text('Você está na sala de Marina'), findsNothing);
-    _step('Marina ended the room → Ana sees the toast and the Biblioteca');
+    await _settle(tester, () => find.text('O Mestre encerrou a sala.'));
+    expect(find.text('Mestre: Marina'), findsNothing);
+    expect(find.text('Biblioteca'), findsOneWidget);
+    _step('Marina ended the room → Ana sees "O Mestre encerrou a sala." on '
+        'the Biblioteca');
 
     // ignore: avoid_print
     print(['room-entry e2e artifact', ..._log.map((l) => '  $l')].join('\n'));

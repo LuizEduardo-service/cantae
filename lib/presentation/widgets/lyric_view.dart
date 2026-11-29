@@ -6,6 +6,7 @@ import '../../domain/entities/naipe.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
+import '../theme/voice_part_colors.dart';
 import 'naipe_labels.dart';
 import 'voice_part_badge.dart';
 
@@ -14,8 +15,8 @@ import 'voice_part_badge.dart';
 /// and, later, the room screens.
 ///
 /// [lines] holds only timed lines, in lyric order; [cursor] comes from
-/// [LyricCursor.at]. [userVoicePart] is for the room's "Próxima é sua" and
-/// is unused while null.
+/// [LyricCursor.at]. With [userVoicePart], a next line of that naipe reads
+/// "Próxima é sua" in the naipe's color (REH-37).
 class LyricView extends StatelessWidget {
   const LyricView({
     super.key,
@@ -51,9 +52,10 @@ class LyricView extends StatelessWidget {
           const SizedBox(height: CantaeSpacing.space3),
         ],
         if (next != null) ...[
-          Text(
-            'Próxima',
-            style: CantaeTypography.caption.copyWith(color: colors.text2),
+          _NextLabel(
+            mine: userVoicePart != null && lines[next].naipe == userVoicePart,
+            naipe: userVoicePart,
+            fallback: colors.text2,
           ),
           const SizedBox(height: CantaeSpacing.space1),
           Text(
@@ -62,6 +64,34 @@ class LyricView extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// "Próxima", or "Próxima é sua" in the person's naipe color.
+class _NextLabel extends StatelessWidget {
+  const _NextLabel({
+    required this.mine,
+    required this.naipe,
+    required this.fallback,
+  });
+
+  final bool mine;
+  final Naipe? naipe;
+  final Color fallback;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = naipe;
+    final color = mine && part != null
+        ? VoicePartColors.of(
+            voicePartForNaipe(part),
+            Theme.of(context).brightness,
+          ).background
+        : fallback;
+    return Text(
+      mine ? 'Próxima é sua' : 'Próxima',
+      style: CantaeTypography.caption.copyWith(color: color),
     );
   }
 }

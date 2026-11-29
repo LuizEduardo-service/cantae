@@ -128,6 +128,72 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: context.md D7 (NET-01) (spec)
 - last seen: 2026-11-27T04:10:07Z
 
+### L-022 - When state messages are deduplicated by revision, test the reconnect path where the same revision is re-sent and must still be applied.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `data/rehearsal_room` · harmful: 0
+- features: rehearsal-room
+- evidence: REH-49; lib/data/rehearsal_room/playback_applier.dart:54 (data/rehearsal_room)
+- last seen: 2026-11-28T21:18:32Z
+
+### L-023 - When tests inject short timings, also assert the production default timing values the spec sets.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `data/rehearsal_room` · harmful: 0
+- features: rehearsal-room
+- evidence: M11 lib/presentation/providers/active_room_notifier.dart:78; M16 lib/data/rehearsal_room/rehearsal_host.dart:121 (REH-42) (data/rehearsal_room)
+- last seen: 2026-11-28T21:18:32Z
+
+### L-024 - For a guard that checks several keys, write one test per key that differs only in that key.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `data/rehearsal_room` · harmful: 0
+- features: rehearsal-room
+- evidence: M18 lib/data/rehearsal_room/rehearsal_host.dart:513 (REH-67/69) (data/rehearsal_room)
+- last seen: 2026-11-28T21:18:32Z
+
+### L-025 - When a spec gives a threshold in two directions, state whether the exact boundary value counts in each direction.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `domain/rehearsal_room` · harmful: 0
+- features: rehearsal-room
+- evidence: REH-44; test/domain/rehearsal_room/connection_quality_tracker_test.dart:69 (domain/rehearsal_room)
+- last seen: 2026-11-28T21:18:33Z
+
+### L-026 - Update the spec wording when the design replaces the mechanism an AC names, so tests can assert the spec text.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `domain/rehearsal_room` · harmful: 0
+- features: rehearsal-room
+- evidence: REH-18; test/data/rehearsal_room/rehearsal_host_test.dart:516 (domain/rehearsal_room)
+- last seen: 2026-11-28T21:18:33Z
+
+### L-027 - For a structural AC such as removing or replacing a class, name the check that proves it in the spec.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `infrastructure/audio` · harmful: 0
+- features: rehearsal-room
+- evidence: REH-64; lib/infrastructure/audio/background_audio_bootstrap.dart:57 (infrastructure/audio)
+- last seen: 2026-11-28T21:18:33Z
+
+### L-028 - Design interfaces must say how a component behaves before the data it depends on is loaded.
+- signal: `spec_deviation` · recurrence: 1 feature(s) · scope: `data/rehearsal_room` · harmful: 0
+- features: rehearsal-room
+- evidence: lib/data/rehearsal_room/playback_applier.dart:43 (data/rehearsal_room)
+- last seen: 2026-11-28T21:18:33Z
+
+### L-029 - When UI copy names one item in a summary line, the spec must also give the copy for several items.
+- signal: `spec_deviation` · recurrence: 1 feature(s) · scope: `presentation` · harmful: 0
+- features: rehearsal-room
+- evidence: lib/presentation/providers/master_room_notifier.dart:144 (presentation)
+- last seen: 2026-11-28T21:18:33Z
+
+### L-030 - Design sketches should show a monotonic counter as a read-only getter with an increment method, not a writable field.
+- signal: `spec_deviation` · recurrence: 1 feature(s) · scope: `domain` · harmful: 0
+- features: rehearsal-room
+- evidence: lib/domain/rehearsal_room/reconnect_policy.dart:22 (domain)
+- last seen: 2026-11-28T21:18:34Z
+
+### L-031 - When a wrapper re-declares a component's default values, forward them only when given or test the defaults at the layer production constructs.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `presentation/providers` · harmful: 0
+- features: rehearsal-room
+- evidence: M11, M22 lib/presentation/providers/active_room_notifier.dart:78-79 (presentation/providers)
+- last seen: 2026-11-29T02:46:52Z
+
+### L-032 - In an async stream listener, check Completer.isCompleted again after every await before completing it.
+- signal: `gate_fail` · recurrence: 1 feature(s) · scope: `data/transfer` · harmful: 0
+- features: rehearsal-room
+- evidence: lib/data/transfer/chunked_file_receiver.dart:204 (G7, validation.md iteration 2) (data/transfer)
+- last seen: 2026-11-29T03:07:23Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

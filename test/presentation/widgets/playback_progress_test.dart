@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsAction;
+
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/theme/cantae_colors.dart';
 import 'package:cantae/presentation/widgets/playback_progress.dart';
@@ -57,6 +59,42 @@ void main() {
       await tester.pump();
 
       expect(seeks, [60000]);
+    });
+
+    // Failure modes (REH-27): the singer can drag the room position; the
+    // read-only bar loses the accent fill or the time; the screen reader
+    // offers to change it.
+    testWidgets('without onSeek it follows the position but cannot be moved',
+        (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(_wrap(const PlaybackProgress(
+        positionMs: 30000,
+        durationMs: 60000,
+      )));
+
+      final gesture =
+          await tester.startGesture(tester.getCenter(find.byType(Slider)));
+      await gesture.moveBy(const Offset(2000, 0));
+      await tester.pump();
+      await gesture.up();
+      await tester.pump();
+
+      expect(find.text('0:30.0'), findsOneWidget);
+      final slider = tester.widget<Slider>(find.byType(Slider));
+      expect(slider.onChanged, isNull);
+      final theme = tester
+          .widget<SliderTheme>(find.descendant(
+            of: find.byType(PlaybackProgress),
+            matching: find.byType(SliderTheme),
+          ))
+          .data;
+      final colors = AppTheme.light.extension<CantaeColors>()!;
+      expect(theme.disabledActiveTrackColor, colors.accent);
+      expect(theme.disabledThumbColor, colors.accent);
+      final data = tester.getSemantics(find.byType(Slider)).getSemanticsData();
+      expect(data.hasAction(SemanticsAction.increase), isFalse);
+      expect(data.hasAction(SemanticsAction.decrease), isFalse);
+      semantics.dispose();
     });
 
     testWidgets('loop region is set only when both bounds are given',

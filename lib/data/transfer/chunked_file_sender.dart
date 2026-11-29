@@ -175,6 +175,9 @@ class ChunkedFileSender {
       return message as ChunkAckMessage;
     } on TimeoutException {
       return null;
+    } on StateError {
+      // The controller closed (the room ended): no report will come.
+      return null;
     }
   }
 
@@ -196,6 +199,9 @@ class ChunkedFileSender {
           .timeout(ackTimeout);
       return true;
     } on TimeoutException {
+      return false;
+    } on StateError {
+      // The controller closed (the room ended): no ACK will come.
       return false;
     }
   }

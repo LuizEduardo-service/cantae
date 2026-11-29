@@ -6,6 +6,7 @@ import 'package:cantae/domain/core/unit.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_origin.dart';
 import 'package:cantae/domain/repositories/song_repository.dart';
+import 'package:cantae/presentation/providers/room_exit_notice.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
 import 'package:cantae/presentation/screens/library/library_screen.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
@@ -128,9 +129,17 @@ GoRouter _buildRouter() {
   );
 }
 
-Widget _wrap(SongRepository repository, {ThemeData? theme}) {
+Widget _wrap(
+  SongRepository repository, {
+  ThemeData? theme,
+  String? roomNotice,
+}) {
   return ProviderScope(
-    overrides: [songRepositoryProvider.overrideWithValue(repository)],
+    overrides: [
+      songRepositoryProvider.overrideWithValue(repository),
+      if (roomNotice != null)
+        roomExitNoticeProvider.overrideWith((ref) => roomNotice),
+    ],
     child: MaterialApp.router(
       theme: theme ?? AppTheme.light,
       routerConfig: _buildRouter(),
@@ -360,6 +369,42 @@ void main() {
       await tester.tap(find.text('Criar sala'));
       await tester.pumpAndSettle();
       expect(find.text('route:room-create'), findsOneWidget);
+    });
+
+    // Failure modes (REH-50, REH-55): the message of a room that closed on
+    // its own is lost with the closing screen; it shows on every later
+    // visit; it shows with no room message.
+    testWidgets(
+        'a room that closed on its own: the Biblioteca shows its message '
+        'once (REH-55)', (tester) async {
+      final repo = _FakeSongRepository([
+        _song(id: '1', name: 'Ave Maria', author: 'x'),
+      ]);
+      await tester.pumpWidget(
+        _wrap(repo, roomNotice: 'O Mestre encerrou a sala.'),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('O Mestre encerrou a sala.'), findsOneWidget);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(LibraryScreen)),
+      );
+      expect(container.read(roomExitNoticeProvider), isNull);
+      await tester.pump(const Duration(seconds: 3));
+      expect(find.text('O Mestre encerrou a sala.'), findsNothing);
+    });
+
+    testWidgets('no room message: no toast', (tester) async {
+      final repo = _FakeSongRepository([
+        _song(id: '1', name: 'Ave Maria', author: 'x'),
+      ]);
+      await tester.pumpWidget(_wrap(repo));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('O Mestre encerrou a sala.'), findsNothing);
+      expect(find.text('Não deu para voltar à sala.'), findsNothing);
     });
   });
 }

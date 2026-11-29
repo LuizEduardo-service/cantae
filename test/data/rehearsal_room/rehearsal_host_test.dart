@@ -1,0 +1,748 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:cantae/data/rehearsal_room/rehearsal_host.dart';
+import 'package:cantae/data/session/room_application_message.dart';
+import 'package:cantae/data/session/room_session_controller.dart';
+import 'package:cantae/data/transfer/chunked_file_receiver.dart';
+import 'package:cantae/data/transfer/chunked_file_sender.dart';
+import 'package:cantae/data/transfer/library_storage_paths.dart';
+import 'package:cantae/domain/entities/custom_naipe.dart';
+import 'package:cantae/domain/entities/lyric_line.dart';
+import 'package:cantae/domain/entities/naipe.dart';
+import 'package:cantae/domain/entities/song.dart';
+import 'package:cantae/domain/entities/song_track.dart';
+import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
+import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
+import 'package:cantae/domain/session/ids.dart';
+import 'package:cantae/domain/session/participant_session.dart';
+import 'package:cantae/domain/transfer/file_transfer_state.dart';
+import 'package:crypto/crypto.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../fixtures/recording_audio_engine.dart';
+import '../../fixtures/room_loopback.dart';
+
+// Failure modes, master side of the room preparation (REH-01, REH-07,
+// REH-08, REH-09, REH-11, REH-14, REH-15, REH-16, REH-17, REH-34, REH-35,
+// REH-66, REH-69, REH-70):
+// - a person who connects after the song was chosen never gets the song
+//   data, or gets it without hashes, sizes, naipes, delays or lyrics;
+// - changing the song does not reach the people already in the room, or
+//   the room is still announced with the old song name;
+// - an empty track request starts a transfer;
+// - a track request or a "ready" for a song the master already replaced
+//   starts a transfer or marks the person ready;
+// - a naipe that is not in the song shows on the person's row;
+// - a singer sends master-only messages (song data, room state, clock
+//   probe, room ended) and the master changes anything;
+// - the master's own track cannot be read and the room still looks ready
+//   to start;
+// - the ready count does not count the master, or counts a person who is
+//   still loading.
+//
+// Failure modes, playback and probes (REH-18, REH-19, REH-21..REH-26,
+// REH-42..REH-44):
+// - the state reaches a singer in the master's clock, so a phone whose
+//   clock is ahead starts late (or early);
+// - the start is anchored less than 2 s ahead, or the master's own engine
+//   is scheduled for another instant;
+// - pause and continue leave the singer at another position than the
+//   master;
+// - a person still loading gets the state, or a person who becomes ready
+//   while the song plays waits for the next start;
+// - the end of the song leaves someone playing or away from 0:00;
+// - unanswered probes never mark the connection weak, a slow reply
+//   (> 150 ms) does not either, or three good replies do not clear it.
+//
+// Failure modes, ending and leaving (REH-51, REH-52, REH-54, REH-57):
+// - the room closes before the singers hear it ended, so they take it for
+//   a drop and try to return;
+// - the master's own audio keeps playing after the end;
+// - a person who left stays on the list or keeps the slot, or nobody is
+//   told who left;
+// - a person whose connection dropped vanishes at once (no "sem rede"),
+//   still counts as connected, or never leaves the list after 2 min.
+void main() {
+  late Directory tmp;
+  late RoomLoopback loop;
+  late RecordingAudioEngine engine;
+  late RehearsalHost host;
+  late RoomSessionController ana;
+  DateTime? masterTime; // null = the real clock
+  late ReceivedMessages atAna;
+  const anaId = ParticipantId('ana');
+
+  File trackFile(String name, int size) {
+    final random = Random(name.hashCode);
+    final file = File('${tmp.path}/$name')
+      ..writeAsBytesSync(List.generate(size, (_) => random.nextInt(256)));
+    return file;
+  }
+
+  String shaOf(File f) => sha256.convert(f.readAsBytesSync()).toString();
+
+  late Song aveVerum;
+  late Song ubiCaritas;
+
+  setUp(() async {
+    tmp = await Directory.systemTemp.createTemp('rehearsal_host_');
+    aveVerum = Song(
+      id: 'song-ave-verum',
+      name: 'Ave Verum Corpus',
+      author: 'W. A. Mozart',
+      version: 'SATB',
+      tracks: [
+        SongTrack(
+          id: 't-soprano',
+          filePath: trackFile('soprano.mp3', 3000).path,
+          naipe: Naipe.soprano,
+        ),
+        SongTrack(
+          id: 't-baixo',
+          filePath: trackFile('baixo.m4a', 2000).path,
+          naipe: Naipe.bass,
+          startDelayMs: 350,
+        ),
+        SongTrack(
+          id: 't-mezzo',
+          filePath: trackFile('mezzo.wav', 1500).path,
+          naipe: Naipe.custom,
+          customNaipe: const CustomNaipe(id: 'cn-1', name: 'Mezzo'),
+        ),
+      ],
+      playbackTrack: SongTrack(
+        id: 't-playback',
+        filePath: trackFile('playback.mp3', 2500).path,
+        naipe: Naipe.soprano,
+        isPlayback: true,
+      ),
+      lyrics: const [
+        LyricLine(text: 'Ave verum corpus', onsetMs: 0, naipe: Naipe.soprano),
+        LyricLine(text: 'natum de Maria virgine', onsetMs: 4200),
+      ],
+    );
+    ubiCaritas = Song(
+      id: 'song-ubi-caritas',
+      name: 'Ubi Caritas',
+      author: 'Maurice Duruflé',
+      tracks: [
+        SongTrack(
+          id: 'u-tenor',
+          filePath: trackFile('tenor.mp3', 1200).path,
+          naipe: Naipe.tenor,
+        ),
+      ],
+    );
+    masterTime = null;
+    loop = await RoomLoopback.start(
+      masterNow: () => masterTime ?? DateTime.now(),
+      masterTick: const Duration(milliseconds: 50),
+    );
+    engine = RecordingAudioEngine()..durationOnLoad = 180000;
+    host = RehearsalHost(
+      controller: loop.master,
+      engine: engine,
+      sender: ChunkedFileSender(
+        controller: loop.master,
+        chunkSize: 1024,
+        ackTimeout: const Duration(milliseconds: 500),
+        resumeProbeTimeout: const Duration(milliseconds: 50),
+      ),
+    );
+    ana = loop.singer('ana');
+    atAna = ReceivedMessages(ana);
+  });
+
+  tearDown(() async {
+    await atAna.cancel();
+    host.dispose();
+    await loop.close();
+    await engine.close();
+    await tmp.delete(recursive: true);
+  });
+
+  RehearsalPerson? anaRow() =>
+      host.current.people.where((p) => p.id == anaId).firstOrNull;
+
+  Future<void> send(RoomApplicationMessage m) async {
+    final sent = await ana.sendEnvelope(m.encode());
+    expect(sent.isSuccess, isTrue);
+  }
+
+  /// Lets messages already on the wire arrive.
+  Future<void> settle() =>
+      Future<void>.delayed(const Duration(milliseconds: 300));
+
+  test(
+      'a person who connects after the song was chosen gets the song data '
+      'with every track, hash, size, naipe, delay and the lyrics (REH-01)',
+      () async {
+    expect((await host.setSong(aveVerum)).isSuccess, isTrue);
+
+    await loop.join(ana, 'ana', 'Ana');
+    final message = await atAna.next<SongManifestMessage>();
+
+    final m = message.manifest;
+    expect(m.songId, 'song-ave-verum');
+    expect(m.name, 'Ave Verum Corpus');
+    expect(m.author, 'W. A. Mozart');
+    expect(m.version, 'SATB');
+    expect(m.songRevision, host.current.state.songRevision);
+    final byId = {for (final t in m.tracks) t.trackId: t};
+    expect(byId.keys,
+        unorderedEquals(['t-soprano', 't-baixo', 't-mezzo', 't-playback']));
+    for (final track in [...aveVerum.tracks, aveVerum.playbackTrack!]) {
+      final file = File(track.filePath);
+      final sent = byId[track.id]!;
+      expect(sent.sha256, shaOf(file), reason: track.id);
+      expect(sent.sizeBytes, file.lengthSync(), reason: track.id);
+      expect(sent.naipe, track.naipe, reason: track.id);
+      expect(sent.startDelayMs, track.startDelayMs, reason: track.id);
+      expect(sent.isPlayback, track.isPlayback, reason: track.id);
+    }
+    expect(byId['t-baixo']!.extension, 'm4a');
+    expect(byId['t-mezzo']!.customNaipeName, 'Mezzo');
+    expect(byId['t-soprano']!.customNaipeName, isNull);
+    expect(m.lyrics.map((l) => (l.text, l.onsetMs, l.naipe)), [
+      ('Ave verum corpus', 0, Naipe.soprano),
+      ('natum de Maria virgine', 4200, null),
+    ]);
+  });
+
+  test(
+      'changing the song sends the new song data to the people in the room '
+      'and announces the new name (REH-14)', () async {
+    var hashes = 0;
+    host.dispose();
+    host = RehearsalHost(
+      controller: loop.master,
+      engine: engine,
+      sender: ChunkedFileSender(controller: loop.master),
+      hashFile: (path) async {
+        hashes++;
+        return sha256.convert(await File(path).readAsBytes()).toString();
+      },
+    );
+    await host.setSong(aveVerum);
+    await loop.join(ana, 'ana', 'Ana');
+    final first = await atAna.next<SongManifestMessage>();
+
+    await host.setSong(ubiCaritas);
+    final second = await atAna.next<SongManifestMessage>(count: 2);
+
+    expect(second.manifest.songId, 'song-ubi-caritas');
+    expect(
+        second.manifest.songRevision, greaterThan(first.manifest.songRevision));
+    expect(host.current.song?.id, 'song-ubi-caritas');
+
+    // The same files are not hashed again for a repeated song.
+    await host.setSong(aveVerum);
+    await atAna.next<SongManifestMessage>(count: 3);
+    expect(hashes, 5, reason: '4 tracks of Ave Verum + 1 of Ubi Caritas');
+  });
+
+  test('the room is announced with the new song name (REH-14)', () async {
+    final announced = <String?>[];
+    final sub = loop.master.discoverRooms().listen((r) {
+      if (r.available) announced.add(r.songName);
+    });
+    await host.setSong(aveVerum);
+    await host.setSong(ubiCaritas);
+    await until(() => announced.contains('Ubi Caritas'));
+    await sub.cancel();
+    expect(announced.last, 'Ubi Caritas');
+  });
+
+  test('a track request gets the requested tracks, and an empty one none',
+      () async {
+    await host.setSong(aveVerum);
+    await loop.join(ana, 'ana', 'Ana');
+    final m = (await atAna.next<SongManifestMessage>()).manifest;
+
+    await send(TrackRequestMessage(
+      songId: m.songId,
+      songRevision: m.songRevision,
+      trackIds: const [],
+    ));
+    await settle();
+    expect(atAna.of<TransferBeginMessage>(), isEmpty);
+
+    final receiver = ChunkedFileReceiver(
+      controller: ana,
+      storageRoot: Directory('${tmp.path}/ana'),
+      maxWholeTrackRetries: 0,
+    );
+    final baixo = m.tracks.firstWhere((t) => t.trackId == 't-baixo');
+    final done = receiver
+        .receiveTrack(
+          trackId: baixo.trackId,
+          expectedSha256: baixo.sha256,
+          totalSizeBytes: baixo.sizeBytes,
+          extension: baixo.extension,
+        )
+        .last;
+    await send(TrackRequestMessage(
+      songId: m.songId,
+      songRevision: m.songRevision,
+      trackIds: const ['t-baixo'],
+    ));
+
+    final outcome = await done.timeout(const Duration(seconds: 5));
+    expect(outcome.phase, TransferPhase.available);
+    final path = LibraryStoragePaths.trackFilePath(
+      root: Directory('${tmp.path}/ana'),
+      sha256: baixo.sha256,
+      extension: 'm4a',
+    );
+    expect(shaOf(File(path)), baixo.sha256);
+    expect(atAna.of<TransferBeginMessage>().map((b) => b.trackId), ['t-baixo']);
+  });
+
+  test(
+      'a track request or a ready for a replaced song is ignored '
+      '(REH-66, REH-69)', () async {
+    await host.setSong(aveVerum);
+    await loop.join(ana, 'ana', 'Ana');
+    final old = (await atAna.next<SongManifestMessage>()).manifest;
+    await host.setSong(ubiCaritas);
+    await atAna.next<SongManifestMessage>(count: 2);
+
+    await send(TrackRequestMessage(
+      songId: old.songId,
+      songRevision: old.songRevision,
+      trackIds: const ['t-soprano'],
+    ));
+    await send(
+        ReadyMessage(songId: old.songId, songRevision: old.songRevision));
+    await settle();
+
+    expect(atAna.of<TransferBeginMessage>(), isEmpty);
+    expect(anaRow()!.status, PersonStatus.loading);
+  });
+
+  test(
+      'the same song chosen again: a request or a ready for the old '
+      'revision is ignored (REH-67, REH-69)', () async {
+    await host.setSong(aveVerum);
+    await loop.join(ana, 'ana', 'Ana');
+    final old = (await atAna.next<SongManifestMessage>()).manifest;
+    await host.setSong(aveVerum);
+    final again = (await atAna.next<SongManifestMessage>(count: 2)).manifest;
+    expect(again.songId, old.songId);
+    expect(again.songRevision, isNot(old.songRevision));
+
+    await send(TrackRequestMessage(
+      songId: old.songId,
+      songRevision: old.songRevision,
+      trackIds: const ['t-soprano'],
+    ));
+    await send(
+        ReadyMessage(songId: old.songId, songRevision: old.songRevision));
+    await settle();
+
+    expect(atAna.of<TransferBeginMessage>(), isEmpty);
+    expect(anaRow()!.status, PersonStatus.loading);
+  });
+
+  test(
+      'the rows and the ready count follow loading, ready and failed '
+      '(REH-07, REH-08, REH-09)', () async {
+    await host.setSong(aveVerum);
+    await loop.join(ana, 'ana', 'Ana');
+    final m = (await atAna.next<SongManifestMessage>()).manifest;
+    await until(() => anaRow() != null);
+
+    expect(anaRow()!.name, 'Ana');
+    expect(anaRow()!.status, PersonStatus.loading);
+    expect(host.current.localReady, isTrue);
+    expect((host.current.readyCount, host.current.totalCount), (1, 2));
+
+    await send(ReadyMessage(songId: m.songId, songRevision: m.songRevision));
+    await until(() => anaRow()!.status == PersonStatus.ready);
+    expect((host.current.readyCount, host.current.totalCount), (2, 2));
+
+    await host.setSong(ubiCaritas);
+    final next = (await atAna.next<SongManifestMessage>(count: 2)).manifest;
+    expect(anaRow()!.status, PersonStatus.loading);
+    await send(LoadFailedMessage(
+      songId: next.songId,
+      songRevision: next.songRevision,
+      reasonCode: 'transfer.hash-mismatch',
+    ));
+    await until(() => anaRow()!.status == PersonStatus.failed);
+    expect((host.current.readyCount, host.current.totalCount), (1, 2));
+  });
+
+  test(
+      'a naipe of the song shows on the row; one outside the song is '
+      'ignored (REH-34, REH-35)', () async {
+    await host.setSong(aveVerum);
+    await loop.join(ana, 'ana', 'Ana');
+    await atAna.next<SongManifestMessage>();
+    await until(() => anaRow() != null);
+
+    await send(const NaipeChoiceMessage(
+      songId: 'song-ave-verum',
+      naipe: Naipe.tenor,
+    ));
+    await settle();
+    expect(anaRow()!.naipe, isNull);
+
+    await send(const NaipeChoiceMessage(
+      songId: 'song-ave-verum',
+      naipe: Naipe.custom,
+      customNaipeName: 'Mezzo',
+    ));
+    await until(() => anaRow()!.naipe != null);
+    expect(anaRow()!.naipe, const NaipeKey(Naipe.custom, customName: 'Mezzo'));
+
+    await send(const NaipeChoiceMessage(
+      songId: 'song-ave-verum',
+      naipe: Naipe.bass,
+    ));
+    await until(() => anaRow()!.naipe == const NaipeKey(Naipe.bass));
+  });
+
+  test(
+      'master-only messages from a singer change nothing on the master '
+      '(REH-15)', () async {
+    await host.setSong(aveVerum);
+    await loop.join(ana, 'ana', 'Ana');
+    final m = (await atAna.next<SongManifestMessage>()).manifest;
+    await until(() => anaRow() != null);
+    final stateBefore = host.current.state;
+    engine.clear();
+
+    await send(RoomPlaybackStateMessage(RoomPlaybackState(
+      songId: m.songId,
+      songRevision: m.songRevision,
+      phase: RoomPhase.playing,
+      anchorPositionMs: 60000,
+      anchorEpochMs: DateTime.now().millisecondsSinceEpoch,
+      stateRevision: 999,
+    )));
+    await send(SongManifestMessage(m));
+    await send(const ClockProbeMessage(probeId: 1, t0: 5));
+    await send(const RoomEndedMessage());
+    await settle();
+
+    expect(engine.calls, isEmpty);
+    expect(host.current.state.phase, RoomPhase.stopped);
+    expect(host.current.state.stateRevision, stateBefore.stateRevision);
+    expect(host.current.song?.id, 'song-ave-verum');
+    expect(anaRow()!.status, PersonStatus.loading);
+    expect(atAna.of<SongManifestMessage>(), hasLength(1));
+  });
+
+  test(
+      'without a song the room is not ready; a track the master cannot read '
+      'leaves it not ready with localLoadFailed (REH-11, REH-16, REH-70)',
+      () async {
+    expect(host.current.song, isNull);
+    expect(host.current.localReady, isFalse);
+
+    engine.loadError = const FileSystemException('unreadable');
+    final result = await host.setSong(aveVerum);
+
+    expect(result.isFailure, isTrue);
+    expect(host.current.localLoadFailed, isTrue);
+    expect(host.current.localReady, isFalse);
+    expect(host.start().isFailure, isTrue, reason: 'Iniciar stays disabled');
+
+    engine.loadError = null;
+    await host.setSong(ubiCaritas);
+    expect(host.current.localLoadFailed, isFalse);
+    expect(host.current.localReady, isTrue, reason: 'REH-17');
+  });
+
+  test(
+      'the app probes every person every 2 s and counts a miss after 1 s '
+      '(REH-42)', () {
+    // The tests below pass short intervals; these are the app's values.
+    expect(RehearsalHost.defaultProbeInterval, const Duration(seconds: 2));
+    expect(RehearsalHost.defaultProbeTimeout, const Duration(seconds: 1));
+  });
+
+  group('playback and probes', () {
+    const start0 = 1000000;
+    var clock = start0;
+    StreamSubscription<Object?>? answering;
+    var answers = 0;
+
+    void clockedHost({
+      Duration probeInterval = const Duration(hours: 1),
+      Duration probeTimeout = const Duration(seconds: 1),
+      bool realClock = false,
+    }) {
+      host.dispose();
+      host = RehearsalHost(
+        controller: loop.master,
+        engine: engine,
+        sender: ChunkedFileSender(controller: loop.master),
+        nowMs: realClock ? null : () => clock,
+        probeInterval: probeInterval,
+        probeTimeout: probeTimeout,
+      );
+    }
+
+    /// Ana answers every probe, after [delay], with her clock [anaClock].
+    void answerProbes(int Function() anaClock, {Duration? delay}) {
+      answering = ana.applicationMessages.listen((event) async {
+        final m = RoomApplicationMessage.tryDecode(event.$2);
+        if (m is! ClockProbeMessage) return;
+        if (delay != null) await Future<void>.delayed(delay);
+        answers++;
+        await ana.sendEnvelope(
+          ClockProbeReplyMessage(probeId: m.probeId, t1: anaClock()).encode(),
+        );
+      });
+    }
+
+    Future<RoomPlaybackState> stateAtAna(int count) async =>
+        (await atAna.next<RoomPlaybackStateMessage>(count: count)).state;
+
+    Future<void> engineGot(String call) =>
+        until(() => engine.calls.contains(call), reason: 'engine: $call');
+
+    /// Ana joins, gets the song and says she is ready; the answer is the
+    /// room state (stopped), state #1 at Ana.
+    Future<void> readyAna() async {
+      await host.setSong(aveVerum);
+      await loop.join(ana, 'ana', 'Ana');
+      final m = (await atAna.next<SongManifestMessage>()).manifest;
+      await send(ReadyMessage(songId: m.songId, songRevision: m.songRevision));
+      await until(() => anaRow()?.status == PersonStatus.ready);
+      final stopped = await stateAtAna(1);
+      expect(stopped.phase, RoomPhase.stopped);
+    }
+
+    setUp(() {
+      clock = start0;
+      answers = 0;
+      answering = null;
+    });
+
+    tearDown(() async => answering?.cancel());
+
+    test(
+        'start, pause and continue reach the singer in her own clock, the '
+        'start 2 s ahead and the master scheduled for the same instant '
+        '(REH-18, REH-19, REH-21, REH-22, REH-23, REH-24)', () async {
+      const anaAhead = 7000; // Ana's phone clock runs 7 s ahead.
+      clockedHost(probeInterval: const Duration(milliseconds: 50));
+      answerProbes(() => clock + anaAhead);
+      await readyAna();
+      await until(() => anaRow()!.latencyMs != null);
+      engine.clear();
+
+      expect(host.start().isSuccess, isTrue);
+      final started = await stateAtAna(2);
+      await engineGot('playAt:${start0 + 2000}');
+
+      expect(engine.calls, ['seekAllTo:0', 'playAt:${start0 + 2000}']);
+      expect(started.phase, RoomPhase.playing);
+      expect(started.songId, 'song-ave-verum');
+      expect(started.anchorPositionMs, 0);
+      expect(started.anchorEpochMs, start0 + 2000 + anaAhead);
+      expect(host.current.state.phase, RoomPhase.playing);
+
+      clock = start0 + 2000 + 5000; // 5 s into the song
+      engine.clear();
+      expect(host.pause().isSuccess, isTrue);
+      final paused = await stateAtAna(3);
+      await engineGot('seekAllTo:5000');
+
+      expect(engine.calls, ['pause', 'seekAllTo:5000']);
+      expect(paused.phase, RoomPhase.paused);
+      expect(paused.anchorPositionMs, 5000);
+      expect(host.current.state.phase, RoomPhase.paused);
+      expect(host.current.state.anchorPositionMs, 5000);
+
+      clock += 30000;
+      engine.clear();
+      expect(host.start().isSuccess, isTrue);
+      final resumed = await stateAtAna(4);
+      await engineGot('playAt:${clock + 2000}');
+
+      expect(engine.calls, ['seekAllTo:5000', 'playAt:${clock + 2000}']);
+      expect(resumed.phase, RoomPhase.playing);
+      expect(resumed.anchorPositionMs, 5000);
+      expect(resumed.anchorEpochMs, clock + 2000 + anaAhead);
+    });
+
+    test(
+        'a person still loading gets no state; once ready while the song '
+        'plays she gets the current one (REH-26)', () async {
+      clockedHost();
+      await host.setSong(aveVerum);
+      await loop.join(ana, 'ana', 'Ana');
+      final m = (await atAna.next<SongManifestMessage>()).manifest;
+
+      expect(host.start().isSuccess, isTrue, reason: 'REH-17');
+      await settle();
+      expect(atAna.of<RoomPlaybackStateMessage>(), isEmpty);
+
+      await send(ReadyMessage(songId: m.songId, songRevision: m.songRevision));
+      final current = await stateAtAna(1);
+
+      expect(current.phase, RoomPhase.playing);
+      expect(current.anchorPositionMs, 0);
+      expect(current.anchorEpochMs, start0 + 2000);
+    });
+
+    // Regression (ponytail review, phase 5): the first periodic probe left
+    // up to 2 s after the connection, so a singer who already had the song
+    // got ready first and received the playing state with offset 0 — off by
+    // the whole clock difference until the next state change.
+    test(
+        'a singer ready before any periodic probe still gets the playing '
+        'state in her own clock (REH-18, REH-26)', () async {
+      const anaAhead = 7000;
+      clockedHost(); // the periodic probe never fires during this test
+      answerProbes(() => clock + anaAhead);
+      await host.setSong(aveVerum);
+      expect(host.start().isSuccess, isTrue);
+      await loop.join(ana, 'ana', 'Ana');
+      final m = (await atAna.next<SongManifestMessage>()).manifest;
+
+      await send(ReadyMessage(songId: m.songId, songRevision: m.songRevision));
+      final current = await stateAtAna(1);
+
+      expect(current.phase, RoomPhase.playing);
+      expect(current.anchorEpochMs, start0 + 2000 + anaAhead);
+      expect(answers, greaterThanOrEqualTo(1),
+          reason: 'probed as soon as she connected');
+    });
+
+    test('the end of the song stops everyone at 0:00 (REH-25)', () async {
+      clockedHost();
+      await readyAna();
+      host.start();
+      await stateAtAna(2);
+      await engineGot('playAt:${start0 + 2000}');
+      engine.clear();
+
+      engine.emitPosition(180000);
+      final ended = await stateAtAna(3);
+      await engineGot('seekAllTo:0');
+
+      expect(ended.phase, RoomPhase.stopped);
+      expect(ended.anchorPositionMs, 0);
+      expect(engine.calls.last, 'seekAllTo:0');
+      expect(host.current.state.phase, RoomPhase.stopped);
+      expect(host.current.state.anchorPositionMs, 0);
+    });
+
+    test(
+        '3 probes without an answer make the connection weak; 3 good answers '
+        'clear it (REH-42, REH-43, REH-44)', () async {
+      clockedHost(
+        realClock: true,
+        probeInterval: const Duration(milliseconds: 60),
+        probeTimeout: const Duration(milliseconds: 30),
+      );
+      await loop.join(ana, 'ana', 'Ana');
+      await until(() => anaRow() != null);
+      expect(anaRow()!.weak, isFalse);
+
+      await until(() => anaRow()!.weak);
+      expect(atAna.of<ClockProbeMessage>().length, greaterThanOrEqualTo(3));
+      expect(
+          atAna.of<ClockProbeMessage>().every((p) => p.probeId >= 0), isTrue);
+
+      answerProbes(() => DateTime.now().millisecondsSinceEpoch);
+      await until(() => !anaRow()!.weak);
+      expect(answers, greaterThanOrEqualTo(3));
+      expect(anaRow()!.latencyMs, lessThanOrEqualTo(150));
+    });
+
+    test('a reply slower than 150 ms makes the connection weak (REH-43)',
+        () async {
+      clockedHost(
+        realClock: true,
+        probeInterval: const Duration(milliseconds: 100),
+      );
+      answerProbes(
+        () => DateTime.now().millisecondsSinceEpoch,
+        delay: const Duration(milliseconds: 400),
+      );
+      await loop.join(ana, 'ana', 'Ana');
+      await until(() => anaRow()?.latencyMs != null);
+
+      expect(anaRow()!.latencyMs, greaterThan(150));
+      expect(anaRow()!.weak, isTrue);
+    });
+  });
+
+  group('ending and leaving', () {
+    test(
+        'ending sends "room ended" before the connection closes and stops '
+        'the master audio (REH-54)', () async {
+      await host.setSong(aveVerum);
+      await loop.join(ana, 'ana', 'Ana');
+      await atAna.next<SongManifestMessage>();
+      final order = <String>[];
+      final subs = [
+        ana.applicationMessages.listen((e) {
+          if (RoomApplicationMessage.tryDecode(e.$2) is RoomEndedMessage) {
+            order.add('ended');
+          }
+        }),
+        ana.masterConnectionLost.listen((_) => order.add('closed')),
+      ];
+      engine.clear();
+
+      await host.end();
+      await until(() => order.length == 2);
+      for (final sub in subs) {
+        await sub.cancel();
+      }
+
+      expect(order, ['ended', 'closed']);
+      expect(engine.calls, contains('stop'));
+      expect(loop.atMaster('ana')!.state, ParticipantState.disconnected);
+    });
+
+    test(
+        'a person who leaves is out at once, frees the slot and her name is '
+        'announced (REH-57)', () async {
+      final left = <String>[];
+      final sub = host.departures.listen(left.add);
+      await loop.join(ana, 'ana', 'Ana');
+      await until(() => anaRow() != null);
+
+      await send(const LeaveRoomMessage());
+      await until(() => left.isNotEmpty);
+      await sub.cancel();
+
+      expect(left, ['Ana']);
+      expect(anaRow(), isNull);
+      expect(loop.atMaster('ana')!.state, ParticipantState.disconnected);
+      expect(host.current.totalCount, 1);
+    });
+
+    test(
+        'a drop shows the person as "sem rede", out of the count, and she '
+        'leaves the list after 2 min (REH-51, REH-52)', () async {
+      await host.setSong(aveVerum);
+      await loop.join(ana, 'ana', 'Ana');
+      await until(() => anaRow() != null);
+      masterTime = DateTime.now();
+
+      loop.proxies['ana']!.cut();
+      await until(() => anaRow()?.status == PersonStatus.offline);
+      expect(host.current.totalCount, 1);
+      expect(loop.atMaster('ana')!.state, ParticipantState.away);
+
+      masterTime = masterTime!.add(const Duration(minutes: 1, seconds: 59));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect(anaRow()?.status, PersonStatus.offline, reason: 'within 2 min');
+
+      masterTime = masterTime!.add(const Duration(seconds: 2));
+      await until(() => anaRow() == null);
+      expect(loop.atMaster('ana')!.state, ParticipantState.disconnected);
+    });
+  });
+}

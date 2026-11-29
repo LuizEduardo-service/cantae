@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cantae/domain/core/failures.dart';
 import 'package:cantae/domain/core/unit.dart';
 import 'package:cantae/domain/core/result.dart';
+import 'package:cantae/data/session/frame_codec.dart';
 import 'package:cantae/data/session/room_session_controller.dart';
 import 'package:cantae/domain/session/handshake_service.dart';
 import 'package:cantae/domain/session/ids.dart';
@@ -380,15 +381,18 @@ void main() {
   });
 
   test(
-      'an abrupt visitor-side socket kill is detected end-to-end: master disconnects the participant and frees the slot (NET-17)',
+      'an abrupt visitor-side socket kill is detected end-to-end: master holds the participant away, then disconnects it and frees the slot after 2 min (NET-17, REH-51, REH-52)',
       () async {
     final bus = StreamController<DiscoveredRoom>.broadcast();
     final visitorTransport = TcpSessionTransport();
+    var fakeNow = DateTime(2026, 1, 1, 12);
     final master = RoomSessionController(
       transport: TcpSessionTransport(),
       discovery: _FakeRoomDiscovery(bus),
       handshakeService: HandshakeService(),
       selfDeviceId: const DeviceId('master-device'),
+      now: () => fakeNow,
+      tickInterval: const Duration(milliseconds: 20),
     );
     final visitor = RoomSessionController(
       transport: visitorTransport,
@@ -427,6 +431,17 @@ void main() {
     await joinResultFuture.timeout(const Duration(seconds: 5));
 
     await visitorTransport.destroy(visitor.debugMasterConnection!);
+
+    ParticipantSession? away;
+    while (away == null) {
+      await masterSnapshotQueue.moveNext();
+      away = masterSnapshotQueue.current.participants
+          .where((p) => p.id == pending!.id && p.state == ParticipantState.away)
+          .firstOrNull;
+    }
+    expect(away.sessionKey, isNull);
+
+    fakeNow = fakeNow.add(const Duration(minutes: 2, milliseconds: 1));
 
     ParticipantSession? disconnected;
     while (disconnected == null) {
@@ -691,6 +706,60 @@ void main() {
       expect(sent.isSuccess, isTrue);
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
+  });
+
+  // Regression (user decision 2026-11-28): a truncated or garbage frame made
+  // SessionWireMessage.decode throw a RangeError inside the transport
+  // listener, with no try/catch: an uncaught error on that connection. Bad
+  // frames must be dropped and the connection keep working both ways.
+  test(
+      'garbage and truncated frames are dropped and the connection keeps '
+      'working', () async {
+    final bus = StreamController<DiscoveredRoom>.broadcast();
+    final masterTransport = TcpSessionTransport();
+    final visitorTransport = TcpSessionTransport();
+    final master = RoomSessionController(
+      transport: masterTransport,
+      discovery: _FakeRoomDiscovery(bus),
+      handshakeService: HandshakeService(),
+      selfDeviceId: const DeviceId('master-device'),
+    );
+    final visitor = RoomSessionController(
+      transport: visitorTransport,
+      discovery: _FakeRoomDiscovery(bus),
+      handshakeService: HandshakeService(),
+      selfDeviceId: const DeviceId('visitor-device'),
+    );
+    addTearDown(() {
+      master.dispose();
+      visitor.dispose();
+      bus.close();
+    });
+    final masterSide = masterTransport.incomingConnections.first;
+    final pending = await _connectAndApprove(master, visitor, bus);
+    final toVisitor = await masterSide;
+    final garbage = [
+      Uint8List(0),
+      Uint8List.fromList([0x7F, 1, 2, 3]),
+      Uint8List.fromList([0x05, 0, 0, 9]),
+      Uint8List.fromList([0x01, 0, 40, 1]),
+    ];
+
+    for (final frame in garbage) {
+      await visitorTransport.send(
+          visitor.debugMasterConnection!, encodeFrame(frame));
+      await masterTransport.send(toVisitor, encodeFrame(frame));
+    }
+
+    final atMaster =
+        master.applicationMessages.first.timeout(const Duration(seconds: 5));
+    await visitor.sendEnvelope(Uint8List.fromList([1, 2, 3]));
+    expect((await atMaster).$2, Uint8List.fromList([1, 2, 3]));
+
+    final atVisitor =
+        visitor.applicationMessages.first.timeout(const Duration(seconds: 5));
+    await master.sendEnvelopeTo(pending.id, Uint8List.fromList([7, 8]));
+    expect((await atVisitor).$2, Uint8List.fromList([7, 8]));
   });
 }
 

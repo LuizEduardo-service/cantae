@@ -23,10 +23,46 @@ abstract class SessionWireMessage {
         return HandshakeResponseMessage._decodeBody(body);
       case 0x05:
         return EnvelopeMessage._decodeBody(body);
+      case 0x06:
+        return RejoinRequestMessage._decodeBody(body);
+      case 0x07:
+        return RejoinChallengeMessage._decodeBody(body);
+      case 0x08:
+        return RejoinProofMessage._decodeBody(body);
       default:
         throw ArgumentError('Unknown session wire message tag: $tag');
     }
   }
+
+  /// [decode] for bytes from the network: truncated bytes, an unknown tag
+  /// or a malformed field give `null` instead of an exception.
+  static SessionWireMessage? tryDecode(Uint8List bytes) {
+    try {
+      return decode(bytes);
+    } on ArgumentError {
+      // RangeError (truncated bytes) is an ArgumentError too.
+      return null;
+    } on FormatException {
+      return null;
+    }
+  }
+}
+
+/// Length of the return nonce and of its proof (HMAC-SHA-256).
+const int rejoinNonceLength = 32;
+
+Uint8List _fixed32(int tag, Uint8List value) {
+  final out = BytesBuilder();
+  out.addByte(tag);
+  out.add(value);
+  return out.toBytes();
+}
+
+Uint8List _readFixed32(Uint8List body, String field) {
+  if (body.length != rejoinNonceLength) {
+    throw FormatException('$field must be $rejoinNonceLength bytes');
+  }
+  return Uint8List.fromList(body);
 }
 
 Uint8List _withU16LenString(int tag, String value, [Uint8List? tail]) {
@@ -219,4 +255,58 @@ class EnvelopeMessage extends SessionWireMessage {
       payload: payload,
     );
   }
+}
+
+/// A device that dropped asks to return to the room (REH-47, AD-017).
+class RejoinRequestMessage extends SessionWireMessage {
+  final String deviceId;
+  final int protocolVersion;
+
+  const RejoinRequestMessage({
+    required this.deviceId,
+    this.protocolVersion = roomProtocolVersion,
+  });
+
+  @override
+  Uint8List encode() => _withU16LenString(
+        0x06,
+        deviceId,
+        (ByteData(2)..setUint16(0, protocolVersion)).buffer.asUint8List(),
+      );
+
+  static RejoinRequestMessage _decodeBody(Uint8List body) {
+    final (deviceId, next) = _readU16LenString(body, 0);
+    if (body.length != next + 2) {
+      throw const FormatException('RejoinRequest needs its version');
+    }
+    final version =
+        body.buffer.asByteData(body.offsetInBytes + next).getUint16(0);
+    return RejoinRequestMessage(deviceId: deviceId, protocolVersion: version);
+  }
+}
+
+/// The master's random nonce the returning device must sign.
+class RejoinChallengeMessage extends SessionWireMessage {
+  final Uint8List nonce;
+
+  const RejoinChallengeMessage({required this.nonce});
+
+  @override
+  Uint8List encode() => _fixed32(0x07, nonce);
+
+  static RejoinChallengeMessage _decodeBody(Uint8List body) =>
+      RejoinChallengeMessage(nonce: _readFixed32(body, 'nonce'));
+}
+
+/// `HMAC-SHA-256(previousSessionKey, nonce ‖ deviceId)`.
+class RejoinProofMessage extends SessionWireMessage {
+  final Uint8List hmac;
+
+  const RejoinProofMessage({required this.hmac});
+
+  @override
+  Uint8List encode() => _fixed32(0x08, hmac);
+
+  static RejoinProofMessage _decodeBody(Uint8List body) =>
+      RejoinProofMessage(hmac: _readFixed32(body, 'proof'));
 }

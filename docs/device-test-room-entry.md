@@ -1,6 +1,6 @@
 # Roteiro de teste no aparelho — Criar sala e Entrar em sala
 
-Confirma nos celulares o que o computador não consegue provar: o anúncio da sala no Wi‑Fi (mDNS/Bonjour), as permissões de rede local, o atalho "Abrir ajustes" e a conexão entre dois aparelhos de verdade (spec `.specs/features/room-entry/spec.md`; ROOM-20, 37, 49, 50, 57).
+Confirma nos celulares o que o computador não consegue provar: o anúncio da sala no Wi‑Fi (mDNS/Bonjour), as permissões de rede local, o atalho "Abrir ajustes" e a conexão entre dois aparelhos de verdade (spec `.specs/features/room-entry/spec.md`; ROOM-20, 37, 49, 50, 57). As salas provisórias deram lugar à Sala do Mestre e à Tela do Cantor; o ensaio em si está em `docs/device-test-rehearsal-room.md`.
 
 **Situação:** ainda não executado. Ao executar, anote para cada passo "ok" ou o que aconteceu, o modelo dos aparelhos e a versão do sistema, e registre o resultado em `.specs/STATE.md`.
 
@@ -28,15 +28,15 @@ Confirma nos celulares o que o computador não consegue provar: o anúncio da sa
 7. **Cantor:** digitar o código certo e tocar "Entrar".
    - **Esperado:** "Aguardando Marina aprovar", o card com borda verde e o campo desativado. **Mestre:** "Pedindo para entrar · 1" com "Ana".
 8. **Mestre:** tocar "Aprovar".
-   - **Esperado:** no Mestre, Ana em "Na sala · 1 de 8". No cantor, "Você está na sala de Marina".
+   - **Esperado:** no Mestre, Ana em "Na sala · 1 de 8". No cantor, a Tela do Cantor com "Ave Verum Corpus" e "Mestre: Marina".
 9. **Terceiro celular, se houver:** pedir entrada com o código certo. **Mestre:** tocar "Recusar".
    - **Esperado:** o terceiro celular mostra "Entrada recusada" com "Escolher outra sala".
 10. **Mestre:** tocar "Começar a conduzir".
-    - **Esperado:** a sala provisória "Sala <código>", com "Você · Mestre" e "Ana · Cantor". O código não muda.
-11. **Cantor:** tocar "Sair da sala".
+    - **Esperado:** a Sala do Mestre "Sala <código>", com "Você · Mestre" e Ana como "Cantor". O código não muda.
+11. **Cantor:** tocar "Sair" e confirmar "Sair da sala".
     - **Esperado:** o cantor volta à Biblioteca; no Mestre, Ana some da lista.
-12. **Cantor:** entrar de novo (passos 4 a 8, sem a folha de nome). **Mestre:** tocar "Encerrar sala" e confirmar.
-    - **Esperado:** o Mestre volta à Biblioteca. O cantor volta à Biblioteca com o aviso "A sala foi encerrada ou a conexão caiu." O card da sala some da lista de quem procura.
+12. **Cantor:** entrar de novo (passos 4 a 8, sem a folha de nome). **Mestre:** tocar "Encerrar" e confirmar "Encerrar sala".
+    - **Esperado:** o Mestre volta à Biblioteca. O cantor volta à Biblioteca com o aviso "O Mestre encerrou a sala." O card da sala some da lista de quem procura.
 13. **Pedido sem resposta:** com uma sala criada, pedir entrada no cantor e não responder no Mestre por 60 segundos.
     - **Esperado:** no cantor, "O Mestre não respondeu" com "Tentar de novo"; no Mestre, o pedido some.
 14. **Permissão negada no iOS:** em Ajustes › Privacidade › Rede Local, desligar o Cantaê. Abrir "Entrar em sala" no iPhone.

@@ -1,0 +1,583 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:cantae/data/library/track_file_importer.dart' show sha256OfFile;
+import 'package:cantae/data/rehearsal_room/playback_applier.dart';
+import 'package:cantae/data/session/room_application_message.dart';
+import 'package:cantae/data/session/room_session_controller.dart';
+import 'package:cantae/data/transfer/chunked_file_sender.dart';
+import 'package:cantae/domain/audio/audio_playback_engine.dart';
+import 'package:cantae/domain/core/result.dart';
+import 'package:cantae/domain/core/unit.dart';
+import 'package:cantae/domain/entities/song.dart';
+import 'package:cantae/domain/entities/song_track.dart';
+import 'package:cantae/domain/rehearsal_room/clock_offset_estimator.dart';
+import 'package:cantae/domain/rehearsal_room/connection_quality_tracker.dart';
+import 'package:cantae/domain/rehearsal_room/room_failure.dart';
+import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
+import 'package:cantae/domain/rehearsal_room/room_playback_authority.dart';
+import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
+import 'package:cantae/domain/rehearsal_room/room_song_manifest.dart';
+import 'package:cantae/domain/session/ids.dart';
+import 'package:cantae/domain/session/participant_session.dart';
+import 'package:cantae/domain/session/room_session_snapshot.dart';
+import 'package:path/path.dart' as p;
+
+/// Where one person stands with the room's song, as the master sees it.
+enum PersonStatus { loading, ready, failed, offline }
+
+/// One person in the master's room (a `ParticipantRow`).
+final class RehearsalPerson {
+  final ParticipantId id;
+  final String name;
+  final PersonStatus status;
+
+  /// The naipe the person chose for the current song, if any (REH-34).
+  final NaipeKey? naipe;
+
+  /// Estimated one-way latency from the last probe, in ms (REH-42).
+  final int? latencyMs;
+
+  /// Latency over 150 ms or 3 probes unanswered in a row (REH-43/44).
+  final bool weak;
+
+  const RehearsalPerson({
+    required this.id,
+    required this.name,
+    required this.status,
+    this.naipe,
+    this.latencyMs,
+    this.weak = false,
+  });
+}
+
+/// What the master's room screen shows.
+final class RehearsalHostView {
+  /// The room's song, or none yet (REH-11).
+  final Song? song;
+
+  /// This device loaded the song (REH-16/17).
+  final bool localReady;
+
+  /// A track of the song does not open on this device (REH-70).
+  final bool localLoadFailed;
+
+  /// The room state in this device's clock.
+  final RoomPlaybackState state;
+
+  /// The loaded song's length, 0 while none is loaded; with [state] it
+  /// gives the position (`state.positionAt(now, durationMs)`).
+  final int durationMs;
+  final List<RehearsalPerson> people;
+
+  const RehearsalHostView({
+    required this.song,
+    required this.localReady,
+    required this.localLoadFailed,
+    required this.state,
+    required this.durationMs,
+    required this.people,
+  });
+
+  /// "N de M prontos": the master counts when its own device is ready.
+  int get readyCount =>
+      (localReady ? 1 : 0) +
+      people.where((p) => p.status == PersonStatus.ready).length;
+
+  /// People connected plus the master (REH-07).
+  int get totalCount =>
+      1 + people.where((p) => p.status != PersonStatus.offline).length;
+}
+
+class _Person {
+  _Person(this.name);
+
+  final String name;
+  PersonStatus status = PersonStatus.loading;
+  NaipeKey? naipe;
+  final clock = ClockOffsetEstimator();
+  final quality = ConnectionQualityTracker();
+
+  /// Track sends for this person run one after the other.
+  Future<void> sends = Future.value();
+
+  /// A playing state waits for the first clock sample (or its miss), so it
+  /// never goes out unshifted when a sample is about to arrive.
+  bool stateDue = false;
+}
+
+/// The master's side of the rehearsal room (design "RehearsalHost"): sends
+/// the song to every person, answers their track requests, follows who is
+/// ready, plays the room for everyone (in each person's clock) and probes
+/// each connection.
+class RehearsalHost {
+  /// Every connected person is probed this often (REH-42).
+  static const defaultProbeInterval = Duration(seconds: 2);
+
+  /// A probe with no reply by then counts as a miss (design, REH-42/43).
+  static const defaultProbeTimeout = Duration(seconds: 1);
+
+  RehearsalHost({
+    required RoomSessionController controller,
+    required AudioPlaybackEngine engine,
+    required ChunkedFileSender sender,
+    int Function()? nowMs,
+    Future<String> Function(String path) hashFile = sha256OfFile,
+    Duration probeInterval = defaultProbeInterval,
+    Duration probeTimeout = defaultProbeTimeout,
+  })  : _controller = controller,
+        _engine = engine,
+        _sender = sender,
+        _nowMs = nowMs ?? _systemNowMs,
+        _hashFile = hashFile,
+        _probeTimeout = probeTimeout {
+    _applier = PlaybackApplier(engine: engine, nowMs: _nowMs);
+    _subscriptions
+      ..add(controller.snapshots.listen(_onSnapshot))
+      ..add(controller.applicationMessages.listen(_onMessage))
+      ..add(_applier.finished.listen((_) => _transition(_authority.end())));
+    final snapshot = controller.currentSnapshot;
+    if (snapshot != null) _onSnapshot(snapshot);
+    _probeTimer = Timer.periodic(probeInterval, (_) => _probeAll());
+  }
+
+  static int _systemNowMs() => DateTime.now().millisecondsSinceEpoch;
+
+  final RoomSessionController _controller;
+  final AudioPlaybackEngine _engine;
+  final ChunkedFileSender _sender;
+  final int Function() _nowMs;
+  final Future<String> Function(String path) _hashFile;
+  final Duration _probeTimeout;
+  late final Timer _probeTimer;
+  late final PlaybackApplier _applier;
+  final _authority = RoomPlaybackAuthority();
+  final _subscriptions = <StreamSubscription<Object?>>[];
+  final _views = StreamController<RehearsalHostView>.broadcast();
+  final _departures = StreamController<String>.broadcast();
+
+  final _people = <ParticipantId, _Person>{};
+
+  /// People with a connection open now; a person entering this set gets
+  /// the song data (REH-01).
+  final _connected = <ParticipantId>{};
+
+  /// Hash per track file, so a song chosen again is not hashed again.
+  final _hashes = <String, String>{};
+
+  Song? _song;
+  RoomSongManifest? _manifest;
+  bool _localReady = false;
+  bool _localLoadFailed = false;
+
+  /// Probes waiting for their answer, by probe id.
+  final _probes = <int, ({ParticipantId to, int t0, Timer timeout})>{};
+  int _nextProbeId = 0;
+
+  Stream<RehearsalHostView> get view => _views.stream;
+
+  /// The name of each person who left on purpose ("<nome> saiu da sala.",
+  /// REH-57).
+  Stream<String> get departures => _departures.stream;
+
+  RehearsalHostView get current => RehearsalHostView(
+        song: _song,
+        localReady: _localReady,
+        localLoadFailed: _localLoadFailed,
+        state: _authority.state,
+        durationMs: _localReady ? _engine.durationMs ?? 0 : 0,
+        people: [
+          for (final entry in _people.entries)
+            RehearsalPerson(
+              id: entry.key,
+              name: entry.value.name,
+              status: entry.value.status,
+              naipe: entry.value.naipe,
+              latencyMs: entry.value.clock.latencyMs,
+              weak: entry.value.quality.weak,
+            ),
+        ],
+      );
+
+  /// Picks the room's song (REH-11/14): only while stopped or paused.
+  /// Everyone goes back to loading; the song is hashed and loaded here,
+  /// then its data goes to every person connected. Fails with
+  /// `room.local-load-failed` when a track does not open here (REH-70).
+  Future<Result<Unit, RoomFailure>> setSong(Song? song) async {
+    final changed = _authority.changeSong(song?.id);
+    final refused = changed.when<RoomFailure?>(
+      success: (_) => null,
+      failure: (f) => f,
+    );
+    if (refused != null) return Result.failure(refused);
+    final revision = _authority.state.songRevision;
+    _song = song;
+    _manifest = null;
+    _localReady = false;
+    _localLoadFailed = false;
+    for (final person in _people.values) {
+      person.naipe = null;
+      if (person.status != PersonStatus.offline) {
+        person.status = PersonStatus.loading;
+      }
+    }
+    _emit();
+    unawaited(_controller.updateAnnouncement(songName: song?.name));
+    unawaited(_applier.apply(_authority.state));
+    if (song == null) return const Result.success(Unit());
+
+    final manifest = await _prepareHere(song, revision);
+    if (revision != _authority.state.songRevision) {
+      return const Result.success(Unit()); // another song was picked
+    }
+    if (manifest == null) {
+      _localLoadFailed = true;
+      _emit();
+      return Result.failure(RoomFailure(code: 'room.local-load-failed'));
+    }
+    _manifest = manifest;
+    _localReady = true;
+    _emit();
+    for (final id in _connected) {
+      _sendManifestTo(id);
+    }
+    return const Result.success(Unit());
+  }
+
+  /// Hashes the tracks for the song data and loads the song on this
+  /// device. `null` when a track cannot be read.
+  Future<RoomSongManifest?> _prepareHere(Song song, int revision) async {
+    try {
+      final tracks = <ManifestTrack>[];
+      for (final track in _tracksOf(song)) {
+        tracks.add(await _manifestTrack(track));
+      }
+      if (revision != _authority.state.songRevision) return null;
+      await _engine.loadSong(song);
+      await _applier.songLoaded();
+      return RoomSongManifest(
+        songId: song.id,
+        songRevision: revision,
+        name: song.name,
+        author: song.author,
+        version: song.version,
+        tracks: tracks,
+        lyrics: song.lyrics,
+      );
+    } on Object {
+      // An unreadable or missing file (infrastructure) is a local failure.
+      return null;
+    }
+  }
+
+  Future<ManifestTrack> _manifestTrack(SongTrack track) async {
+    final size = await File(track.filePath).length();
+    final hash = _hashes[track.filePath] ??= await _hashFile(track.filePath);
+    return ManifestTrack(
+      trackId: track.id,
+      naipe: track.naipe,
+      customNaipeName: track.customNaipe?.name,
+      startDelayMs: track.startDelayMs,
+      isPlayback: track.isPlayback,
+      sha256: hash,
+      sizeBytes: size,
+      extension:
+          p.extension(track.filePath).replaceFirst('.', '').toLowerCase(),
+    );
+  }
+
+  static List<SongTrack> _tracksOf(Song song) => [
+        ...song.tracks,
+        if (song.playbackTrack != null) song.playbackTrack!,
+      ];
+
+  // --- Playback -----------------------------------------------------------
+
+  /// "Iniciar/Continuar para todos" (REH-18/19/24): anchored 2 s ahead,
+  /// played here and sent to every ready person. Refused while this device
+  /// has not loaded the song (REH-16).
+  Result<Unit, RoomFailure> start() {
+    if (!_localReady) {
+      return Result.failure(RoomFailure(code: 'room.not-ready'));
+    }
+    return _transition(_authority.start(_nowMs()));
+  }
+
+  /// "Pausar para todos" at the position the room reached (REH-22).
+  Result<Unit, RoomFailure> pause() => _transition(
+        _authority.pause(_nowMs(), durationMs: _engine.durationMs ?? 0),
+      );
+
+  Result<Unit, RoomFailure> _transition(
+    Result<RoomPlaybackState, RoomFailure> moved,
+  ) =>
+      moved.when(
+        success: (state) {
+          unawaited(_applier.apply(state));
+          for (final id in _connected) {
+            if (_people[id]?.status == PersonStatus.ready) _sendStateOnTime(id);
+          }
+          _emit();
+          return const Result.success(Unit());
+        },
+        failure: (f) => Result.failure(f),
+      );
+
+  /// Sends the state now, or — while playing with no clock sample yet —
+  /// once the first probe answers or misses.
+  void _sendStateOnTime(ParticipantId id) {
+    final person = _people[id];
+    if (person == null) return;
+    if (_authority.state.phase == RoomPhase.playing &&
+        person.clock.offsetMs == null) {
+      person.stateDue = true;
+      return;
+    }
+    _sendStateTo(id);
+  }
+
+  void _sendDueState(ParticipantId id, _Person person) {
+    if (!person.stateDue) return;
+    person.stateDue = false;
+    if (person.status == PersonStatus.ready) _sendStateTo(id);
+  }
+
+  /// The current state in [id]'s clock (AD-016); 0 before any probe answer.
+  /// Only a playing state's instant matters, so only that one is shifted
+  /// (a stopped state's instant 0 never goes negative on the wire).
+  void _sendStateTo(ParticipantId id) {
+    final state = _authority.state;
+    final offset = _people[id]?.clock.offsetMs ?? 0;
+    _send(
+      id,
+      RoomPlaybackStateMessage(
+        state.phase == RoomPhase.playing ? state.shiftedBy(offset) : state,
+      ),
+    );
+  }
+
+  /// "Encerrar" (REH-54): every person hears the room ended before the
+  /// connections close, so nobody tries to return; this device's audio
+  /// stops.
+  Future<void> end() async {
+    _probeTimer.cancel();
+    for (final id in _connected.toList()) {
+      await _controller.sendEnvelopeTo(id, const RoomEndedMessage().encode());
+    }
+    await _engine.stop();
+    await _controller.endRoom();
+  }
+
+  // --- Probes -------------------------------------------------------------
+
+  /// One probe to each person connected (REH-42); no answer within the
+  /// probe timeout counts as a miss (REH-43).
+  void _probeAll() {
+    for (final id in _connected) {
+      _probe(id);
+    }
+  }
+
+  void _probe(ParticipantId id) {
+    final probeId = _nextProbeId++;
+    final t0 = _nowMs();
+    _probes[probeId] = (
+      to: id,
+      t0: t0,
+      timeout: Timer(_probeTimeout, () => _onProbeMissed(probeId)),
+    );
+    _send(id, ClockProbeMessage(probeId: probeId, t0: t0));
+  }
+
+  void _onProbeMissed(int probeId) {
+    final probe = _probes.remove(probeId);
+    final person = probe == null ? null : _people[probe.to];
+    if (person == null) return;
+    person.quality.onMiss();
+    // No sample to shift by: send unshifted rather than never.
+    _sendDueState(probe!.to, person);
+    _emit();
+  }
+
+  void _onProbeReply(
+    ParticipantId sender,
+    _Person person,
+    ClockProbeReplyMessage m,
+  ) {
+    final probe = _probes[m.probeId];
+    if (probe == null || probe.to != sender) return;
+    _probes.remove(m.probeId);
+    probe.timeout.cancel();
+    person.clock.addSample(t0: probe.t0, t1: m.t1, t3: _nowMs());
+    final latency = person.clock.latencyMs;
+    if (latency != null) person.quality.onReply(latency);
+    _sendDueState(sender, person);
+    _emit();
+  }
+
+  // --- People -------------------------------------------------------------
+
+  void _onSnapshot(RoomSessionSnapshot snapshot) {
+    var changed = false;
+    final seen = <ParticipantId>{};
+    for (final session in snapshot.participants) {
+      if (session.role != ParticipantRole.visitor) continue;
+      seen.add(session.id);
+      changed = _onParticipant(session) || changed;
+    }
+    for (final id in _people.keys.toList()) {
+      if (!seen.contains(id)) changed = _forget(id) || changed;
+    }
+    if (changed) _emit();
+  }
+
+  /// Returns whether the view changed.
+  bool _onParticipant(ParticipantSession session) {
+    final id = session.id;
+    switch (session.state) {
+      case ParticipantState.connected:
+        if (_connected.contains(id)) return false;
+        final person = _people.putIfAbsent(
+          id,
+          () => _Person(session.displayName),
+        );
+        _connected.add(id);
+        person.status = PersonStatus.loading;
+        _sendManifestTo(id);
+        // The first clock sample must not wait for the periodic probe.
+        _probe(id);
+        return true;
+      case ParticipantState.away || ParticipantState.approved:
+        final person = _people[id];
+        _connected.remove(id);
+        if (person == null || person.status == PersonStatus.offline) {
+          return false;
+        }
+        person.status = PersonStatus.offline;
+        return true;
+      case ParticipantState.pendingApproval:
+        return false;
+      case ParticipantState.rejected ||
+            ParticipantState.disconnected ||
+            ParticipantState.expired:
+        return _forget(id);
+    }
+  }
+
+  bool _forget(ParticipantId id) {
+    _connected.remove(id);
+    return _people.remove(id) != null;
+  }
+
+  void _sendManifestTo(ParticipantId id) {
+    final manifest = _manifest;
+    if (manifest == null) return;
+    _send(id, SongManifestMessage(manifest));
+  }
+
+  void _send(ParticipantId id, RoomApplicationMessage message) =>
+      unawaited(_controller.sendEnvelopeTo(id, message.encode()));
+
+  // --- Messages from the people -------------------------------------------
+
+  /// Only what a singer may send is handled; master-only messages from a
+  /// singer (song data, room state, probe, ended) are ignored (REH-15).
+  void _onMessage((ParticipantId, Uint8List) event) {
+    final (sender, payload) = event;
+    final person = _people[sender];
+    if (person == null) return;
+    final message = RoomApplicationMessage.tryDecode(payload);
+    switch (message) {
+      case final TrackRequestMessage m:
+        _onTrackRequest(sender, person, m);
+      case final ReadyMessage m:
+        if (!_isCurrent(m.songId, m.songRevision)) return;
+        person.status = PersonStatus.ready;
+        // Covers a late join and the return after a drop (REH-26/49).
+        _sendStateOnTime(sender);
+        _emit();
+      case final LoadFailedMessage m:
+        if (!_isCurrent(m.songId, m.songRevision)) return;
+        person.status = PersonStatus.failed;
+        _emit();
+      case final NaipeChoiceMessage m:
+        _onNaipeChoice(person, m);
+      case final ClockProbeReplyMessage m:
+        _onProbeReply(sender, person, m);
+      case LeaveRoomMessage():
+        _onLeave(sender, person);
+      default:
+        return;
+    }
+  }
+
+  bool _isCurrent(String songId, int songRevision) {
+    final manifest = _manifest;
+    return manifest != null &&
+        manifest.songId == songId &&
+        manifest.songRevision == songRevision;
+  }
+
+  /// Sends the requested tracks one by one; a request for a replaced song
+  /// is ignored, and a song change stops the sends still queued (REH-66/67).
+  void _onTrackRequest(
+    ParticipantId id,
+    _Person person,
+    TrackRequestMessage m,
+  ) {
+    final song = _song;
+    if (song == null || !_isCurrent(m.songId, m.songRevision)) return;
+    final byId = {for (final t in _tracksOf(song)) t.id: t};
+    final tracks = [
+      for (final trackId in m.trackIds)
+        if (byId[trackId] != null) byId[trackId]!,
+    ];
+    if (tracks.isEmpty) return;
+    person.sends = person.sends.then((_) async {
+      for (final track in tracks) {
+        if (!_isCurrent(m.songId, m.songRevision)) return;
+        try {
+          await _sender.sendTrack(songId: m.songId, track: track, to: id);
+        } on Object {
+          // The file went away mid-send; the singer reports the failure.
+        }
+      }
+    });
+  }
+
+  /// Out at once with the slot free (REH-57); a drop instead keeps the
+  /// person as "sem rede" for 2 min (REH-51/52, from the snapshots).
+  void _onLeave(ParticipantId id, _Person person) {
+    _controller.removeParticipant(id);
+    _forget(id);
+    if (!_departures.isClosed) _departures.add(person.name);
+    _emit();
+  }
+
+  void _onNaipeChoice(_Person person, NaipeChoiceMessage m) {
+    final song = _song;
+    if (song == null || song.id != m.songId) return;
+    final key = NaipeKey(m.naipe, customName: m.customNaipeName);
+    if (!RoomMixPlan.options(song).contains(key)) return;
+    person.naipe = key;
+    _emit();
+  }
+
+  void _emit() {
+    if (!_views.isClosed) _views.add(current);
+  }
+
+  void dispose() {
+    _probeTimer.cancel();
+    for (final probe in _probes.values) {
+      probe.timeout.cancel();
+    }
+    for (final subscription in _subscriptions) {
+      unawaited(subscription.cancel());
+    }
+    _applier.dispose();
+    unawaited(_views.close());
+    unawaited(_departures.close());
+  }
+}

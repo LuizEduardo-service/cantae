@@ -97,4 +97,51 @@ void main() {
       handle.dispose();
     });
   });
+
+  // Failure modes (REH-40/41/45): the weak / offline pills reuse the neutral
+  // or synced colors, carry no text (state told only by color), show the
+  // synced dot, or stop being a live region.
+  group('StatusPill weak and offline', () {
+    const cases = [
+      (StatusPillVariant.weak, 'Conexão fraca'),
+      (StatusPillVariant.offline, '× Sem rede'),
+    ];
+    for (final theme in [AppTheme.light, AppTheme.dark]) {
+      for (final (variant, label) in cases) {
+        testWidgets(
+            '${variant.name} uses its tokens (${theme.brightness.name})',
+            (tester) async {
+          await tester.pumpWidget(_wrap(
+            StatusPill(label: label, variant: variant),
+            theme: theme,
+          ));
+          final colors = theme.extension<CantaeColors>()!;
+          final weak = variant == StatusPillVariant.weak;
+
+          final pill = tester.widget<Material>(find
+              .descendant(
+                  of: find.byType(StatusPill), matching: find.byType(Material))
+              .first);
+          expect(pill.color, weak ? colors.warningBg : colors.dangerBg);
+          final text = tester.widget<Text>(find.text(label));
+          expect(text.style!.color, weak ? colors.onWarning : colors.onDanger);
+          expect(find.byKey(const ValueKey('status-pill-dot')), findsNothing);
+          expect(tester.getSize(find.byType(StatusPill)).height, 44);
+        });
+      }
+    }
+
+    for (final (variant, label) in cases) {
+      testWidgets('${variant.name} is a live region with its text',
+          (tester) async {
+        final handle = tester.ensureSemantics();
+        await tester
+            .pumpWidget(_wrap(StatusPill(label: label, variant: variant)));
+
+        final node = tester.getSemantics(find.bySemanticsLabel(label));
+        expect(node.flagsCollection.isLiveRegion, isTrue);
+        handle.dispose();
+      });
+    }
+  });
 }

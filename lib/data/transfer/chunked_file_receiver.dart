@@ -54,7 +54,7 @@ class TransferProgress {
   });
 }
 
-enum _AttemptOutcome { allChunksReceived, storageFailure }
+enum _AttemptOutcome { allChunksReceived, storageFailure, cancelled }
 
 /// Participant-side orchestration for one track's transfer (design.md's
 /// `ChunkedFileReceiver`): opens a `.partial` file on `TransferBeginMessage`,
@@ -127,8 +127,13 @@ class ChunkedFileReceiver {
       return result;
     }
 
+    // Set when the caller cancels; a chunk write already running then cleans
+    // up its own `.partial` instead of leaving it behind (REH-66).
+    var cancelled = false;
+
     final subscription = _controller.applicationMessages
-        .map((event) => RoomApplicationMessage.decode(event.$2))
+        .map((event) => RoomApplicationMessage.tryDecode(event.$2))
+        .where((message) => message != null)
         .listen((message) async {
       final completer = attemptCompleter;
       if (completer == null || completer.isCompleted) {
@@ -176,7 +181,14 @@ class ChunkedFileReceiver {
             bytes: message.bytes,
           );
         } catch (_) {
-          completer.complete(_AttemptOutcome.storageFailure);
+          if (!completer.isCompleted) {
+            completer.complete(_AttemptOutcome.storageFailure);
+          }
+          return;
+        }
+        if (cancelled) {
+          final partial = File(partialPath);
+          if (await partial.exists()) await partial.delete();
           return;
         }
         receivedChunks.add(message.chunkIndex);
@@ -188,7 +200,9 @@ class ChunkedFileReceiver {
           ChunkAckMessage(trackId: trackId, chunkIndex: message.chunkIndex)
               .encode(),
         );
-        if (receivedChunks.length == totalChunks) {
+        // Handlers run concurrently: the other last chunk or a cancel may
+        // have completed the attempt during the ack.
+        if (receivedChunks.length == totalChunks && !completer.isCompleted) {
           completer.complete(_AttemptOutcome.allChunksReceived);
         }
       }
@@ -198,6 +212,17 @@ class ChunkedFileReceiver {
     // arrives while the dedup check below is still on disk must not be
     // dropped, or the transfer stalls (flaky-tests regression).
     attemptCompleter = Completer<_AttemptOutcome>();
+
+    // The caller stopped listening (e.g. the room's song was replaced):
+    // nothing more is written or acknowledged for this track.
+    progress.onCancel = () {
+      cancelled = true;
+      unawaited(subscription.cancel());
+      final completer = attemptCompleter;
+      if (completer != null && !completer.isCompleted) {
+        completer.complete(_AttemptOutcome.cancelled);
+      }
+    };
 
     unawaited(() async {
       if (await _fileExists(finalPath)) {
@@ -221,6 +246,11 @@ class ChunkedFileReceiver {
           attemptCompleter = Completer<_AttemptOutcome>();
         }
         final outcome = await attemptCompleter!.future;
+
+        if (outcome == _AttemptOutcome.cancelled) {
+          unawaited(progress.close());
+          return;
+        }
 
         if (outcome == _AttemptOutcome.storageFailure) {
           await subscription.cancel();

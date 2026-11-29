@@ -12,6 +12,7 @@ import '../../providers/rehearsal_providers.dart';
 import '../../providers/song_detail_providers.dart';
 import '../../providers/song_repository_provider.dart';
 import '../../providers/track_upload_providers.dart';
+import '../../routing/open_solo_player.dart';
 import '../../theme/cantae_colors.dart';
 import '../../theme/cantae_spacing.dart';
 import '../../theme/cantae_typography.dart';
@@ -284,11 +285,10 @@ class _HubScaffold extends StatelessWidget {
       footer: Row(
         children: [
           Expanded(
-            child: SecondaryButton(
-              label: 'Ensaiar só',
-              onPressed: () => context.goNamed(
-                'solo-player',
-                pathParameters: {'id': song.id},
+            child: Consumer(
+              builder: (context, ref, _) => SecondaryButton(
+                label: 'Ensaiar só',
+                onPressed: () => openSoloPlayer(context, ref, song.id),
               ),
             ),
           ),
