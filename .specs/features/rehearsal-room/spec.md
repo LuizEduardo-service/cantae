@@ -38,7 +38,7 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 | Música recebida | Fica na biblioteca como recebida (só leitura); arquivos iguais não baixam de novo | RF12 | y (D6) |
 | Pausar e continuar | "Pausar para todos" para todos na mesma posição; o botão vira "Continuar para todos", que retoma da posição pausada do Mestre | Ensaio repete trechos; voltar ao início a cada pausa atrapalha | n |
 | Fim da música | Ao chegar ao fim, todos param, a posição volta a 0:00 e o botão volta a "Iniciar para todos" | Mesmo comportamento do Modo solo | n |
-| Conexão fraca (lado do Mestre) | O Mestre sonda cada pessoa a cada 2 s; "Conexão fraca" quando a latência estimada passa de 150 ms ou 3 sondagens seguidas ficam sem resposta; volta a normal após 3 respostas seguidas abaixo de 150 ms | Nenhum limite definido no PRD; 150 ms fica acima da meta de 100 ms e abaixo do perceptível em canto coletivo | n |
+| Conexão fraca (lado do Mestre) | O Mestre sonda cada pessoa a cada 2 s; "Conexão fraca" quando a latência estimada passa de 150 ms ou 3 sondagens seguidas ficam sem resposta; volta a normal após 3 respostas seguidas de até 150 ms | Nenhum limite definido no PRD; 150 ms fica acima da meta de 100 ms e abaixo do perceptível em canto coletivo | n |
 | Conexão fraca (lado do Cantor) | "Conexão fraca" quando nada chega do Mestre por 5 s; "Sem rede" quando a conexão cai | O Cantor não mede latência; silêncio do Mestre é o sinal disponível | n |
 | Latência mostrada | Em ms, Geist Mono, na `ParticipantRow` ("38 ms"); sem a palavra RTT | AGENTS.md: sem jargão; COMPONENTS.md `ParticipantRow` | n |
 | Naipe inicial | Nenhum escolhido: toca o coro completo em volume igual e a tela pede "Escolha seu naipe" | RF04: escolha a cada música, sem persistir | n |
@@ -98,7 +98,7 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 
 1. WHILE o aparelho do Mestre não está pronto a ação primária "Iniciar para todos" SHALL ficar desativada com a frase "Carregando a música neste aparelho". (REH-16)
 2. WHILE o aparelho do Mestre está pronto e a reprodução está parada a ação "Iniciar para todos" SHALL ficar ativa, mesmo com pessoas ainda carregando. (REH-17)
-3. WHEN o Mestre toca "Iniciar para todos" THEN o Mestre SHALL enviar a cada pessoa pronta o comando de tocar com id da música, posição inicial e instante de início pelo menos 2 s depois do envio, já corrigido pela latência estimada daquela pessoa. (REH-18)
+3. WHEN o Mestre toca "Iniciar para todos" THEN o Mestre SHALL enviar a cada pessoa pronta o comando de tocar com id da música, posição inicial e instante de início pelo menos 2 s depois do envio, já convertido para o relógio daquela pessoa pelo offset medido nas sondagens (AD-016). (REH-18)
 4. WHEN o Mestre toca "Iniciar para todos" THEN o aparelho do Mestre SHALL agendar o próprio início para o mesmo instante, sem esperar mensagem da rede. (REH-19)
 5. WHEN chega o instante agendado THEN cada aparelho SHALL tocar todas as faixas carregadas a partir da posição indicada. (REH-20)
 6. WHILE a reprodução está tocando a ação primária SHALL ser "Pausar para todos" e o cabeçalho SHALL mostrar "Tocando · m:ss de m:ss". (REH-21)
@@ -149,8 +149,8 @@ A room-entry deixou Mestre e Cantor numa sala provisória: as pessoas entram, ma
 1. WHILE a sala está sincronizada a Tela do Cantor SHALL mostrar `StatusPill.synced` "Sincronizado". (REH-40)
 2. IF nada chega do Mestre por 5 s com a conexão aberta THEN a Tela do Cantor SHALL mostrar `StatusPill.weak` "Conexão fraca". (REH-41)
 3. WHILE o Mestre está na sala o Mestre SHALL sondar cada pessoa conectada a cada 2 s e mostrar a latência estimada em ms na `ParticipantRow`. (REH-42)
-4. IF a latência estimada de uma pessoa passa de 150 ms ou 3 sondagens seguidas ficam sem resposta THEN a `ParticipantRow` SHALL mostrar a latência em `warningInline` e a Sala do Mestre SHALL mostrar o `InlineBanner` warning "<nome> está com conexão fraca. O áudio dele já carregou e continua tocando. Peça para chegar perto do roteador.". (REH-43)
-5. WHEN a pessoa responde 3 sondagens seguidas abaixo de 150 ms THEN o aviso de conexão fraca dela SHALL sumir. (REH-44)
+4. IF a latência estimada de uma pessoa passa de 150 ms ou 3 sondagens seguidas ficam sem resposta THEN a `ParticipantRow` SHALL mostrar a latência em `warningInline` e a Sala do Mestre SHALL mostrar o `InlineBanner` warning "<nome> está com conexão fraca. O áudio já carregou e continua tocando. Peça para chegar perto do roteador.". (REH-43)
+5. WHEN a pessoa responde 3 sondagens seguidas com latência de até 150 ms THEN o aviso de conexão fraca dela SHALL sumir. (REH-44)
 6. IF a conexão do Cantor com o Mestre cai THEN o áudio já carregado SHALL continuar tocando no próprio relógio, e a tela SHALL mostrar `StatusPill.offline` "× Sem rede", o card "Seu áudio continua tocando" + "A faixa já está no aparelho. Pausas do Mestre chegam quando a rede voltar." e "Reconectando… tentativa N". (REH-45)
 7. WHILE o Cantor está sem rede o app SHALL tentar voltar à sala a cada 3 s depois de cada falha, cada tentativa esperando até 5 s, e a ação primária SHALL ser "Reconectar agora", que inicia uma tentativa na hora. (REH-46)
 8. WHEN um aparelho que caiu há menos de 2 min pede para voltar provando a chave da sessão anterior THEN o Mestre SHALL aceitá-lo sem pedido de aprovação, com uma nova troca de chaves. (REH-47)

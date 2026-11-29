@@ -1,6 +1,6 @@
 # Roteiro de teste no aparelho — Sala de ensaio
 
-Confirma nos celulares o que o computador não consegue provar: a diferença audível de início entre dois aparelhos (meta ≤ 100 ms), a queda de Wi‑Fi com o áudio continuando e a volta sozinha, e a sala na tela bloqueada (spec `.specs/features/rehearsal-room/spec.md`; REH-18, REH-45, REH-46, REH-47, REH-49, REH-50, REH-55, REH-59–REH-63). O teste automatizado `test/e2e/rehearsal_room_flow_test.dart` já cobre o fluxo com relógios iguais; aqui valem os relógios, o Wi‑Fi e o áudio de verdade.
+Confirma nos celulares o que o computador não consegue provar: a diferença audível de início entre dois aparelhos (meta ≤ 100 ms), a queda de Wi‑Fi com o áudio continuando e a volta sozinha, e a sala na tela bloqueada (spec `.specs/features/rehearsal-room/spec.md`; REH-18, REH-45, REH-46, REH-47, REH-49, REH-50, REH-55, REH-59–REH-64). O teste automatizado `test/e2e/rehearsal_room_flow_test.dart` já cobre o fluxo com relógios iguais; aqui valem os relógios, o Wi‑Fi e o áudio de verdade.
 
 **Situação:** ainda não executado. Ao executar, anote para cada passo "ok" ou o que aconteceu, o modelo dos aparelhos e a versão do sistema, e registre o resultado em `.specs/STATE.md`.
 
@@ -38,7 +38,7 @@ Confirma nos celulares o que o computador não consegue provar: a diferença aud
 11. **Queda sem aviso:** com Ana na sala tocando, afastar o Cantor do roteador até o Wi‑Fi ficar ligado mas sem passar dados (ou bloquear o tráfego no roteador).
     - **Esperado:** depois de uns 5 s, "Conexão fraca"; depois de uns 10 s, "× Sem rede" e as tentativas. No Mestre, a latência de Ana em laranja e o aviso "Ana está com conexão fraca. O áudio dele já carregou e continua tocando. Peça para chegar perto do roteador.".
 12. **Tela bloqueada, Mestre:** tocando, bloquear a tela do Mestre.
-    - **Esperado:** o áudio continua; a notificação mostra "Ave Verum Corpus" e "Sala de Marina"; Pausar na notificação pausa **os dois** aparelhos; Tocar retoma os dois; arrastar a barra da notificação não muda nada.
+    - **Esperado:** o áudio continua; a notificação mostra "Ave Verum Corpus" e "Sala de Marina"; Pausar na notificação pausa **os dois** aparelhos; Tocar retoma os dois; arrastar a barra da notificação não muda nada; aparece **um só** controle de mídia do Cantaê (REH-64).
 13. **Tela bloqueada, Cantor:** tocando, bloquear a tela do Cantor.
     - **Esperado:** a notificação com "Sala de Marina"; Pausar na notificação silencia **só o Cantor** (o Mestre continua tocando e a linha do tempo segue); Tocar devolve o som no ponto certo.
 14. **Cantor:** tocar "Sair" e confirmar ("Sair da sala? Seu áudio para.").
