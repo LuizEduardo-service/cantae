@@ -12,10 +12,15 @@ class RoomAnnouncement {
   final String? songName;
   final int protocolVersion;
 
+  /// Grows by one on each "Passar mestre" (AD-018): a returning person
+  /// ignores records of an older generation.
+  final int generation;
+
   const RoomAnnouncement({
     required this.masterName,
     this.songName,
     this.protocolVersion = roomProtocolVersion,
+    this.generation = 0,
   });
 }
 
@@ -26,6 +31,9 @@ class DiscoveredRoom {
   final String masterName;
   final String? songName;
   final int protocolVersion;
+
+  /// The room generation (AD-018); 0 when the record has none.
+  final int generation;
 
   /// `false` when the room stopped announcing itself (it closed or left
   /// the network).
@@ -38,6 +46,7 @@ class DiscoveredRoom {
     this.masterName = '',
     this.songName,
     this.protocolVersion = roomProtocolVersion,
+    this.generation = 0,
     this.available = true,
   });
 }

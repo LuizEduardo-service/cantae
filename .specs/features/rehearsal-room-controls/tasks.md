@@ -334,12 +334,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] TXT round-trip with `g`, missing `g` → 0, garbage `g` → 0.
-- [ ] Gate: `flutter test test/infrastructure test/data/session`
+- [x] TXT round-trip with `g`, missing `g` → 0, garbage `g` → 0.
+- [x] Gate: `flutter test test/infrastructure test/data/session`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): announce the room generation`
+**Status**: ✅ Done
 
 ---
 

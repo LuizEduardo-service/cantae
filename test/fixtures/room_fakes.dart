@@ -65,6 +65,7 @@ class InMemoryRoomDiscovery implements RoomDiscovery {
         masterName: announcement.masterName,
         songName: announcement.songName,
         protocolVersion: announcement.protocolVersion,
+        generation: announcement.generation,
       ));
     }
     return advertiseResult;
