@@ -3,8 +3,10 @@ import 'dart:typed_data';
 
 import 'package:cantae/domain/entities/lyric_line.dart';
 import 'package:cantae/domain/entities/naipe.dart';
+import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
 import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
 import 'package:cantae/domain/rehearsal_room/room_song_manifest.dart';
+import 'package:cantae/domain/session/room_session_state_machine.dart';
 
 /// Tag-prefixed application-level message family carried inside the
 /// already-authenticated `Envelope.payload` bytes (see design.md's "Approach
@@ -63,6 +65,10 @@ RoomApplicationMessage _decodeRoomMessage(int tag, _Reader r) {
     0x13 => ClockProbeReplyMessage._read(r),
     0x14 => RoomEndedMessage(reason: r.oneOf(RoomEndReason.values)),
     0x15 => const LeaveRoomMessage(),
+    0x16 => HandoverOfferMessage(r.blob()),
+    0x17 => const HandoverAcceptedMessage(),
+    0x18 => const HandoverCancelledMessage(),
+    0x19 => MasterChangedMessage._read(r),
     _ => throw ArgumentError('Unknown RoomApplicationMessage tag: $tag'),
   };
   r.end();
@@ -265,7 +271,7 @@ class TransferCompleteMessage extends RoomApplicationMessage {
 }
 
 // ---------------------------------------------------------------------------
-// Rehearsal room messages (0x0C-0x15, AD-016).
+// Rehearsal room messages (0x0C-0x19, AD-016, AD-018).
 
 /// Largest whole number every device reads exactly (2^53).
 const int _maxWireNumber = 9007199254740992;
@@ -297,6 +303,11 @@ class _Writer {
   void optNumber(int? v) {
     flag(v != null);
     if (v != null) number(v);
+  }
+
+  void blob(Uint8List v) {
+    _out.add((ByteData(4)..setUint32(0, v.length)).buffer.asUint8List());
+    _out.add(v);
   }
 
   Uint8List bytes(int tag) => Uint8List.fromList([tag, ..._out.toBytes()]);
@@ -342,6 +353,15 @@ class _Reader {
   String? optStr() => flag() ? str() : null;
 
   int? optNumber() => flag() ? number() : null;
+
+  Uint8List blob() => _take(ByteData.sublistView(_take(4)).getUint32(0));
+
+  /// A [blob] that must be exactly [length] bytes long (a key, a nonce).
+  Uint8List blobOf(int length) {
+    final v = blob();
+    if (v.length != length) throw const FormatException('bad length');
+    return Uint8List.fromList(v);
+  }
 
   T oneOf<T>(List<T> values) {
     final i = u8();
@@ -566,37 +586,45 @@ class RoomPlaybackStateMessage extends RoomApplicationMessage {
   const RoomPlaybackStateMessage(this.state);
 
   @override
-  Uint8List encode() => (_Writer()
-        ..optStr(state.songId)
-        ..number(state.songRevision)
-        ..u8(state.phase.index)
-        ..number(state.anchorPositionMs)
-        ..number(state.anchorEpochMs)
-        ..number(state.stateRevision)
-        ..optNumber(state.loopStartMs)
-        ..optNumber(state.loopEndMs)
-        ..flag(state.metronomeOn))
-      .bytes(0x11);
+  Uint8List encode() => (_Writer().._state(state)).bytes(0x11);
 
+  static RoomPlaybackStateMessage _read(_Reader r) =>
+      RoomPlaybackStateMessage(r._state());
+}
+
+extension on _Writer {
+  void _state(RoomPlaybackState state) => this
+    ..optStr(state.songId)
+    ..number(state.songRevision)
+    ..u8(state.phase.index)
+    ..number(state.anchorPositionMs)
+    ..number(state.anchorEpochMs)
+    ..number(state.stateRevision)
+    ..optNumber(state.loopStartMs)
+    ..optNumber(state.loopEndMs)
+    ..flag(state.metronomeOn);
+}
+
+extension on _Reader {
   /// Refuses a loop with one end, or an end at or before its start (its
   /// cycle could be 0). The end past the song duration is the receiver's
   /// check (CTL-12).
-  static RoomPlaybackStateMessage _read(_Reader r) {
-    final songId = r.optStr();
-    final songRevision = r.number();
-    final phase = r.oneOf(RoomPhase.values);
-    final anchorPositionMs = r.number();
-    final anchorEpochMs = r.number();
-    final stateRevision = r.number();
-    final loopStartMs = r.optNumber();
-    final loopEndMs = r.optNumber();
+  RoomPlaybackState _state() {
+    final songId = optStr();
+    final songRevision = number();
+    final phase = oneOf(RoomPhase.values);
+    final anchorPositionMs = number();
+    final anchorEpochMs = number();
+    final stateRevision = number();
+    final loopStartMs = optNumber();
+    final loopEndMs = optNumber();
     if ((loopStartMs == null) != (loopEndMs == null)) {
       throw const FormatException('loop with one end');
     }
     if (loopStartMs != null && loopEndMs! <= loopStartMs) {
       throw const FormatException('loop end at or before its start');
     }
-    return RoomPlaybackStateMessage(RoomPlaybackState(
+    return RoomPlaybackState(
       songId: songId,
       songRevision: songRevision,
       phase: phase,
@@ -605,8 +633,8 @@ class RoomPlaybackStateMessage extends RoomApplicationMessage {
       stateRevision: stateRevision,
       loopStartMs: loopStartMs,
       loopEndMs: loopEndMs,
-      metronomeOn: r.flag(),
-    ));
+      metronomeOn: flag(),
+    );
   }
 }
 
@@ -664,4 +692,183 @@ class LeaveRoomMessage extends RoomApplicationMessage {
 
   @override
   Uint8List encode() => Uint8List.fromList([0x15]);
+}
+
+/// The length of a handover one-time key (HMAC-SHA-256 output).
+const int _handoverKeyLength = 32;
+
+/// The length of the [MasterChangedMessage] nonce.
+const int _handoverNonceLength = 16;
+
+/// One person the new master seeds as returning (AD-018).
+final class HandoverPerson {
+  final String deviceId;
+  final String name;
+
+  /// The naipe the person chose for the current song, if any.
+  final NaipeKey? naipe;
+
+  /// The person's one-time return key, 32 bytes.
+  final Uint8List key;
+
+  const HandoverPerson({
+    required this.deviceId,
+    required this.name,
+    this.naipe,
+    required this.key,
+  });
+}
+
+void _writePerson(_Writer w, HandoverPerson p) {
+  w
+    ..str(p.deviceId)
+    ..str(p.name)
+    ..flag(p.naipe != null);
+  final naipe = p.naipe;
+  if (naipe != null) {
+    w
+      ..u8(naipe.naipe.index)
+      ..optStr(naipe.customName);
+  }
+  w.blob(p.key);
+}
+
+HandoverPerson _readPerson(_Reader r) => HandoverPerson(
+      deviceId: r.str(),
+      name: r.str(),
+      naipe: r.flag()
+          ? NaipeKey(r.oneOf(Naipe.values), customName: r.optStr())
+          : null,
+      key: r.blobOf(_handoverKeyLength),
+    );
+
+/// The body of a [HandoverOfferMessage] before it is sealed (CTL-34): what
+/// the new master needs to host the same room. [state] is in the new
+/// master's clock.
+final class HandoverOffer {
+  final int generation;
+  final String roomId;
+  final String code;
+  final String newMasterName;
+  final RoomPlaybackState state;
+
+  /// Everyone else in the room (at most 8), with their one-time keys.
+  final List<HandoverPerson> people;
+  final HandoverPerson formerMaster;
+
+  const HandoverOffer({
+    required this.generation,
+    required this.roomId,
+    required this.code,
+    required this.newMasterName,
+    required this.state,
+    required this.people,
+    required this.formerMaster,
+  });
+
+  Uint8List encode() {
+    final w = _Writer()
+      ..number(generation)
+      ..str(roomId)
+      ..str(code)
+      ..str(newMasterName)
+      .._state(state)
+      ..u16(people.length);
+    for (final p in people) {
+      _writePerson(w, p);
+    }
+    _writePerson(w, formerMaster);
+    return w._out.toBytes();
+  }
+
+  /// `null` for truncated or trailing bytes, a key that is not 32 bytes,
+  /// more than 8 people or an invalid state.
+  static HandoverOffer? tryDecode(Uint8List bytes) {
+    try {
+      final r = _Reader(bytes);
+      final generation = r.number();
+      final roomId = r.str();
+      final code = r.str();
+      final newMasterName = r.str();
+      final state = r._state();
+      final count = r.u16();
+      if (count > RoomSessionStateMachine.maxApprovedParticipants) {
+        return null;
+      }
+      final people = List.generate(count, (_) => _readPerson(r));
+      final offer = HandoverOffer(
+        generation: generation,
+        roomId: roomId,
+        code: code,
+        newMasterName: newMasterName,
+        state: state,
+        people: people,
+        formerMaster: _readPerson(r),
+      );
+      r.end();
+      return offer;
+    } on FormatException {
+      return null;
+    }
+  }
+}
+
+/// 0x16, master → chosen person: the [HandoverOffer] body, sealed with
+/// their session key (`HandoverSecrets.seal`).
+class HandoverOfferMessage extends RoomApplicationMessage {
+  final Uint8List sealed;
+
+  const HandoverOfferMessage(this.sealed);
+
+  @override
+  Uint8List encode() => (_Writer()..blob(sealed)).bytes(0x16);
+}
+
+/// 0x17, chosen person → master: the new host is open.
+class HandoverAcceptedMessage extends RoomApplicationMessage {
+  const HandoverAcceptedMessage();
+
+  @override
+  Uint8List encode() => Uint8List.fromList([0x17]);
+}
+
+/// 0x18, either way: the handover is off (CTL-39).
+class HandoverCancelledMessage extends RoomApplicationMessage {
+  const HandoverCancelledMessage();
+
+  @override
+  Uint8List encode() => Uint8List.fromList([0x18]);
+}
+
+/// 0x19, master → each person: return to the new master (CTL-35). Each
+/// person derives its one-time key from [nonce]; the key never travels.
+class MasterChangedMessage extends RoomApplicationMessage {
+  final String newMasterDeviceId;
+  final String newMasterName;
+  final int generation;
+
+  /// 16 bytes.
+  final Uint8List nonce;
+
+  const MasterChangedMessage({
+    required this.newMasterDeviceId,
+    required this.newMasterName,
+    required this.generation,
+    required this.nonce,
+  });
+
+  @override
+  Uint8List encode() => (_Writer()
+        ..str(newMasterDeviceId)
+        ..str(newMasterName)
+        ..number(generation)
+        ..blob(nonce))
+      .bytes(0x19);
+
+  static MasterChangedMessage _read(_Reader r) => MasterChangedMessage(
+        newMasterDeviceId: r.str(),
+        newMasterName: r.str(),
+        generation: r.number(),
+        nonce: r.blobOf(_handoverNonceLength),
+      );
 }

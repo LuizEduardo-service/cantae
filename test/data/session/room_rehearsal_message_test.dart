@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:cantae/data/session/room_application_message.dart';
 import 'package:cantae/domain/entities/lyric_line.dart';
 import 'package:cantae/domain/entities/naipe.dart';
+import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
 import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
 import 'package:cantae/domain/rehearsal_room/room_song_manifest.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -537,6 +538,240 @@ void main() {
         }
         expect(
             RoomApplicationMessage.tryDecode(Uint8List.fromList([...bytes, 0])),
+            isNull,
+            reason: '${m.runtimeType} with a trailing byte');
+      }
+    });
+  });
+  // Failure modes (handover, T8: CTL-34, CTL-35, CTL-42; design "Data
+  // Models" 0x16–0x19):
+  // - a field of the offer body (generation, room id, code, new master
+  //   name, state with loop and metronome, a person's naipe or key, the
+  //   former master) is lost or changed on the wire;
+  // - a person without a naipe comes back with one, or a custom naipe
+  //   loses its name;
+  // - a key that is not 32 bytes or a nonce that is not 16 bytes is
+  //   accepted (a short key weakens the return proof);
+  // - more than 8 people are accepted (the room holds 8);
+  // - truncated bytes, trailing bytes or an invalid state inside the offer
+  //   throw instead of giving null.
+  group('handover messages', () {
+    Uint8List bytesOf(int length, int seed) =>
+        Uint8List.fromList(List.generate(length, (i) => (seed + i) % 256));
+
+    HandoverPerson person(
+      String id,
+      String name, {
+      NaipeKey? naipe,
+      int keyLength = 32,
+    }) =>
+        HandoverPerson(
+          deviceId: id,
+          name: name,
+          naipe: naipe,
+          key: bytesOf(keyLength, id.length),
+        );
+
+    HandoverOffer offer({
+      List<HandoverPerson>? people,
+      HandoverPerson? formerMaster,
+      RoomPlaybackState? state,
+    }) =>
+        HandoverOffer(
+          generation: 2,
+          roomId: 'room-7f3a',
+          code: '4821',
+          newMasterName: 'Pedro',
+          state: state ??
+              const RoomPlaybackState(
+                songId: 'song-ave-verum',
+                songRevision: 3,
+                phase: RoomPhase.playing,
+                anchorPositionMs: 15000,
+                anchorEpochMs: 1764358000000,
+                stateRevision: 21,
+                loopStartMs: 10000,
+                loopEndMs: 20000,
+                metronomeOn: true,
+              ),
+          people: people ??
+              [
+                person('dev-ana', 'Ana', naipe: const NaipeKey(Naipe.soprano)),
+                person('dev-joao', 'João'),
+                person('dev-lia', 'Lia',
+                    naipe: const NaipeKey(Naipe.custom, customName: 'Mezzo')),
+              ],
+          formerMaster: formerMaster ??
+              person('dev-marina', 'Marina',
+                  naipe: const NaipeKey(Naipe.contralto)),
+        );
+
+    test('the offer body keeps every field', () {
+      final source = offer();
+      final d = HandoverOffer.tryDecode(source.encode())!;
+      expect(d.generation, 2);
+      expect(d.roomId, 'room-7f3a');
+      expect(d.code, '4821');
+      expect(d.newMasterName, 'Pedro');
+      expect(d.state.songId, 'song-ave-verum');
+      expect(d.state.songRevision, 3);
+      expect(d.state.phase, RoomPhase.playing);
+      expect(d.state.anchorPositionMs, 15000);
+      expect(d.state.anchorEpochMs, 1764358000000);
+      expect(d.state.stateRevision, 21);
+      expect(d.state.loopStartMs, 10000);
+      expect(d.state.loopEndMs, 20000);
+      expect(d.state.metronomeOn, isTrue);
+      expect(
+          d.people.map((p) => p.deviceId), ['dev-ana', 'dev-joao', 'dev-lia']);
+      expect(d.people.map((p) => p.name), ['Ana', 'João', 'Lia']);
+      expect(d.people[0].naipe, const NaipeKey(Naipe.soprano));
+      expect(d.people[1].naipe, isNull);
+      expect(d.people[2].naipe!.naipe, Naipe.custom);
+      expect(d.people[2].naipe!.customName, 'Mezzo');
+      for (var i = 0; i < 3; i++) {
+        expect(d.people[i].key, source.people[i].key);
+      }
+      expect(d.formerMaster.deviceId, 'dev-marina');
+      expect(d.formerMaster.name, 'Marina');
+      expect(d.formerMaster.naipe, const NaipeKey(Naipe.contralto));
+      expect(d.formerMaster.key, source.formerMaster.key);
+    });
+
+    test('an offer with nobody else and a stopped room without song', () {
+      final d = HandoverOffer.tryDecode(
+          offer(people: [], state: const RoomPlaybackState()).encode())!;
+      expect(d.people, isEmpty);
+      expect(d.state.songId, isNull);
+      expect(d.state.phase, RoomPhase.stopped);
+      expect(d.state.hasLoop, isFalse);
+    });
+
+    test('8 people are accepted, 9 are refused', () {
+      List<HandoverPerson> many(int n) =>
+          [for (var i = 0; i < n; i++) person('dev-$i', 'Pessoa $i')];
+      expect(HandoverOffer.tryDecode(offer(people: many(8)).encode())!.people,
+          hasLength(8));
+      expect(HandoverOffer.tryDecode(offer(people: many(9)).encode()), isNull);
+    });
+
+    test('a key that is not 32 bytes is refused', () {
+      for (final length in [0, 16, 31, 33]) {
+        expect(
+            HandoverOffer.tryDecode(offer(people: [
+              person('dev-ana', 'Ana', keyLength: length),
+            ]).encode()),
+            isNull,
+            reason: 'person key of $length bytes');
+        expect(
+            HandoverOffer.tryDecode(offer(
+                    formerMaster:
+                        person('dev-marina', 'Marina', keyLength: length))
+                .encode()),
+            isNull,
+            reason: 'former master key of $length bytes');
+      }
+    });
+
+    test('an offer state with a one-ended loop is refused', () {
+      expect(
+          HandoverOffer.tryDecode(offer(
+                  state: const RoomPlaybackState(
+                      phase: RoomPhase.playing, loopStartMs: 10000))
+              .encode()),
+          isNull);
+    });
+
+    test('every truncation of the offer body, and garbage, give null', () {
+      final bytes = offer().encode();
+      for (var cut = 0; cut < bytes.length; cut++) {
+        expect(HandoverOffer.tryDecode(Uint8List.sublistView(bytes, 0, cut)),
+            isNull,
+            reason: 'cut at $cut');
+      }
+      expect(
+          HandoverOffer.tryDecode(Uint8List.fromList([...bytes, 0])), isNull);
+      expect(HandoverOffer.tryDecode(bytesOf(64, 200)), isNull);
+    });
+
+    test('the four messages round-trip with tags 0x16–0x19', () {
+      final sealed = bytesOf(120, 9);
+      final o = roundTrip<HandoverOfferMessage>(HandoverOfferMessage(sealed));
+      expect(o.sealed, sealed);
+      expect(roundTrip<RoomApplicationMessage>(const HandoverAcceptedMessage()),
+          isA<HandoverAcceptedMessage>());
+      expect(
+          roundTrip<RoomApplicationMessage>(const HandoverCancelledMessage()),
+          isA<HandoverCancelledMessage>());
+      final nonce = bytesOf(16, 3);
+      final c = roundTrip<MasterChangedMessage>(MasterChangedMessage(
+        newMasterDeviceId: 'dev-pedro',
+        newMasterName: 'Pedro',
+        generation: 2,
+        nonce: nonce,
+      ));
+      expect(c.newMasterDeviceId, 'dev-pedro');
+      expect(c.newMasterName, 'Pedro');
+      expect(c.generation, 2);
+      expect(c.nonce, nonce);
+
+      expect(
+          [
+            HandoverOfferMessage(sealed),
+            const HandoverAcceptedMessage(),
+            const HandoverCancelledMessage(),
+            MasterChangedMessage(
+              newMasterDeviceId: 'dev-pedro',
+              newMasterName: 'Pedro',
+              generation: 2,
+              nonce: nonce,
+            ),
+          ].map((m) => m.encode()[0]),
+          [0x16, 0x17, 0x18, 0x19]);
+    });
+
+    test('a nonce that is not 16 bytes is refused', () {
+      for (final length in [0, 15, 17, 32]) {
+        expect(
+            RoomApplicationMessage.tryDecode(MasterChangedMessage(
+              newMasterDeviceId: 'dev-pedro',
+              newMasterName: 'Pedro',
+              generation: 2,
+              nonce: bytesOf(length, 1),
+            ).encode()),
+            isNull,
+            reason: 'nonce of $length bytes');
+      }
+    });
+
+    test('every truncation of the handover messages gives null', () {
+      final messages = <RoomApplicationMessage>[
+        HandoverOfferMessage(bytesOf(40, 1)),
+        MasterChangedMessage(
+          newMasterDeviceId: 'dev-pedro',
+          newMasterName: 'Pedro',
+          generation: 2,
+          nonce: bytesOf(16, 3),
+        ),
+      ];
+      for (final m in messages) {
+        final bytes = m.encode();
+        for (var cut = 0; cut < bytes.length; cut++) {
+          expect(
+              RoomApplicationMessage.tryDecode(
+                  Uint8List.sublistView(bytes, 0, cut)),
+              isNull,
+              reason: '${m.runtimeType} cut at $cut');
+        }
+      }
+      for (final m in [
+        ...messages,
+        const HandoverAcceptedMessage(),
+        const HandoverCancelledMessage(),
+      ]) {
+        expect(
+            RoomApplicationMessage.tryDecode(
+                Uint8List.fromList([...m.encode(), 0])),
             isNull,
             reason: '${m.runtimeType} with a trailing byte');
       }

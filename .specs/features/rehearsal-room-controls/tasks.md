@@ -292,12 +292,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Round-trip of each; key not 32 bytes, nonce not 16 bytes, > 8 people, truncated → `null`.
-- [ ] Gate: `flutter test test/data/session/room_rehearsal_message_test.dart`
+- [x] Round-trip of each; key not 32 bytes, nonce not 16 bytes, > 8 people, truncated → `null`.
+- [x] Gate: `flutter test test/data/session/room_rehearsal_message_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): add the master handover messages`
+**Status**: ✅ Done
 
 ---
 
