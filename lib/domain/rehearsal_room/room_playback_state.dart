@@ -41,28 +41,31 @@ final class RoomPlaybackState {
 
   bool get hasLoop => loopStartMs != null && loopEndMs != null;
 
+  /// One loop repetition: the section plus the breath; `null` without loop.
+  int? get loopCycleMs =>
+      hasLoop ? (loopEndMs! - loopStartMs!) + loopBreathMs : null;
+
+  /// Where the room would be at [epochMs] if nothing wrapped or stopped it:
+  /// the anchor position plus the time played since the anchor instant.
+  int unloopedPositionAt(int epochMs) => epochMs > anchorEpochMs
+      ? anchorPositionMs + (epochMs - anchorEpochMs)
+      : anchorPositionMs;
+
   /// Timeline position at [nowEpochMs]. While playing it runs from the anchor,
   /// limited to `[anchorPositionMs, durationMs]`; otherwise it is the anchor.
   /// With a loop, once the loop end is reached each repetition holds
   /// [loopBreathMs] at the loop start and then plays the section again
-  /// (`k = e mod C`, `C = (end − start) + loopBreathMs`).
+  /// (`k = e mod C`, `C` = [loopCycleMs]).
   int positionAt(int nowEpochMs, int durationMs) {
     if (phase != RoomPhase.playing) return anchorPositionMs;
-    var position = anchorPositionMs + (nowEpochMs - anchorEpochMs);
-    if (position < anchorPositionMs) position = anchorPositionMs;
+    var position = unloopedPositionAt(nowEpochMs);
     if (hasLoop && position >= loopEndMs!) {
-      position = _loopedPosition(position - loopEndMs!);
+      final k = (position - loopEndMs!) % loopCycleMs!;
+      position =
+          k < loopBreathMs ? loopStartMs! : loopStartMs! + (k - loopBreathMs);
     }
     if (position > durationMs) position = durationMs;
     return position;
-  }
-
-  /// Position [sinceEndMs] after the loop end was first reached.
-  int _loopedPosition(int sinceEndMs) {
-    final cycle = (loopEndMs! - loopStartMs!) + loopBreathMs;
-    final k = sinceEndMs % cycle;
-    if (k < loopBreathMs) return loopStartMs!;
-    return loopStartMs! + (k - loopBreathMs);
   }
 
   /// The same state in the clock of a device [offsetMs] ahead of this one.

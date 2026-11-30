@@ -60,9 +60,9 @@ abstract final class PlaybackAlignment {
   }) {
     if (state.phase != RoomPhase.playing || !state.hasLoop) return null;
     final from = nowMs > state.anchorEpochMs ? nowMs : state.anchorEpochMs;
-    final sinceEnd = _sinceLoopEnd(state, from);
+    final sinceEnd = state.unloopedPositionAt(from) - state.loopEndMs!;
     if (sinceEnd < 0) return from - sinceEnd;
-    final cycle = _cycle(state);
+    final cycle = state.loopCycleMs!;
     return from + cycle - sinceEnd % cycle;
   }
 
@@ -70,23 +70,13 @@ abstract final class PlaybackAlignment {
   /// breath; otherwise `null`.
   static PlayFrom? _breathAt(RoomPlaybackState state, int epochMs) {
     if (!state.hasLoop) return null;
-    final sinceEnd = _sinceLoopEnd(state, epochMs);
+    final sinceEnd = state.unloopedPositionAt(epochMs) - state.loopEndMs!;
     if (sinceEnd < 0) return null;
-    final k = sinceEnd % _cycle(state);
+    final k = sinceEnd % state.loopCycleMs!;
     if (k >= RoomPlaybackState.loopBreathMs) return null;
     return PlayFrom(
       state.loopStartMs!,
       epochMs + RoomPlaybackState.loopBreathMs - k,
     );
   }
-
-  /// Unlooped time past the loop end at [epochMs] (negative before it).
-  static int _sinceLoopEnd(RoomPlaybackState state, int epochMs) {
-    final elapsed =
-        epochMs > state.anchorEpochMs ? epochMs - state.anchorEpochMs : 0;
-    return state.anchorPositionMs + elapsed - state.loopEndMs!;
-  }
-
-  static int _cycle(RoomPlaybackState state) =>
-      state.loopEndMs! - state.loopStartMs! + RoomPlaybackState.loopBreathMs;
 }
