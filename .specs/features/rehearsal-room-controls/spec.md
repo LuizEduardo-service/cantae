@@ -166,7 +166,7 @@ A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sinc
 | CTL-02 | P1: Loop | - | Implementing |
 | CTL-03 | P1: Loop | - | Implementing |
 | CTL-04 | P1: Loop | - | Pending |
-| CTL-05 | P1: Loop | - | Pending |
+| CTL-05 | P1: Loop | - | Implementing |
 | CTL-06 | P1: Loop | - | Implementing |
 | CTL-07 | P1: Loop | - | Implementing |
 | CTL-08 | P1: Loop | - | Pending |

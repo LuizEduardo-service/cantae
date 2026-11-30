@@ -186,12 +186,13 @@ T41
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Failure modes first: late join inside the loop, inside the breath, exactly at a jump, `Finished` never returned while looping at end = duration, paused → null jump.
-- [ ] Gate: `flutter test test/domain/rehearsal_room/playback_alignment_test.dart`
+- [x] Failure modes first: late join inside the loop, inside the breath, exactly at a jump, `Finished` never returned while looping at end = duration, paused → null jump.
+- [x] Gate: `flutter test test/domain/rehearsal_room/playback_alignment_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): plan loop breaths and jumps`
+**Status**: ✅ Done
 
 ---
 
