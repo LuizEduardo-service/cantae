@@ -8,7 +8,7 @@
 
 ## Feature Boundary
 
-Loop na sala (RF08–RF10), metrônomo da sala com volume local (RF51–RF53), Passar mestre (RF28) e o fechamento da sala por 30 min sem atividade com aviso aos 25 min (RNF-CONF-05). Inclui a correção da inatividade por pessoa, que hoje derruba todo Cantor 30 min depois de entrar.
+Loop na sala (RF08–RF10), metrônomo da sala com volume local (RF51–RF53), Passar mestre (RF28) e o fechamento da sala por 30 min sem atividade com aviso aos 25 min (RNF-CONF-05). A inatividade por pessoa já é renovada por qualquer mensagem da pessoa (verificado no Design); nada a corrigir ali.
 
 ---
 
@@ -34,7 +34,7 @@ Loop na sala (RF08–RF10), metrônomo da sala com volume local (RF51–RF53), P
 
 ### Declined / Undiscussed Gray Areas → Assumptions
 
-Todos no spec, seção Assumptions & Open Questions (Confirmed = n): marcação do loop, fim antes do início, pausa com loop, troca de música, metrônomo sem andamento, volume do clique, "Silenciar", quem pode receber o mestre, prazo de 10 s, código e nome após passar, pedidos pendentes, aviso só para o Mestre, fechamento por inatividade, fim da inatividade por pessoa, protocolo v3.
+Todos no spec, seção Assumptions & Open Questions (Confirmed = n): marcação do loop, fim antes do início, pausa com loop, troca de música, metrônomo sem andamento, volume do clique, "Silenciar", quem pode receber o mestre, prazo de 10 s, código e nome após passar, pedidos pendentes, aviso só para o Mestre, fechamento por inatividade, inatividade por pessoa mantida, protocolo v3.
 
 ---
 

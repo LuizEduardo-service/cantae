@@ -2,7 +2,7 @@
 
 ## Problem Statement
 
-A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sincronizados, mas o Mestre ainda não consegue repetir um trecho, ligar o metrônomo para todos nem passar o comando para outra pessoa. Também falta o aviso antes de a sala fechar por inatividade. Pior: a regra de 30 min hoje vale por pessoa e nada a renova, então todo Cantor é desconectado 30 min depois de entrar, mesmo cantando. Sem esses controles o ensaio coletivo (RF08–RF10, RF28, RF51–RF53, RNF-CONF-05) não fecha o MVP.
+A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sincronizados, mas o Mestre ainda não consegue repetir um trecho, ligar o metrônomo para todos nem passar o comando para outra pessoa. Também falta a regra de a sala fechar depois de 30 min sem atividade, com aviso antes: hoje só existe o limite de 30 min por pessoa, renovado por qualquer mensagem dela, e a sala em si nunca fecha. Sem esses controles o ensaio coletivo (RF08–RF10, RF28, RF51–RF53, RNF-CONF-05) não fecha o MVP.
 
 ## Goals
 
@@ -44,7 +44,7 @@ A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sinc
 | Pedidos de entrada pendentes ao passar | São recusados; quem pediu vê "A sala mudou de Mestre. Peça para entrar de novo." | A aprovação é do Mestre que recebeu o pedido | n |
 | Aviso de inatividade | Só o Mestre vê, aos 25 min parado; os Cantores só ficam sabendo quando a sala fecha | Só o Mestre pode manter a sala aberta | n |
 | Fechar por inatividade | Igual a "Encerrar": todos voltam à Biblioteca com o toast "A sala fechou depois de 30 min sem atividade." | Mesmo caminho já testado do encerramento (REH-53–55) | n |
-| Inatividade por pessoa | Deixa de existir: enquanto a sala está aberta, uma pessoa conectada só sai por queda, saída ou encerramento | Hoje todo Cantor cai 30 min depois de entrar (bug); as sondagens a cada 2 s já detectam conexões mortas | n |
+| Inatividade por pessoa | Continua como está: qualquer mensagem autenticada da pessoa renova o prazo dela, e a resposta à sondagem a cada 2 s chega sempre; CTL-24 vira teste de guarda | `room_session_state_machine.dart:185-188` já renova `lastActivityAt`; nada a corrigir | n |
 | Versão do protocolo | Mensagens novas sobem `roomProtocolVersion` para 3; aparelho com versão 2 recebe a recusa de protocolo existente | AD-015 | n |
 
 **Open questions:** none - all resolved or logged above.
@@ -106,7 +106,7 @@ A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sinc
 
 **User Story**: Como Mestre, quero que a sala só feche quando ninguém está ensaiando, com aviso antes, para não perder o grupo no meio de um ensaio longo.
 
-**Why P1**: RNF-CONF-05; hoje todo Cantor cai 30 min depois de entrar.
+**Why P1**: RNF-CONF-05; hoje a sala em si nunca fecha por inatividade.
 
 **Acceptance Criteria**:
 
