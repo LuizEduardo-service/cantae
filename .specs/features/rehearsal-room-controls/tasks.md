@@ -313,12 +313,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Test: a v2 `JoinRequest` and a v2 `RejoinRequest` are refused (`session.protocol-mismatch` / `session.rejoin-refused`).
-- [ ] Gate: `flutter test` (full: shared contract)
+- [x] Test: a v2 `JoinRequest` and a v2 `RejoinRequest` are refused (`session.protocol-mismatch` / `session.rejoin-refused`).
+- [x] Gate: `flutter test` (full: shared contract)
 
 **Tests**: unit
 **Gate**: full
 **Commit**: `feat(rehearsal-room-controls): bump the room protocol to version 3`
+**Status**: ✅ Done
 
 ---
 

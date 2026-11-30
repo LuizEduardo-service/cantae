@@ -130,6 +130,12 @@ void main() {
         'session.rejoin-refused');
   });
 
+  test('a v2 return is refused (CTL-46)', () {
+    final m = awayMachine();
+    expect(code(m.beginRejoin(ana, 2, now)), 'session.rejoin-refused');
+    expect(m.participant(ana)!.state, ParticipantState.away);
+  });
+
   // Test updated per user decision 2026-11-28 (ponytail review, phase 3): a
   // Wi‑Fi drop often leaves the master's socket open, so the master still
   // sees the singer connected. A return proving the CURRENT key is the same

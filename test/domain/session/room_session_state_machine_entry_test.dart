@@ -48,6 +48,13 @@ void main() {
         'session.protocol-mismatch');
   });
 
+  test('a v2 request (before loop, metronome and handover) is refused as a '
+      'mismatch (CTL-46)', () {
+    final machine = newMachine();
+    expect(failureCode(machine, '4827', 2), 'session.protocol-mismatch');
+    expect(machine.participant(const ParticipantId('marina')), isNull);
+  });
+
   test('a request without a version (0) is refused as a mismatch', () {
     expect(failureCode(newMachine(), '4827', 0), 'session.protocol-mismatch');
   });

@@ -52,8 +52,8 @@ void main() {
     });
   });
 
-  test('the room protocol version is 2 (AD-016)', () {
-    expect(roomProtocolVersion, 2);
+  test('the room protocol version is 3 (AD-019)', () {
+    expect(roomProtocolVersion, 3);
   });
 
   group('joinOutcomeFor', () {
