@@ -228,12 +228,13 @@ T41
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Failure modes first: 24:59 active, 25:00 warning, 29:59 warning, 30:00 expired, playing at 40 min active and resets, touch resets warning.
-- [ ] Gate: `flutter test test/domain/rehearsal_room/room_idle_clock_test.dart`
+- [x] Failure modes first: 24:59 active, 25:00 warning, 29:59 warning, 30:00 expired, playing at 40 min active and resets, touch resets warning.
+- [x] Gate: `flutter test test/domain/rehearsal_room/room_idle_clock_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): add the room inactivity clock`
+**Status**: ✅ Done
 
 ---
 
