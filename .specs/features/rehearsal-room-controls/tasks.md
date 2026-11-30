@@ -249,13 +249,14 @@ T41
 **Tools**: MCP: `context7` (cryptography AesGcm/Hkdf API) · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Failure modes first: same inputs → same key on both sides; other nonce / other new master → other key; open with wrong key, one flipped byte, truncated bytes → failure (`session.handover-sealed-invalid`), never a throw.
-- [ ] `check_layers.py` passes (no Flutter import in domain).
-- [ ] Gate: `flutter test test/domain/session/handover_secrets_test.dart`
+- [x] Failure modes first: same inputs → same key on both sides; other nonce / other new master → other key; open with wrong key, one flipped byte, truncated bytes → failure (`session.handover-sealed-invalid`), never a throw.
+- [x] `check_layers.py` passes (no Flutter import in domain).
+- [x] Gate: `flutter test test/domain/session/handover_secrets_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): derive and seal the one-time handover keys`
+**Status**: ✅ Done
 
 ---
 
