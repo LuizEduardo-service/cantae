@@ -48,7 +48,8 @@ void main() {
         'session.protocol-mismatch');
   });
 
-  test('a v2 request (before loop, metronome and handover) is refused as a '
+  test(
+      'a v2 request (before loop, metronome and handover) is refused as a '
       'mismatch (CTL-46)', () {
     final machine = newMachine();
     expect(failureCode(machine, '4827', 2), 'session.protocol-mismatch');

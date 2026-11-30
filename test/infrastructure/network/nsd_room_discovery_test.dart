@@ -161,6 +161,7 @@ void main() {
       final txt = announcementToTxt(const RoomAnnouncement(
         masterName: 'Marina Conceição',
         songName: 'Ave Verum Corpus',
+        // ignore: avoid_redundant_argument_values
         protocolVersion: 3,
       ));
 
