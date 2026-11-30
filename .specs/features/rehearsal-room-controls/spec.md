@@ -163,16 +163,16 @@ A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sinc
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
 | CTL-01 | P1: Loop | - | Pending |
-| CTL-02 | P1: Loop | - | Pending |
-| CTL-03 | P1: Loop | - | Pending |
+| CTL-02 | P1: Loop | - | Implementing |
+| CTL-03 | P1: Loop | - | Implementing |
 | CTL-04 | P1: Loop | - | Pending |
 | CTL-05 | P1: Loop | - | Pending |
 | CTL-06 | P1: Loop | - | Implementing |
-| CTL-07 | P1: Loop | - | Pending |
+| CTL-07 | P1: Loop | - | Implementing |
 | CTL-08 | P1: Loop | - | Pending |
-| CTL-09 | P1: Loop | - | Pending |
+| CTL-09 | P1: Loop | - | Implementing |
 | CTL-10 | P1: Loop | - | Pending |
-| CTL-11 | P1: Loop | - | Pending |
+| CTL-11 | P1: Loop | - | Implementing |
 | CTL-12 | P1: Loop | - | Pending |
 | CTL-13 | P1: Metrônomo | - | Pending |
 | CTL-14 | P1: Metrônomo | - | Pending |
@@ -182,7 +182,7 @@ A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sinc
 | CTL-18 | P1: Metrônomo | - | Pending |
 | CTL-19 | P1: Metrônomo | - | Pending |
 | CTL-20 | P1: Metrônomo | - | Pending |
-| CTL-21 | P1: Metrônomo | - | Pending |
+| CTL-21 | P1: Metrônomo | - | Implementing |
 | CTL-22 | P1: Metrônomo | - | Pending |
 | CTL-23 | P1: Metrônomo | - | Pending |
 | CTL-24 | P1: Sala aberta | - | Pending |

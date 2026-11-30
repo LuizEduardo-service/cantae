@@ -196,8 +196,7 @@ void main() {
       expect(shifted.stateRevision, equals(9));
     });
 
-    test('two clocks report the same looped position for the same instant',
-        () {
+    test('two clocks report the same looped position for the same instant', () {
       final shifted = looping.shiftedBy(1250);
       for (final now in [60000, 60250, 66000, 91700, 97000]) {
         expect(

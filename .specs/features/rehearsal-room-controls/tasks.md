@@ -165,12 +165,13 @@ T41
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Failure modes first: loop while paused/stopped (`room.not-playing`), end ≤ start / start < 0 / end > duration (`room.loop-invalid`), clear with no loop (no-op failure), clear inside the breath (continues from `start`), pause/continue keep the loop, song change clears it, every success bumps `stateRevision`.
-- [ ] Gate: `flutter test test/domain/rehearsal_room/room_playback_authority_test.dart`
+- [x] Failure modes first: loop while paused/stopped (`room.not-playing`), end ≤ start / start < 0 / end > duration (`room.loop-invalid`), clear with no loop (no-op failure), clear inside the breath (continues from `start`), pause/continue keep the loop, song change clears it, every success bumps `stateRevision`.
+- [x] Gate: `flutter test test/domain/rehearsal_room/room_playback_authority_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): let the master set and clear the room loop and metronome`
+**Status**: ✅ Done
 
 ---
 
