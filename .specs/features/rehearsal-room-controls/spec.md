@@ -167,7 +167,7 @@ A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sinc
 | CTL-03 | P1: Loop | - | Pending |
 | CTL-04 | P1: Loop | - | Pending |
 | CTL-05 | P1: Loop | - | Pending |
-| CTL-06 | P1: Loop | - | Pending |
+| CTL-06 | P1: Loop | - | Implementing |
 | CTL-07 | P1: Loop | - | Pending |
 | CTL-08 | P1: Loop | - | Pending |
 | CTL-09 | P1: Loop | - | Pending |
@@ -206,7 +206,7 @@ A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sinc
 | CTL-42 | P2: Passar mestre | - | Pending |
 | CTL-43 | P2: Passar mestre | - | Pending |
 | CTL-44 | Edge | - | Pending |
-| CTL-45 | Edge | - | Pending |
+| CTL-45 | Edge | - | Implementing |
 | CTL-46 | Edge | - | Pending |
 | CTL-47 | Edge | - | Pending |
 | CTL-48 | Edge | - | Pending |

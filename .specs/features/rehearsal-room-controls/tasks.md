@@ -144,12 +144,13 @@ T41
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Failure modes listed in the test header first: before the end; exactly at the end; inside the breath; first and n-th repetition; end = duration wraps instead of clamping; paused/stopped ignore time; no loop = old behavior.
-- [ ] Gate: `flutter test test/domain/rehearsal_room/room_playback_state_test.dart`
+- [x] Failure modes listed in the test header first: before the end; exactly at the end; inside the breath; first and n-th repetition; end = duration wraps instead of clamping; paused/stopped ignore time; no loop = old behavior.
+- [x] Gate: `flutter test test/domain/rehearsal_room/room_playback_state_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): add the loop and metronome to the room state`
+**Status**: ✅ Done
 
 ---
 
