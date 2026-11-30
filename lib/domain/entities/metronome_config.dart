@@ -1,4 +1,9 @@
 class MetronomeConfig {
+  static const minBpm = 30;
+  static const maxBpm = 300;
+  static const minBeatsPerMeasure = 2;
+  static const maxBeatsPerMeasure = 16;
+
   final int bpm;
   final int beatsPerMeasure;
   final bool downbeatAccent;
@@ -9,10 +14,11 @@ class MetronomeConfig {
     required this.beatsPerMeasure,
     this.downbeatAccent = true,
     this.enabledByDefault = false,
-  })  : assert(bpm >= 30 && bpm <= 300,
+  })  : assert(bpm >= minBpm && bpm <= maxBpm,
             'MetronomeConfig.bpm must be in [30, 300]'),
         assert(
-          beatsPerMeasure >= 2 && beatsPerMeasure <= 16,
+          beatsPerMeasure >= minBeatsPerMeasure &&
+              beatsPerMeasure <= maxBeatsPerMeasure,
           'MetronomeConfig.beatsPerMeasure must be in [2, 16]',
         );
 }

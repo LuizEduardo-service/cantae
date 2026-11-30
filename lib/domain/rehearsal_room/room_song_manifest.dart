@@ -1,5 +1,6 @@
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/entities/lyric_line.dart';
+import 'package:cantae/domain/entities/metronome_config.dart';
 import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/library/audio_file_check.dart';
@@ -39,12 +40,6 @@ final class ManifestTrack {
 
 /// The song tempo as it travels in the song manifest (CTL-13).
 final class ManifestTempo {
-  /// The `MetronomeConfig` bounds.
-  static const minBpm = 30;
-  static const maxBpm = 300;
-  static const minBeatsPerMeasure = 2;
-  static const maxBeatsPerMeasure = 16;
-
   final int bpm;
   final int beatsPerMeasure;
   final bool downbeatAccent;
@@ -67,10 +62,10 @@ final class ManifestTempo {
   }
 
   bool get _isValid =>
-      bpm >= minBpm &&
-      bpm <= maxBpm &&
-      beatsPerMeasure >= minBeatsPerMeasure &&
-      beatsPerMeasure <= maxBeatsPerMeasure;
+      bpm >= MetronomeConfig.minBpm &&
+      bpm <= MetronomeConfig.maxBpm &&
+      beatsPerMeasure >= MetronomeConfig.minBeatsPerMeasure &&
+      beatsPerMeasure <= MetronomeConfig.maxBeatsPerMeasure;
 }
 
 /// The song data the master sends to each person (REH-01). Built from
