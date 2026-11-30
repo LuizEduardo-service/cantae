@@ -173,7 +173,7 @@ A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sinc
 | CTL-09 | P1: Loop | - | Implementing |
 | CTL-10 | P1: Loop | - | Pending |
 | CTL-11 | P1: Loop | - | Implementing |
-| CTL-12 | P1: Loop | - | Pending |
+| CTL-12 | P1: Loop | - | Implementing |
 | CTL-13 | P1: Metrônomo | - | Implementing |
 | CTL-14 | P1: Metrônomo | - | Pending |
 | CTL-15 | P1: Metrônomo | - | Pending |
@@ -208,7 +208,7 @@ A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sinc
 | CTL-44 | Edge | - | Pending |
 | CTL-45 | Edge | - | Implementing |
 | CTL-46 | Edge | - | Pending |
-| CTL-47 | Edge | - | Pending |
+| CTL-47 | Edge | - | Implementing |
 | CTL-48 | Edge | - | Pending |
 
 **Coverage:** 48 total, 0 mapped to tasks, 48 unmapped ⚠️ (mapeamento no Tasks)

@@ -271,12 +271,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Round-trip with and without loop / tempo / reason; truncated bytes and a loop with only one end → `null`, never a throw.
-- [ ] Gate: `flutter test test/data/session/room_rehearsal_message_test.dart`
+- [x] Round-trip with and without loop / tempo / reason; truncated bytes and a loop with only one end → `null`, never a throw.
+- [x] Gate: `flutter test test/data/session/room_rehearsal_message_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): send the loop, metronome, tempo and end reason`
+**Status**: ✅ Done
 
 ---
 

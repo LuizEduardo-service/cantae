@@ -61,7 +61,7 @@ RoomApplicationMessage _decodeRoomMessage(int tag, _Reader r) {
     0x11 => RoomPlaybackStateMessage._read(r),
     0x12 => ClockProbeMessage._read(r),
     0x13 => ClockProbeReplyMessage._read(r),
-    0x14 => const RoomEndedMessage(),
+    0x14 => RoomEndedMessage(reason: r.oneOf(RoomEndReason.values)),
     0x15 => const LeaveRoomMessage(),
     _ => throw ArgumentError('Unknown RoomApplicationMessage tag: $tag'),
   };
@@ -407,6 +407,13 @@ LyricLine _readLyric(_Reader r) {
 List<T> _readList<T>(_Reader r, T Function(_Reader) read) =>
     List.generate(r.u16(), (_) => read(r), growable: false);
 
+/// The tempo bounds are checked by [RoomSongManifest.validate].
+ManifestTempo _readTempo(_Reader r) => ManifestTempo(
+      bpm: r.u16(),
+      beatsPerMeasure: r.u8(),
+      downbeatAccent: r.flag(),
+    );
+
 /// 0x0C, master → singer: the room's song (REH-01).
 class SongManifestMessage extends RoomApplicationMessage {
   final RoomSongManifest manifest;
@@ -430,6 +437,14 @@ class SongManifestMessage extends RoomApplicationMessage {
     for (final l in m.lyrics) {
       _writeLyric(w, l);
     }
+    final tempo = m.tempo;
+    w.flag(tempo != null);
+    if (tempo != null) {
+      w
+        ..u16(tempo.bpm)
+        ..u8(tempo.beatsPerMeasure)
+        ..flag(tempo.downbeatAccent);
+    }
     return w.bytes(0x0C);
   }
 
@@ -442,6 +457,7 @@ class SongManifestMessage extends RoomApplicationMessage {
         version: r.str(),
         tracks: _readList(r, _readTrack),
         lyrics: _readList(r, _readLyric),
+        tempo: r.flag() ? _readTempo(r) : null,
       ));
 }
 
@@ -556,18 +572,42 @@ class RoomPlaybackStateMessage extends RoomApplicationMessage {
         ..u8(state.phase.index)
         ..number(state.anchorPositionMs)
         ..number(state.anchorEpochMs)
-        ..number(state.stateRevision))
+        ..number(state.stateRevision)
+        ..optNumber(state.loopStartMs)
+        ..optNumber(state.loopEndMs)
+        ..flag(state.metronomeOn))
       .bytes(0x11);
 
-  static RoomPlaybackStateMessage _read(_Reader r) =>
-      RoomPlaybackStateMessage(RoomPlaybackState(
-        songId: r.optStr(),
-        songRevision: r.number(),
-        phase: r.oneOf(RoomPhase.values),
-        anchorPositionMs: r.number(),
-        anchorEpochMs: r.number(),
-        stateRevision: r.number(),
-      ));
+  /// Refuses a loop with one end, or an end at or before its start (its
+  /// cycle could be 0). The end past the song duration is the receiver's
+  /// check (CTL-12).
+  static RoomPlaybackStateMessage _read(_Reader r) {
+    final songId = r.optStr();
+    final songRevision = r.number();
+    final phase = r.oneOf(RoomPhase.values);
+    final anchorPositionMs = r.number();
+    final anchorEpochMs = r.number();
+    final stateRevision = r.number();
+    final loopStartMs = r.optNumber();
+    final loopEndMs = r.optNumber();
+    if ((loopStartMs == null) != (loopEndMs == null)) {
+      throw const FormatException('loop with one end');
+    }
+    if (loopStartMs != null && loopEndMs! <= loopStartMs) {
+      throw const FormatException('loop end at or before its start');
+    }
+    return RoomPlaybackStateMessage(RoomPlaybackState(
+      songId: songId,
+      songRevision: songRevision,
+      phase: phase,
+      anchorPositionMs: anchorPositionMs,
+      anchorEpochMs: anchorEpochMs,
+      stateRevision: stateRevision,
+      loopStartMs: loopStartMs,
+      loopEndMs: loopEndMs,
+      metronomeOn: r.flag(),
+    ));
+  }
 }
 
 /// 0x12, master → singer: clock probe sent at the master's [t0].
@@ -604,12 +644,18 @@ class ClockProbeReplyMessage extends RoomApplicationMessage {
       ClockProbeReplyMessage(probeId: r.number(), t1: r.number());
 }
 
-/// 0x14, master → singer: the master ended the room (REH-54/55).
+/// Why the room ended: the master tapped "Encerrar", or the room was
+/// inactive for 30 min (CTL-29).
+enum RoomEndReason { master, inactivity }
+
+/// 0x14, master → singer: the room ended (REH-54/55, CTL-29).
 class RoomEndedMessage extends RoomApplicationMessage {
-  const RoomEndedMessage();
+  final RoomEndReason reason;
+
+  const RoomEndedMessage({this.reason = RoomEndReason.master});
 
   @override
-  Uint8List encode() => Uint8List.fromList([0x14]);
+  Uint8List encode() => Uint8List.fromList([0x14, reason.index]);
 }
 
 /// 0x15, singer → master: the singer left on purpose (REH-56/57).

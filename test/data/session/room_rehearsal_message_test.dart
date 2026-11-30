@@ -346,6 +346,202 @@ void main() {
           isNotNull);
     });
   });
+
+  // Failure modes (protocol v3, T7: CTL-12, CTL-13, CTL-29, CTL-47; reviews
+  // "Handoff to T7"):
+  // - the loop start/end, the metronome flag, the tempo or the end reason is
+  //   lost or changed on the wire;
+  // - a state without a loop comes back with one, or a song without tempo
+  //   comes back with one;
+  // - a loop with only one end, or an end at or before the start, is
+  //   accepted (end = start − 500 makes the loop cycle 0 and positionAt
+  //   divides by zero);
+  // - a v2 message (no loop/metronome/tempo/reason bytes) or an unknown end
+  //   reason throws instead of giving null.
+  group('protocol v3 fields', () {
+    RoomPlaybackState looped({int? start, int? end, bool metronome = false}) =>
+        RoomPlaybackState(
+          songId: 'song-ave-verum',
+          songRevision: 3,
+          phase: RoomPhase.playing,
+          anchorPositionMs: 20000,
+          anchorEpochMs: 1764358000000,
+          stateRevision: 13,
+          loopStartMs: start,
+          loopEndMs: end,
+          metronomeOn: metronome,
+        );
+
+    test('the state keeps the loop, the metronome and the revision', () {
+      final d = roundTrip<RoomPlaybackStateMessage>(RoomPlaybackStateMessage(
+              looped(start: 10000, end: 20000, metronome: true)))
+          .state;
+      expect(d.loopStartMs, 10000);
+      expect(d.loopEndMs, 20000);
+      expect(d.metronomeOn, isTrue);
+      expect(d.stateRevision, 13);
+      expect(d.anchorPositionMs, 20000);
+      expect(d.phase, RoomPhase.playing);
+    });
+
+    test('a state without a loop and with the metronome off stays so', () {
+      final d = roundTrip<RoomPlaybackStateMessage>(
+              RoomPlaybackStateMessage(looped()))
+          .state;
+      expect(d.loopStartMs, isNull);
+      expect(d.loopEndMs, isNull);
+      expect(d.hasLoop, isFalse);
+      expect(d.metronomeOn, isFalse);
+    });
+
+    test('a loop starting at 0 is accepted', () {
+      final d = roundTrip<RoomPlaybackStateMessage>(
+              RoomPlaybackStateMessage(looped(start: 0, end: 1)))
+          .state;
+      expect(d.loopStartMs, 0);
+      expect(d.loopEndMs, 1);
+    });
+
+    test('a loop with only one end is refused', () {
+      for (final state in [looped(start: 10000), looped(end: 20000)]) {
+        expect(
+            RoomApplicationMessage.tryDecode(
+                RoomPlaybackStateMessage(state).encode()),
+            isNull,
+            reason: 'start ${state.loopStartMs}, end ${state.loopEndMs}');
+      }
+    });
+
+    test('a loop ending at or before its start is refused', () {
+      for (final end in [10000, 9999, 9500, 0]) {
+        expect(
+            RoomApplicationMessage.tryDecode(
+                RoomPlaybackStateMessage(looped(start: 10000, end: end))
+                    .encode()),
+            isNull,
+            reason: 'end $end');
+      }
+    });
+
+    test('a negative loop start is refused', () {
+      expect(
+          RoomApplicationMessage.tryDecode(
+              RoomPlaybackStateMessage(looped(start: -1, end: 500)).encode()),
+          isNull);
+    });
+
+    test('the manifest keeps the tempo', () {
+      const withTempo = RoomSongManifest(
+        songId: 'song-ave-verum',
+        songRevision: 3,
+        name: 'Ave Verum Corpus',
+        author: 'W. A. Mozart',
+        version: 'Coro misto',
+        tracks: [],
+        lyrics: [],
+        tempo: ManifestTempo(bpm: 72, beatsPerMeasure: 4, downbeatAccent: true),
+      );
+      final d =
+          roundTrip<SongManifestMessage>(const SongManifestMessage(withTempo))
+              .manifest;
+      expect(d.tempo, isNotNull);
+      expect(d.tempo!.bpm, 72);
+      expect(d.tempo!.beatsPerMeasure, 4);
+      expect(d.tempo!.downbeatAccent, isTrue);
+      expect(d.songId, 'song-ave-verum');
+
+      const noAccent = RoomSongManifest(
+        songId: 's',
+        songRevision: 1,
+        name: 'n',
+        author: '',
+        version: '',
+        tracks: [],
+        lyrics: [],
+        tempo:
+            ManifestTempo(bpm: 300, beatsPerMeasure: 16, downbeatAccent: false),
+      );
+      final e =
+          roundTrip<SongManifestMessage>(const SongManifestMessage(noAccent))
+              .manifest
+              .tempo!;
+      expect(e.bpm, 300);
+      expect(e.beatsPerMeasure, 16);
+      expect(e.downbeatAccent, isFalse);
+    });
+
+    test('a manifest without tempo comes back without tempo', () {
+      final d =
+          roundTrip<SongManifestMessage>(const SongManifestMessage(manifest))
+              .manifest;
+      expect(d.tempo, isNull);
+    });
+
+    test('the room end keeps its reason; the default is the master', () {
+      expect(const RoomEndedMessage().reason, RoomEndReason.master);
+      for (final reason in RoomEndReason.values) {
+        final d = roundTrip<RoomEndedMessage>(RoomEndedMessage(reason: reason));
+        expect(d.reason, reason);
+      }
+      expect(const RoomEndedMessage().encode(), [0x14, 0]);
+      expect(const RoomEndedMessage(reason: RoomEndReason.inactivity).encode(),
+          [0x14, 1]);
+    });
+
+    test('an unknown end reason is refused', () {
+      expect(RoomApplicationMessage.tryDecode(Uint8List.fromList([0x14, 2])),
+          isNull);
+    });
+
+    test('v2 bytes (without the v3 fields) give null', () {
+      // v2 0x11: tag, no-song flag, songRevision, phase, position, epoch,
+      // stateRevision.
+      final v2State = Uint8List.fromList(
+          [0x11, 0, ...List.filled(8, 0), 0, ...List.filled(24, 0)]);
+      expect(RoomApplicationMessage.tryDecode(v2State), isNull);
+      // v2 0x14 had no body.
+      expect(
+          RoomApplicationMessage.tryDecode(Uint8List.fromList([0x14])), isNull);
+      // v2 0x0C ended after the lyrics.
+      final v3Manifest = const SongManifestMessage(manifest).encode();
+      expect(
+          RoomApplicationMessage.tryDecode(
+              Uint8List.sublistView(v3Manifest, 0, v3Manifest.length - 1)),
+          isNull);
+    });
+
+    test('every truncation of the v3 messages gives null', () {
+      final v3 = <RoomApplicationMessage>[
+        RoomPlaybackStateMessage(looped(start: 1, end: 2, metronome: true)),
+        const SongManifestMessage(RoomSongManifest(
+          songId: 's',
+          songRevision: 1,
+          name: 'n',
+          author: '',
+          version: '',
+          tracks: [],
+          lyrics: [],
+          tempo:
+              ManifestTempo(bpm: 72, beatsPerMeasure: 3, downbeatAccent: true),
+        )),
+        const RoomEndedMessage(reason: RoomEndReason.inactivity),
+      ];
+      for (final m in v3) {
+        final bytes = m.encode();
+        for (var cut = 0; cut < bytes.length; cut++) {
+          expect(
+              RoomApplicationMessage.tryDecode(
+                  Uint8List.sublistView(bytes, 0, cut)),
+              isNull,
+              reason: '${m.runtimeType} cut at $cut');
+        }
+        expect(
+            RoomApplicationMessage.tryDecode(Uint8List.fromList([...bytes, 0])),
+            isNull,
+            reason: '${m.runtimeType} with a trailing byte');
+      }
+    });
+  });
 }
 
 /// Encodes like a [LyricLine] but skips its asserts, to build the bytes a
