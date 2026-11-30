@@ -174,7 +174,7 @@ A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sinc
 | CTL-10 | P1: Loop | - | Pending |
 | CTL-11 | P1: Loop | - | Implementing |
 | CTL-12 | P1: Loop | - | Pending |
-| CTL-13 | P1: Metrônomo | - | Pending |
+| CTL-13 | P1: Metrônomo | - | Implementing |
 | CTL-14 | P1: Metrônomo | - | Pending |
 | CTL-15 | P1: Metrônomo | - | Pending |
 | CTL-16 | P1: Metrônomo | - | Pending |

@@ -1,6 +1,7 @@
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/entities/lyric_line.dart';
 import 'package:cantae/domain/entities/naipe.dart';
+import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/library/audio_file_check.dart';
 import 'package:cantae/domain/rehearsal_room/room_failure.dart';
 import 'package:cantae/domain/transfer/chunk_planner.dart';
@@ -36,6 +37,42 @@ final class ManifestTrack {
   });
 }
 
+/// The song tempo as it travels in the song manifest (CTL-13).
+final class ManifestTempo {
+  /// The `MetronomeConfig` bounds.
+  static const minBpm = 30;
+  static const maxBpm = 300;
+  static const minBeatsPerMeasure = 2;
+  static const maxBeatsPerMeasure = 16;
+
+  final int bpm;
+  final int beatsPerMeasure;
+  final bool downbeatAccent;
+
+  const ManifestTempo({
+    required this.bpm,
+    required this.beatsPerMeasure,
+    required this.downbeatAccent,
+  });
+
+  /// The tempo of [song]'s metronome; `null` when it has none.
+  static ManifestTempo? fromSong(Song song) {
+    final config = song.metronomeConfig;
+    if (config == null) return null;
+    return ManifestTempo(
+      bpm: config.bpm,
+      beatsPerMeasure: config.beatsPerMeasure,
+      downbeatAccent: config.downbeatAccent,
+    );
+  }
+
+  bool get _isValid =>
+      bpm >= minBpm &&
+      bpm <= maxBpm &&
+      beatsPerMeasure >= minBeatsPerMeasure &&
+      beatsPerMeasure <= maxBeatsPerMeasure;
+}
+
 /// The song data the master sends to each person (REH-01). Built from
 /// network bytes, so it carries no asserts: [validate] is the gate.
 final class RoomSongManifest {
@@ -49,6 +86,9 @@ final class RoomSongManifest {
   final List<ManifestTrack> tracks;
   final List<LyricLine> lyrics;
 
+  /// `null` when the song has no tempo.
+  final ManifestTempo? tempo;
+
   const RoomSongManifest({
     required this.songId,
     required this.songRevision,
@@ -57,6 +97,7 @@ final class RoomSongManifest {
     required this.version,
     required this.tracks,
     required this.lyrics,
+    this.tempo,
   });
 
   /// Returns [manifest] when every field is acceptable, otherwise
@@ -69,7 +110,8 @@ final class RoomSongManifest {
         manifest.tracks.length <= maxTracks &&
         manifest.tracks.map((t) => t.trackId).toSet().length ==
             manifest.tracks.length &&
-        manifest.tracks.every(_trackIsValid);
+        manifest.tracks.every(_trackIsValid) &&
+        (manifest.tempo?._isValid ?? true);
     return valid
         ? Result.success(manifest)
         : Result.failure(RoomFailure(code: 'room.manifest-invalid'));

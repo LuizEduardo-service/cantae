@@ -207,12 +207,13 @@ T41
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Failure modes first: no tempo is valid; 29/301 bpm and 1/17 beats invalid; accent kept.
-- [ ] Gate: `flutter test test/domain/rehearsal_room/room_song_manifest_test.dart`
+- [x] Failure modes first: no tempo is valid; 29/301 bpm and 1/17 beats invalid; accent kept.
+- [x] Gate: `flutter test test/domain/rehearsal_room/room_song_manifest_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): carry the song tempo in the room song data`
+**Status**: ✅ Done
 
 ---
 
