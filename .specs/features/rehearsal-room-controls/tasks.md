@@ -607,12 +607,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Loopback tests: a loading person is not eligible; start/pause/loop/metronome/song/handover refused while locked; timeout → failure, still host, everyone connected; late accept gets a cancel; accept → each other person gets `MasterChanged` with its own nonce; forged handover messages from a singer ignored.
-- [ ] Gate: `flutter test test/data/rehearsal_room/rehearsal_host_test.dart`
+- [x] Loopback tests: a loading person is not eligible; start/pause/loop/metronome/song/handover refused while locked; timeout → failure, still host, everyone connected; late accept gets a cancel; accept → each other person gets `MasterChanged` with its own nonce; forged handover messages from a singer ignored.
+- [x] Gate: `flutter test test/data/rehearsal_room/rehearsal_host_test.dart`
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): hand the room over to another person`
+**Status**: ✅ Done
 
 ---
 
