@@ -733,12 +733,13 @@ T41
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Loopback tests (two notifiers): after the swap P's `ActiveRoom.role == host` and M's `== member`, same room id and code, listening state kept, no engine `pause`; P failing to create the room → M stays host; idle close → exit notice text.
-- [ ] Gate: `flutter test test/presentation/providers`
+- [x] Loopback tests (two notifiers): after the swap P's `ActiveRoom.role == host` and M's `== member`, same room id and code, listening state kept, no engine `pause`; P failing to create the room → M stays host; idle close → exit notice text.
+- [x] Gate: `flutter test test/presentation/providers`
 
 **Tests**: unit
 **Gate**: full
 **Commit**: `feat(rehearsal-room-controls): swap the room roles on a master handover`
+**Status**: ✅ Done
 
 ---
 

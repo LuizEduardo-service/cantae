@@ -7,20 +7,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/rehearsal_room/received_song_store.dart';
 import '../../data/rehearsal_room/rehearsal_host.dart';
 import '../../data/rehearsal_room/rehearsal_member.dart';
+import '../../data/session/room_application_message.dart';
 import '../../data/session/room_session_controller.dart';
 import '../../data/transfer/chunked_file_receiver.dart';
 import '../../data/transfer/chunked_file_sender.dart';
 import '../../data/transfer/library_storage_paths.dart';
 import '../../domain/audio/audio_playback_engine.dart';
+import '../../domain/audio/click_track_builder.dart';
 import '../../domain/core/failures.dart';
 import '../../domain/core/result.dart';
 import '../../domain/core/unit.dart';
 import '../../domain/entities/song.dart';
 import '../../domain/repositories/local_profile_repository.dart';
 import '../../domain/session/ids.dart';
+import '../../domain/session/room.dart';
 import '../../domain/session/room_discovery.dart';
 import '../../domain/session/room_entry_rules.dart';
 import 'audio_playback_engine_provider.dart';
+import 'click_track_builder_provider.dart';
+import 'room_exit_notice.dart';
 import 'room_listening.dart';
 import 'room_providers.dart';
 import 'song_repository_provider.dart';
@@ -83,14 +88,19 @@ class RoomRehearsals {
     required this.engine,
     required ReceivedSongStore store,
     required this.storageRoot,
+    ClickTrackBuilder? clickBuilder,
     Duration? probeInterval,
     Duration? probeTimeout,
   })  : _store = store,
+        _clickBuilder = clickBuilder,
         _probeInterval = probeInterval,
         _probeTimeout = probeTimeout;
 
   final AudioPlaybackEngine engine;
   final ReceivedSongStore _store;
+
+  /// Loads the room click with every song (CTL-16); none loads no click.
+  final ClickTrackBuilder? _clickBuilder;
 
   /// Null keeps the host's own values (REH-42); tests pass short ones.
   final Duration? _probeInterval;
@@ -103,8 +113,58 @@ class RoomRehearsals {
         controller: controller,
         engine: engine,
         sender: ChunkedFileSender(controller: controller),
+        clickBuilder: _clickBuilder,
         probeInterval: _probeInterval ?? RehearsalHost.defaultProbeInterval,
         probeTimeout: _probeTimeout ?? RehearsalHost.defaultProbeTimeout,
+      );
+
+  /// The new master after "Passar mestre" (CTL-34): the room of [offer]
+  /// continues on [controller] with the song [from] already loaded here.
+  RehearsalHost adoptHost(
+    RoomSessionController controller, {
+    required HandoverOffer offer,
+    required RehearsalMemberView from,
+  }) =>
+      RehearsalHost.adopt(
+        controller: controller,
+        engine: engine,
+        sender: ChunkedFileSender(controller: controller),
+        song: from.song,
+        manifest: from.manifest,
+        state: offer.state,
+        people: [...offer.people, offer.formerMaster],
+        clickFailed: from.clickFailed,
+        clickBuilder: _clickBuilder,
+        probeInterval: _probeInterval ?? RehearsalHost.defaultProbeInterval,
+        probeTimeout: _probeTimeout ?? RehearsalHost.defaultProbeTimeout,
+      );
+
+  /// The old master after "Passar mestre" (CTL-36): a singer of the new
+  /// master on [controller], returning with its one-time key.
+  RehearsalMember adoptMember(
+    RoomSessionController controller,
+    Directory root,
+    HostHandover handover,
+  ) =>
+      RehearsalMember.adopt(
+        controller: controller,
+        engine: engine,
+        receiver: ChunkedFileReceiver(
+          controller: controller,
+          storageRoot: root,
+          maxWholeTrackRetries: 0,
+        ),
+        store: _store,
+        storageRoot: root,
+        song: handover.song,
+        manifest: handover.manifest,
+        state: handover.state,
+        roomId: handover.roomId,
+        generation: handover.generation,
+        key: handover.formerMasterKey,
+        masterName: handover.newMasterName,
+        clickFailed: handover.clickFailed,
+        clickBuilder: _clickBuilder,
       );
 
   /// The receiver never retries a whole track itself: the member asks the
@@ -121,6 +181,7 @@ class RoomRehearsals {
       ),
       store: _store,
       storageRoot: root,
+      clickBuilder: _clickBuilder,
     );
   }
 }
@@ -132,15 +193,28 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
     required RoomSessionController Function(DeviceId self) newController,
     required LocalProfileRepository profiles,
     RoomRehearsals? rehearsals,
+    void Function(String notice)? onExitNotice,
+    void Function(String notice)? onRoleNotice,
   })  : _newController = newController,
         _profiles = profiles,
         _rehearsals = rehearsals,
+        _onExitNotice = onExitNotice,
+        _onRoleNotice = onRoleNotice,
         super(null);
 
   final RoomSessionController Function(DeviceId self) _newController;
   final LocalProfileRepository _profiles;
   final RoomRehearsals? _rehearsals;
+
+  /// For the Biblioteca after the room closed itself (CTL-29).
+  final void Function(String notice)? _onExitNotice;
+
+  /// For the room screen after a role swap (CTL-37).
+  final void Function(String notice)? _onRoleNotice;
   RoomSessionController? _searching;
+
+  /// What this notifier follows of the active room's rehearsal.
+  final _watching = <StreamSubscription<Object?>>[];
 
   /// The singer's rehearsal while a join is in flight: it listens before
   /// the handshake ends, since the song data follows right after it.
@@ -181,7 +255,7 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
         if (song != null && rehearsal != null) {
           unawaited(rehearsal.setSong(song));
         }
-        if (mounted) state = room;
+        if (mounted) _enter(room);
         return Result.success(room);
       },
       failure: (f) {
@@ -253,7 +327,7 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
           return JoinOutcome.cancelled;
         }
         _searching = null;
-        state = ActiveRoom(
+        _enter(ActiveRoom(
           role: RoomRole.member,
           controller: controller,
           roomId: room.id,
@@ -261,7 +335,7 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
           songName: room.songName,
           member: member,
           listening: _newListening(),
-        );
+        ));
         return JoinOutcome.joined;
       },
       failure: (f) {
@@ -269,6 +343,176 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
         return joinOutcomeFor(f);
       },
     );
+  }
+
+  /// "Passar mestre" to [to] (CTL-34, CTL-36): once [to] took the room,
+  /// this device stays in it as a singer of [to], with the same listening
+  /// and without touching the engine. Fails with `room.handover-failed`
+  /// when [to] did not take it (CTL-39); this device is then still the
+  /// master.
+  Future<Result<Unit, Failure>> handOver(ParticipantId to) async {
+    final room = state;
+    final host = room?.host;
+    final rehearsals = _rehearsals;
+    if (room == null ||
+        room.role != RoomRole.host ||
+        host == null ||
+        rehearsals == null) {
+      return Result.failure(ValidationFailure(code: 'room.not-host'));
+    }
+    final next = await _controllerForThisDevice();
+    if (next == null) {
+      return Result.failure(StorageFailure(code: 'local_profile_read_failed'));
+    }
+    final root = await rehearsals.storageRoot();
+    final swapped = Completer<HostHandover>();
+    final swaps = host.handovers.listen(swapped.complete);
+    final passed = await host.handOver(
+      to,
+      myName: room.masterName,
+      myNaipe: room.listening?.state.naipe,
+    );
+    final failure =
+        passed.when<Failure?>(success: (_) => null, failure: (f) => f);
+    if (failure != null) {
+      await swaps.cancel();
+      next.dispose();
+      return Result.failure(failure);
+    }
+    final handover = await swapped.future;
+    await swaps.cancel();
+    // One synchronous step: the host's applier stops repeating the loop
+    // just as the member's takes over (design, shared engine).
+    host.dispose();
+    final member = rehearsals.adoptMember(next, root, handover);
+    _unwatch();
+    room.controller.dispose();
+    _enter(ActiveRoom(
+      role: RoomRole.member,
+      controller: next,
+      roomId: handover.roomId,
+      masterName: handover.newMasterName,
+      songId: room.songId,
+      songName: room.songName,
+      member: member,
+      listening: room.listening,
+    ));
+    _onRoleNotice?.call('${handover.newMasterName} agora é o Mestre.');
+    return const Result.success(Unit());
+  }
+
+  /// The master offered this device the room (CTL-34): it hosts the same
+  /// room for everyone in [offer], answers, and becomes the master with
+  /// the same listening and without touching the engine. A room it cannot
+  /// host, or an offer called off meanwhile, leaves it a singer (CTL-39).
+  Future<void> _takeOver(HandoverOffer offer) async {
+    final room = state;
+    final old = room?.member;
+    final rehearsals = _rehearsals;
+    if (room == null || old == null || rehearsals == null) return;
+    var cancelled = false;
+    final cancels = old.handoverCancels.listen((_) => cancelled = true);
+    final controller = await _controllerForThisDevice();
+    final created = await controller?.createRoom(
+      masterName: offer.newMasterName,
+      songName: old.current.manifest?.name,
+      id: RoomId(offer.roomId),
+      code: offer.code,
+      generation: offer.generation,
+      returning: [
+        for (final p in [...offer.people, offer.formerMaster])
+          ReturningPerson(
+            id: ParticipantId(p.deviceId),
+            displayName: p.name,
+            key: p.key,
+          ),
+      ],
+    );
+    await cancels.cancel();
+    final hosting = created?.isSuccess ?? false;
+    if (controller == null ||
+        !hosting ||
+        cancelled ||
+        !mounted ||
+        !identical(state, room)) {
+      if (hosting) await controller?.endRoom();
+      controller?.dispose();
+      if (!cancelled && identical(state, room)) {
+        await old.answerHandover(accepted: false);
+      }
+      return;
+    }
+    // One synchronous step: the member's applier stops repeating the loop
+    // just as the host's takes over (design, shared engine).
+    final host =
+        rehearsals.adoptHost(controller, offer: offer, from: old.current);
+    final answered = old.answerHandover(accepted: true);
+    _unwatch();
+    old.dispose();
+    final manifest = host.current.song == null ? null : old.current.manifest;
+    _enter(ActiveRoom(
+      role: RoomRole.host,
+      controller: controller,
+      roomId: RoomId(offer.roomId),
+      masterName: offer.newMasterName,
+      code: controller.roomCode,
+      songId: manifest?.songId,
+      songName: manifest?.name,
+      host: host,
+      listening: room.listening,
+    ));
+    _onRoleNotice?.call('Você agora é o Mestre.');
+    await answered;
+    // The old master closes this connection itself; nothing is left to
+    // hear from it.
+    room.controller.dispose();
+  }
+
+  /// Follows the room's rehearsal: an offer of the room (singer) and the
+  /// room closing itself (both).
+  void _enter(ActiveRoom room) {
+    _unwatch();
+    state = room;
+    final host = room.host;
+    final member = room.member;
+    if (host != null) {
+      _watching.add(room.controller.snapshots.listen((snapshot) {
+        if (snapshot.room.state == RoomLifecycle.ended &&
+            host.current.endedForInactivity) {
+          _onExitNotice?.call(roomIdleClosedNotice);
+          _drop();
+        }
+      }));
+    }
+    if (member != null) {
+      _watching
+        ..add(member.handoverOffers.listen((o) => unawaited(_takeOver(o))))
+        ..add(member.view.listen((view) {
+          if (view.connection == MemberConnection.ended &&
+              view.endReason == RoomEndReason.inactivity) {
+            _onExitNotice?.call(roomIdleClosedNotice);
+          }
+        }));
+    }
+  }
+
+  void _unwatch() {
+    for (final subscription in _watching) {
+      unawaited(subscription.cancel());
+    }
+    _watching.clear();
+  }
+
+  /// The room already ended here (CTL-29): release it, telling nobody.
+  void _drop() {
+    final room = state;
+    if (room == null) return;
+    _unwatch();
+    room.host?.dispose();
+    room.member?.dispose();
+    room.listening?.dispose();
+    room.controller.dispose();
+    if (mounted) state = null;
   }
 
   /// "Cancelar pedido" (ROOM-30).
@@ -280,6 +524,7 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
     if (!mounted) return;
     final room = state;
     if (room != null) {
+      _unwatch();
       await _leave(room);
       room.host?.dispose();
       room.member?.dispose();
@@ -325,6 +570,7 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
 
   @override
   void dispose() {
+    _unwatch();
     final room = state;
     room?.host?.dispose();
     room?.member?.dispose();
@@ -351,6 +597,7 @@ final roomRehearsalsProvider = Provider<RoomRehearsals>(
       customNaipes: ref.watch(customNaipeRepositoryProvider),
     ),
     storageRoot: ref.watch(libraryStorageRootProvider),
+    clickBuilder: ref.watch(clickTrackBuilderProvider),
   ),
 );
 
@@ -360,5 +607,9 @@ final activeRoomProvider =
     newController: ref.watch(roomControllerFactoryProvider),
     profiles: ref.watch(localProfileRepositoryProvider),
     rehearsals: ref.watch(roomRehearsalsProvider),
+    onExitNotice: (notice) =>
+        ref.read(roomExitNoticeProvider.notifier).state = notice,
+    onRoleNotice: (notice) =>
+        ref.read(roomRoleNoticeProvider.notifier).state = notice,
   ),
 );
