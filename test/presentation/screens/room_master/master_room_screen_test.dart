@@ -187,6 +187,24 @@ class _FakeMaster extends StateNotifier<MasterRoomState>
 
   @override
   Future<void> toggleSilence() async => calls.add('silence');
+
+  @override
+  Result<Unit, Failure> loopAction() {
+    calls.add('loop');
+    return const Result.success(Unit());
+  }
+
+  @override
+  Result<Unit, Failure> toggleMetronome() {
+    calls.add('metronome');
+    return const Result.success(Unit());
+  }
+
+  @override
+  Future<void> setClickVolume(double volume) async => calls.add('clickVolume');
+
+  @override
+  Future<void> toggleClickMuted() async => calls.add('clickMuted');
 }
 
 class _FakeRemote implements PlaybackRemote {

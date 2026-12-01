@@ -7,6 +7,7 @@ import '../../data/rehearsal_room/rehearsal_host.dart';
 import '../../domain/core/failures.dart';
 import '../../domain/core/result.dart';
 import '../../domain/core/unit.dart';
+import '../../domain/entities/metronome_config.dart';
 import '../../domain/entities/song.dart';
 import '../../domain/rehearsal_room/room_mix_plan.dart';
 import '../../domain/rehearsal_room/room_playback_state.dart';
@@ -15,8 +16,11 @@ import '../../domain/session/room_session_snapshot.dart';
 import '../formatting/rehearsal_format.dart';
 import 'active_room_notifier.dart';
 import 'host_room_notifier.dart';
+import 'master_loop_control.dart';
 import 'rehearsal_providers.dart';
 import 'room_listening.dart';
+import 'solo_player_notifier.dart'
+    show loopEndBeforeStartMessage, metronomeFailedMessage;
 
 /// "Pessoas" / "Letra" in the master room body (REH-39).
 enum MasterTab { people, lyrics }
@@ -42,6 +46,10 @@ class MasterRoomState {
   /// The master's own naipe, mix and silence (D4).
   final RoomListeningState listening;
 
+  /// The end marked was at or before the start: "Trecho recusado" (CTL-03),
+  /// until the next loop action.
+  final bool loopRefused;
+
   const MasterRoomState({
     required this.inRoom,
     this.code,
@@ -51,6 +59,7 @@ class MasterRoomState {
     this.roomFull = false,
     this.tab = MasterTab.people,
     this.listening = const RoomListeningState(),
+    this.loopRefused = false,
   });
 
   MasterRoomState copyWith({
@@ -59,6 +68,7 @@ class MasterRoomState {
     bool? roomFull,
     MasterTab? tab,
     RoomListeningState? listening,
+    bool? loopRefused,
   }) =>
       MasterRoomState(
         inRoom: inRoom,
@@ -69,6 +79,7 @@ class MasterRoomState {
         roomFull: roomFull ?? this.roomFull,
         tab: tab ?? this.tab,
         listening: listening ?? this.listening,
+        loopRefused: loopRefused ?? this.loopRefused,
       );
 
   Song? get song => view?.song;
@@ -108,6 +119,38 @@ class MasterRoomState {
     }
     return 'Carregando a música neste aparelho';
   }
+
+  /// The loop button (CTL-01..04, CTL-07, CTL-08).
+  MasterLoopControl get loop => MasterLoopControl.of(view);
+
+  /// The "Trecho recusado" banner's text (CTL-03).
+  String? get loopRefusedText => loopRefused ? loopEndBeforeStartMessage : null;
+
+  MetronomeConfig? get _tempo => song?.metronomeConfig;
+
+  /// "Metrônomo ♩ 72", or "Metrônomo" for a song with no tempo (CTL-14).
+  String get metronomeLabel {
+    final tempo = _tempo;
+    return tempo == null ? 'Metrônomo' : 'Metrônomo ♩ ${tempo.bpm}';
+  }
+
+  /// The room metronome is on: the button shows positive (CTL-14).
+  bool get metronomeOn => view?.state.metronomeOn ?? false;
+
+  bool get metronomeEnabled => _tempo != null;
+
+  /// CTL-17.
+  String? get metronomeBlockedReason =>
+      song != null && _tempo == null ? 'Esta música não tem andamento.' : null;
+
+  /// The "Metrônomo" row with this phone's click volume and M (CTL-18).
+  bool get showClickRow => metronomeOn;
+
+  /// The click could not be prepared here (CTL-19).
+  bool get clickFailed => view?.clickFailed ?? false;
+
+  /// The "Metrônomo desligado" banner's text (CTL-19).
+  String? get clickFailedText => clickFailed ? metronomeFailedMessage : null;
 
   /// "Trocar música" only while stopped or paused (REH-12/13).
   bool get canChangeSong => phase != RoomPhase.playing;
@@ -221,6 +264,59 @@ class MasterRoomNotifier extends StateNotifier<MasterRoomState> {
   Result<Unit, Failure> pause() =>
       _host?.pause() ?? Result.failure(ValidationFailure(code: 'room.none'));
 
+  /// The loop button (CTL-01, CTL-02, CTL-03, CTL-07): marks the start,
+  /// marks the end or clears the loop. An end at or before the start
+  /// shows "Trecho recusado".
+  Result<Unit, Failure> loopAction() {
+    final host = _host;
+    if (host == null) {
+      return Result.failure(ValidationFailure(code: 'room.none'));
+    }
+    final view = host.current;
+    final Result<Unit, Failure> result;
+    if (view.state.hasLoop) {
+      result = host.clearLoop();
+    } else if (view.pendingLoopStartMs != null) {
+      result = host.markLoopEnd();
+    } else {
+      result = host.markLoopStart();
+    }
+    final refused = result.when(
+      success: (_) => false,
+      failure: (f) => f.code == 'room.loop-invalid',
+    );
+    if (mounted) state = state.copyWith(loopRefused: refused);
+    return result;
+  }
+
+  /// The metronome button: on or off for everyone, with a toast (CTL-15).
+  Result<Unit, Failure> toggleMetronome() {
+    final host = _host;
+    if (host == null) {
+      return Result.failure(ValidationFailure(code: 'room.none'));
+    }
+    final result = host.toggleMetronome();
+    if (result.isSuccess) {
+      _toast(host.current.state.metronomeOn
+          ? 'Metrônomo ligado para todos'
+          : 'Metrônomo desligado para todos');
+    }
+    return result;
+  }
+
+  /// The click's volume on this phone only (CTL-18).
+  Future<void> setClickVolume(double volume) async {
+    await _listening?.setClickVolume(volume);
+    _syncListening();
+  }
+
+  /// The click's M on this phone only (CTL-18).
+  Future<void> toggleClickMuted() async {
+    final listening = _listening;
+    await listening?.setClickMuted(!listening.state.clickMuted);
+    _syncListening();
+  }
+
   /// "Trocar música" / "Escolher música" (REH-12/14); refused while playing.
   Future<Result<Unit, Failure>> chooseSong(Song? song) =>
       _ref.read(activeRoomProvider.notifier).chooseSong(song);
@@ -274,6 +370,7 @@ class MasterRoomNotifier extends StateNotifier<MasterRoomState> {
               revision: view.state.songRevision)
           .then((_) => _syncListening()));
     }
+    unawaited(_listening?.setRoomMetronome(view.state.metronomeOn));
     state = state.copyWith(view: view, listening: _listening?.state);
     _followPosition(view);
   }

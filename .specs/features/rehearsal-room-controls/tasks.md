@@ -754,12 +754,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Tests: every label and phrase per state; caption "Repetindo trecho 0:41–1:12"; toasts on toggle.
-- [ ] Gate: `flutter test test/presentation/providers/master_room_notifier_test.dart`
+- [x] Tests: every label and phrase per state; caption "Repetindo trecho 0:41–1:12"; toasts on toggle.
+- [x] Gate: `flutter test test/presentation/providers/master_room_notifier_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): drive the loop and metronome from the master room`
+**Status**: ✅ Done
 
 ---
 

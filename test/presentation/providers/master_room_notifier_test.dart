@@ -1,15 +1,24 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:cantae/data/rehearsal_room/received_song_store.dart';
+import 'package:cantae/data/repositories/drift_custom_naipe_repository.dart';
+import 'package:cantae/data/repositories/drift_song_repository.dart';
 import 'package:cantae/data/session/room_application_message.dart';
+import 'package:cantae/domain/audio/click_track_builder.dart';
+import 'package:cantae/domain/entities/metronome_config.dart';
 import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
 import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
+import 'package:cantae/infrastructure/database/app_database.dart';
+import 'package:cantae/presentation/providers/active_room_notifier.dart';
 import 'package:cantae/presentation/providers/master_room_notifier.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../fixtures/fake_click_track_builder.dart';
 import '../../fixtures/recording_audio_engine.dart';
 import '../../fixtures/room_fakes.dart';
 import '../../fixtures/room_loopback.dart' show until;
@@ -38,6 +47,19 @@ import '../../fixtures/room_phones.dart';
 // - (CTL-36) the naipe and mix chosen on one room screen are lost when the
 //   screen is built again on the same room (each screen kept its own
 //   listening), or the room's listening outlives the room.
+// Loop and metronome (CTL-01..04, 07, 08, 14, 15, 17..19):
+// - the loop button has the wrong label for the room (start / end /
+//   "Desligar loop"), is on while nothing plays and no loop is set (or
+//   gives no reason), or stays off with a loop set on a paused room;
+// - the caption does not say the loop's times, or stays after the loop is
+//   cleared;
+// - an end at or before the start sets a loop, shows no "Trecho recusado",
+//   or keeps the start marked;
+// - the metronome button does not show the tempo, is on for a song with no
+//   tempo (or gives no reason), or switches with no toast;
+// - the click row shows while the room metronome is off, or its volume and
+//   M do not reach this phone's click;
+// - a click that could not be prepared shows no banner.
 class _GatedEngine extends RecordingAudioEngine {
   final gate = Completer<void>();
 
@@ -403,5 +425,199 @@ void main() {
     await p.rooms.close();
 
     await until(() => done, reason: 'the listening was not disposed');
+  });
+
+  group('loop and metronome', () {
+    const second = 1000;
+    late int t0;
+
+    /// Marina's phone on a test clock, with [song] loaded and the room
+    /// started: the room is at 0:00 at [t0] + 2 s.
+    Future<(RoomPhone, MasterRoomNotifier)> playing(Song song) async {
+      final p = await RoomPhone.start(
+        bus,
+        'marina',
+        tmp,
+        rehearsalClock: true,
+        probeTimeout: const Duration(milliseconds: 20),
+        overrides: [
+          masterRoomProvider.overrideWith((ref) =>
+              MasterRoomNotifier(ref, tick: const Duration(milliseconds: 10))),
+        ],
+      );
+      phones.add(p);
+      t0 = DateTime.now().millisecondsSinceEpoch;
+      p.nowMs = t0;
+      await p.host(song: song);
+      final n = notifier(p);
+      await loaded(p);
+      return (p, n);
+    }
+
+    Future<void> at(RoomPhone p, int roomMs) async {
+      p.nowMs = t0 + 2 * second + roomMs;
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    test(
+        'stopped: "Marcar início do loop" off with "Inicie a música para '
+        'marcar o loop." (CTL-04)', () async {
+      final (p, _) = await playing(aveVerum);
+
+      final loop = state(p).loop;
+      expect(loop.label, 'Marcar início do loop');
+      expect(loop.enabled, isFalse);
+      expect(loop.blockedReason, 'Inicie a música para marcar o loop.');
+      expect(loop.positive, isFalse);
+      expect(loop.caption, isNull);
+    });
+
+    test(
+        'start, end, "Desligar loop": labels, caption "Repetindo trecho '
+        '0:41–1:12", and the loop kept on pause (CTL-01, 02, 07, 08, 09)',
+        () async {
+      final (p, n) = await playing(aveVerum);
+      expect(n.start().isSuccess, isTrue);
+      await at(p, 41 * second);
+      expect(state(p).loop.enabled, isTrue);
+      expect(state(p).loop.blockedReason, isNull);
+
+      expect(n.loopAction().isSuccess, isTrue);
+      await until(() => state(p).loop.label == 'Marcar fim do loop');
+      expect(state(p).view!.state.hasLoop, isFalse, reason: 'nothing sent');
+      expect(state(p).loop.caption, isNull);
+
+      await at(p, 72 * second);
+      expect(n.loopAction().isSuccess, isTrue);
+      await until(() => state(p).loop.label == 'Desligar loop');
+      expect(state(p).loop.positive, isTrue);
+      expect(state(p).loop.caption, 'Repetindo trecho 0:41–1:12');
+      expect(state(p).view!.state.loopStartMs, 41 * second);
+      expect(state(p).view!.state.loopEndMs, 72 * second);
+
+      expect(n.pause().isSuccess, isTrue);
+      await until(() => state(p).phase == RoomPhase.paused);
+      expect(state(p).loop.label, 'Desligar loop');
+      expect(state(p).loop.enabled, isTrue);
+
+      expect(n.loopAction().isSuccess, isTrue);
+      await until(() => state(p).loop.label == 'Marcar início do loop');
+      expect(state(p).loop.caption, isNull);
+      expect(state(p).loop.positive, isFalse);
+      expect(
+          state(p).loop.blockedReason, 'Inicie a música para marcar o loop.');
+    });
+
+    test(
+        'an end at or before the start shows "Trecho recusado", sets no '
+        'loop and goes back to "Marcar início do loop" (CTL-03)', () async {
+      final (p, n) = await playing(aveVerum);
+      n.start();
+      await at(p, 41 * second);
+      n.loopAction();
+      await until(() => state(p).loop.label == 'Marcar fim do loop');
+      await at(p, 30 * second);
+
+      final refused = n.loopAction();
+
+      expect(refused.when(success: (_) => null, failure: (f) => f.code),
+          'room.loop-invalid');
+      await until(() => state(p).loop.label == 'Marcar início do loop');
+      expect(state(p).loopRefused, isTrue);
+      expect(state(p).loopRefusedText,
+          'O fim do trecho precisa vir depois do início.');
+      expect(state(p).view!.state.hasLoop, isFalse);
+
+      n.loopAction();
+      expect(state(p).loopRefused, isFalse);
+    });
+
+    Song withTempo(Song song) => Song(
+          id: song.id,
+          name: song.name,
+          author: song.author,
+          tracks: song.tracks,
+          playbackTrack: song.playbackTrack,
+          lyrics: song.lyrics,
+          metronomeConfig: const MetronomeConfig(bpm: 72, beatsPerMeasure: 4),
+        );
+
+    test(
+        '"Metrônomo ♩ 72" switches for everyone with a toast; the click row '
+        'shows only while on and sets this phone\'s click (CTL-14, 15, 18)',
+        () async {
+      final (p, n) = await playing(withTempo(aveVerum));
+      final toasts = <String>[];
+      n.toasts.listen(toasts.add);
+      expect(state(p).metronomeLabel, 'Metrônomo ♩ 72');
+      expect(state(p).metronomeEnabled, isTrue);
+      expect(state(p).metronomeBlockedReason, isNull);
+      expect(state(p).metronomeOn, isFalse);
+      expect(state(p).showClickRow, isFalse);
+
+      expect(n.toggleMetronome().isSuccess, isTrue);
+      await until(() => state(p).metronomeOn);
+      expect(state(p).showClickRow, isTrue);
+      expect(state(p).listening.clickVolume, 1.0);
+      await until(() => p.engine.volumes[metronomeTrackId] == 1.0);
+
+      await n.setClickVolume(0.4);
+      expect(state(p).listening.clickVolume, 0.4);
+      expect(p.engine.volumes[metronomeTrackId], 0.4);
+      await n.toggleClickMuted();
+      expect(state(p).listening.clickMuted, isTrue);
+      expect(p.engine.volumes[metronomeTrackId], 0);
+      await n.toggleClickMuted();
+      expect(p.engine.volumes[metronomeTrackId], 0.4);
+
+      expect(n.toggleMetronome().isSuccess, isTrue);
+      await until(() => !state(p).metronomeOn);
+      expect(state(p).showClickRow, isFalse);
+      await until(() => p.engine.volumes[metronomeTrackId] == 0);
+      await Future<void>.delayed(Duration.zero);
+      expect(toasts, [
+        'Metrônomo ligado para todos',
+        'Metrônomo desligado para todos',
+      ]);
+    });
+
+    test(
+        'a song with no tempo: "Metrônomo" off with "Esta música não tem '
+        'andamento." (CTL-17)', () async {
+      final (p, _) = await playing(aveVerum);
+
+      expect(state(p).metronomeLabel, 'Metrônomo');
+      expect(state(p).metronomeEnabled, isFalse);
+      expect(state(p).metronomeBlockedReason, 'Esta música não tem andamento.');
+    });
+
+    test(
+        'a click that cannot be prepared here shows "Não foi possível '
+        'preparar o metrônomo." (CTL-19)', () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final engine = RecordingAudioEngine()..durationOnLoad = 178000;
+      final p =
+          await RoomPhone.start(bus, 'marina', tmp, engine: engine, overrides: [
+        roomRehearsalsProvider.overrideWithValue(RoomRehearsals(
+          engine: engine,
+          store: ReceivedSongStore(
+            songs: DriftSongRepository(db),
+            customNaipes: DriftCustomNaipeRepository(db),
+          ),
+          storageRoot: () async => tmp,
+          clickBuilder: FakeClickTrackBuilder()..fail = true,
+          probeInterval: const Duration(hours: 1),
+        )),
+      ]);
+      phones.add(p);
+      await p.host(song: withTempo(aveVerum));
+      notifier(p);
+      await loaded(p);
+
+      expect(state(p).clickFailed, isTrue);
+      expect(
+          state(p).clickFailedText, 'Não foi possível preparar o metrônomo.');
+    });
   });
 }
