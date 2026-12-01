@@ -418,12 +418,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Loopback tests: ready mid-loop plays inside the loop at the room position; ready with metronome on → click in the engine; forged loop / metronome from a non-master path ignored; invalid loop bytes ignored.
-- [ ] Gate: `flutter test test/data/rehearsal_room/rehearsal_member_test.dart`
+- [x] Loopback tests: ready mid-loop plays inside the loop at the room position; ready with metronome on → click in the engine; forged loop / metronome from a non-master path ignored; invalid loop bytes ignored.
+- [x] Gate: `flutter test test/data/rehearsal_room/rehearsal_member_test.dart`
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): follow the room loop and metronome as a singer`
+**Status**: ✅ Done
 
 ---
 

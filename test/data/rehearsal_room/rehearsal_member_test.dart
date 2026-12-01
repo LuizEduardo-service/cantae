@@ -11,6 +11,8 @@ import 'package:cantae/data/session/room_session_controller.dart';
 import 'package:cantae/data/transfer/chunked_file_receiver.dart';
 import 'package:cantae/data/transfer/chunked_file_sender.dart';
 import 'package:cantae/data/transfer/library_storage_paths.dart';
+import 'package:cantae/domain/audio/click_track_builder.dart';
+import 'package:cantae/domain/entities/metronome_config.dart';
 import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_origin.dart';
@@ -26,6 +28,7 @@ import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../fixtures/fake_click_track_builder.dart';
 import '../../fixtures/recording_audio_engine.dart';
 import '../../fixtures/room_loopback.dart';
 
@@ -67,6 +70,16 @@ import '../../fixtures/room_loopback.dart';
 // - leaving is not told to the master;
 // - a Wi‑Fi drop that leaves the socket open keeps the singer on
 //   "Conexão fraca" for ever.
+//
+// Failure modes, loop and metronome (CTL-10, CTL-12, CTL-16, CTL-19,
+// CTL-22, CTL-23):
+// - a singer ready while the room loops starts at the unlooped position
+//   (past the loop end) or at the loop start instead of the room position;
+// - a singer ready with the metronome on has no click in the engine;
+// - a click that cannot be prepared keeps the singer from being ready;
+// - a loop or metronome state sent by another singer reaches this phone;
+// - a loop with one end, an end at or before the start, or an end past the
+//   song moves the engine or shows on the screen.
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
@@ -107,6 +120,7 @@ void main() {
 
   RehearsalMember newMember({
     Duration retryDelay = const Duration(milliseconds: 50),
+    ClickTrackBuilder? clickBuilder,
   }) =>
       RehearsalMember(
         controller: ana,
@@ -121,6 +135,7 @@ void main() {
           customNaipes: DriftCustomNaipeRepository(db),
         ),
         storageRoot: anaRoot,
+        clickBuilder: clickBuilder,
         nowMs: anaNow,
         watchdogInterval: const Duration(milliseconds: 20),
         retryDelay: retryDelay,
@@ -662,6 +677,154 @@ void main() {
       ]);
       expect(anaEngine.calls.where((c) => c == 'stop'), isEmpty);
       await until(() => anaRow()?.status == PersonStatus.ready);
+    });
+  });
+
+  group('loop and metronome', () {
+    const t0 = 3000000;
+    late FakeClickTrackBuilder clicks;
+
+    Song withTempo(Song song) => Song(
+          id: song.id,
+          name: song.name,
+          author: song.author,
+          tracks: song.tracks,
+          metronomeConfig: const MetronomeConfig(bpm: 72, beatsPerMeasure: 4),
+        );
+
+    setUp(() {
+      clock = t0;
+      clicks = FakeClickTrackBuilder();
+    });
+
+    /// Ana joins the room and gets ready; the master answers with the
+    /// current state. Her member starts now, as in the app, so the test
+    /// clock moved before has no silence to count.
+    Future<void> anaInRoom() async {
+      member.dispose();
+      member = newMember(clickBuilder: clicks);
+      await loop.join(ana, 'ana', 'Ana');
+      await anaReady();
+      await until(() => anaRow()?.status == PersonStatus.ready);
+      await until(() => member.current.state != null, reason: 'no state');
+    }
+
+    test(
+        'a singer ready while the room loops plays inside the loop at the '
+        'room position (CTL-10)', () async {
+      await host.setSong(ubiCaritas);
+      host.start();
+      clock = t0 + 2000 + 5000; // 0:05
+      host.markLoopStart();
+      clock = t0 + 2000 + 15000; // 0:15
+      expect(host.markLoopEnd().isSuccess, isTrue);
+      final loopAt = clock!;
+      clock = loopAt + 3000; // 500 ms breath + 2.5 s into the section
+
+      await anaInRoom();
+      // 300 ms ahead: 15000 + 3300 past the anchor → 5000 + (3300 − 500).
+      await until(() => anaEngine.calls.contains('playAt:${loopAt + 3300}'),
+          reason: 'Ana never played');
+
+      expect(anaEngine.calls,
+          containsAllInOrder(['seekAllTo:7800', 'playAt:${loopAt + 3300}']));
+      expect(member.current.loopStartMs, 5000);
+      expect(member.current.loopEndMs, 15000);
+    });
+
+    test(
+        'a singer ready with the metronome on has the click in the engine '
+        '(CTL-16, CTL-22)', () async {
+      await host.setSong(withTempo(ubiCaritas));
+      expect(host.toggleMetronome().isSuccess, isTrue);
+
+      await anaInRoom();
+
+      expect(anaEngine.calls, contains('add:$metronomeTrackId'));
+      expect(anaEngine.exemptFromSolo, contains(metronomeTrackId));
+      expect(clicks.builds.single.config.bpm, 72);
+      expect(member.current.metronomeOn, isTrue);
+      expect(member.current.clickFailed, isFalse);
+    });
+
+    test(
+        'a click that cannot be prepared leaves the singer ready, with '
+        'clickFailed (CTL-19)', () async {
+      clicks.fail = true;
+      await host.setSong(withTempo(ubiCaritas));
+
+      await anaInRoom();
+
+      expect(member.current.load, MemberLoad.ready);
+      expect(member.current.clickFailed, isTrue);
+      expect(anaEngine.calls, isNot(contains('add:$metronomeTrackId')));
+      expect(atMaster.of<ReadyMessage>(), isNotEmpty);
+    });
+
+    test(
+        'a loop or metronome state from another singer never reaches this '
+        'phone (CTL-12, CTL-23)', () async {
+      await host.setSong(withTempo(ubiCaritas));
+      await anaInRoom();
+      final before = member.current.state!;
+      final bruno = loop.singer('bruno');
+      await loop.join(bruno, 'bruno', 'Bruno');
+      anaEngine.clear();
+
+      await bruno.sendEnvelope(RoomPlaybackStateMessage(RoomPlaybackState(
+        songId: ubiCaritas.id,
+        songRevision: before.songRevision,
+        phase: RoomPhase.playing,
+        anchorPositionMs: 15000,
+        anchorEpochMs: t0,
+        stateRevision: 999,
+        loopStartMs: 5000,
+        loopEndMs: 15000,
+        metronomeOn: true,
+      )).encode());
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+
+      expect(anaEngine.calls, isEmpty);
+      expect(member.current.state!.stateRevision, before.stateRevision);
+      expect(member.current.loopStartMs, isNull);
+      expect(member.current.metronomeOn, isFalse);
+      expect(host.current.state.hasLoop, isFalse);
+      expect(host.current.state.metronomeOn, isFalse);
+    });
+
+    test(
+        'a loop with an end at the start or past the song changes nothing '
+        '(CTL-12)', () async {
+      await host.setSong(ubiCaritas);
+      await anaInRoom();
+      final before = member.current.state!;
+      anaEngine.clear();
+
+      RoomPlaybackState looped(int revision, int start, int end) =>
+          RoomPlaybackState(
+            songId: ubiCaritas.id,
+            songRevision: before.songRevision,
+            phase: RoomPhase.playing,
+            anchorPositionMs: end,
+            anchorEpochMs: t0,
+            stateRevision: revision,
+            loopStartMs: start,
+            loopEndMs: end,
+          );
+
+      for (final bad in [
+        looped(50, 9000, 9000), // end = start: refused by the decoder
+        looped(51, 9000, 4000), // end before start
+        looped(52, 170000, 180001), // past the 3:00 song
+      ]) {
+        await loop.master
+            .sendEnvelopeTo(anaId, RoomPlaybackStateMessage(bad).encode());
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+
+      expect(anaEngine.calls, isEmpty);
+      expect(member.current.state!.stateRevision, before.stateRevision);
+      expect(member.current.loopStartMs, isNull);
     });
   });
 }

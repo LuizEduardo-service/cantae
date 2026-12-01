@@ -78,6 +78,8 @@ class PlaybackApplier {
       _waitingForSong = state;
       return;
     }
+    // A loop past the end of the loaded song changes nothing (CTL-12).
+    if (state.hasLoop && state.loopEndMs! > durationMs) return;
     _lastRevision = state.stateRevision;
     _stopLooping();
     final action = PlaybackAlignment.plan(

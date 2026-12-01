@@ -4,11 +4,13 @@ import 'dart:typed_data';
 
 import 'package:cantae/data/rehearsal_room/playback_applier.dart';
 import 'package:cantae/data/rehearsal_room/received_song_store.dart';
+import 'package:cantae/data/rehearsal_room/room_click_track.dart';
 import 'package:cantae/data/session/room_application_message.dart';
 import 'package:cantae/data/session/room_session_controller.dart';
 import 'package:cantae/data/transfer/chunked_file_receiver.dart';
 import 'package:cantae/data/transfer/library_storage_paths.dart';
 import 'package:cantae/domain/audio/audio_playback_engine.dart';
+import 'package:cantae/domain/audio/click_track_builder.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/rehearsal_room/manifest_planner.dart';
 import 'package:cantae/domain/rehearsal_room/reconnect_policy.dart';
@@ -73,6 +75,10 @@ final class RehearsalMemberView {
   /// return was needed.
   final int attempt;
 
+  /// The song has a tempo but its click could not be prepared here
+  /// (CTL-19): the voices play without it.
+  final bool clickFailed;
+
   const RehearsalMemberView({
     required this.manifest,
     required this.song,
@@ -82,7 +88,15 @@ final class RehearsalMemberView {
     this.durationMs = 0,
     this.connection = MemberConnection.synced,
     this.attempt = 0,
+    this.clickFailed = false,
   });
+
+  /// The room loop the master set, if any (CTL-08).
+  int? get loopStartMs => state?.loopStartMs;
+  int? get loopEndMs => state?.loopEndMs;
+
+  /// The room metronome is on (CTL-16/18).
+  bool get metronomeOn => state?.metronomeOn ?? false;
 }
 
 /// One track being received: cancelling it stops the reception.
@@ -111,6 +125,7 @@ class RehearsalMember {
     required ChunkedFileReceiver receiver,
     required ReceivedSongStore store,
     required Directory storageRoot,
+    ClickTrackBuilder? clickBuilder,
     int Function()? nowMs,
     Duration watchdogInterval = const Duration(seconds: 1),
     Duration? retryDelay,
@@ -121,6 +136,7 @@ class RehearsalMember {
         _receiver = receiver,
         _store = store,
         _storageRoot = storageRoot,
+        _clickBuilder = clickBuilder,
         _nowMs = nowMs ?? _systemNowMs,
         _retryDelay = retryDelay,
         _attemptTimeout = attemptTimeout {
@@ -149,6 +165,9 @@ class RehearsalMember {
   final ChunkedFileReceiver _receiver;
   final ReceivedSongStore _store;
   final Directory _storageRoot;
+
+  /// Builds the room click when the song loads; `null` loads no click.
+  final ClickTrackBuilder? _clickBuilder;
   final int Function() _nowMs;
   late final PlaybackApplier _applier;
   late final Timer _watchdog;
@@ -173,6 +192,7 @@ class RehearsalMember {
   Song? _song;
   MemberLoad _load = MemberLoad.waiting;
   String? _failureCode;
+  bool _clickFailed = false;
 
   /// Grows with every preparation started; an older one stops at its next
   /// step.
@@ -190,6 +210,7 @@ class RehearsalMember {
         durationMs: _load == MemberLoad.ready ? _engine.durationMs ?? 0 : 0,
         connection: _connection,
         attempt: _policy?.attempt ?? 0,
+        clickFailed: _clickFailed,
       );
 
   /// "Tentar de novo" (REH-10): asks again only for what is missing.
@@ -252,12 +273,19 @@ class RehearsalMember {
   // --- Following the room ---------------------------------------------------
 
   /// A state for the song loaded here goes to the engine (REH-20/22/24);
-  /// the applier drops repeated or older ones.
+  /// the applier drops repeated or older ones. A loop past the end of the
+  /// loaded song is ignored (CTL-12).
   void _onState(RoomPlaybackState state) {
     final manifest = _manifest;
     if (manifest == null ||
         state.songId != manifest.songId ||
         state.songRevision != manifest.songRevision) {
+      return;
+    }
+    final durationMs = _engine.durationMs ?? 0;
+    if (_load == MemberLoad.ready &&
+        state.hasLoop &&
+        state.loopEndMs! > durationMs) {
       return;
     }
     final current = _state;
@@ -386,6 +414,7 @@ class RehearsalMember {
     if (replaced) _song = null;
     _load = MemberLoad.loading;
     _failureCode = null;
+    _clickFailed = false;
     _emit();
     final valid = RoomSongManifest.validate(manifest);
     if (valid.isFailure) {
@@ -517,6 +546,8 @@ class RehearsalMember {
       return _fail(manifest, preparation, 'room.load-failed');
     }
     if (preparation != _preparation) return;
+    await _loadClick(song);
+    if (preparation != _preparation) return;
     _song = song;
     _load = MemberLoad.ready;
     _emit();
@@ -525,6 +556,15 @@ class RehearsalMember {
       songId: manifest.songId,
       songRevision: manifest.songRevision,
     ));
+  }
+
+  /// Loads the click before any state plays, so it starts aligned; a click
+  /// that fails leaves the voices playing and the singer ready (CTL-16,
+  /// CTL-19).
+  Future<void> _loadClick(Song song) async {
+    final builder = _clickBuilder;
+    if (builder == null || song.metronomeConfig == null) return;
+    _clickFailed = !await RoomClickTrack.load(_engine, builder, song);
   }
 
   Future<void> _fail(
