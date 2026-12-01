@@ -670,12 +670,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Tests: no engine call on adopt; same manifest from the new host → `Ready` without reload; next loop jump keeps its instant.
-- [ ] Gate: `flutter test test/data/rehearsal_room/rehearsal_member_test.dart`
+- [x] Tests: no engine call on adopt; same manifest from the new host → `Ready` without reload; next loop jump keeps its instant.
+- [x] Gate: `flutter test test/data/rehearsal_room/rehearsal_member_test.dart`
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): keep the old master in the room as a singer`
+**Status**: ✅ Done
 
 ---
 

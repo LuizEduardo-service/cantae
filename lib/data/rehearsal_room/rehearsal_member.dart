@@ -159,6 +159,55 @@ class RehearsalMember {
     _watchdog = Timer.periodic(watchdogInterval, (_) => _checkSilence());
   }
 
+  /// The old master after "Passar mestre" (CTL-36): a singer of the new
+  /// master [masterName] from the start, with [song] already loaded on
+  /// [engine], the same [manifest] and [state]. It returns to the room
+  /// [roomId] at [generation] or newer with its one-time [key], without a
+  /// new approval, and the engine is not touched (AD-018).
+  factory RehearsalMember.adopt({
+    required RoomSessionController controller,
+    required AudioPlaybackEngine engine,
+    required ChunkedFileReceiver receiver,
+    required ReceivedSongStore store,
+    required Directory storageRoot,
+    required Song song,
+    required RoomSongManifest manifest,
+    required RoomPlaybackState state,
+    required RoomId roomId,
+    required int generation,
+    required Uint8List key,
+    required String masterName,
+    bool clickFailed = false,
+    ClickTrackBuilder? clickBuilder,
+    int Function()? nowMs,
+    Duration watchdogInterval = const Duration(seconds: 1),
+    Duration? retryDelay,
+    Duration? attemptTimeout,
+  }) {
+    final member = RehearsalMember(
+      controller: controller,
+      engine: engine,
+      receiver: receiver,
+      store: store,
+      storageRoot: storageRoot,
+      clickBuilder: clickBuilder,
+      nowMs: nowMs,
+      watchdogInterval: watchdogInterval,
+      retryDelay: retryDelay,
+      attemptTimeout: attemptTimeout,
+    )
+      .._song = song
+      .._manifest = manifest
+      .._load = MemberLoad.ready
+      .._state = state
+      .._clickFailed = clickFailed
+      .._masterName = masterName;
+    unawaited(member._applier.adopt(state));
+    controller.expectHandover(generation: generation, key: key, roomId: roomId);
+    member._startChangingMaster();
+    return member;
+  }
+
   static int _systemNowMs() => DateTime.now().millisecondsSinceEpoch;
 
   /// One request plus two new attempts after a wrong hash (REH-09).
