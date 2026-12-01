@@ -43,6 +43,8 @@ import '../../fixtures/room_phones.dart';
 //   the Biblioteca instead of the master room);
 // - a new master is not named ("Pedro agora é o Mestre.", "Mestre:
 //   Pedro").
+// - the room closing for inactivity tells the singer "O Mestre encerrou a
+//   sala." instead of why it closed (CTL-29).
 RehearsalMemberView _view({
   MemberLoad load = MemberLoad.ready,
   MemberConnection connection = MemberConnection.synced,
@@ -451,5 +453,42 @@ void main() {
       expect(state().inRoom, isTrue);
       expect(state().goToMaster, isFalse);
     });
+  });
+
+  // Regression (phase 6 review): a room closed for inactivity was told to
+  // the singer as "O Mestre encerrou a sala.".
+  test(
+      'the room closing for inactivity says "A sala fechou depois de 30 min '
+      'sem atividade." (CTL-29)', () async {
+    final bus = RoomBus();
+    final tmp = await Directory.systemTemp.createTemp('singer_idle_');
+    final marina = await RoomPhone.start(bus, 'marina', tmp,
+        rehearsalClock: true,
+        probeInterval: const Duration(milliseconds: 20),
+        probeTimeout: const Duration(milliseconds: 20));
+    final ana = await RoomPhone.start(bus, 'ana', tmp);
+    addTearDown(() async {
+      await ana.dispose();
+      await marina.dispose();
+      await bus.close();
+      await deleteSoon(tmp);
+    });
+    final t0 = DateTime.now().millisecondsSinceEpoch;
+    marina.nowMs = t0;
+    await marina.host();
+    await ana.joinRoom(marina, 'Ana');
+    ana.container.listen(singerRoomProvider, (_, __) {});
+    final toasts = <String>[];
+    ana.container.read(singerRoomProvider.notifier).toasts.listen(toasts.add);
+    await until(() => marina.room!.host!.current.people.isNotEmpty);
+
+    marina.nowMs = t0 + 30 * 60 * 1000;
+
+    await until(() => !ana.container.read(singerRoomProvider).inRoom);
+    final state = ana.container.read(singerRoomProvider);
+    expect(state.ended, isTrue);
+    expect(state.endedForInactivity, isTrue);
+    expect(state.endedText, 'A sala fechou depois de 30 min sem atividade.');
+    expect(toasts, ['A sala fechou depois de 30 min sem atividade.']);
   });
 }

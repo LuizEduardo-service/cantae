@@ -456,6 +456,25 @@ void main() {
     expect(find.text('O Mestre encerrou a sala.'), findsNothing);
   });
 
+  // Regression (phase 6 review): the screen always wrote "O Mestre
+  // encerrou a sala." over the notice of a room closed for inactivity.
+  testWidgets(
+      'the room closed for inactivity: Biblioteca with "A sala fechou '
+      'depois de 30 min sem atividade." (CTL-29)', (tester) async {
+    await pump(tester, _state(phase: RoomPhase.paused));
+
+    singer.emit(const SingerRoomState(
+      inRoom: false,
+      ended: true,
+      endedForInactivity: true,
+      masterName: 'Marina',
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('route:library'), findsOneWidget);
+    expect(notice(tester), 'A sala fechou depois de 30 min sem atividade.');
+  });
+
   testWidgets('not in a room: goes to the Biblioteca', (tester) async {
     await pump(tester, const SingerRoomState(inRoom: false));
 

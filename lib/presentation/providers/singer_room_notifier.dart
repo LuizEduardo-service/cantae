@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/rehearsal_room/rehearsal_member.dart';
+import '../../data/session/room_application_message.dart';
 import '../../domain/entities/lyric_line.dart';
 import '../../domain/rehearsal_room/room_mix_plan.dart';
 import '../../domain/rehearsal_room/room_playback_state.dart';
@@ -11,6 +12,7 @@ import '../formatting/rehearsal_format.dart';
 import 'active_room_notifier.dart';
 import 'library_providers.dart';
 import 'rehearsal_providers.dart';
+import 'room_exit_notice.dart';
 import 'room_listening.dart';
 import 'solo_player_notifier.dart' show metronomeFailedMessage;
 
@@ -23,6 +25,9 @@ class SingerRoomState {
 
   /// The master ended the room ("O Mestre encerrou a sala.", REH-55).
   final bool ended;
+
+  /// The room closed after 30 min without activity (CTL-29).
+  final bool endedForInactivity;
   final String masterName;
   final RehearsalMemberView? view;
   final RoomListeningState listening;
@@ -34,6 +39,7 @@ class SingerRoomState {
   const SingerRoomState({
     required this.inRoom,
     this.ended = false,
+    this.endedForInactivity = false,
     this.masterName = '',
     this.view,
     this.listening = const RoomListeningState(),
@@ -49,6 +55,7 @@ class SingerRoomState {
       SingerRoomState(
         inRoom: inRoom,
         ended: ended,
+        endedForInactivity: endedForInactivity,
         masterName: masterName ?? this.masterName,
         view: view ?? this.view,
         listening: listening ?? this.listening,
@@ -61,6 +68,10 @@ class SingerRoomState {
   RoomPhase get phase => view?.state?.phase ?? RoomPhase.stopped;
   int get durationMs => view?.durationMs ?? 0;
   String? get songName => view?.manifest?.name;
+
+  /// Why the room ended, for the toast and the Biblioteca (REH-55, CTL-29).
+  String get endedText =>
+      endedForInactivity ? roomIdleClosedNotice : 'O Mestre encerrou a sala.';
 
   /// "Mestre: Marina".
   String get masterLine => 'Mestre: $masterName';
@@ -267,8 +278,9 @@ class SingerRoomNotifier extends StateNotifier<SingerRoomState> {
   void _onView(RehearsalMemberView view) {
     if (!mounted || !state.inRoom) return;
     if (view.connection == MemberConnection.ended) {
-      _toast('O Mestre encerrou a sala.');
-      _left(ended: true);
+      final idle = view.endReason == RoomEndReason.inactivity;
+      _left(ended: true, idle: idle);
+      _toast(state.endedText);
       unawaited(_ref.read(activeRoomProvider.notifier).close());
       return;
     }
@@ -325,7 +337,7 @@ class SingerRoomNotifier extends StateNotifier<SingerRoomState> {
     if (mounted) state = state.copyWith(goToMaster: true);
   }
 
-  void _left({required bool ended}) {
+  void _left({required bool ended, bool idle = false}) {
     _room = null;
     _ticker?.cancel();
     _ticker = null;
@@ -333,6 +345,7 @@ class SingerRoomNotifier extends StateNotifier<SingerRoomState> {
       state = SingerRoomState(
         inRoom: false,
         ended: ended,
+        endedForInactivity: idle,
         masterName: state.masterName,
       );
     }

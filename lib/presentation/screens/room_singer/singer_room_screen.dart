@@ -93,8 +93,7 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
   void _onRoomChange(bool? wasIn, SingerRoomState next) {
     if (wasIn != true || next.inRoom || _leaving) return;
     if (next.ended) {
-      ref.read(roomExitNoticeProvider.notifier).state =
-          'O Mestre encerrou a sala.';
+      ref.read(roomExitNoticeProvider.notifier).state = next.endedText;
     }
     context.goNamed('library');
   }
