@@ -27,6 +27,9 @@ import '../../fixtures/room_loopback.dart';
 // - the people come back without the naipe they chose, or are not listed
 //   until they return;
 // - the room inherits the old master's idle time and closes early.
+// - a room with no song cannot be taken over (CTL-31 lets anyone connected
+//   take it), or the new master restarts the song revision, so the
+//   returning people drop its next song as an old one.
 void main() {
   const now = 1764529200000;
   const loopStart = 10000;
@@ -191,6 +194,45 @@ void main() {
           () => host.current.people.single.status == PersonStatus.ready);
       expect(host.current.people.single.naipe, const NaipeKey(Naipe.soprano));
       expect(engine.calls, isEmpty, reason: 'the engine kept playing');
+    });
+
+    test(
+        'a room with no song is taken over with its revisions: the next song '
+        'reaches the returning people (CTL-31)', () async {
+      await pedro.createRoom(
+        masterName: 'Pedro',
+        id: const RoomId('room-1'),
+        code: '4827',
+        generation: 1,
+        returning: [
+          ReturningPerson(id: anaId, displayName: 'Ana', key: anaKey),
+        ],
+      );
+      host = RehearsalHost.adopt(
+        controller: pedro,
+        engine: engine,
+        sender: ChunkedFileSender(controller: pedro),
+        song: null,
+        manifest: null,
+        state: const RoomPlaybackState(songRevision: 2, stateRevision: 5),
+        people: [HandoverPerson(deviceId: 'ana', name: 'Ana', key: anaKey)],
+        probeInterval: const Duration(hours: 1),
+      );
+      expect(host.current.song, isNull);
+      expect(host.current.localReady, isFalse);
+      expect(host.current.state.stateRevision, 5);
+      expect(host.current.people.single.status, PersonStatus.offline);
+
+      ana.expectHandover(
+          generation: 1, key: anaKey, roomId: const RoomId('room-1'));
+      expect((await ana.rejoin()).isSuccess, isTrue);
+      await until(
+          () => host.current.people.single.status != PersonStatus.offline);
+      expect((await host.setSong(song)).isSuccess, isTrue);
+
+      final sent = (await atAna.next<SongManifestMessage>()).manifest;
+      expect(sent.songId, song.id);
+      expect(sent.songRevision, 3);
     });
 
     test('the inactivity time starts at zero (CTL-48)', () async {

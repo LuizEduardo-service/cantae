@@ -32,6 +32,8 @@ import '../../fixtures/room_loopback.dart';
 //   instead of an immediate "ready";
 // - the old master needs the new master's approval to stay, or shows
 //   "Sem rede" while it changes side.
+// - a room with no song cannot be passed on: the old master has no way to
+//   stay as a singer (CTL-31 lets anyone connected take such a room).
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
@@ -208,6 +210,68 @@ void main() {
     marina.dispose();
     await pedroEngine.close();
     await marinaEngine.close();
+    await bus.close();
+  });
+
+  test(
+      'with no song the old master waits for one and returns to the new '
+      'master with no approval (CTL-31, CTL-36)', () async {
+    final bus = RoomBus();
+    final pedroRoom = controllerOf(bus, 'pedro');
+    final marina = controllerOf(bus, 'marina');
+    final engine = RecordingAudioEngine();
+    await pedroRoom.createRoom(
+      masterName: 'Pedro',
+      id: roomId,
+      code: '4827',
+      generation: 1,
+      returning: [
+        ReturningPerson(
+          id: const ParticipantId('marina'),
+          displayName: 'Marina',
+          key: marinaKey,
+        ),
+      ],
+    );
+    final member = RehearsalMember.adopt(
+      controller: marina,
+      engine: engine,
+      receiver: ChunkedFileReceiver(
+        controller: marina,
+        storageRoot: tmp,
+        maxWholeTrackRetries: 0,
+      ),
+      store: ReceivedSongStore(
+        songs: DriftSongRepository(db),
+        customNaipes: DriftCustomNaipeRepository(db),
+      ),
+      storageRoot: tmp,
+      song: null,
+      manifest: null,
+      state: const RoomPlaybackState(songRevision: 2, stateRevision: 5),
+      roomId: roomId,
+      generation: 1,
+      key: marinaKey,
+      masterName: 'Pedro',
+      watchdogInterval: const Duration(milliseconds: 20),
+      retryDelay: const Duration(milliseconds: 50),
+      attemptTimeout: const Duration(milliseconds: 300),
+    );
+
+    expect(member.current.load, MemberLoad.waiting);
+    expect(member.current.masterName, 'Pedro');
+    await until(() =>
+        pedroRoom.currentSnapshot?.participants.any((p) =>
+            p.id == const ParticipantId('marina') &&
+            p.state == ParticipantState.connected) ??
+        false);
+    expect(member.current.connection, MemberConnection.synced);
+    expect(engine.calls, isEmpty);
+
+    member.dispose();
+    pedroRoom.dispose();
+    marina.dispose();
+    await engine.close();
     await bus.close();
   });
 }

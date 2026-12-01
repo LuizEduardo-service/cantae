@@ -150,8 +150,8 @@ final class HostHandover {
 }
 
 typedef _AdoptedRoom = ({
-  Song song,
-  RoomSongManifest manifest,
+  Song? song,
+  RoomSongManifest? manifest,
   RoomPlaybackState state,
   List<HandoverPerson> people,
   bool clickFailed,
@@ -225,13 +225,14 @@ class RehearsalHost {
   /// [manifest], [state] (in this device's clock, revision kept) and
   /// [people] (everyone else, the old master included) listed "sem rede"
   /// until they return. The engine is not touched (AD-018) and the
-  /// inactivity time starts at zero.
+  /// inactivity time starts at zero. A room with no song ([song] and
+  /// [manifest] `null`) keeps its revisions all the same (CTL-31).
   RehearsalHost.adopt({
     required RoomSessionController controller,
     required AudioPlaybackEngine engine,
     required ChunkedFileSender sender,
-    required Song song,
-    required RoomSongManifest manifest,
+    required Song? song,
+    required RoomSongManifest? manifest,
     required RoomPlaybackState state,
     required List<HandoverPerson> people,
     bool clickFailed = false,
@@ -302,7 +303,7 @@ class RehearsalHost {
   void _adopt(_AdoptedRoom room) {
     _song = room.song;
     _manifest = room.manifest;
-    _localReady = true;
+    _localReady = room.song != null;
     _clickFailed = room.clickFailed;
     for (final person in room.people) {
       _people[ParticipantId(person.deviceId)] = _Person(person.name)

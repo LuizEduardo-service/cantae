@@ -163,15 +163,16 @@ class RehearsalMember {
   /// master [masterName] from the start, with [song] already loaded on
   /// [engine], the same [manifest] and [state]. It returns to the room
   /// [roomId] at [generation] or newer with its one-time [key], without a
-  /// new approval, and the engine is not touched (AD-018).
+  /// new approval, and the engine is not touched (AD-018). With no song
+  /// ([song] and [manifest] `null`, CTL-31) it waits for the new master's.
   factory RehearsalMember.adopt({
     required RoomSessionController controller,
     required AudioPlaybackEngine engine,
     required ChunkedFileReceiver receiver,
     required ReceivedSongStore store,
     required Directory storageRoot,
-    required Song song,
-    required RoomSongManifest manifest,
+    required Song? song,
+    required RoomSongManifest? manifest,
     required RoomPlaybackState state,
     required RoomId roomId,
     required int generation,
@@ -198,7 +199,7 @@ class RehearsalMember {
     )
       .._song = song
       .._manifest = manifest
-      .._load = MemberLoad.ready
+      .._load = song == null ? MemberLoad.waiting : MemberLoad.ready
       .._state = state
       .._clickFailed = clickFailed
       .._masterName = masterName;

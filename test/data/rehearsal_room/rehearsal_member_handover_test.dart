@@ -169,7 +169,7 @@ void main() {
       controller: pedroRoom,
       engine: pedroEngine,
       sender: ChunkedFileSender(controller: pedroRoom),
-      song: host.current.song!,
+      song: host.current.song,
       manifest: manifest,
       state: offer.state,
       people: [...offer.people, offer.formerMaster],
