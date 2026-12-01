@@ -169,3 +169,56 @@ Checked and not findings:
 
 Verdict: Ship (findings 1 and 2 applied).
 Not checked: mDNS name conflicts on real phones (no device in this run).
+
+---
+
+## Phase 5
+
+**Range:** `3448157..HEAD` (T22–T26 + one fix and one test). Load assumed: one room, up to 8 phones; a handover happens a few times per rehearsal; during a handover each phone makes one return.
+
+**What this change does:** The old master builds a sealed offer for the chosen person: the room, the next generation, the state in that person's clock, and every other connected person with a one-time key derived from a fresh 16-byte nonce. It locks its controls, waits up to 10 s for "accepted", then refuses pending requests, tells each person to return to the new master, stops hosting and reports the swap. The new master's host adopts the playing room with no engine call. Each singer returns with its one-time key while its audio keeps playing, and the old master becomes a singer in the same way.
+
+### Must fix
+
+1. **One frozen phone stopped the handover for everyone** (`lib/data/rehearsal_room/rehearsal_host.dart` `_completeHandover`)
+   - **What this is:** After "accepted", the old master sends `MasterChanged` to each person, then stops hosting and fires `handovers`.
+   - **Problem:** It sent to one person after the other and waited for each write to flush. Bia's phone froze with its socket open, so her send buffer is full and the write never finishes. Ana, told after Bia, never hears of Pedro. The old master never ends its room, stays locked, and the screen never swaps. Pedro already hosts, so the room is split.
+   - **Fix:** All messages go out together, and the wait is bounded by the handover timeout.
+   - **If we skip it:** One phone with bad Wi‑Fi during a handover strands the whole room.
+   - **Applied:** `053efd6 fix(rehearsal-room-controls): tell everyone of the new master at once`. Red first: the test uses a transport whose writes to one connection never finish.
+
+### Should fix
+
+2. **"Without a song, anyone connected can receive" had no test** (`rehearsal_host.dart` `canReceiveMaster`)
+   - **What this is:** CTL-31 lists ready people, or every connected person when the room has no song.
+   - **Problem:** Dropping `_song == null ||` left every test green, and the sheet would then be empty in a room with no song ("Ninguém pode receber agora").
+   - **Fix:** A test with Caio still loading, then the song cleared. Checked by hand that it fails without the rule.
+   - **Applied:** `fc1f656 test(rehearsal-room-controls): guard that anyone connected can take a room with no song`.
+
+Fixed inside T25 (red first, same commit `d99faae`): after a refused return attempt, the controller kept the refusing host's address. A stale record of the room that still listened then kept the singer away from the new master for 2 min. The address is now trusted again only after a successful return.
+
+### Nice to have
+
+3. **The offer state is unshifted when the new master never answered a probe** (`rehearsal_host.dart` `handOver`)
+   - **What this is:** The state goes in the new master's clock, shifted by that person's clock offset.
+   - **Problem:** With no clock sample yet (every probe missed), the offset is 0. If Pedro's clock is 3 s ahead, his loop jumps 3 s away from everyone else's until the next start or pause.
+   - **Fix:** Count a person as able to receive only once it has a clock sample, if the design owner agrees (CTL-31 does not say).
+   - **If we skip it:** A rare drift right after a handover on a bad connection.
+
+Checked and not findings:
+- **Keys and authority:** the offer opens only with the old and new master's session key; a tampered offer, or one opened by another person, fails (`room_handover_test.dart`). One-time keys never travel in clear: each person derives its own from the nonce in its `MasterChanged`, and the old master's key is random. `MasterChanged`, offers and cancels are read only from the master's authenticated channel. A `MasterChanged` forged on the Wi‑Fi (bad HMAC) changes nothing (`rehearsal_member_handover_test.dart`). Answers from anyone but the chosen person neither complete nor cancel a handover (`rehearsal_host_handover_test.dart`).
+- The nonce and key lengths are read from `HandoverSecrets` by the codec and by `RoomHandover`, so a `MasterChanged` always decodes (Phase 2 handoff).
+- Same revision on both sides: the returning singer answers the same manifest with Ready, the new master's state has the same revision, and the member skips `realign` after a master change, so no engine call (tests in the adopt and handover files).
+- `_lost` and the silence watchdog are off while changing master. The status stays "Sincronizado", and the old master closing its sockets does not start a second return.
+- `end()` (Encerrar) still sends `RoomEnded` one person at a time, so a frozen phone can delay it the same way. That is not new in this phase, but it is the same pattern as finding 1.
+
+**Handoff to Phase 6 (T29):**
+- On the old master, dispose `RehearsalHost` (its applier still repeats the loop) and then build `RehearsalMember.adopt` in the same synchronous step. The design risk "double or missed loop jump across the swap" depends on it.
+- On the new master, answer `handoverOffers` by creating the host controller (`createRoom` with the offer's id, code, generation and `returning` = people + former master) and `RehearsalHost.adopt`. Then call `answerHandover(accepted: true)` and dispose the old member, which otherwise starts a return of its own when the old master closes. On `handoverCancels`, close the new host.
+- `handOver(to, myName:, myNaipe:)` needs the master's name and naipe from presentation (`ActiveRoom.masterName`, `RoomListening`).
+- `RehearsalMemberView.masterName` and `masterChanges` drive "Pedro agora é o Mestre." and the singer caption.
+
+**REH-72 flaky test:** no failure in the 3 full runs of this phase.
+
+Verdict: Ship (findings 1 and 2 applied).
+Not checked: the handover on real phones (mDNS rediscovery time, clock offsets). No device in this run.
