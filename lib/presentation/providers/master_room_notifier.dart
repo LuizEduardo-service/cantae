@@ -50,6 +50,9 @@ class MasterRoomState {
   /// until the next loop action.
   final bool loopRefused;
 
+  /// Who can take the room now: connected, with the song ready (CTL-31).
+  final List<RehearsalPerson> passMasterCandidates;
+
   const MasterRoomState({
     required this.inRoom,
     this.code,
@@ -60,6 +63,7 @@ class MasterRoomState {
     this.tab = MasterTab.people,
     this.listening = const RoomListeningState(),
     this.loopRefused = false,
+    this.passMasterCandidates = const [],
   });
 
   MasterRoomState copyWith({
@@ -69,6 +73,7 @@ class MasterRoomState {
     MasterTab? tab,
     RoomListeningState? listening,
     bool? loopRefused,
+    List<RehearsalPerson>? passMasterCandidates,
   }) =>
       MasterRoomState(
         inRoom: inRoom,
@@ -80,6 +85,7 @@ class MasterRoomState {
         tab: tab ?? this.tab,
         listening: listening ?? this.listening,
         loopRefused: loopRefused ?? this.loopRefused,
+        passMasterCandidates: passMasterCandidates ?? this.passMasterCandidates,
       );
 
   Song? get song => view?.song;
@@ -108,11 +114,13 @@ class MasterRoomState {
   /// On once this device loaded the song, even with singers still loading
   /// (REH-16/17).
   bool get actionEnabled =>
-      action == MasterAction.pause || (view?.localReady ?? false);
+      !handingOver &&
+      (action == MasterAction.pause || (view?.localReady ?? false));
 
   /// Why the primary action is off.
   String? get actionBlockedReason {
     if (actionEnabled) return null;
+    if (handingOver) return handingOverText;
     if (song == null) return 'Escolha a música do ensaio';
     if (localLoadFailed) {
       return 'Uma faixa desta música não abre neste aparelho.';
@@ -122,6 +130,28 @@ class MasterRoomState {
 
   /// The loop button (CTL-01..04, CTL-07, CTL-08).
   MasterLoopControl get loop => MasterLoopControl.of(view);
+
+  /// The room is being passed on: every control is off (CTL-38).
+  bool get handingOver => view?.handingOverTo != null;
+
+  /// "Passando o mestre para Pedro…" (CTL-38).
+  String? get handingOverText {
+    final to = view?.handingOverTo;
+    return to == null ? null : 'Passando o mestre para $to…';
+  }
+
+  /// The warning banner at 25 min without activity (CTL-27).
+  String? get closingSoonText => (view?.closingSoon ?? false)
+      ? 'A sala fecha em 5 min sem atividade'
+      : null;
+
+  /// "Passar mestre" (CTL-31, CTL-38).
+  bool get canPassMaster => !handingOver;
+
+  /// The "Passar mestre" sheet with nobody to offer (CTL-32).
+  String? get passMasterEmptyText => passMasterCandidates.isEmpty
+      ? 'Ninguém pode receber agora. Só quem já carregou a música.'
+      : null;
 
   /// The "Trecho recusado" banner's text (CTL-03).
   String? get loopRefusedText => loopRefused ? loopEndBeforeStartMessage : null;
@@ -137,7 +167,7 @@ class MasterRoomState {
   /// The room metronome is on: the button shows positive (CTL-14).
   bool get metronomeOn => view?.state.metronomeOn ?? false;
 
-  bool get metronomeEnabled => _tempo != null;
+  bool get metronomeEnabled => !handingOver && _tempo != null;
 
   /// CTL-17.
   String? get metronomeBlockedReason =>
@@ -153,7 +183,7 @@ class MasterRoomState {
   String? get clickFailedText => clickFailed ? metronomeFailedMessage : null;
 
   /// "Trocar música" only while stopped or paused (REH-12/13).
-  bool get canChangeSong => phase != RoomPhase.playing;
+  bool get canChangeSong => !handingOver && phase != RoomPhase.playing;
 
   /// The first person with a weak connection (REH-43).
   String? get weakBanner {
@@ -327,12 +357,29 @@ class MasterRoomNotifier extends StateNotifier<MasterRoomState> {
     _left();
   }
 
+  /// Approving or refusing someone keeps the room open (CTL-25).
   Future<void> approve(ParticipantId id) async {
     if (state.roomFull) return;
+    _host?.noteActivity();
     await _room?.controller.approve(id);
   }
 
-  void reject(ParticipantId id) => _room?.controller.reject(id);
+  void reject(ParticipantId id) {
+    _host?.noteActivity();
+    _room?.controller.reject(id);
+  }
+
+  /// "Manter aberta" (CTL-28).
+  void keepOpen() => _host?.noteActivity();
+
+  /// "Passar mestre" to [id] after the confirmation (CTL-34). A handover
+  /// that does not go through says "Não deu para passar o mestre."
+  /// (CTL-39).
+  Future<Result<Unit, Failure>> passMasterTo(ParticipantId id) async {
+    final passed = await _ref.read(activeRoomProvider.notifier).handOver(id);
+    if (passed.isFailure) _toast('Não deu para passar o mestre.');
+    return passed;
+  }
 
   void selectTab(MasterTab tab) => state = state.copyWith(tab: tab);
 
@@ -371,7 +418,15 @@ class MasterRoomNotifier extends StateNotifier<MasterRoomState> {
           .then((_) => _syncListening()));
     }
     unawaited(_listening?.setRoomMetronome(view.state.metronomeOn));
-    state = state.copyWith(view: view, listening: _listening?.state);
+    final host = _host;
+    state = state.copyWith(
+      view: view,
+      listening: _listening?.state,
+      passMasterCandidates: [
+        for (final p in view.people)
+          if (host?.canReceiveMaster(p.id) ?? false) p,
+      ],
+    );
     _followPosition(view);
   }
 

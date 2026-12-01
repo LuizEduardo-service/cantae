@@ -775,12 +775,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Tests: banner appears/clears; approve touches the clock; eligibility list and empty text; lock phrase; failure toast.
-- [ ] Gate: `flutter test test/presentation/providers/master_room_notifier_test.dart`
+- [x] Tests: banner appears/clears; approve touches the clock; eligibility list and empty text; lock phrase; failure toast.
+- [x] Gate: `flutter test test/presentation/providers/master_room_notifier_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): keep the room open and pass the master from the master room`
+**Status**: ✅ Done
 
 ---
 

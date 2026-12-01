@@ -27,13 +27,16 @@ class MasterLoopControl {
 
   /// Marking only works while the room plays; a loop already set can be
   /// cleared at any time.
+  /// While the room is being passed on the button is off (CTL-38); the
+  /// screen says why once, for every control.
   factory MasterLoopControl.of(RehearsalHostView? view) {
     final state = view?.state;
+    final locked = view?.handingOverTo != null;
     if (state != null && state.hasLoop) {
       return MasterLoopControl._(
         label: 'Desligar loop',
         positive: true,
-        enabled: true,
+        enabled: !locked,
         caption: 'Repetindo trecho ${formatDuration(state.loopStartMs!)}–'
             '${formatDuration(state.loopEndMs!)}',
       );
@@ -44,8 +47,9 @@ class MasterLoopControl {
           ? 'Marcar início do loop'
           : 'Marcar fim do loop',
       positive: false,
-      enabled: playing,
-      blockedReason: playing ? null : 'Inicie a música para marcar o loop.',
+      enabled: playing && !locked,
+      blockedReason:
+          playing || locked ? null : 'Inicie a música para marcar o loop.',
     );
   }
 }

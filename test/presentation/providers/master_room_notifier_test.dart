@@ -5,6 +5,10 @@ import 'package:cantae/data/rehearsal_room/received_song_store.dart';
 import 'package:cantae/data/repositories/drift_custom_naipe_repository.dart';
 import 'package:cantae/data/repositories/drift_song_repository.dart';
 import 'package:cantae/data/session/room_application_message.dart';
+import 'package:cantae/data/session/room_session_controller.dart';
+import 'package:cantae/domain/session/handshake_service.dart';
+import 'package:cantae/domain/session/ids.dart';
+import 'package:cantae/infrastructure/network/tcp_session_transport.dart';
 import 'package:cantae/domain/audio/click_track_builder.dart';
 import 'package:cantae/domain/entities/metronome_config.dart';
 import 'package:cantae/domain/entities/naipe.dart';
@@ -60,6 +64,15 @@ import '../../fixtures/room_phones.dart';
 // - the click row shows while the room metronome is off, or its volume and
 //   M do not reach this phone's click;
 // - a click that could not be prepared shows no banner.
+// Inactivity and "Passar mestre" (CTL-25, 27, 28, 30, 31, 32, 38, 39):
+// - no "A sala fecha em 5 min sem atividade" banner at 25 min, or
+//   "Manter aberta", approving or refusing someone does not restart the
+//   time and hide it;
+// - someone who cannot take the room (still loading) is offered, or with
+//   nobody to offer the sheet says nothing;
+// - while the room is being passed the controls still work, or nothing
+//   says "Passando o mestre para Ana…";
+// - a handover that fails says nothing and leaves the controls locked.
 class _GatedEngine extends RecordingAudioEngine {
   final gate = Completer<void>();
 
@@ -618,6 +631,144 @@ void main() {
       expect(state(p).clickFailed, isTrue);
       expect(
           state(p).clickFailedText, 'Não foi possível preparar o metrônomo.');
+    });
+  });
+
+  group('inactivity and Passar mestre', () {
+    const minute = 60 * 1000;
+
+    /// Someone on the Wi-Fi asking to come in, never approved here.
+    Future<RoomSessionController> asking(ActiveRoom room, String name) async {
+      final c = RoomSessionController(
+        transport: TcpSessionTransport(),
+        discovery: InMemoryRoomDiscovery(bus),
+        handshakeService: HandshakeService(),
+        selfDeviceId: DeviceId(name.toLowerCase()),
+      );
+      addTearDown(c.dispose);
+      final found = await c
+          .discoverRooms()
+          .firstWhere((r) => r.available)
+          .timeout(const Duration(seconds: 5));
+      unawaited(c.requestJoin(found.id, room.code!, displayName: name));
+      return c;
+    }
+
+    Future<(RoomPhone, MasterRoomNotifier, int)> idleRoom() async {
+      final p = await RoomPhone.start(
+        bus,
+        'marina',
+        tmp,
+        rehearsalClock: true,
+        probeInterval: const Duration(milliseconds: 20),
+        probeTimeout: const Duration(milliseconds: 20),
+        overrides: [
+          masterRoomProvider.overrideWith((ref) =>
+              MasterRoomNotifier(ref, tick: const Duration(milliseconds: 10))),
+        ],
+      );
+      phones.add(p);
+      final t0 = DateTime.now().millisecondsSinceEpoch;
+      p.nowMs = t0;
+      await p.host(song: aveVerum);
+      final n = notifier(p);
+      await loaded(p);
+      return (p, n, t0);
+    }
+
+    test(
+        'the banner shows at 25 min and "Manter aberta" hides it and '
+        'restarts the time (CTL-27, CTL-28)', () async {
+      final (p, n, t0) = await idleRoom();
+      expect(state(p).closingSoonText, isNull);
+
+      p.nowMs = t0 + 25 * minute;
+      await until(() => state(p).closingSoonText != null);
+      expect(state(p).closingSoonText, 'A sala fecha em 5 min sem atividade');
+
+      n.keepOpen();
+      await until(() => state(p).closingSoonText == null);
+      p.nowMs = t0 + 49 * minute;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(state(p).closingSoonText, isNull);
+      expect(p.room, isNotNull);
+    });
+
+    test(
+        'refusing and approving someone count as activity and hide the '
+        'banner (CTL-25, CTL-30)', () async {
+      final (p, n, t0) = await idleRoom();
+      await asking(p.room!, 'Ana');
+      await until(() => state(p).requests.isNotEmpty);
+      p.nowMs = t0 + 25 * minute;
+      await until(() => state(p).closingSoonText != null);
+
+      n.reject(const ParticipantId('ana'));
+      await until(() => state(p).closingSoonText == null);
+
+      await asking(p.room!, 'Bia');
+      await until(() => state(p).requests.isNotEmpty);
+      p.nowMs = t0 + 50 * minute;
+      await until(() => state(p).closingSoonText != null);
+      await n.approve(const ParticipantId('bia'));
+      await until(() => state(p).closingSoonText == null);
+    });
+
+    test(
+        'only people ready can take the room; with nobody, "Ninguém pode '
+        'receber agora. Só quem já carregou a música." (CTL-31, CTL-32)',
+        () async {
+      final p = await phone();
+      await p.host(song: aveVerum);
+      notifier(p);
+      await loaded(p);
+      final ana = await singer(p, 'Ana');
+      await singer(p, 'Bia');
+      await until(() => state(p).view!.people.length == 2);
+
+      expect(state(p).passMasterCandidates, isEmpty);
+      expect(state(p).passMasterEmptyText,
+          'Ninguém pode receber agora. Só quem já carregou a música.');
+
+      await ana.ready();
+      await until(() => state(p).passMasterCandidates.isNotEmpty);
+      expect(state(p).passMasterCandidates.map((x) => x.name), ['Ana']);
+      expect(state(p).passMasterEmptyText, isNull);
+    });
+
+    test(
+        'while passing, the controls are off with "Passando o mestre para '
+        'Ana…"; a refusal unlocks them with "Não deu para passar o '
+        'mestre." (CTL-38, CTL-39)', () async {
+      final p = await phone();
+      await p.host(song: aveVerum);
+      final n = notifier(p);
+      final toasts = <String>[];
+      n.toasts.listen(toasts.add);
+      await loaded(p);
+      final ana = await singer(p, 'Ana');
+      await ana.ready();
+      await until(() => state(p).passMasterCandidates.isNotEmpty);
+
+      final passing = n.passMasterTo(const ParticipantId('ana'));
+      await until(() => state(p).handingOverText != null);
+      expect(state(p).handingOverText, 'Passando o mestre para Ana…');
+      expect(state(p).actionEnabled, isFalse);
+      expect(state(p).loop.enabled, isFalse);
+      expect(state(p).metronomeEnabled, isFalse);
+      expect(state(p).canChangeSong, isFalse);
+      expect(state(p).canPassMaster, isFalse);
+
+      await ana.messages.next<HandoverOfferMessage>();
+      await ana.send(const HandoverCancelledMessage());
+      await passing;
+
+      await until(() => state(p).handingOverText == null);
+      expect(state(p).actionEnabled, isTrue);
+      expect(state(p).canPassMaster, isTrue);
+      expect(p.room!.role, RoomRole.host);
+      await Future<void>.delayed(Duration.zero);
+      expect(toasts, contains('Não deu para passar o mestre.'));
     });
   });
 }
