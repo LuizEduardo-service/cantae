@@ -756,19 +756,21 @@ class RehearsalHost {
     _handedOver = true;
     _probeTimer.cancel();
     _controller.refusePending('session.master-changed');
-    for (final id in _connected.toList()) {
-      final nonce = plan.nonces[id];
-      if (id == pending.to || nonce == null) continue;
-      await _controller.sendEnvelopeTo(
-        id,
-        MasterChangedMessage(
-          newMasterDeviceId: pending.to.value,
-          newMasterName: pending.name,
-          generation: plan.generation,
-          nonce: nonce,
-        ).encode(),
-      );
-    }
+    // Everyone at once, and for a bounded time: a frozen phone must not
+    // hold the others nor this device (ponytail review, phase 5).
+    await Future.wait([
+      for (final id in _connected.toList())
+        if (id != pending.to && plan.nonces[id] != null)
+          _controller.sendEnvelopeTo(
+            id,
+            MasterChangedMessage(
+              newMasterDeviceId: pending.to.value,
+              newMasterName: pending.name,
+              generation: plan.generation,
+              nonce: plan.nonces[id]!,
+            ).encode(),
+          ),
+    ]).timeout(_handoverTimeout, onTimeout: () => const []);
     final roomId = _controller.currentSnapshot?.room.id;
     // Stops announcing and closes the old connections; everyone returns to
     // the new master by itself.
