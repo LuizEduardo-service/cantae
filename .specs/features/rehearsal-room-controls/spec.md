@@ -185,7 +185,7 @@ A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sinc
 | CTL-21 | P1: Metrônomo | - | Implementing |
 | CTL-22 | P1: Metrônomo | - | Implementing |
 | CTL-23 | P1: Metrônomo | - | Implementing |
-| CTL-24 | P1: Sala aberta | - | Pending |
+| CTL-24 | P1: Sala aberta | - | Implementing |
 | CTL-25 | P1: Sala aberta | - | Implementing |
 | CTL-26 | P1: Sala aberta | - | Implementing |
 | CTL-27 | P1: Sala aberta | - | Implementing |

@@ -502,12 +502,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Test passes against current code and fails if `verifyEnvelope` stops renewing `lastActivityAt` (checked once by hand, reverted).
-- [ ] Gate: `flutter test test/data/session/room_session_controller_test.dart`
+- [x] Test passes against current code and fails if `verifyEnvelope` stops renewing `lastActivityAt` (checked once by hand, reverted).
+- [x] Gate: `flutter test test/data/session/room_session_controller_test.dart`
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `test(rehearsal-room-controls): guard that a connected singer never expires in an open room`
+**Status**: ✅ Done
 
 ---
 

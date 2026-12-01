@@ -7,6 +7,7 @@ import 'package:cantae/domain/core/failures.dart';
 import 'package:cantae/domain/core/unit.dart';
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/data/session/frame_codec.dart';
+import 'package:cantae/data/session/room_application_message.dart';
 import 'package:cantae/data/session/room_session_controller.dart';
 import 'package:cantae/domain/session/handshake_service.dart';
 import 'package:cantae/domain/session/ids.dart';
@@ -760,6 +761,62 @@ void main() {
         visitor.applicationMessages.first.timeout(const Duration(seconds: 5));
     await master.sendEnvelopeTo(pending.id, Uint8List.fromList([7, 8]));
     expect((await atVisitor).$2, Uint8List.fromList([7, 8]));
+  });
+
+  // Guard (CTL-24): the per-person 30 min limit is renewed by every
+  // authenticated message from that person, and the singer answers the
+  // master's probe every 2 s, so nobody connected expires while the room
+  // is open. Fails if verifyEnvelope stops renewing lastActivityAt.
+  test(
+      'a singer whose probe replies keep coming stays connected for 40 min '
+      '(CTL-24)', () async {
+    final bus = StreamController<DiscoveredRoom>.broadcast();
+    var fakeNow = DateTime(2026, 1, 1, 12);
+    final visitorTransport = TcpSessionTransport();
+    final master = RoomSessionController(
+      transport: TcpSessionTransport(),
+      discovery: _FakeRoomDiscovery(bus),
+      handshakeService: HandshakeService(),
+      selfDeviceId: const DeviceId('master-device'),
+      now: () => fakeNow,
+      tickInterval: const Duration(milliseconds: 20),
+    );
+    final visitor = RoomSessionController(
+      transport: visitorTransport,
+      discovery: _FakeRoomDiscovery(bus),
+      handshakeService: HandshakeService(),
+      selfDeviceId: const DeviceId('visitor-device'),
+      now: () => fakeNow,
+    );
+    addTearDown(() {
+      master.dispose();
+      visitor.dispose();
+      bus.close();
+    });
+    final singer = await _connectAndApprove(master, visitor, bus);
+    var closed = false;
+    visitorTransport.closedConnections.listen((_) => closed = true);
+    var received = 0;
+    master.applicationMessages.listen((_) => received++);
+
+    // One reply per fake minute (the app sends one every 2 s); each step
+    // waits until the master read it, then lets a few ticks run.
+    for (var minute = 1; minute <= 40; minute++) {
+      fakeNow = fakeNow.add(const Duration(minutes: 1));
+      await visitor.sendEnvelope(
+          ClockProbeReplyMessage(probeId: minute, t1: 0).encode());
+      final deadline = DateTime.now().add(const Duration(seconds: 5));
+      while (received < minute && DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      expect(received, minute, reason: 'reply of minute $minute');
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+
+    final atMaster = master.currentSnapshot!.participants
+        .firstWhere((p) => p.id == singer.id);
+    expect(atMaster.state, ParticipantState.connected);
+    expect(closed, isFalse);
   });
 }
 
