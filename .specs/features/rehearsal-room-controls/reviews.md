@@ -76,3 +76,48 @@ Checked and not findings:
 
 Verdict: Ship.
 Not checked: mDNS behavior on real phones (no device in this run).
+
+---
+
+## Phase 3
+
+**Range:** `3b639e9..HEAD` (T11–T18; T15 ran before T14). Load assumed: one room, up to 8 phones; one loop jump per repetition per phone, one idle check per 2 s probe tick on the master.
+
+**What this change does:** Each phone repeats the room loop by its own timer (pause, seek to the loop start, play after the 500 ms breath), and `adopt` takes over a running engine with no engine call. The master marks the loop start and end, clears the loop and switches the metronome; every phone loads the click with the song at volume 0, and a received song keeps the master's tempo. The master warns at 25 min without activity and ends the room at 30 min with the reason, which the singer's view shows.
+
+### Should fix
+
+1. **"Desligar loop" on a paused room restarted the idle time with no test** (`lib/data/rehearsal_room/rehearsal_host.dart` `clearLoop`)
+   - **What this is:** Every master action restarts the 30 min (CTL-25). Pause keeps the loop, so "Desligar loop" also works on a paused room.
+   - **Problem:** It is the one loop action that matters while nothing plays (while playing, each tick already counts as activity). Deleting its `_touch()` left every test green, and the master would see the room close 30 min after the pause even though they just acted.
+   - **Fix:** A test: loop set, paused, warning at 25 min, "Desligar loop" hides it and 24 min later there is no warning. Checked by hand that it fails without the `_touch()`.
+   - **If we skip it:** A later refactor of the touches can drop this one silently.
+   - **Applied:** `8df50d1 test(rehearsal-room-controls): guard that clearing the loop keeps a paused room open`.
+
+### Nice to have
+
+2. **The "song has a tempo but no click" rule is written twice** (`rehearsal_host.dart` and `rehearsal_member.dart` `_loadClick`)
+   - **What this is:** Both sides skip the click with no builder or no tempo and set `clickFailed` when `RoomClickTrack.load` returns false.
+   - **Problem:** Four identical lines; a change to when the banner shows must be made in both.
+   - **Fix:** Move the rule into `RoomClickTrack` (for example a `failed` result next to `load`) when T27–T30 touch the click again.
+   - **If we skip it:** Two small copies to keep in step.
+
+Checked and not findings:
+- A jump already queued when a newer state arrives does nothing: each loop run has a number, and `_jump` compares it before and after its engine calls.
+- A loop that ends at the song end wraps: `positionAt` stays below the loop end, so the plan is never `Finished`, and the engine reaching the end sends no `finished` while a loop repeats.
+- A loop past the loaded song (CTL-12) is dropped by the applier for the engine and by the member for the view; the decoder already refuses one end, `end ≤ start` and `start < 0`.
+- At 30 min the idle check cancels the probe timer before anything else, so the room ends once.
+- The T18 guard fails (the singer expires) when `verifyEnvelope` stops renewing `lastActivityAt`; checked by hand and reverted.
+
+**Handoff to Phases 4–6:**
+- `RehearsalHost` and `RehearsalMember` take an optional `clickBuilder`. `RoomRehearsals` passes none yet (T29), so in the app no phone loads the click and the metronome state only travels. The click stays at volume 0 until `RoomListening` sets it (T27).
+- `RehearsalHostView.endedForInactivity` is the hook for T29's exit notice; nothing in presentation reacts to it yet. The singer reads `RehearsalMemberView.endReason`.
+- `markLoopEnd` with no marked start fails with `room.no-loop-start` (not in the spec; the UI never offers it).
+- `metronomeTrackId` moved to `lib/domain/audio/click_track_builder.dart` so the data layer can share it.
+- Test pattern: timers on fake time use `testWidgets` with the object built inside the body (`playback_applier_test.dart` `loopTest`); objects built in `setUp` hang there.
+
+**Flaky test seen (not this phase):** `rehearsal_member_test.dart` "10 s of silence … (REH-72)" failed 1 time in about 12 runs of that file; it passed on rerun.
+
+Verdict: Ship (finding 1 applied).
+Lean: -4 lines possible (finding 2).
+Not checked: the loop jump and the click on real phones (no device in this run).
