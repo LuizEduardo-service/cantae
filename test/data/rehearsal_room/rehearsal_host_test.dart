@@ -1072,6 +1072,32 @@ void main() {
       }
     });
 
+    // Ponytail review, phase 3: "Desligar loop" is the one loop action that
+    // also works paused, where nothing else keeps the room active.
+    test(
+        '"Desligar loop" on a paused room hides the warning and restarts the '
+        'time (CTL-25, CTL-30)', () async {
+      await host.setSong(aveVerum);
+      host.start();
+      await ticks(); // the start is applied before the clock moves
+      clock = t0 + 2000 + 5000;
+      host.markLoopStart();
+      clock = t0 + 2000 + 15000;
+      expect(host.markLoopEnd().isSuccess, isTrue);
+      expect(host.pause().isSuccess, isTrue);
+      final pausedAt = clock;
+      expect(host.current.state.hasLoop, isTrue);
+
+      clock = pausedAt + 25 * minute;
+      await until(() => host.current.closingSoon, reason: 'no warning');
+
+      expect(host.clearLoop().isSuccess, isTrue);
+      expect(host.current.closingSoon, isFalse);
+      clock = pausedAt + 25 * minute + 24 * minute;
+      await ticks();
+      expect(host.current.closingSoon, isFalse);
+    });
+
     test('a room playing for 40 min never warns or closes (CTL-26)', () async {
       engine.durationOnLoad = 50 * minute; // a long piece, still playing
       await host.setSong(aveVerum);
