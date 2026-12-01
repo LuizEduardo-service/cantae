@@ -691,12 +691,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Tests: off → 0; on → volume; muted → 0; silenced → 0 and back; voices unchanged.
-- [ ] Gate: `flutter test test/presentation/providers/room_listening_test.dart`
+- [x] Tests: off → 0; on → volume; muted → 0; silenced → 0 and back; voices unchanged.
+- [x] Gate: `flutter test test/presentation/providers/room_listening_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): set the click volume on this device only`
+**Status**: ✅ Done
 
 ---
 
