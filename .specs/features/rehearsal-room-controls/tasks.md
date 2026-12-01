@@ -438,12 +438,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Test: received with tempo → library song has it; without → none; replaced received song updates it.
-- [ ] Gate: `flutter test test/data/rehearsal_room/received_song_store_test.dart`
+- [x] Test: received with tempo → library song has it; without → none; replaced received song updates it.
+- [x] Gate: `flutter test test/data/rehearsal_room/received_song_store_test.dart`
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): keep the tempo of a received song`
+**Status**: ✅ Done
 
 ---
 
