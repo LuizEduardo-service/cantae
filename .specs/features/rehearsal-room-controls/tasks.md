@@ -838,12 +838,13 @@ T41
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Widget tests: list and empty variants, dark theme, radio/button semantics, ≥ 44 dp, 130 % font.
-- [ ] Gate: `flutter test test/presentation/widgets/pass_master_sheet_test.dart`
+- [x] Widget tests: list and empty variants, dark theme, radio/button semantics, ≥ 44 dp, 130 % font.
+- [x] Gate: `flutter test test/presentation/widgets/pass_master_sheet_test.dart`
 
 **Tests**: widget
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): add the pass master sheet`
+**Status**: ✅ Done
 
 ---
 

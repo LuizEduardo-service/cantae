@@ -200,6 +200,13 @@ Folha inferior com scrim.
 - Props: `title`, `message`, `safeLabel`, `destructiveLabel`, `steps` (1 ou 2), `typedConfirmation` (ex.: `"APAGAR"`).
 - Na etapa 2, botão final desabilitado até a confirmação digitada coincidir (sem diferenciar maiúsculas).
 
+### `PassMasterSheet`
+Folha inferior "Passar mestre" da Sala do Mestre (CTL-31/32), com o mesmo scrim e raio da `ConfirmSheet`.
+- Uma linha por pessoa que pode receber: selo do naipe (neutro sem naipe, o mesmo do `ParticipantRow`) + nome em `body`, altura ≥ 44. Tocar fecha a folha com a pessoa escolhida; quem chama pede a confirmação.
+- Ninguém pode receber: a frase "Ninguém pode receber agora. Só quem já carregou a música." como região viva.
+- Leitor de tela: título como cabeçalho; cada linha é um botão "Pedro, Tenor".
+- API: `PassMasterSheet.show(context, people:, emptyText:)` com `PassMasterChoice(value, name, naipe)`; devolve o `value` escolhido ou nulo.
+
 ### `TempoSheet`
 Folha inferior "Andamento" do metrônomo (RF50), com o mesmo scrim e raio da `ConfirmSheet`.
 - Campos numéricos em mono: "BPM" (30–300) e "Tempos por compasso" (2–16), com o limite em `dangerSolid` abaixo do campo quando inválido ("Entre 30 e 300", "Entre 2 e 16").

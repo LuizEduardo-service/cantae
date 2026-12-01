@@ -71,7 +71,7 @@ class ParticipantRow extends StatelessWidget {
             const BoxConstraints(minHeight: CantaeSpacing.minTouchTarget),
         child: Row(
           children: [
-            _Badge(naipe: naipe),
+            PersonNaipeBadge(naipe: naipe),
             const SizedBox(width: CantaeSpacing.space3),
             Expanded(
               child: Column(
@@ -120,8 +120,10 @@ class ParticipantRow extends StatelessWidget {
   }
 }
 
-class _Badge extends StatelessWidget {
-  const _Badge({required this.naipe});
+/// A person's chosen naipe, neutral (dashed) without one; also used by
+/// the "Passar mestre" sheet.
+class PersonNaipeBadge extends StatelessWidget {
+  const PersonNaipeBadge({super.key, required this.naipe});
 
   final NaipeKey? naipe;
 
