@@ -14,14 +14,17 @@ class InlineBanner extends StatelessWidget {
     super.key,
     required this.variant,
     required this.title,
-    required this.message,
+    this.message,
     this.actionLabel,
     this.onAction,
   });
 
   final InlineBannerVariant variant;
   final String title;
-  final String message;
+
+  /// Optional: some warnings are only a title ("A sala fecha em 5 min sem
+  /// atividade").
+  final String? message;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -48,9 +51,11 @@ class InlineBanner extends StatelessWidget {
         children: [
           Text(title,
               style: CantaeTypography.listTitle.copyWith(color: onColor)),
-          const SizedBox(height: CantaeSpacing.space1),
-          Text(message,
-              style: CantaeTypography.bodySmall.copyWith(color: onColor)),
+          if (message != null) ...[
+            const SizedBox(height: CantaeSpacing.space1),
+            Text(message!,
+                style: CantaeTypography.bodySmall.copyWith(color: onColor)),
+          ],
           if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: CantaeSpacing.space3),
             Semantics(

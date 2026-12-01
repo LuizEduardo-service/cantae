@@ -156,4 +156,20 @@ class FakeActiveRoomNotifier extends ActiveRoomNotifier {
       );
     }
   }
+
+  /// The roles swapped after "Passar mestre": the same room, this phone
+  /// now in [role] under [masterName].
+  void swapTo(RoomRole role, {required String masterName}) {
+    state = ActiveRoom(
+      role: role,
+      controller: RoomSessionController(
+        transport: TcpSessionTransport(),
+        discovery: InMemoryRoomDiscovery(RoomBus()),
+        handshakeService: HandshakeService(),
+        selfDeviceId: DeviceId(role == RoomRole.host ? 'marina' : 'ana'),
+      ),
+      roomId: const RoomId('room-marina'),
+      masterName: masterName,
+    );
+  }
 }

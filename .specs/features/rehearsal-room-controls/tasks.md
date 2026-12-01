@@ -880,12 +880,13 @@ T41
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`, `flutter-routing`, `flutter-widget-performance`
 
 **Done when**:
-- [ ] Widget tests: every new state with its text, confirmation texts, swap navigation, both themes, 360 dp at 130 %, one primary action.
-- [ ] Gate: `flutter test test/presentation/screens/room_master`
+- [x] Widget tests: every new state with its text, confirmation texts, swap navigation, both themes, 360 dp at 130 %, one primary action.
+- [x] Gate: `flutter test test/presentation/screens/room_master`
 
 **Tests**: widget
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): show the loop, metronome, idle warning and pass master in the master room`
+**Status**: ✅ Done
 
 ---
 

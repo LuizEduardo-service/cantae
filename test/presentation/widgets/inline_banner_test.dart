@@ -64,5 +64,22 @@ void main() {
         }
       }
     });
+
+    testWidgets('a banner with only a title shows no empty message line', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          const InlineBanner(
+            variant: InlineBannerVariant.warning,
+            title: 'A sala fecha em 5 min sem atividade',
+          ),
+          theme: AppTheme.light,
+        ),
+      );
+
+      expect(find.text('A sala fecha em 5 min sem atividade'), findsOneWidget);
+      expect(find.byType(Text), findsOneWidget);
+    });
   });
 }
