@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
+import 'mono_numbers_text.dart';
 import 'track_align_row.dart' show TrackAlignDuration;
 
 /// Playback position bar (COMPONENTS.md `PlaybackProgress`): current and
@@ -102,7 +103,8 @@ class _PlaybackProgressState extends State<PlaybackProgress> {
         ),
         if (widget.caption != null) ...[
           const SizedBox(height: CantaeSpacing.space1),
-          Text(
+          // The times in Geist Mono (CTL-08).
+          MonoNumbersText(
             widget.caption!,
             style: CantaeTypography.caption.copyWith(color: colors.text2),
           ),

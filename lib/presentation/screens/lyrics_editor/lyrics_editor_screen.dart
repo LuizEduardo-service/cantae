@@ -250,7 +250,7 @@ class _LoadedScaffold extends StatelessWidget {
             InlineBanner(
               variant: InlineBannerVariant.error,
               title: 'Não foi possível ouvir',
-              message: view.previewError!,
+              message: view.previewError,
             ),
             const SizedBox(height: CantaeSpacing.space3),
           ],
@@ -258,7 +258,7 @@ class _LoadedScaffold extends StatelessWidget {
             InlineBanner(
               variant: InlineBannerVariant.error,
               title: 'Não foi possível salvar',
-              message: view.saveError!,
+              message: view.saveError,
             ),
             const SizedBox(height: CantaeSpacing.space3),
           ],
@@ -421,7 +421,7 @@ class _MarkingFooter extends StatelessWidget {
             child: InlineBanner(
               variant: InlineBannerVariant.error,
               title: 'Marcação recusada',
-              message: view.markError!,
+              message: view.markError,
             ),
           ),
         ],

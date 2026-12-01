@@ -901,12 +901,13 @@ T41
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`, `flutter-routing`, `flutter-widget-performance`
 
 **Done when**:
-- [ ] Widget tests: loop caption, row only while on, swap navigation and toast, both themes, 360 dp at 130 %.
-- [ ] Gate: `flutter test test/presentation/screens/room_singer`
+- [x] Widget tests: loop caption, row only while on, swap navigation and toast, both themes, 360 dp at 130 %.
+- [x] Gate: `flutter test test/presentation/screens/room_singer`
 
 **Tests**: widget
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): show the loop, click and master change to the singer`
+**Status**: ✅ Done
 
 ---
 

@@ -161,7 +161,7 @@ class _TempoSheetBodyState extends State<_TempoSheetBody> {
                     child: InlineBanner(
                       variant: InlineBannerVariant.error,
                       title: 'Andamento não salvo',
-                      message: _error!,
+                      message: _error,
                     ),
                   ),
                 ],

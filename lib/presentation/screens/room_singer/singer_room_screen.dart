@@ -53,8 +53,16 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
       }
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && !ref.read(singerRoomProvider).inRoom) {
+      if (!mounted) return;
+      if (!ref.read(singerRoomProvider).inRoom) {
         context.goNamed('library');
+        return;
+      }
+      // "Pedro agora é o Mestre." on the old master, once (CTL-37).
+      final notice = ref.read(roomRoleNoticeProvider);
+      if (notice != null) {
+        ref.read(roomRoleNoticeProvider.notifier).state = null;
+        Toast.show(context, notice);
       }
     });
   }
@@ -90,7 +98,13 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
     if (mounted) context.goNamed(route);
   }
 
-  void _onRoomChange(bool? wasIn, SingerRoomState next) {
+  void _onRoomChange(SingerRoomState? previous, SingerRoomState next) {
+    // This phone took the room: the master room says so (CTL-36/37).
+    if (next.goToMaster && previous?.goToMaster != true) {
+      context.goNamed('room-host');
+      return;
+    }
+    final wasIn = previous?.inRoom;
     if (wasIn != true || next.inRoom || _leaving) return;
     if (next.ended) {
       ref.read(roomExitNoticeProvider.notifier).state = next.endedText;
@@ -103,7 +117,7 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
     ref.watch(roomNowPlayingBridgeProvider);
     ref.listen<SingerRoomState>(
       singerRoomProvider,
-      (previous, next) => _onRoomChange(previous?.inRoom, next),
+      (previous, next) => _onRoomChange(previous, next),
     );
     final state = ref.watch(singerRoomProvider);
 
@@ -199,6 +213,17 @@ class _Body extends StatelessWidget {
           const SizedBox(height: CantaeSpacing.space4),
           _OfflineCard(state: state),
         ],
+        if (state.clickFailedText != null) ...[
+          const SizedBox(height: CantaeSpacing.space4),
+          Semantics(
+            liveRegion: true,
+            child: InlineBanner(
+              variant: InlineBannerVariant.error,
+              title: 'Metrônomo desligado',
+              message: state.clickFailedText,
+            ),
+          ),
+        ],
         const SizedBox(height: CantaeSpacing.space4),
         ..._song(context, ready),
       ],
@@ -244,7 +269,7 @@ class _Body extends StatelessWidget {
     }
     final noLyrics = state.noLyricsText;
     return [
-      _Progress(durationMs: state.durationMs, position: notifier.position),
+      _Progress(state: state, position: notifier.position),
       const SizedBox(height: CantaeSpacing.space5),
       RoomNaipePicker(
         options: state.naipeOptions,
@@ -267,18 +292,24 @@ class _Body extends StatelessWidget {
   }
 }
 
-/// The room position, read only (REH-27).
+/// The room position, read only (REH-27), with the room loop's section
+/// and "Repetindo trecho 0:41–1:12 · Mestre: Marina" (CTL-08).
 class _Progress extends StatelessWidget {
-  const _Progress({required this.durationMs, required this.position});
+  const _Progress({required this.state, required this.position});
 
-  final int durationMs;
+  final SingerRoomState state;
   final ValueListenable<int> position;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<int>(
         valueListenable: position,
-        builder: (context, ms, _) =>
-            PlaybackProgress(positionMs: ms, durationMs: durationMs),
+        builder: (context, ms, _) => PlaybackProgress(
+          positionMs: ms,
+          durationMs: state.durationMs,
+          loopStartMs: state.loopStartMs,
+          loopEndMs: state.loopEndMs,
+          caption: state.loopCaption,
+        ),
       );
 }
 
@@ -370,6 +401,9 @@ class _Footer extends StatelessWidget {
             onMix: notifier.setMix,
             onSilence: notifier.toggleSilence,
             showNaipe: false,
+            showClickRow: state.showClickRow,
+            onClickVolume: notifier.setClickVolume,
+            onClickMuted: notifier.toggleClickMuted,
           ),
         if (primary != null) ...[
           if (ready) const SizedBox(height: CantaeSpacing.space3),

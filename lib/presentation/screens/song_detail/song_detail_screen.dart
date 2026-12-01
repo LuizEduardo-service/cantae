@@ -274,7 +274,7 @@ class _HubScaffold extends StatelessWidget {
             InlineBanner(
               variant: InlineBannerVariant.error,
               title: 'Não foi possível apagar',
-              message: deleteError!,
+              message: deleteError,
             ),
             const SizedBox(height: CantaeSpacing.space3),
           ],
