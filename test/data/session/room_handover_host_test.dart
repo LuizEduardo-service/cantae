@@ -187,7 +187,7 @@ void main() {
 
       await until(() => events.any((r) => !r.available));
       expect(events.firstWhere((r) => !r.available).generation, 0,
-          reason: 'a real mDNS "lost" carries no TXT');
+          reason: 'only the old master record (generation 0) left');
       final seen = await InMemoryRoomDiscovery(bus)
           .discover()
           .where((r) => r.available)
@@ -196,6 +196,31 @@ void main() {
       expect(seen.id, room.id);
       expect(seen.generation, 1);
       expect(seen.masterName, 'Pedro');
+    });
+
+    // Regression (ponytail review, phase 4): someone on "Entrar em sala"
+    // during the handover saw the room vanish when the old master stopped
+    // announcing, although the new master still announced the same room.
+    test('stays listed for someone looking for rooms when the old master stops',
+        () async {
+      final caio = singer('caio');
+      addTearDown(caio.dispose);
+      final seen = <DiscoveredRoom>[];
+      final looking = caio.discoverRooms().listen(seen.add);
+      addTearDown(looking.cancel);
+      await until(() => seen.any((r) => r.available));
+      await pedroHosts();
+      await until(() => seen.any((r) => r.generation == 1));
+
+      await marina.endRoom();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+
+      expect(seen.where((r) => !r.available), isEmpty);
+      unawaited(
+          caio.requestJoin(room.id, pedro.roomCode!, displayName: 'Caio'));
+      await until(() =>
+          at(pedro, const ParticipantId('caio'))?.state ==
+          ParticipantState.pendingApproval);
     });
 
     test('keeps its generation when the song changes', () async {

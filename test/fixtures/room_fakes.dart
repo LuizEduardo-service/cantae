@@ -19,7 +19,8 @@ import 'package:cantae/presentation/providers/active_room_notifier.dart';
 /// After "Passar mestre" the old and the new master announce the same room
 /// id at once (AD-018), so a record is kept per id and generation: the old
 /// master stopping removes only its own record. The "lost" event carries
-/// generation 0, like a real mDNS "lost" (no TXT).
+/// the generation of the record that left, like the nsd plugin (it reports
+/// a lost service with the TXT it found).
 class RoomBus {
   final _events = StreamController<DiscoveredRoom>.broadcast();
   final _current = <(RoomId, int), DiscoveredRoom>{};
@@ -36,7 +37,13 @@ class RoomBus {
   /// The record of [id] at [generation] left the network.
   void withdraw(RoomId id, int generation) {
     _current.remove((id, generation));
-    _events.add(DiscoveredRoom(id: id, host: '', port: 0, available: false));
+    _events.add(DiscoveredRoom(
+      id: id,
+      host: '',
+      port: 0,
+      generation: generation,
+      available: false,
+    ));
   }
 
   Stream<DiscoveredRoom> scan() async* {

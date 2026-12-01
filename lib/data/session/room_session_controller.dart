@@ -202,14 +202,19 @@ class RoomSessionController {
     _announcement = next;
   }
 
+  /// Rooms on the Wi‑Fi. After "Passar mestre" the old and the new master
+  /// announce the same room id for a moment (AD-018); the old master's
+  /// record leaving does not hide the newer one.
   Stream<DiscoveredRoom> discoverRooms() {
-    return _discovery.discover().map((room) {
+    return _discovery.discover().where((room) {
       if (room.available) {
         _knownRooms[room.id] = room;
-      } else {
-        _knownRooms.remove(room.id);
+        return true;
       }
-      return room;
+      final known = _knownRooms[room.id];
+      if (known != null && known.generation > room.generation) return false;
+      _knownRooms.remove(room.id);
+      return true;
     });
   }
 
