@@ -712,12 +712,13 @@ T41
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Existing notifier tests pass unchanged (any needed change asked first); new test: naipe chosen in one notifier is seen by a notifier built later on the same room.
-- [ ] Gate: `flutter test` (full: shared contract)
+- [x] Existing notifier tests pass unchanged (any needed change asked first); new test: naipe chosen in one notifier is seen by a notifier built later on the same room.
+- [x] Gate: `flutter test` (full: shared contract)
 
 **Tests**: unit
 **Gate**: full
 **Commit**: `refactor(rehearsal-room-controls): keep the room listening on the active room`
+**Status**: ✅ Done
 
 ---
 

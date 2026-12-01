@@ -35,6 +35,9 @@ import '../../fixtures/room_phones.dart';
 // - join requests are not listed, or approving does not let them in;
 // - "Encerrar" leaves the room open, the audio playing or the singers
 //   uninformed.
+// - (CTL-36) the naipe and mix chosen on one room screen are lost when the
+//   screen is built again on the same room (each screen kept its own
+//   listening), or the room's listening outlives the room.
 class _GatedEngine extends RecordingAudioEngine {
   final gate = Completer<void>();
 
@@ -366,5 +369,39 @@ void main() {
     await p.rooms.close();
 
     expect(state(p).inRoom, isFalse);
+  });
+
+  test(
+      'the naipe and mix chosen on the room screen are kept by a screen '
+      'built later on the same room (CTL-36)', () async {
+    final p = await phone();
+    await p.host(song: aveVerum);
+    final first = p.container.listen(masterRoomProvider, (_, __) {});
+    final n = p.container.read(masterRoomProvider.notifier);
+    await loaded(p);
+    await n.chooseNaipe(const NaipeKey(Naipe.tenor));
+    await n.setMix(0.8);
+
+    first.close();
+    await p.container.pump();
+    final again = notifier(p);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(identical(again, n), isFalse, reason: 'a new screen');
+    expect(state(p).listening.naipe, const NaipeKey(Naipe.tenor));
+    expect(state(p).listening.mix, 0.8);
+    expect(p.engine.volumes['t-tenor'], 0.8);
+    expect(p.room!.listening!.state.naipe, const NaipeKey(Naipe.tenor));
+  });
+
+  test("the room's listening is disposed with the room (CTL-36)", () async {
+    final p = await phone();
+    final room = await p.host();
+    var done = false;
+    room.listening!.toasts.listen(null, onDone: () => done = true);
+
+    await p.rooms.close();
+
+    await until(() => done, reason: 'the listening was not disposed');
   });
 }

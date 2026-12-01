@@ -160,13 +160,11 @@ class MasterRoomNotifier extends StateNotifier<MasterRoomState> {
     Duration tick = const Duration(milliseconds: 250),
   })  : _tick = tick,
         super(const MasterRoomState(inRoom: false)) {
-    _listening =
-        RoomListening(engine: _ref.read(roomRehearsalsProvider).engine);
-    _subscriptions.add(_listening.toasts.listen(_toast));
     final room = _ref.read(activeRoomProvider);
     final host = room?.host;
     if (room == null || room.role != RoomRole.host || host == null) return;
     _room = room;
+    _listenTo(room.listening);
     final snapshot = room.controller.currentSnapshot;
     state = MasterRoomState(
       inRoom: true,
@@ -187,7 +185,10 @@ class MasterRoomNotifier extends StateNotifier<MasterRoomState> {
 
   final Ref _ref;
   final Duration _tick;
-  late final RoomListening _listening;
+
+  /// The room's listening (`ActiveRoom.listening`), shared with the other
+  /// room screen (CTL-36).
+  RoomListening? _listening;
   ActiveRoom? _room;
   final _subscriptions = <StreamSubscription<Object?>>[];
   final _toasts = StreamController<String>.broadcast();
@@ -240,22 +241,27 @@ class MasterRoomNotifier extends StateNotifier<MasterRoomState> {
   void selectTab(MasterTab tab) => state = state.copyWith(tab: tab);
 
   Future<void> chooseNaipe(NaipeKey key) async {
-    await _listening.chooseNaipe(key);
+    await _listening?.chooseNaipe(key);
     _syncListening();
   }
 
   Future<void> setMix(double mix) async {
-    await _listening.setMix(mix);
+    await _listening?.setMix(mix);
     _syncListening();
   }
 
   Future<void> toggleSilence() async {
-    await _listening.toggleSilence();
+    await _listening?.toggleSilence();
     _syncListening();
   }
 
+  void _listenTo(RoomListening? listening) {
+    _listening = listening;
+    if (listening != null) _subscriptions.add(listening.toasts.listen(_toast));
+  }
+
   void _syncListening() {
-    if (mounted) state = state.copyWith(listening: _listening.state);
+    if (mounted) state = state.copyWith(listening: _listening?.state);
   }
 
   void _onView(RehearsalHostView view) {
@@ -264,11 +270,11 @@ class MasterRoomNotifier extends StateNotifier<MasterRoomState> {
     if (key != _listeningKey) {
       _listeningKey = key;
       unawaited(_listening
-          .useSong(view.localReady ? view.song : null,
+          ?.useSong(view.localReady ? view.song : null,
               revision: view.state.songRevision)
           .then((_) => _syncListening()));
     }
-    state = state.copyWith(view: view, listening: _listening.state);
+    state = state.copyWith(view: view, listening: _listening?.state);
     _followPosition(view);
   }
 
@@ -312,7 +318,6 @@ class MasterRoomNotifier extends StateNotifier<MasterRoomState> {
     for (final s in _subscriptions) {
       unawaited(s.cancel());
     }
-    _listening.dispose();
     unawaited(_toasts.close());
     _position.dispose();
     super.dispose();

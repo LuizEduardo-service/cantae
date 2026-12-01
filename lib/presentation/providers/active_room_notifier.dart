@@ -21,6 +21,7 @@ import '../../domain/session/ids.dart';
 import '../../domain/session/room_discovery.dart';
 import '../../domain/session/room_entry_rules.dart';
 import 'audio_playback_engine_provider.dart';
+import 'room_listening.dart';
 import 'room_providers.dart';
 import 'song_repository_provider.dart';
 import 'track_upload_providers.dart';
@@ -44,6 +45,11 @@ class ActiveRoom {
   final RehearsalHost? host;
   final RehearsalMember? member;
 
+  /// What this device hears of the room: one per room, kept across the
+  /// master and singer screens (CTL-36) and disposed with the room; none
+  /// without [RoomRehearsals].
+  final RoomListening? listening;
+
   const ActiveRoom({
     required this.role,
     required this.controller,
@@ -54,6 +60,7 @@ class ActiveRoom {
     this.songName,
     this.host,
     this.member,
+    this.listening,
   });
 
   ActiveRoom withSong(String? song, {String? id}) => ActiveRoom(
@@ -66,6 +73,7 @@ class ActiveRoom {
         songName: song,
         host: host,
         member: member,
+        listening: listening,
       );
 }
 
@@ -168,6 +176,7 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
           songId: song?.id,
           songName: songName,
           host: rehearsal,
+          listening: _newListening(),
         );
         if (song != null && rehearsal != null) {
           unawaited(rehearsal.setSong(song));
@@ -251,6 +260,7 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
           masterName: room.masterName,
           songName: room.songName,
           member: member,
+          listening: _newListening(),
         );
         return JoinOutcome.joined;
       },
@@ -273,6 +283,7 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
       await _leave(room);
       room.host?.dispose();
       room.member?.dispose();
+      room.listening?.dispose();
       room.controller.dispose();
       if (mounted) state = null;
     }
@@ -299,6 +310,11 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
     }
   }
 
+  RoomListening? _newListening() {
+    final rehearsals = _rehearsals;
+    return rehearsals == null ? null : RoomListening(engine: rehearsals.engine);
+  }
+
   Future<RoomSessionController?> _controllerForThisDevice() async {
     final profile = await _profiles.load();
     return profile.when(
@@ -312,6 +328,7 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
     final room = state;
     room?.host?.dispose();
     room?.member?.dispose();
+    room?.listening?.dispose();
     room?.controller.dispose();
     _joining?.dispose();
     _searching?.dispose();

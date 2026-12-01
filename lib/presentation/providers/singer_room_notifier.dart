@@ -126,15 +126,13 @@ class SingerRoomNotifier extends StateNotifier<SingerRoomState> {
     Duration tick = const Duration(milliseconds: 250),
   })  : _tick = tick,
         super(const SingerRoomState(inRoom: false)) {
-    _listening =
-        RoomListening(engine: _ref.read(roomRehearsalsProvider).engine);
-    _subscriptions.add(_listening.toasts.listen(_toast));
     final room = _ref.read(activeRoomProvider);
     final member = room?.member;
     if (room == null || room.role != RoomRole.member || member == null) {
       return;
     }
     _room = room;
+    _listenTo(room.listening);
     state = SingerRoomState(
       inRoom: true,
       masterName: room.masterName,
@@ -151,7 +149,10 @@ class SingerRoomNotifier extends StateNotifier<SingerRoomState> {
 
   final Ref _ref;
   final Duration _tick;
-  late final RoomListening _listening;
+
+  /// The room's listening (`ActiveRoom.listening`), shared with the other
+  /// room screen (CTL-36).
+  RoomListening? _listening;
   ActiveRoom? _room;
   final _subscriptions = <StreamSubscription<Object?>>[];
   final _toasts = StreamController<String>.broadcast();
@@ -169,20 +170,21 @@ class SingerRoomNotifier extends StateNotifier<SingerRoomState> {
 
   /// Also tells the master (REH-34).
   Future<void> chooseNaipe(NaipeKey key) async {
-    await _listening.chooseNaipe(key);
+    await _listening?.chooseNaipe(key);
     _syncListening();
-    if (_listening.state.naipe == key) await _member?.chooseNaipe(key);
+    if (_listening?.state.naipe == key) await _member?.chooseNaipe(key);
   }
 
   Future<void> setMix(double mix) async {
-    await _listening.setMix(mix);
+    await _listening?.setMix(mix);
     _syncListening();
   }
 
-  Future<void> toggleSilence() => setSilenced(!_listening.state.silenced);
+  Future<void> toggleSilence() =>
+      setSilenced(!(_listening?.state.silenced ?? false));
 
   Future<void> setSilenced(bool silenced) async {
-    await _listening.setSilenced(silenced);
+    await _listening?.setSilenced(silenced);
     _syncListening();
   }
 
@@ -198,8 +200,13 @@ class SingerRoomNotifier extends StateNotifier<SingerRoomState> {
     _left(ended: false);
   }
 
+  void _listenTo(RoomListening? listening) {
+    _listening = listening;
+    if (listening != null) _subscriptions.add(listening.toasts.listen(_toast));
+  }
+
   void _syncListening() {
-    if (mounted) state = state.copyWith(listening: _listening.state);
+    if (mounted) state = state.copyWith(listening: _listening?.state);
   }
 
   void _onView(RehearsalMemberView view) {
@@ -219,10 +226,10 @@ class SingerRoomNotifier extends StateNotifier<SingerRoomState> {
       // reads it again instead of keeping its cached list.
       if (ready) _ref.invalidate(songsProvider);
       unawaited(_listening
-          .useSong(ready ? view.song : null, revision: revision)
+          ?.useSong(ready ? view.song : null, revision: revision)
           .then((_) => _syncListening()));
     }
-    state = state.copyWith(view: view, listening: _listening.state);
+    state = state.copyWith(view: view, listening: _listening?.state);
     _followPosition(view);
   }
 
@@ -268,7 +275,6 @@ class SingerRoomNotifier extends StateNotifier<SingerRoomState> {
     for (final s in _subscriptions) {
       unawaited(s.cancel());
     }
-    _listening.dispose();
     unawaited(_toasts.close());
     _position.dispose();
     super.dispose();
