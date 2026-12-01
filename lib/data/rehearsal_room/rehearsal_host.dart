@@ -16,6 +16,7 @@ import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_track.dart';
 import 'package:cantae/domain/rehearsal_room/clock_offset_estimator.dart';
 import 'package:cantae/domain/rehearsal_room/connection_quality_tracker.dart';
+import 'package:cantae/domain/rehearsal_room/room_idle_clock.dart';
 import 'package:cantae/domain/rehearsal_room/room_failure.dart';
 import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
 import 'package:cantae/domain/rehearsal_room/room_playback_authority.dart';
@@ -81,6 +82,13 @@ final class RehearsalHostView {
   /// (CTL-19): the voices play without it.
   final bool clickFailed;
 
+  /// 25 min without activity: "A sala fecha em 5 min sem atividade"
+  /// (CTL-27).
+  final bool closingSoon;
+
+  /// The room closed itself after 30 min without activity (CTL-29).
+  final bool endedForInactivity;
+
   const RehearsalHostView({
     required this.song,
     required this.localReady,
@@ -90,6 +98,8 @@ final class RehearsalHostView {
     required this.people,
     this.pendingLoopStartMs,
     this.clickFailed = false,
+    this.closingSoon = false,
+    this.endedForInactivity = false,
   });
 
   /// "N de M prontos": the master counts when its own device is ready.
@@ -153,7 +163,11 @@ class RehearsalHost {
       ..add(_applier.finished.listen((_) => _onSongFinished()));
     final snapshot = controller.currentSnapshot;
     if (snapshot != null) _onSnapshot(snapshot);
-    _probeTimer = Timer.periodic(probeInterval, (_) => _probeAll());
+    _idle = RoomIdleClock(_nowMs());
+    _probeTimer = Timer.periodic(probeInterval, (_) {
+      _probeAll();
+      _checkIdle();
+    });
   }
 
   static int _systemNowMs() => DateTime.now().millisecondsSinceEpoch;
@@ -168,6 +182,9 @@ class RehearsalHost {
   final Future<String> Function(String path) _hashFile;
   final Duration _probeTimeout;
   late final Timer _probeTimer;
+  late final RoomIdleClock _idle;
+  bool _closingSoon = false;
+  bool _endedForInactivity = false;
   late final PlaybackApplier _applier;
   final _authority = RoomPlaybackAuthority();
   final _subscriptions = <StreamSubscription<Object?>>[];
@@ -219,6 +236,8 @@ class RehearsalHost {
         ],
         pendingLoopStartMs: _pendingLoopStartMs,
         clickFailed: _clickFailed,
+        closingSoon: _closingSoon,
+        endedForInactivity: _endedForInactivity,
       );
 
   /// Picks the room's song (REH-11/14): only while stopped or paused.
@@ -235,6 +254,7 @@ class RehearsalHost {
       failure: (f) => f,
     );
     if (refused != null) return Result.failure(refused);
+    _touch();
     final revision = _authority.state.songRevision;
     _song = song;
     _manifest = null;
@@ -337,13 +357,17 @@ class RehearsalHost {
     if (!_localReady) {
       return Result.failure(RoomFailure(code: 'room.not-ready'));
     }
+    _touch();
     return _transition(_authority.start(_nowMs()));
   }
 
   /// "Pausar para todos" at the position the room reached (REH-22).
-  Result<Unit, RoomFailure> pause() => _transition(
-        _authority.pause(_nowMs(), durationMs: _engine.durationMs ?? 0),
-      );
+  Result<Unit, RoomFailure> pause() {
+    _touch();
+    return _transition(
+      _authority.pause(_nowMs(), durationMs: _engine.durationMs ?? 0),
+    );
+  }
 
   /// "Marcar início do loop" (CTL-01): keeps the room position here and
   /// sends nothing. Only while the room plays.
@@ -353,6 +377,7 @@ class RehearsalHost {
       return Result.failure(RoomFailure(code: 'room.not-playing'));
     }
     _pendingLoopStartMs = state.positionAt(_nowMs(), _engine.durationMs ?? 0);
+    _touch();
     _emit();
     return const Result.success(Unit());
   }
@@ -366,6 +391,7 @@ class RehearsalHost {
       return Result.failure(RoomFailure(code: 'room.no-loop-start'));
     }
     _pendingLoopStartMs = null;
+    _touch();
     final nowMs = _nowMs();
     final durationMs = _engine.durationMs ?? 0;
     final endMs = _authority.state.positionAt(nowMs, durationMs);
@@ -377,13 +403,52 @@ class RehearsalHost {
   }
 
   /// "Desligar loop" (CTL-07): everyone continues from the room position.
-  Result<Unit, RoomFailure> clearLoop() => _transition(
-        _authority.clearLoop(_nowMs(), durationMs: _engine.durationMs ?? 0),
-      );
+  Result<Unit, RoomFailure> clearLoop() {
+    _touch();
+    return _transition(
+      _authority.clearLoop(_nowMs(), durationMs: _engine.durationMs ?? 0),
+    );
+  }
 
   /// The metronome button (CTL-15): on or off for everyone.
-  Result<Unit, RoomFailure> toggleMetronome() =>
-      _transition(_authority.setMetronome(!_authority.state.metronomeOn));
+  Result<Unit, RoomFailure> toggleMetronome() {
+    _touch();
+    return _transition(_authority.setMetronome(!_authority.state.metronomeOn));
+  }
+
+  /// A master action outside playback (approve, reject, "Manter aberta"):
+  /// the room counts as active again (CTL-25, CTL-28).
+  void noteActivity() {
+    _touch();
+    _emit();
+  }
+
+  /// Any master action restarts the inactivity time and hides the warning
+  /// (CTL-25, CTL-30).
+  void _touch() {
+    _idle.touch(_nowMs());
+    _closingSoon = false;
+  }
+
+  /// On every probe tick: the warning at 25 min, the close at 30 min; the
+  /// room playing counts as activity (CTL-26, CTL-27, CTL-29).
+  void _checkIdle() {
+    final status = _idle.status(
+      _nowMs(),
+      playing: _authority.state.phase == RoomPhase.playing,
+    );
+    if (status == RoomIdleStatus.expired) {
+      _endedForInactivity = true;
+      _closingSoon = false;
+      _emit();
+      unawaited(end(reason: RoomEndReason.inactivity));
+      return;
+    }
+    final closingSoon = status == RoomIdleStatus.warning;
+    if (closingSoon == _closingSoon) return;
+    _closingSoon = closingSoon;
+    _emit();
+  }
 
   /// The song reached its end: everyone stops at 0:00 and a marked loop
   /// start is dropped (CTL-44).
@@ -440,13 +505,15 @@ class RehearsalHost {
     );
   }
 
-  /// "Encerrar" (REH-54): every person hears the room ended before the
+  /// "Encerrar" (REH-54), or the room idle for 30 min (CTL-29, [reason]
+  /// inactivity): every person hears the room ended, and why, before the
   /// connections close, so nobody tries to return; this device's audio
   /// stops.
-  Future<void> end() async {
+  Future<void> end({RoomEndReason reason = RoomEndReason.master}) async {
     _probeTimer.cancel();
+    final ended = RoomEndedMessage(reason: reason).encode();
     for (final id in _connected.toList()) {
-      await _controller.sendEnvelopeTo(id, const RoomEndedMessage().encode());
+      await _controller.sendEnvelopeTo(id, ended);
     }
     await _engine.stop();
     await _controller.endRoom();

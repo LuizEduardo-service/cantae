@@ -460,12 +460,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Fake-clock tests: 25 min idle → `closingSoon`; `noteActivity` clears it; playing 40 min never closes; 30 min idle → every person gets `RoomEnded(inactivity)` and the engine stops.
-- [ ] Gate: `flutter test test/data/rehearsal_room/rehearsal_host_test.dart`
+- [x] Fake-clock tests: 25 min idle → `closingSoon`; `noteActivity` clears it; playing 40 min never closes; 30 min idle → every person gets `RoomEnded(inactivity)` and the engine stops.
+- [x] Gate: `flutter test test/data/rehearsal_room/rehearsal_host_test.dart`
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): close an idle room after 30 min with a warning at 25`
+**Status**: ✅ Done
 
 ---
 

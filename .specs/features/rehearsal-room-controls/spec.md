@@ -189,9 +189,9 @@ A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sinc
 | CTL-25 | P1: Sala aberta | - | Implementing |
 | CTL-26 | P1: Sala aberta | - | Implementing |
 | CTL-27 | P1: Sala aberta | - | Implementing |
-| CTL-28 | P1: Sala aberta | - | Pending |
+| CTL-28 | P1: Sala aberta | - | Implementing |
 | CTL-29 | P1: Sala aberta | - | Implementing |
-| CTL-30 | P1: Sala aberta | - | Pending |
+| CTL-30 | P1: Sala aberta | - | Implementing |
 | CTL-31 | P2: Passar mestre | - | Pending |
 | CTL-32 | P2: Passar mestre | - | Pending |
 | CTL-33 | P2: Passar mestre | - | Pending |
