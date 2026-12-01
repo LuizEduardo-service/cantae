@@ -649,12 +649,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Loopback tests: master change → returns to the new host without approval and with no `pause` on the engine; old host still announced → refused then retried; nothing in 2 min → `rejoinFailed`; forged `MasterChanged` from the wire path ignored.
-- [ ] Gate: `flutter test test/data/rehearsal_room/rehearsal_member_test.dart`
+- [x] Loopback tests: master change → returns to the new host without approval and with no `pause` on the engine; old host still announced → refused then retried; nothing in 2 min → `rejoinFailed`; forged `MasterChanged` from the wire path ignored.
+- [x] Gate: `flutter test test/data/rehearsal_room/rehearsal_member_test.dart`
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): follow the room to its new master`
+**Status**: ✅ Done
 
 ---
 

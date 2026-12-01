@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:cantae/data/rehearsal_room/playback_applier.dart';
 import 'package:cantae/data/rehearsal_room/received_song_store.dart';
+import 'package:cantae/data/rehearsal_room/room_handover.dart';
 import 'package:cantae/data/rehearsal_room/room_click_track.dart';
 import 'package:cantae/data/session/room_application_message.dart';
 import 'package:cantae/data/session/room_session_controller.dart';
@@ -11,6 +12,7 @@ import 'package:cantae/data/transfer/chunked_file_receiver.dart';
 import 'package:cantae/data/transfer/library_storage_paths.dart';
 import 'package:cantae/domain/audio/audio_playback_engine.dart';
 import 'package:cantae/domain/audio/click_track_builder.dart';
+import 'package:cantae/domain/core/unit.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/rehearsal_room/manifest_planner.dart';
 import 'package:cantae/domain/rehearsal_room/reconnect_policy.dart';
@@ -82,6 +84,10 @@ final class RehearsalMemberView {
   /// Why the room ended, once [connection] is ended (CTL-29).
   final RoomEndReason? endReason;
 
+  /// The new master's name after "Passar mestre" (CTL-37); `null` while
+  /// the master is the one this device joined.
+  final String? masterName;
+
   const RehearsalMemberView({
     required this.manifest,
     required this.song,
@@ -93,6 +99,7 @@ final class RehearsalMemberView {
     this.attempt = 0,
     this.clickFailed = false,
     this.endReason,
+    this.masterName,
   });
 
   /// The room loop the master set, if any (CTL-08).
@@ -198,6 +205,14 @@ class RehearsalMember {
   String? _failureCode;
   bool _clickFailed = false;
   RoomEndReason? _endReason;
+  String? _masterName;
+
+  /// Returning to a new master after "Passar mestre" (CTL-35): the audio
+  /// and the status stay as they are, and a refusal is tried again.
+  bool _changingMaster = false;
+  final _offers = StreamController<HandoverOffer>.broadcast();
+  final _offerCancels = StreamController<Unit>.broadcast();
+  final _masterChanges = StreamController<String>.broadcast();
 
   /// Grows with every preparation started; an older one stops at its next
   /// step.
@@ -205,6 +220,17 @@ class RehearsalMember {
   final _receptions = <_Reception>[];
 
   Stream<RehearsalMemberView> get view => _views.stream;
+
+  /// The master offers this device the room, already opened (CTL-34). The
+  /// owner opens a host for it and answers with [answerHandover].
+  Stream<HandoverOffer> get handoverOffers => _offers.stream;
+
+  /// The master called an offer off (timeout or a late answer, CTL-39):
+  /// the owner closes the host it opened for it.
+  Stream<Unit> get handoverCancels => _offerCancels.stream;
+
+  /// The name of each new master, for "Pedro agora é o Mestre." (CTL-37).
+  Stream<String> get masterChanges => _masterChanges.stream;
 
   RehearsalMemberView get current => RehearsalMemberView(
         manifest: _manifest,
@@ -217,7 +243,13 @@ class RehearsalMember {
         attempt: _policy?.attempt ?? 0,
         clickFailed: _clickFailed,
         endReason: _endReason,
+        masterName: _masterName,
       );
+
+  /// Tells the master whether this device took the room it offered.
+  Future<void> answerHandover({required bool accepted}) => _send(accepted
+      ? const HandoverAcceptedMessage()
+      : const HandoverCancelledMessage());
 
   /// "Tentar de novo" (REH-10): asks again only for what is missing.
   Future<void> retryLoad() async {
@@ -271,6 +303,12 @@ class RehearsalMember {
             _send(ClockProbeReplyMessage(probeId: m.probeId, t1: _nowMs())));
       case final RoomEndedMessage m:
         unawaited(_onEnded(m.reason));
+      case final HandoverOfferMessage m:
+        unawaited(_onOffer(m.sealed));
+      case HandoverCancelledMessage():
+        if (!_offerCancels.isClosed) _offerCancels.add(const Unit());
+      case final MasterChangedMessage m:
+        _onMasterChanged(m);
       default:
         return;
     }
@@ -311,6 +349,7 @@ class RehearsalMember {
   }
 
   void _checkSilence() {
+    if (_changingMaster) return;
     final listening = _connection == MemberConnection.synced ||
         _connection == MemberConnection.weak;
     if (!listening) return;
@@ -331,7 +370,9 @@ class RehearsalMember {
   /// The connection dropped without "room ended": the engine is left alone
   /// (REH-45) and the member tries to return (REH-46).
   void _lost() {
-    if (_closed || _connection == MemberConnection.offline) return;
+    if (_closed || _changingMaster || _connection == MemberConnection.offline) {
+      return;
+    }
     _connection = MemberConnection.offline;
     _policy = ReconnectPolicy(lostAtMs: _nowMs());
     _emit();
@@ -351,7 +392,9 @@ class RehearsalMember {
       if (_closed || _policy != policy) return;
       final code = result.when(success: (_) => null, failure: (f) => f.code);
       if (code == null) return _endReturn(policy, MemberConnection.synced);
-      if (code == 'session.rejoin-refused') return _endReturn(policy, null);
+      if (code == 'session.rejoin-refused' && !_changingMaster) {
+        return _endReturn(policy, null);
+      }
       final wake = _wake = Completer<void>();
       final timer = Timer(_retryDelay ?? policy.retryDelay, () {
         if (!wake.isCompleted) wake.complete();
@@ -367,13 +410,50 @@ class RehearsalMember {
   /// [to] = synced when back in; `null` = the return failed.
   void _endReturn(ReconnectPolicy policy, MemberConnection? to) {
     if (_policy != policy) return;
+    final changingMaster = _changingMaster;
+    _changingMaster = false;
     if (to == MemberConnection.synced) {
       _policy = null;
       _lastHeardMs = _nowMs();
-      unawaited(_applier.realign());
+      // After a master change the state revision is the same: nothing to
+      // realign, and the engine must not restart (CTL-35).
+      if (!changingMaster) unawaited(_applier.realign());
     }
     _connection = to ?? MemberConnection.rejoinFailed;
     _emit();
+  }
+
+  // --- Passar mestre -------------------------------------------------------
+
+  Future<void> _onOffer(Uint8List sealed) async {
+    final opened = await RoomHandover.open(_controller, sealed);
+    final offer = opened.when<HandoverOffer?>(
+      success: (o) => o,
+      failure: (_) => null, // tampered: the master times out (CTL-42)
+    );
+    if (offer != null && !_offers.isClosed) _offers.add(offer);
+  }
+
+  /// The master passed the room on (CTL-35, CTL-37, CTL-40): this device
+  /// returns to the new master with its one-time key, without stopping
+  /// the audio, for up to 2 min.
+  void _onMasterChanged(MasterChangedMessage m) {
+    final key = _controller.handoverKey(
+      m.nonce,
+      DeviceId(m.newMasterDeviceId),
+    );
+    if (_closed || key == null) return;
+    _controller.expectHandover(generation: m.generation, key: key);
+    _masterName = m.newMasterName;
+    _startChangingMaster();
+    if (!_masterChanges.isClosed) _masterChanges.add(m.newMasterName);
+  }
+
+  void _startChangingMaster() {
+    _changingMaster = true;
+    final policy = _policy = ReconnectPolicy(lostAtMs: _nowMs());
+    _emit();
+    unawaited(_returnToRoom(policy));
   }
 
   /// "O Mestre encerrou a sala." (REH-55) or closed for inactivity
@@ -610,5 +690,8 @@ class RehearsalMember {
     }
     _applier.dispose();
     unawaited(_views.close());
+    unawaited(_offers.close());
+    unawaited(_offerCancels.close());
+    unawaited(_masterChanges.close());
   }
 }

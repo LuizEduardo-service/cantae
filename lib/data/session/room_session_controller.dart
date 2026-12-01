@@ -345,7 +345,6 @@ class RoomSessionController {
       return null;
     }
     _lastRoom = moved;
-    _findRoomAgain = false;
     try {
       return await _transport.connect(moved.host, moved.port);
     } on Object {
@@ -861,6 +860,9 @@ class RoomSessionController {
         success: (key) async {
           _visitorSessionKey = key;
           _lastSessionKey = key;
+          // Back in: a later return tries this address first. Until then a
+          // refused attempt (a stale host) searches the Wi‑Fi again.
+          _findRoomAgain = false;
           await _sendMessage(
             _masterConnection!,
             HandshakeResponseMessage(publicKey: keyPair.publicKeyBytes),

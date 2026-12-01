@@ -77,6 +77,14 @@ class CuttingProxy {
     _pairs.clear();
   }
 
+  /// Writes [bytes] to every client as if the room sent them (a forged
+  /// frame on the Wi‑Fi).
+  void inject(List<int> bytes) {
+    for (final pair in _pairs) {
+      pair.client.add(bytes);
+    }
+  }
+
   /// Stops forwarding on the current connections without closing them;
   /// new connections work normally.
   void stall() {
@@ -147,6 +155,10 @@ class RoomLoopback {
     _singers.add(singer);
     return singer;
   }
+
+  /// The Wi‑Fi [singer] scans: a room announced here is one it can find.
+  RoomBus busOf(RoomSessionController singer) =>
+      _buses[_singers.indexOf(singer) + 1];
 
   /// [singer] (as [deviceId]) finds the room through a new proxy, asks to
   /// join as [name] and is approved.
