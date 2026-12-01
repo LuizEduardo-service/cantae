@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cantae/data/rehearsal_room/playback_applier.dart';
 import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +19,17 @@ import '../../fixtures/recording_audio_engine.dart';
 // - the end of the song is reported more than once, or not at all;
 // - a state applied before the song is loaded (duration unknown or 0) is
 //   planned as Finished and the song never starts.
+//
+// Loop repetitions (CTL-05, CTL-09, CTL-45, CTL-47; design "PlaybackApplier
+// — loop jumps and adopt"), on a test clock:
+// - the device waits for a network message to repeat, or jumps at an
+//   instant other than the loop end, or restarts before the 500 ms breath;
+// - the same state twice schedules two timers and jumps twice per cycle;
+// - a pause (HoldAt) or a newer state leaves the old timer jumping;
+// - a loop ending at the song's end reports finished instead of wrapping;
+// - adopting a running state touches the engine (an audible gap on the
+//   handover) or forgets to keep repeating the loop;
+// - a jump fires after dispose.
 void main() {
   const now = 1000000;
   const duration = 180000;
@@ -186,5 +199,160 @@ void main() {
     await pumpEventQueue();
 
     expect(positions, [1200, 1300]);
+  });
+
+  group('room loop', () {
+    // Loop 0:10–0:20 marked at `now`: the room is at the end, so the breath
+    // starts at once (cycle = 10000 + 500).
+    const loopStart = 10000;
+    const loopEnd = 20000;
+    const cycle = loopEnd - loopStart + RoomPlaybackState.loopBreathMs;
+
+    RoomPlaybackState looping(int revision,
+            {int start = loopStart, int end = loopEnd}) =>
+        RoomPlaybackState(
+          songId: 'song-ave-verum',
+          songRevision: 1,
+          phase: RoomPhase.playing,
+          anchorPositionMs: end,
+          anchorEpochMs: now,
+          stateRevision: revision,
+          loopStartMs: start,
+          loopEndMs: end,
+        );
+
+    List<String> jump(int atMs, {int start = loopStart}) =>
+        ['pause', 'seekAllTo:$start', 'playAt:${atMs + 500}'];
+
+    // Built inside each test so its futures and timers run on the test's
+    // fake time; [clock] follows that time.
+    late RecordingAudioEngine loopEngine;
+    late PlaybackApplier loopApplier;
+
+    void loopTest(
+        String description, Future<void> Function(WidgetTester) body) {
+      testWidgets(description, (tester) async {
+        loopEngine = RecordingAudioEngine(duration: duration);
+        loopApplier = PlaybackApplier(engine: loopEngine, nowMs: () => clock);
+        await body(tester);
+        loopApplier.dispose();
+        unawaited(loopEngine.close());
+      });
+    }
+
+    // Timers run on the test's fake time; [clock] follows it.
+    Future<void> advanceTo(WidgetTester tester, int epochMs) async {
+      final step = epochMs - clock;
+      clock = epochMs;
+      await tester.pump(Duration(milliseconds: step));
+    }
+
+    loopTest(
+        'three repetitions jump three times at the loop end with no new state '
+        '(CTL-05)', (tester) async {
+      await loopApplier.apply(looping(1));
+      expect(loopEngine.calls, ['seekAllTo:$loopStart', 'playAt:${now + 500}']);
+      loopEngine.clear();
+
+      await advanceTo(tester, now + cycle - 1);
+      expect(loopEngine.calls, isEmpty, reason: 'no jump before the loop end');
+
+      await advanceTo(tester, now + cycle);
+      await advanceTo(tester, now + 2 * cycle);
+      await advanceTo(tester, now + 3 * cycle);
+
+      expect(loopEngine.calls, [
+        ...jump(now + cycle),
+        ...jump(now + 2 * cycle),
+        ...jump(now + 3 * cycle),
+      ]);
+    });
+
+    loopTest('a pause cancels the jump (CTL-09)', (tester) async {
+      await loopApplier.apply(looping(1));
+      await loopApplier.apply(const RoomPlaybackState(
+        songId: 'song-ave-verum',
+        songRevision: 1,
+        phase: RoomPhase.paused,
+        anchorPositionMs: 12000,
+        anchorEpochMs: now,
+        stateRevision: 2,
+        loopStartMs: loopStart,
+        loopEndMs: loopEnd,
+      ));
+      loopEngine.clear();
+
+      await advanceTo(tester, now + 3 * cycle);
+
+      expect(loopEngine.calls, isEmpty);
+    });
+
+    loopTest('a newer state replaces the old loop timer', (tester) async {
+      await loopApplier.apply(looping(1));
+      // The master clears the loop at now + 2000: the room continues from
+      // 0:11.5 with no jump at the old loop end.
+      await advanceTo(tester, now + 2000);
+      await loopApplier.apply(const RoomPlaybackState(
+        songId: 'song-ave-verum',
+        songRevision: 1,
+        phase: RoomPhase.playing,
+        anchorPositionMs: 11500,
+        anchorEpochMs: now + 2000,
+        stateRevision: 2,
+      ));
+      loopEngine.clear();
+
+      await advanceTo(tester, now + 3 * cycle);
+
+      expect(loopEngine.calls, isEmpty);
+    });
+
+    loopTest('the same loop state twice keeps one jump per repetition (CTL-47)',
+        (tester) async {
+      await loopApplier.apply(looping(1));
+      await loopApplier.apply(looping(1));
+      loopEngine.clear();
+
+      await advanceTo(tester, now + cycle);
+
+      expect(loopEngine.calls, jump(now + cycle));
+    });
+
+    loopTest(
+        'a loop ending at the song end wraps and never reports finished '
+        '(CTL-45)', (tester) async {
+      final finished = <Object>[];
+      loopApplier.finished.listen(finished.add);
+      await loopApplier.apply(looping(1, start: 170000, end: duration));
+      loopEngine.clear();
+
+      loopEngine.emitPosition(duration);
+      await advanceTo(tester, now + 10500);
+
+      expect(finished, isEmpty);
+      expect(loopEngine.calls, jump(now + 10500, start: 170000));
+    });
+
+    loopTest(
+        'adopt calls nothing on the engine, skips the same revision and keeps '
+        'the loop going', (tester) async {
+      await loopApplier.adopt(looping(4));
+      await loopApplier.apply(looping(4));
+      expect(loopEngine.calls, isEmpty);
+
+      await advanceTo(tester, now + cycle);
+
+      expect(loopEngine.calls, jump(now + cycle));
+    });
+
+    loopTest('dispose cancels the jump', (tester) async {
+      await loopApplier.apply(looping(1));
+      loopEngine.clear();
+
+      loopApplier.dispose();
+      await advanceTo(tester, now + 2 * cycle);
+
+      expect(loopEngine.calls, isEmpty);
+    });
   });
 }

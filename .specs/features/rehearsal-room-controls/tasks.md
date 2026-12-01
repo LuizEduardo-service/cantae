@@ -355,12 +355,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Failure modes first (fake clock + `RecordingAudioEngine`): three repetitions → three jumps at the computed instants and no network; pause cancels the timer; a state with an equal revision is skipped; end = duration loops, no `finished`; `adopt` sends no engine call; dispose cancels.
-- [ ] Gate: `flutter test test/data/rehearsal_room/playback_applier_test.dart`
+- [x] Failure modes first (fake clock + `RecordingAudioEngine`): three repetitions → three jumps at the computed instants and no network; pause cancels the timer; a state with an equal revision is skipped; end = duration loops, no `finished`; `adopt` sends no engine call; dispose cancels.
+- [x] Gate: `flutter test test/data/rehearsal_room/playback_applier_test.dart`
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): repeat the room loop locally on each device`
+**Status**: ✅ Done
 
 ---
 
