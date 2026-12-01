@@ -586,12 +586,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Tests: built offer opens on P with the same people, keys, state and generation; tampered offer → failure; each person's key equals what that person derives.
-- [ ] Gate: `flutter test test/data/rehearsal_room/room_handover_test.dart`
+- [x] Tests: built offer opens on P with the same people, keys, state and generation; tampered offer → failure; each person's key equals what that person derives.
+- [x] Gate: `flutter test test/data/rehearsal_room/room_handover_test.dart`
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): build and open the handover offer`
+**Status**: ✅ Done
 
 ---
 

@@ -6,6 +6,7 @@ import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
 import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
 import 'package:cantae/domain/rehearsal_room/room_song_manifest.dart';
+import 'package:cantae/domain/session/handover_secrets.dart';
 import 'package:cantae/domain/session/room_session_state_machine.dart';
 
 /// Tag-prefixed application-level message family carried inside the
@@ -694,12 +695,6 @@ class LeaveRoomMessage extends RoomApplicationMessage {
   Uint8List encode() => Uint8List.fromList([0x15]);
 }
 
-/// The length of a handover one-time key (HMAC-SHA-256 output).
-const int _handoverKeyLength = 32;
-
-/// The length of the [MasterChangedMessage] nonce.
-const int _handoverNonceLength = 16;
-
 /// One person the new master seeds as returning (AD-018).
 final class HandoverPerson {
   final String deviceId;
@@ -739,7 +734,7 @@ HandoverPerson _readPerson(_Reader r) => HandoverPerson(
       naipe: r.flag()
           ? NaipeKey(r.oneOf(Naipe.values), customName: r.optStr())
           : null,
-      key: r.blobOf(_handoverKeyLength),
+      key: r.blobOf(HandoverSecrets.oneTimeKeyLength),
     );
 
 /// The body of a [HandoverOfferMessage] before it is sealed (CTL-34): what
@@ -869,6 +864,6 @@ class MasterChangedMessage extends RoomApplicationMessage {
         newMasterDeviceId: r.str(),
         newMasterName: r.str(),
         generation: r.number(),
-        nonce: r.blobOf(_handoverNonceLength),
+        nonce: r.blobOf(HandoverSecrets.handoverNonceLength),
       );
 }

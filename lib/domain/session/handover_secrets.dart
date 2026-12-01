@@ -12,6 +12,13 @@ import '../core/result.dart';
 /// master needs travels sealed with AES-GCM under a key derived (HKDF) from
 /// the old master's session key with the new master.
 abstract final class HandoverSecrets {
+  /// The length of a person's one-time key (the HMAC-SHA-256 output).
+  static const oneTimeKeyLength = 32;
+
+  /// The length of the nonce each person gets in its `MasterChanged`. Not
+  /// the 32-byte return challenge nonce: the codec refuses any other size.
+  static const handoverNonceLength = 16;
+
   static const _keyLabel = 'cantae-handover';
   static const _sealLabel = 'cantae-handover-seal';
   static const _nonceLength = 12;
