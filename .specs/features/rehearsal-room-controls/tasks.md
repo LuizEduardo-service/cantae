@@ -481,12 +481,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Test: both reasons reach the view; no return attempt in either case.
-- [ ] Gate: `flutter test test/data/rehearsal_room/rehearsal_member_test.dart`
+- [x] Test: both reasons reach the view; no return attempt in either case.
+- [x] Gate: `flutter test test/data/rehearsal_room/rehearsal_member_test.dart`
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): tell the singer why the room closed`
+**Status**: ✅ Done
 
 ---
 

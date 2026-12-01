@@ -79,6 +79,9 @@ final class RehearsalMemberView {
   /// (CTL-19): the voices play without it.
   final bool clickFailed;
 
+  /// Why the room ended, once [connection] is ended (CTL-29).
+  final RoomEndReason? endReason;
+
   const RehearsalMemberView({
     required this.manifest,
     required this.song,
@@ -89,6 +92,7 @@ final class RehearsalMemberView {
     this.connection = MemberConnection.synced,
     this.attempt = 0,
     this.clickFailed = false,
+    this.endReason,
   });
 
   /// The room loop the master set, if any (CTL-08).
@@ -193,6 +197,7 @@ class RehearsalMember {
   MemberLoad _load = MemberLoad.waiting;
   String? _failureCode;
   bool _clickFailed = false;
+  RoomEndReason? _endReason;
 
   /// Grows with every preparation started; an older one stops at its next
   /// step.
@@ -211,6 +216,7 @@ class RehearsalMember {
         connection: _connection,
         attempt: _policy?.attempt ?? 0,
         clickFailed: _clickFailed,
+        endReason: _endReason,
       );
 
   /// "Tentar de novo" (REH-10): asks again only for what is missing.
@@ -263,8 +269,8 @@ class RehearsalMember {
       case final ClockProbeMessage m:
         unawaited(
             _send(ClockProbeReplyMessage(probeId: m.probeId, t1: _nowMs())));
-      case RoomEndedMessage():
-        unawaited(_onEnded());
+      case final RoomEndedMessage m:
+        unawaited(_onEnded(m.reason));
       default:
         return;
     }
@@ -370,11 +376,12 @@ class RehearsalMember {
     _emit();
   }
 
-  /// "O Mestre encerrou a sala." (REH-55): the audio stops and no return
-  /// is tried.
-  Future<void> _onEnded() async {
+  /// "O Mestre encerrou a sala." (REH-55) or closed for inactivity
+  /// (CTL-29): the audio stops and no return is tried.
+  Future<void> _onEnded(RoomEndReason reason) async {
     _stopReturning();
     _connection = MemberConnection.ended;
+    _endReason = reason;
     _emit();
     await _controller.leaveRoom();
     await _engine.stop();

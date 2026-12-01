@@ -80,6 +80,12 @@ import '../../fixtures/room_loopback.dart';
 // - a loop or metronome state sent by another singer reaches this phone;
 // - a loop with one end, an end at or before the start, or an end past the
 //   song moves the engine or shows on the screen.
+//
+// Failure modes, end reason (CTL-29):
+// - the singer cannot tell "the master ended" from "closed for
+//   inactivity", so the Biblioteca shows the wrong toast;
+// - a room closed for inactivity is taken as a drop and the singer tries
+//   to return.
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
@@ -633,6 +639,23 @@ void main() {
       expect(anaEngine.calls, contains('stop'));
       expect(member.current.attempt, 0);
     });
+
+    for (final reason in RoomEndReason.values) {
+      test(
+          'the room ending by ${reason.name} reaches the view and no return '
+          'is tried (CTL-29)', () async {
+        await readyInRoom();
+        expect(member.current.endReason, isNull);
+
+        await host.end(reason: reason);
+        await until(() => member.current.connection == MemberConnection.ended);
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+
+        expect(member.current.endReason, reason);
+        expect(member.current.connection, MemberConnection.ended);
+        expect(member.current.attempt, 0);
+      });
+    }
 
     test('leaving tells the master and stops the audio (REH-56)', () async {
       final left = <String>[];
