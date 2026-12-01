@@ -121,3 +121,51 @@ Checked and not findings:
 Verdict: Ship (finding 1 applied).
 Lean: -4 lines possible (finding 2).
 Not checked: the loop jump and the click on real phones (no device in this run).
+
+---
+
+## Phase 4
+
+**Range:** `e683457..HEAD` (T19–T21 + two fixes). Load assumed: one room, up to 8 phones; a handover happens a few times per rehearsal; every phone runs one mDNS scan while it returns.
+
+**What this change does:** The new master's state machine seeds everyone who was in the room as `away` with their one-time key, so they return by proof in 2 min without a new approval. The controller hosts a room with a given id, code and generation, refuses pending requests with a reason, and derives, seals and opens the handover secrets per person. A singer told to expect a handover forgets the old master's address and returns only to a record of the expected generation or newer.
+
+**mDNS same-name decision (Phase 2 handoff):** the old and the new master may announce the same room id at once, so nothing depends on their order.
+- Test bus: one record per (room id, generation); the old master stopping removes only its own record. The lost event carries the generation of the record that left. That is what the nsd plugin does: `Discovery.remove` reports the record it found, TXT included.
+- Real NSD: a handed-over room (generation > 0) also writes its id as TXT `r`. `discoveredRoomFrom` reads the id from `r` when present, so a record the system renamed (`room-1 (2)`) is still room `room-1`. Generation-0 rooms write no `r`, so the NET-01 test that pins `{m, v}` is unchanged.
+- Return path: `expectHandover` skips the last address and takes only `available && g ≥ expected`; the old master's record and its lost event are skipped.
+- Tests: `room_handover_host_test.dart` "stays on the Wi‑Fi after the old master stops announcing", `room_handover_singer_test.dart` "with the old and the new master on the Wi‑Fi, the return reaches only the newer generation" and "the old master leaving the Wi‑Fi first …", `nsd_room_discovery_test.dart` "a handed-over room keeps its id in TXT r even if renamed".
+
+### Must fix
+
+1. **A renamed new master stayed listed after the room ended** (`lib/infrastructure/network/nsd_room_discovery.dart` `discoveredRoomFrom`)
+   - **What this is:** A lost mDNS event turns into "room X is gone".
+   - **Problem:** The lost branch used the service name as the id. With T20's `r`, a renamed record is found as `room-1` but lost as `room-1 (2)`, so `room-1` stays on Entrar em sala after Pedro ends it, and tapping it fails.
+   - **Fix:** The lost branch reads `r` and `g` from the TXT the plugin passes along.
+   - **If we skip it:** A dead room on the list after every renamed handover.
+   - **Applied:** `4679e71 fix(rehearsal-room-controls): lose a renamed handed-over room by its room id` (red first through `Discovery.add/remove`).
+
+2. **The room vanished from Entrar em sala during the handover** (`lib/data/session/room_session_controller.dart` `discoverRooms`)
+   - **What this is:** `discoverRooms` keeps the rooms by id and forwards found and lost events to the join screen.
+   - **Problem:** Caio has Entrar em sala open. Marina passes to Pedro, Pedro announces room `r1` at generation 1, then Marina stops and her lost event (generation 0) removes `r1`. Caio no longer sees the room, and `requestJoin` answers `session.room-not-found` although Pedro hosts it.
+   - **Fix:** A lost event older than the known record is dropped.
+   - **If we skip it:** People joining during a handover must leave and reopen the screen.
+   - **Applied:** `bfad888 fix(rehearsal-room-controls): keep a handed-over room listed when the old master leaves` (red first).
+
+Checked and not findings:
+- **Is the new master authenticated on return?** No. A device on the Wi‑Fi could announce the same room id with a higher `g` and relay the proof (active man-in-the-middle). This is not new: the X25519 handshake has always been unauthenticated, so the first join can be relayed the same way, and AD-017's address fallback already trusts any record with the room id. Closing it needs channel binding (the proof covering the handshake keys), which is a protocol decision for the security checklist (Phase 6 in CLAUDE.md), not this feature.
+- `seedReturning` refuses a 9th person and an id already in the room. `createRoom` ignores those failures, but the offer decoder already caps people at 8.
+- `handoverKey` reads the current session key, which the controller clears when the master's socket closes. T25 must derive the key when `MasterChanged` arrives, before any close.
+- `refusePending` removes each connection from the maps before it sends the refusal, so a tick cannot close the socket mid-send.
+- `expectHandover` takes an optional `roomId` (marked `SPEC_DEVIATION`): the old master's new joiner controller never joined.
+
+**Handoff to Phases 5–8:**
+- T23 must stop announcing only after `HandoverAccepted`. Order does not matter for discovery any more.
+- T25: derive `handoverKey(nonce, newMaster)` inside the `MasterChanged` handler, then `expectHandover`, then the return loop.
+- The join list in `JoinRoomNotifier._onRoom` (presentation) only sees what `discoverRooms` forwards, so it inherits finding 2's fix.
+- T41 device script: check that two registrations of the same name coexist (Android renames, iOS conflicts) and that Entrar em sala keeps the room during a handover.
+
+**REH-72 flaky test:** failed 1 time in 4 full runs this phase; passed 5 of 5 alone.
+
+Verdict: Ship (findings 1 and 2 applied).
+Not checked: mDNS name conflicts on real phones (no device in this run).

@@ -369,6 +369,9 @@ class RoomSessionController {
   /// and proves the one-time [key]. [roomId] is needed only by a device
   /// that never joined through this controller (the old master turned
   /// singer); otherwise the room is the one this device was in.
+  // SPEC_DEVIATION: design.md names only `generation` and `key`.
+  // Reason: the old master's new joiner controller never joined, so it has
+  // no room id of its own to return to.
   void expectHandover({
     required int generation,
     required Uint8List key,
