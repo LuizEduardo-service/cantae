@@ -147,6 +147,12 @@ class _FakeSinger extends StateNotifier<SingerRoomState>
     calls.add('leave');
     state = SingerRoomState(inRoom: false, masterName: state.masterName);
   }
+
+  @override
+  Future<void> setClickVolume(double volume) async => calls.add('clickVolume');
+
+  @override
+  Future<void> toggleClickMuted() async => calls.add('clickMuted');
 }
 
 class _FakeRemote implements PlaybackRemote {

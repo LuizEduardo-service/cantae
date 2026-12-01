@@ -7,10 +7,12 @@ import '../../data/rehearsal_room/rehearsal_member.dart';
 import '../../domain/entities/lyric_line.dart';
 import '../../domain/rehearsal_room/room_mix_plan.dart';
 import '../../domain/rehearsal_room/room_playback_state.dart';
+import '../formatting/rehearsal_format.dart';
 import 'active_room_notifier.dart';
 import 'library_providers.dart';
 import 'rehearsal_providers.dart';
 import 'room_listening.dart';
+import 'solo_player_notifier.dart' show metronomeFailedMessage;
 
 /// The singer's room screen (UI_SPEC §6.10 / §6.10b). No ticking position
 /// here: it comes from [SingerRoomNotifier.position].
@@ -25,24 +27,32 @@ class SingerRoomState {
   final RehearsalMemberView? view;
   final RoomListeningState listening;
 
+  /// This phone became the master (CTL-36): the screen goes to the master
+  /// room. Not a departure, so [inRoom] stays true.
+  final bool goToMaster;
+
   const SingerRoomState({
     required this.inRoom,
     this.ended = false,
     this.masterName = '',
     this.view,
     this.listening = const RoomListeningState(),
+    this.goToMaster = false,
   });
 
   SingerRoomState copyWith({
     RehearsalMemberView? view,
     RoomListeningState? listening,
+    String? masterName,
+    bool? goToMaster,
   }) =>
       SingerRoomState(
         inRoom: inRoom,
         ended: ended,
-        masterName: masterName,
+        masterName: masterName ?? this.masterName,
         view: view ?? this.view,
         listening: listening ?? this.listening,
+        goToMaster: goToMaster ?? this.goToMaster,
       );
 
   MemberLoad get load => view?.load ?? MemberLoad.waiting;
@@ -54,6 +64,27 @@ class SingerRoomState {
 
   /// "Mestre: Marina".
   String get masterLine => 'Mestre: $masterName';
+
+  /// The room loop, for the `PlaybackProgress` region (CTL-08).
+  int? get loopStartMs => view?.loopStartMs;
+  int? get loopEndMs => view?.loopEndMs;
+
+  /// "Repetindo trecho 0:41–1:12 · Mestre: Marina" (CTL-08).
+  String? get loopCaption {
+    final start = loopStartMs;
+    final end = loopEndMs;
+    if (start == null || end == null) return null;
+    return 'Repetindo trecho ${formatDuration(start)}–${formatDuration(end)}'
+        ' · $masterLine';
+  }
+
+  /// The room metronome is on: the "Metrônomo" row with this phone's
+  /// click volume and M shows (CTL-18).
+  bool get showClickRow => view?.metronomeOn ?? false;
+
+  /// The "Metrônomo desligado" banner's text (CTL-19).
+  String? get clickFailedText =>
+      (view?.clickFailed ?? false) ? metronomeFailedMessage : null;
 
   /// REH-11.
   String? get waitingText => load == MemberLoad.waiting
@@ -139,9 +170,20 @@ class SingerRoomNotifier extends StateNotifier<SingerRoomState> {
       view: member.current,
     );
     _onView(member.current);
-    _subscriptions.add(member.view.listen(_onView));
+    _subscriptions
+      ..add(member.view.listen(_onView))
+      ..add(member.masterChanges.listen((name) {
+        _toast('$name agora é o Mestre.');
+        if (mounted) state = state.copyWith(masterName: name);
+      }));
     _ref.listen<ActiveRoom?>(activeRoomProvider, (_, next) {
-      if (_room != null && next?.controller != _room?.controller) {
+      final room = _room;
+      if (room == null || next?.controller == room.controller) return;
+      if (next != null &&
+          next.roomId == room.roomId &&
+          next.role == RoomRole.host) {
+        _becameMaster();
+      } else {
         _left(ended: false);
       }
     });
@@ -188,6 +230,19 @@ class SingerRoomNotifier extends StateNotifier<SingerRoomState> {
     _syncListening();
   }
 
+  /// The click's volume on this phone only (CTL-18).
+  Future<void> setClickVolume(double volume) async {
+    await _listening?.setClickVolume(volume);
+    _syncListening();
+  }
+
+  /// The click's M on this phone only (CTL-18).
+  Future<void> toggleClickMuted() async {
+    final listening = _listening;
+    await listening?.setClickMuted(!listening.state.clickMuted);
+    _syncListening();
+  }
+
   /// "Tentar de novo" (REH-10).
   Future<void> retryLoad() async => _member?.retryLoad();
 
@@ -229,7 +284,12 @@ class SingerRoomNotifier extends StateNotifier<SingerRoomState> {
           ?.useSong(ready ? view.song : null, revision: revision)
           .then((_) => _syncListening()));
     }
-    state = state.copyWith(view: view, listening: _listening?.state);
+    unawaited(_listening?.setRoomMetronome(view.metronomeOn));
+    state = state.copyWith(
+      view: view,
+      listening: _listening?.state,
+      masterName: view.masterName,
+    );
     _followPosition(view);
   }
 
@@ -254,6 +314,15 @@ class SingerRoomNotifier extends StateNotifier<SingerRoomState> {
 
   void _toast(String message) {
     if (!_toasts.isClosed) _toasts.add(message);
+  }
+
+  /// This phone took the room (CTL-36): the room goes on, so this is not
+  /// a departure; the screen opens the master room.
+  void _becameMaster() {
+    _room = null;
+    _ticker?.cancel();
+    _ticker = null;
+    if (mounted) state = state.copyWith(goToMaster: true);
   }
 
   void _left({required bool ended}) {

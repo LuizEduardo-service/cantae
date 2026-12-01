@@ -796,12 +796,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Tests: caption and region; row only while on; swap to host sets the flag without `inRoom: false`; toast and new master name.
-- [ ] Gate: `flutter test test/presentation/providers/singer_room_notifier_test.dart`
+- [x] Tests: caption and region; row only while on; swap to host sets the flag without `inRoom: false`; toast and new master name.
+- [x] Gate: `flutter test test/presentation/providers/singer_room_notifier_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): show the loop, the click and the new master to the singer`
+**Status**: ✅ Done
 
 ---
 
