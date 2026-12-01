@@ -565,12 +565,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Loopback tests: with two announcements of the same room, the return reaches only the newer generation; the derived key equals the host's; return after 2 min refused.
-- [ ] Gate: `flutter test test/data/session`
+- [x] Loopback tests: with two announcements of the same room, the return reaches only the newer generation; the derived key equals the host's; return after 2 min refused.
+- [x] Gate: `flutter test test/data/session`
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(rehearsal-room-controls): return to a handed-over room as a singer`
+**Status**: ✅ Done
 
 ---
 

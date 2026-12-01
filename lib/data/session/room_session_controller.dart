@@ -79,6 +79,11 @@ class RoomSessionController {
   /// Set while a return waits for the master's challenge.
   Uint8List? _rejoinKey;
 
+  /// After "Passar mestre" (AD-018): the oldest room generation a return
+  /// accepts, and whether the last address is forgotten (the old master's).
+  int _minGeneration = 0;
+  bool _findRoomAgain = false;
+
   RoomSessionController({
     required SessionTransport transport,
     required RoomDiscovery discovery,
@@ -226,6 +231,8 @@ class RoomSessionController {
     _resetJoinerSide();
     _lastRoom = discovered;
     _lastSessionKey = null;
+    _minGeneration = discovered.generation;
+    _findRoomAgain = false;
     final completer = _joinCompleter = Completer<Result<Unit, Failure>>();
     _listenForMasterClose();
 
@@ -306,14 +313,18 @@ class RoomSessionController {
 
   /// Connects to [room]; if its address no longer answers, looks for the
   /// same room id at another address (the master's Wi‑Fi address changed).
+  /// After "Passar mestre" it goes straight to the search and takes only a
+  /// record of the expected generation or newer (AD-018).
   Future<ParticipantId?> _connectToRoom(
     DiscoveredRoom room,
     Duration timeout,
   ) async {
-    try {
-      return await _transport.connect(room.host, room.port);
-    } on Object {
-      // Old address gone; try to find the room again below.
+    if (!_findRoomAgain) {
+      try {
+        return await _transport.connect(room.host, room.port);
+      } on Object {
+        // Old address gone; try to find the room again below.
+      }
     }
     final DiscoveredRoom moved;
     try {
@@ -322,12 +333,14 @@ class RoomSessionController {
           .firstWhere((r) =>
               r.id == room.id &&
               r.available &&
-              (r.host != room.host || r.port != room.port))
+              r.generation >= _minGeneration &&
+              (_findRoomAgain || r.host != room.host || r.port != room.port))
           .timeout(timeout);
     } on Object {
       return null;
     }
     _lastRoom = moved;
+    _findRoomAgain = false;
     try {
       return await _transport.connect(moved.host, moved.port);
     } on Object {
@@ -344,6 +357,51 @@ class RoomSessionController {
         if (message != null) unawaited(_handleVisitorMessage(message));
       }
     }));
+  }
+
+  /// The master passed the room on (AD-018): the next [rejoin] looks for
+  /// the room again, accepts only announcements of [generation] or newer,
+  /// and proves the one-time [key]. [roomId] is needed only by a device
+  /// that never joined through this controller (the old master turned
+  /// singer); otherwise the room is the one this device was in.
+  void expectHandover({
+    required int generation,
+    required Uint8List key,
+    RoomId? roomId,
+  }) {
+    final id = roomId ?? _lastRoom?.id;
+    if (id == null) return;
+    _lastRoom = DiscoveredRoom(
+      id: id,
+      host: '',
+      port: 0,
+      generation: generation,
+    );
+    _lastSessionKey = key;
+    _minGeneration = generation;
+    _findRoomAgain = true;
+  }
+
+  /// This device's one-time key for the handover to [newMaster], from the
+  /// current session key (AD-018); `null` when not in a room.
+  Uint8List? handoverKey(Uint8List nonce, DeviceId newMaster) {
+    final key = _visitorSessionKey;
+    if (key == null) return null;
+    return HandoverSecrets.personKey(key, nonce, newMaster.value);
+  }
+
+  /// Seals [bytes] so only the master can open them (AD-018).
+  Future<Result<Uint8List, Failure>> sealForMaster(Uint8List bytes) async {
+    final key = _visitorSessionKey;
+    if (key == null) return _notConnected();
+    return Result.success(await HandoverSecrets.seal(key, bytes));
+  }
+
+  /// Opens bytes the master sealed for this device; fails closed.
+  Future<Result<Uint8List, Failure>> openFromMaster(Uint8List sealed) async {
+    final key = _visitorSessionKey;
+    if (key == null) return _notConnected();
+    return HandoverSecrets.open(key, sealed);
   }
 
   /// "Cancelar pedido" (ROOM-30): ends a request still waiting.
