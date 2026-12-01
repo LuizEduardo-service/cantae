@@ -628,12 +628,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Tests: adopting a playing loop sends no engine call and the next jump happens on time; a returning person gets the same manifest and, after ready, a state with the same revision; idle clock starts at zero.
-- [ ] Gate: `flutter test test/data/rehearsal_room/rehearsal_host_test.dart`
+- [x] Tests: adopting a playing loop sends no engine call and the next jump happens on time; a returning person gets the same manifest and, after ready, a state with the same revision; idle clock starts at zero.
+- [x] Gate: `flutter test test/data/rehearsal_room/rehearsal_host_test.dart`
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): take over a room that is already playing`
+**Status**: ✅ Done
 
 ---
 

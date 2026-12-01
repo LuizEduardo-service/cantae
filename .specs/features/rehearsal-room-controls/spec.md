@@ -209,7 +209,7 @@ A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sinc
 | CTL-45 | Edge | - | Implementing |
 | CTL-46 | Edge | - | Implementing |
 | CTL-47 | Edge | - | Implementing |
-| CTL-48 | Edge | - | Pending |
+| CTL-48 | Edge | - | Implementing |
 
 **Coverage:** 48 total, 0 mapped to tasks, 48 unmapped ⚠️ (mapeamento no Tasks)
 

@@ -149,6 +149,14 @@ final class HostHandover {
   final bool clickFailed;
 }
 
+typedef _AdoptedRoom = ({
+  Song song,
+  RoomSongManifest manifest,
+  RoomPlaybackState state,
+  List<HandoverPerson> people,
+  bool clickFailed,
+});
+
 /// A handover waiting for the chosen person's answer.
 class _PendingHandover {
   _PendingHandover(this.to, this.name);
@@ -200,6 +208,69 @@ class RehearsalHost {
     Duration probeInterval = defaultProbeInterval,
     Duration probeTimeout = defaultProbeTimeout,
     Duration handoverTimeout = RoomSessionStateMachine.handshakeTtl,
+  }) : this._(
+          controller: controller,
+          engine: engine,
+          sender: sender,
+          clickBuilder: clickBuilder,
+          nowMs: nowMs,
+          hashFile: hashFile,
+          probeInterval: probeInterval,
+          probeTimeout: probeTimeout,
+          handoverTimeout: handoverTimeout,
+        );
+
+  /// The new master after "Passar mestre" (CTL-34, CTL-48): the room
+  /// continues here with [song] already loaded on [engine], the same
+  /// [manifest], [state] (in this device's clock, revision kept) and
+  /// [people] (everyone else, the old master included) listed "sem rede"
+  /// until they return. The engine is not touched (AD-018) and the
+  /// inactivity time starts at zero.
+  RehearsalHost.adopt({
+    required RoomSessionController controller,
+    required AudioPlaybackEngine engine,
+    required ChunkedFileSender sender,
+    required Song song,
+    required RoomSongManifest manifest,
+    required RoomPlaybackState state,
+    required List<HandoverPerson> people,
+    bool clickFailed = false,
+    ClickTrackBuilder? clickBuilder,
+    int Function()? nowMs,
+    Future<String> Function(String path) hashFile = sha256OfFile,
+    Duration probeInterval = defaultProbeInterval,
+    Duration probeTimeout = defaultProbeTimeout,
+    Duration handoverTimeout = RoomSessionStateMachine.handshakeTtl,
+  }) : this._(
+          controller: controller,
+          engine: engine,
+          sender: sender,
+          clickBuilder: clickBuilder,
+          nowMs: nowMs,
+          hashFile: hashFile,
+          probeInterval: probeInterval,
+          probeTimeout: probeTimeout,
+          handoverTimeout: handoverTimeout,
+          adopted: (
+            song: song,
+            manifest: manifest,
+            state: state,
+            people: people,
+            clickFailed: clickFailed,
+          ),
+        );
+
+  RehearsalHost._({
+    required RoomSessionController controller,
+    required AudioPlaybackEngine engine,
+    required ChunkedFileSender sender,
+    required ClickTrackBuilder? clickBuilder,
+    required int Function()? nowMs,
+    required Future<String> Function(String path) hashFile,
+    required Duration probeInterval,
+    required Duration probeTimeout,
+    required Duration handoverTimeout,
+    _AdoptedRoom? adopted,
   })  : _controller = controller,
         _engine = engine,
         _sender = sender,
@@ -207,8 +278,12 @@ class RehearsalHost {
         _nowMs = nowMs ?? _systemNowMs,
         _hashFile = hashFile,
         _probeTimeout = probeTimeout,
-        _handoverTimeout = handoverTimeout {
+        _handoverTimeout = handoverTimeout,
+        _authority = RoomPlaybackAuthority(
+          initial: adopted?.state ?? const RoomPlaybackState(),
+        ) {
     _applier = PlaybackApplier(engine: engine, nowMs: _nowMs);
+    if (adopted != null) _adopt(adopted);
     _subscriptions
       ..add(controller.snapshots.listen(_onSnapshot))
       ..add(controller.applicationMessages.listen(_onMessage))
@@ -223,6 +298,19 @@ class RehearsalHost {
   }
 
   static int _systemNowMs() => DateTime.now().millisecondsSinceEpoch;
+
+  void _adopt(_AdoptedRoom room) {
+    _song = room.song;
+    _manifest = room.manifest;
+    _localReady = true;
+    _clickFailed = room.clickFailed;
+    for (final person in room.people) {
+      _people[ParticipantId(person.deviceId)] = _Person(person.name)
+        ..naipe = person.naipe
+        ..status = PersonStatus.offline;
+    }
+    unawaited(_applier.adopt(room.state));
+  }
 
   final RoomSessionController _controller;
   final AudioPlaybackEngine _engine;
@@ -239,7 +327,7 @@ class RehearsalHost {
   bool _closingSoon = false;
   bool _endedForInactivity = false;
   late final PlaybackApplier _applier;
-  final _authority = RoomPlaybackAuthority();
+  final RoomPlaybackAuthority _authority;
   final _subscriptions = <StreamSubscription<Object?>>[];
   final _views = StreamController<RehearsalHostView>.broadcast();
   final _departures = StreamController<String>.broadcast();
