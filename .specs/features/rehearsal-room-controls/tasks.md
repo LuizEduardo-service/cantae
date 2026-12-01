@@ -817,12 +817,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Tests: role swap both ways updates title and command meaning.
-- [ ] Gate: `flutter test test/presentation/providers/room_now_playing_bridge_test.dart`
+- [x] Tests: role swap both ways updates title and command meaning.
+- [x] Gate: `flutter test test/presentation/providers/room_now_playing_bridge_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): update the lock screen after a master handover`
+**Status**: ✅ Done
 
 ---
 
