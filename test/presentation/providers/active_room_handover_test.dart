@@ -188,6 +188,8 @@ void main() {
     marina.nowMs = t0;
     await marina.host(song: aveVerum);
     await pedro.joinRoom(marina, 'Pedro');
+    // The song finished loading: the room is idle, not mid-transfer.
+    await until(() => pedro.room!.member!.current.load == MemberLoad.ready);
     await until(() => marina.room!.host!.current.people.isNotEmpty);
 
     marina.nowMs = t0 + const Duration(minutes: 30).inMilliseconds;
