@@ -275,6 +275,36 @@ class RoomSessionStateMachine {
     return const Result.success(Unit());
   }
 
+  /// The new master after "Passar mestre" (AD-018): [id] was in the room and
+  /// returns by proving its one-time [key], within [awayTtl], holding a slot.
+  Result<Unit, Failure> seedReturning(
+    ParticipantId id,
+    String displayName,
+    Uint8List key,
+    DateTime now,
+  ) {
+    final existing = _participants[id];
+    if (existing != null && !_isRejoinable(existing.state)) {
+      return Result.failure(ValidationFailure(code: 'session.already-joined'));
+    }
+    if (_admittedCount(excluding: id) >= maxApprovedParticipants) {
+      return Result.failure(ValidationFailure(code: 'session.room-full'));
+    }
+    _participants[id] = ParticipantSession(
+      id: id,
+      role: ParticipantRole.visitor,
+      state: ParticipantState.away,
+      sessionKey: null,
+      lastAcceptedSequence: -1,
+      lastActivityAt: now,
+      pendingSince: null,
+      awaySince: now,
+      previousSessionKey: key,
+      displayName: displayName,
+    );
+    return const Result.success(Unit());
+  }
+
   bool _canReturn(ParticipantId id, DateTime now) {
     final session = _participants[id];
     if (session?.state == ParticipantState.connected) return true;

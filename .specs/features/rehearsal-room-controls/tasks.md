@@ -523,12 +523,13 @@ T41
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Failure modes first: proof with the seeded key accepted; other key refused; after 2 min refused and slot free; seeding a 9th refused; seeded id not reachable by a normal join without approval.
-- [ ] Gate: `flutter test test/domain/session/room_session_state_machine_rejoin_test.dart`
+- [x] Failure modes first: proof with the seeded key accepted; other key refused; after 2 min refused and slot free; seeding a 9th refused; seeded id not reachable by a normal join without approval.
+- [x] Gate: `flutter test test/domain/session/room_session_state_machine_rejoin_test.dart`
 
 **Tests**: unit
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): seed the people returning after a master handover`
+**Status**: ✅ Done
 
 ---
 
