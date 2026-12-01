@@ -5,12 +5,18 @@ import '../theme/cantae_typography.dart';
 /// A sentence whose numbers (times, counts, latency) are in Geist Mono and
 /// whose words keep [style] (AGENTS.md: every number in Geist Mono).
 class MonoNumbersText extends StatelessWidget {
-  const MonoNumbersText(this.text, {super.key, required this.style});
+  const MonoNumbersText(
+    this.text, {
+    super.key,
+    required this.style,
+    this.textAlign,
+  });
 
   static final _number = RegExp(r'\d+(?:[:.,]\d+)*');
 
   final String text;
   final TextStyle style;
+  final TextAlign? textAlign;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +34,6 @@ class MonoNumbersText extends StatelessWidget {
     if (at < text.length) {
       spans.add(TextSpan(text: text.substring(at), style: style));
     }
-    return Text.rich(TextSpan(children: spans));
+    return Text.rich(TextSpan(children: spans), textAlign: textAlign);
   }
 }

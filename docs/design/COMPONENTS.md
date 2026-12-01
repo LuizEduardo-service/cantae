@@ -45,10 +45,18 @@ Rótulo de seção ("Naipes", "Seus dados"). `caption` 13/600 `text2`. Pode ter 
 Fundo `fillSecondary`, texto `text`. Mesmas medidas do primário.
 
 ### `TonalButton`
-Dentro de cards ou ao lado do botão primário (ações de loop do Modo solo). Fundo `fillOnSurface` (neutro, texto `text`) ou `accentSoft` (positivo, texto `onAccentSoft`). Altura 44, pílula, ocupa a largura disponível.
+Dentro de cards ou ao lado do botão primário (ações de loop do Modo solo). Fundo `fillOnSurface` (neutro, texto `text`) ou `accentSoft` (positivo, texto `onAccentSoft`). Altura mínima 44, pílula, ocupa a largura disponível; um rótulo que quebra em duas linhas com a fonte grande aumenta a altura em vez de vazar do botão.
 - Desabilitado (sem `onPressed`): fundo `fillField`, texto `textDisabled`, semântica "não habilitado".
 - `semanticLabel` opcional: o leitor de tela lê esse texto no lugar do visível quando o botão precisa de contexto ("Aprovar Marina" num botão "Aprovar").
-- Props: `label`, `onPressed`, `positive`.
+- `monoNumbers` opcional: os números do rótulo em Geist Mono ("Metrônomo ♩ 72").
+- Props: `label`, `onPressed`, `positive`, `semanticLabel`, `monoNumbers`.
+
+### `MasterRoomControls`
+Linha de controles da Sala do Mestre (CTL-01/04/14/17): loop e metrônomo, dois `TonalButton` lado a lado; cabe em 360 dp com a fonte a 130 %.
+- Loop: "Marcar início do loop" → "Marcar fim do loop" → "Desligar loop" (positivo).
+- Metrônomo: "Metrônomo ♩ 72" (BPM em Geist Mono), positivo quando ligado; o leitor de tela anuncia ligado/desligado, nunca só pela cor. Sem andamento: "Metrônomo" desativado.
+- Botão desativado: a frase do porquê fica acima da linha, como região viva ("Inicie a música para marcar o loop.", "Esta música não tem andamento.").
+- Props: `loopLabel`, `loopPositive`, `onLoop`, `loopBlockedReason`, `metronomeLabel`, `metronomeOn`, `onMetronome`, `metronomeBlockedReason` (sem `on…` = desativado).
 
 ### `DestructiveButton`
 - `tonal`: `dangerBg` + `onDanger` — inicia o fluxo ("Apagar desta música", "Encerrar").
@@ -178,7 +186,7 @@ Tempo atual e total em mono, trilho `divider/fillSecondary`, preenchido `accent`
 
 ### `MonoNumbersText`
 Frase com os números em Geist Mono e as palavras no estilo dado ("Tocando · 0:52 de 2:58", "2 de 3 prontos", "Reconectando… tentativa 3", "Sala 4827"). Um só item para o leitor de tela.
-- Props: `text`, `style`.
+- Props: `text`, `style`, `textAlign`.
 
 ### `RoomCodeDisplay`
 Card `surface` raio `radiusXl`: rótulo "Código da sala", código em `monoLarge` (encolhe para caber em fonte grande), botão "Copiar" (`TonalButton`, toast "Código copiado"), frase de instrução. Leitor de tela: um só item "Código da sala 4 8 2 7", dígito por dígito.

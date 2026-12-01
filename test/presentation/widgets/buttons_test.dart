@@ -3,7 +3,9 @@ import 'dart:ui' show Tristate;
 import 'package:cantae/presentation/widgets/buttons.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/theme/cantae_colors.dart';
+import 'package:cantae/presentation/theme/cantae_typography.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _wrap(Widget child, {required ThemeData theme}) {
@@ -196,6 +198,67 @@ void main() {
       ));
 
       expect(tester.getSize(find.byType(TonalButton)).height, 44);
+    });
+
+    testWidgets(
+        'regression: a label that wraps at 130 % in half of 360 dp stays '
+        'inside the button', (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.light,
+        home: MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+          child: Scaffold(
+            body: Row(
+              children: [
+                Expanded(
+                  child: TonalButton(
+                    label: 'Marcar início do loop',
+                    onPressed: () {},
+                  ),
+                ),
+                const Expanded(child: SizedBox()),
+              ],
+            ),
+          ),
+        ),
+      ));
+
+      final button = tester.getRect(find.byType(TonalButton));
+      final text = tester.renderObject<RenderParagraph>(
+        find.text('Marcar início do loop', findRichText: true),
+      );
+      expect(button.height, greaterThanOrEqualTo(44));
+      // The whole wrapped label is laid out, not cut by a fixed height.
+      expect(text.getMaxIntrinsicHeight(text.size.width),
+          lessThanOrEqualTo(text.size.height));
+      expect(button.height, greaterThanOrEqualTo(text.size.height));
+    });
+
+    testWidgets('monoNumbers sets the numbers of the label in Geist Mono', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_wrap(
+        TonalButton(
+          label: 'Metrônomo ♩ 72',
+          monoNumbers: true,
+          onPressed: () {},
+        ),
+        theme: AppTheme.light,
+      ));
+
+      final rich = tester.widget<RichText>(
+        find.text('Metrônomo ♩ 72', findRichText: true),
+      );
+      final spans = <TextSpan>[];
+      rich.text.visitChildren((span) {
+        if (span is TextSpan && span.text != null) spans.add(span);
+        return true;
+      });
+      expect(spans.singleWhere((s) => s.text == '72').style!.fontFamily,
+          CantaeTypography.mono.fontFamily);
     });
 
     testWidgets('renders under the dark theme with its tokens', (

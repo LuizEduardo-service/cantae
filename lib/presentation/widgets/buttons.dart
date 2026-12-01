@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
+import 'mono_numbers_text.dart';
 
 /// Fixed-height pill buttons sharing one file — cohesive, differing only in
 /// color/role. See `docs/design/COMPONENTS.md`'s `PrimaryButton`.
@@ -136,6 +137,7 @@ class TonalButton extends StatelessWidget {
     this.onPressed,
     this.positive = false,
     this.semanticLabel,
+    this.monoNumbers = false,
   });
 
   static const double _height = 44;
@@ -147,6 +149,9 @@ class TonalButton extends StatelessWidget {
   /// Read instead of [label] when the visible text needs context, e.g.
   /// "Aprovar Marina" for a button showing "Aprovar".
   final String? semanticLabel;
+
+  /// Sets the label's numbers in Geist Mono ("Metrônomo ♩ 72").
+  final bool monoNumbers;
 
   @override
   Widget build(BuildContext context) {
@@ -172,20 +177,39 @@ class TonalButton extends StatelessWidget {
       label: semanticLabel ?? label,
       excludeSemantics: true,
       onTap: onPressed,
+      // At least 44 dp; a label that wraps with a large font grows the
+      // button instead of spilling out of it.
       child: SizedBox(
         width: double.infinity,
-        height: _height,
         child: Material(
           color: fill,
           borderRadius: BorderRadius.circular(radius),
           child: InkWell(
             onTap: onPressed,
             borderRadius: BorderRadius.circular(radius),
-            child: Center(
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: CantaeTypography.label.copyWith(color: textColor),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: _height),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: CantaeSpacing.space3,
+                  vertical: CantaeSpacing.space1,
+                ),
+                child: Center(
+                  heightFactor: 1,
+                  child: monoNumbers
+                      ? MonoNumbersText(
+                          label,
+                          textAlign: TextAlign.center,
+                          style:
+                              CantaeTypography.label.copyWith(color: textColor),
+                        )
+                      : Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style:
+                              CantaeTypography.label.copyWith(color: textColor),
+                        ),
+                ),
               ),
             ),
           ),

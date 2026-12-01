@@ -859,12 +859,13 @@ T41
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Widget tests: each label, positive state, disabled with phrase, dark theme, semantics, 360 dp at 130 %.
-- [ ] Gate: `flutter test test/presentation/widgets/master_room_controls_test.dart`
+- [x] Widget tests: each label, positive state, disabled with phrase, dark theme, semantics, 360 dp at 130 %.
+- [x] Gate: `flutter test test/presentation/widgets/master_room_controls_test.dart`
 
 **Tests**: widget
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): add the master room controls row`
+**Status**: ✅ Done
 
 ---
 
