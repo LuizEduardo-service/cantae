@@ -110,6 +110,21 @@ void main() {
     expect(host.current.handingOverTo, isNull);
   });
 
+  // Added in the phase 5 review: the "no song" half of CTL-31 had no test.
+  test('without a song anyone connected can receive the room (CTL-31)',
+      () async {
+    final caio = loop.singer('caio');
+    await loop.join(caio, 'caio', 'Caio');
+    const caioId = ParticipantId('caio');
+    await until(() => host.current.people.any((p) => p.id == caioId));
+    expect(host.canReceiveMaster(caioId), isFalse, reason: 'still loading');
+
+    expect((await host.setSong(null)).isSuccess, isTrue);
+
+    expect(host.canReceiveMaster(caioId), isTrue);
+    expect(host.canReceiveMaster(pedroId), isTrue);
+  });
+
   test('someone offline cannot receive the room', () async {
     loop.proxies['ana']!.cut();
     await until(() =>
