@@ -222,3 +222,58 @@ Checked and not findings:
 
 Verdict: Ship (findings 1 and 2 applied).
 Not checked: the handover on real phones (mDNS rediscovery time, clock offsets). No device in this run.
+
+---
+
+## Phase 6
+
+**Range:** `80db054..HEAD` (T27–T33, one fix before T29 and one review fix). Load assumed: one room, up to 8 phones; a handover happens a few times per rehearsal; the views change a few times per second while playing.
+
+**What this change does:** The room's listening (naipe, mix, silence and now the click volume and M) lives on `ActiveRoom`, so it survives a screen rebuild and the role swap. `ActiveRoomNotifier` gives every phone the click builder, swaps the roles on "Passar mestre" (old master: host disposed and member adopted in one step; new master: same room id, code and next generation, host adopted, then "accepted"), sets "Você agora é o Mestre." / "Pedro agora é o Mestre.", and releases a room that closed for inactivity with "A sala fechou depois de 30 min sem atividade.". The master and singer notifiers expose the loop button and caption, the metronome button, toasts and click row, the idle banner with "Manter aberta", who can take the room, the handover lock and its failure toast; the lock screen follows the role.
+
+Fixed before T29 (red first, `00fdcd5`): CTL-31 lets anyone connected take a room with no song, but `RehearsalHost.adopt` and `RehearsalMember.adopt` required a song. The new master could not keep the room's revisions (its next song would be dropped by the returning people as an old one) and the old master could not stay as a singer. Both now take a null song.
+
+### Must fix
+
+1. **The singer heard "O Mestre encerrou a sala." when the room closed for inactivity** (`lib/presentation/providers/singer_room_notifier.dart` `_onView`, `lib/presentation/screens/room_singer/singer_room_screen.dart` `_onRoomChange`)
+   - **What this is:** When the room ends, the singer gets a toast and the Biblioteca shows a notice.
+   - **Problem:** `ActiveRoomNotifier` set the inactivity text, then the singer screen, reacting to the same view, wrote "O Mestre encerrou a sala." over it. Ana, idle for 30 min, was told the master ended the room (CTL-29 says everyone sees the inactivity text).
+   - **Fix:** `SingerRoomState.endedForInactivity` and `endedText`; the toast and the screen use it.
+   - **If we skip it:** Every singer is told the wrong reason.
+   - **Applied:** `60c4943 fix(rehearsal-room-controls): tell the singer the room closed for inactivity` (red first in the notifier and the screen test).
+
+### Should fix (not applied: no deterministic red test in this phase)
+
+2. **A singer still loading when the room ends throws an unhandled error** (`lib/data/rehearsal_room/rehearsal_member.dart` `_receive` → `_send`)
+   - **What this is:** While the song downloads, the singer asks the master for each track.
+   - **Problem:** If the room ends (Encerrar, idle close or a handover) in the middle, the next request is written to a socket the master already closed. `TcpSessionTransport.send` throws `SocketException` (errno 10053 on Windows) and nothing catches it, so it surfaces as an uncaught async error. Seen once in the full gate through the CTL-29 test, which then waited for the song (`d55b14c`).
+   - **Fix:** Catch the send failure in `RehearsalMember._send` (or in the transport) and treat it as the connection being gone.
+   - **If we skip it:** An error report or a debug-mode crash each time a room ends while someone is still loading.
+
+### Nice to have
+
+3. **An "accepted" that crosses the old master's 10 s timeout splits the room** (`lib/presentation/providers/active_room_notifier.dart` `_takeOver`)
+   - **What this is:** Pedro hosts the room, answers "accepted" and drops his old member in one step (so only one applier repeats the loop).
+   - **Problem:** If Pedro's answer leaves at 9.99 s and Marina's timeout fires first, Marina keeps the room and sends a cancel, but Pedro no longer listens for it: he hosts an empty copy of the room with the same code, while everyone stays with Marina.
+   - **Fix:** Keep listening for a cancel on the old controller after the answer, until Marina closes the connection, and drop the new host if one comes.
+   - **If we skip it:** A rare split room when creating the room takes almost 10 s; Pedro must leave and join again.
+
+Checked and not findings:
+- Shared engine: on both sides the old rehearsal is disposed and the adopted one built with no `await` in between, so only one applier repeats the loop. The handover test checks no `pause` and no `load` on either engine.
+- `ActiveRoomNotifier` disposes the old host controller after `endRoom`, and the new master disposes its old controller after the answer is sent. `RoomSessionController.dispose` does not close the socket, so Marina still reads "accepted" before her `endRoom` closes it.
+- Idle close: the room is released only when the controller's snapshot says ended **and** the host ended for inactivity, so the `RoomEnded` sends finish first; "Encerrar" and the handover's own `endRoom` do not trigger it.
+- The click volume is set only for a song with a tempo (the click exists only then), so the existing voice-only volume maps are unchanged.
+- `ActiveRoomNotifier` and the singer screen both set the same inactivity notice for the singer; the text is the same, so order does not matter.
+
+**Existing test files whose setup changed (no `expect` changed):** `test/data/rehearsal_room/rehearsal_member_handover_test.dart` (an unneeded `!` after the adopt fix), `test/presentation/screens/room_master/master_room_screen_test.dart` and `test/presentation/screens/room_singer/singer_room_screen_test.dart` (the fake notifiers implement the new methods).
+
+**Handoff to Phases 7–8:**
+- T36: after a successful handover `MasterRoomNotifier` goes out of the room (`inRoom: false`), so today the old master's screen goes to the Biblioteca. It must go to the singer screen instead (`activeRoomProvider` role is member, same room id) and show `roomRoleNoticeProvider`.
+- T37: `SingerRoomState.goToMaster` is the signal to open the master room; read and clear `roomRoleNoticeProvider` there ("Você agora é o Mestre."). Use `endedText` for the toast (the screen already uses it for the Biblioteca).
+- New notifier API: master `loop` (`MasterLoopControl`), `loopAction()`, `loopRefused`/`loopRefusedText`, `metronomeLabel/On/Enabled/BlockedReason`, `toggleMetronome()`, `showClickRow`, `setClickVolume`, `toggleClickMuted`, `clickFailedText`, `closingSoonText`, `keepOpen()`, `passMasterCandidates`, `passMasterEmptyText`, `canPassMaster`, `handingOver`/`handingOverText`, `passMasterTo(id)`. Singer: `loopStartMs/EndMs`, `loopCaption`, `showClickRow`, `clickFailedText`, `setClickVolume`, `toggleClickMuted`, `goToMaster`, `endedText`.
+- Strings are pt-BR literals in the notifiers, like the rest of the app (there is no localization file yet).
+
+**Flaky tests:** REH-72 did not fail in the 6 full runs of this phase (last: 1763 passed). Another pre-existing `rehearsal_member_test.dart` test failed once in the full suite ("5 s without a message … Conexão fraca", REH-40/41) with a Windows file lock on rename (`PathAccessException`, errno 32 in `ChunkedFileReceiver.receiveTrack`), and REH-66 failed once in 9 runs of that file alone; both passed on rerun. Neither touches Phase 6 code.
+
+Verdict: Ship (finding 1 applied; finding 2 left for a stabilization task).
+Not checked: the swap on real phones (mDNS rediscovery time, lock screen after a swap). No device in this run.
