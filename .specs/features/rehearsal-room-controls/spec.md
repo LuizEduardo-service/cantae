@@ -202,7 +202,7 @@ A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sinc
 | CTL-38 | P2: Passar mestre | - | Pending |
 | CTL-39 | P2: Passar mestre | - | Pending |
 | CTL-40 | P2: Passar mestre | - | Implementing |
-| CTL-41 | P2: Passar mestre | - | Pending |
+| CTL-41 | P2: Passar mestre | - | Implementing |
 | CTL-42 | P2: Passar mestre | - | Implementing |
 | CTL-43 | P2: Passar mestre | - | Pending |
 | CTL-44 | Edge | - | Implementing |

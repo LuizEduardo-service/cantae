@@ -15,17 +15,28 @@ import 'package:cantae/presentation/providers/active_room_notifier.dart';
 /// The Wi‑Fi of a test: rooms announced by one device are seen by every
 /// [InMemoryRoomDiscovery] on the same [RoomBus], like a real scan
 /// (rooms already announced show up first).
+///
+/// After "Passar mestre" the old and the new master announce the same room
+/// id at once (AD-018), so a record is kept per id and generation: the old
+/// master stopping removes only its own record. The "lost" event carries
+/// generation 0, like a real mDNS "lost" (no TXT).
 class RoomBus {
   final _events = StreamController<DiscoveredRoom>.broadcast();
-  final _current = <RoomId, DiscoveredRoom>{};
+  final _current = <(RoomId, int), DiscoveredRoom>{};
 
   void announce(DiscoveredRoom room) {
     if (room.available) {
-      _current[room.id] = room;
+      _current[(room.id, room.generation)] = room;
     } else {
-      _current.remove(room.id);
+      _current.removeWhere((key, _) => key.$1 == room.id);
     }
     _events.add(room);
+  }
+
+  /// The record of [id] at [generation] left the network.
+  void withdraw(RoomId id, int generation) {
+    _current.remove((id, generation));
+    _events.add(DiscoveredRoom(id: id, host: '', port: 0, available: false));
   }
 
   Stream<DiscoveredRoom> scan() async* {
@@ -47,7 +58,7 @@ class InMemoryRoomDiscovery implements RoomDiscovery {
   NetworkFailure? discoverError;
   final announcements = <RoomAnnouncement>[];
   var stops = 0;
-  RoomId? _advertised;
+  (RoomId, int)? _advertised;
 
   @override
   Future<Result<Unit, NetworkFailure>> advertise(
@@ -57,7 +68,7 @@ class InMemoryRoomDiscovery implements RoomDiscovery {
   ) async {
     announcements.add(announcement);
     if (advertiseResult.isSuccess) {
-      _advertised = id;
+      _advertised = (id, announcement.generation);
       bus.announce(DiscoveredRoom(
         id: id,
         host: '127.0.0.1',
@@ -81,11 +92,9 @@ class InMemoryRoomDiscovery implements RoomDiscovery {
   @override
   Future<void> stopAdvertising() async {
     stops++;
-    final id = _advertised;
+    final advertised = _advertised;
     _advertised = null;
-    if (id != null) {
-      bus.announce(DiscoveredRoom(id: id, host: '', port: 0, available: false));
-    }
+    if (advertised != null) bus.withdraw(advertised.$1, advertised.$2);
   }
 }
 

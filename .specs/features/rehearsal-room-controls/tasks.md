@@ -544,12 +544,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Loopback tests: a room created with an id, code and generation is announced with them; a seeded person returns by proof without approval; a pending request is refused with `session.master-changed`; seal/open round-trips only between the right pair.
-- [ ] Gate: `flutter test test/data/session`
+- [x] Loopback tests: a room created with an id, code and generation is announced with them; a seeded person returns by proof without approval; a pending request is refused with `session.master-changed`; seal/open round-trips only between the right pair.
+- [x] Gate: `flutter test test/data/session`
 
 **Tests**: integration
 **Gate**: full
 **Commit**: `feat(rehearsal-room-controls): host a handed-over room and its returning people`
+**Status**: ✅ Done
 
 ---
 

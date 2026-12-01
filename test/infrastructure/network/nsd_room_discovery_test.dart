@@ -222,6 +222,46 @@ void main() {
       expect(noValue.generation, 0);
     });
 
+    // Failure modes (CTL-34/35, Phase 2 handoff): after "Passar mestre" the
+    // old and the new master announce the same service name; the system
+    // renames the second one and the returning people never find the room
+    // by its id.
+    test('a handed-over room keeps its id in TXT r even if renamed', () {
+      final txt = announcementToTxt(
+        const RoomAnnouncement(masterName: 'Pedro', generation: 1),
+        roomId: const RoomId('room-1'),
+      );
+
+      final room = discoveredRoomFrom(
+        Service(
+          name: 'room-1 (2)',
+          type: NsdRoomDiscovery.serviceType,
+          host: '192.168.1.6',
+          port: 5001,
+          txt: txt,
+        ),
+        ServiceStatus.found,
+      )!;
+
+      expect(utf8.decode(txt['r']!), 'room-1');
+      expect(room.id, const RoomId('room-1'));
+      expect(room.generation, 1);
+    });
+
+    test('generation 0 writes no r; a record without r uses the name', () {
+      final txt = announcementToTxt(
+        const RoomAnnouncement(masterName: 'Marina'),
+        roomId: const RoomId('room-1'),
+      );
+      expect(txt.containsKey('r'), isFalse);
+
+      final room = discoveredRoomFrom(service(txt: txt), ServiceStatus.found)!;
+      expect(room.id, const RoomId('room-1'));
+      final empty = discoveredRoomFrom(
+          service(txt: {'r': Uint8List(0)}), ServiceStatus.found)!;
+      expect(empty.id, const RoomId('room-1'));
+    });
+
     test('a 300-byte song name is cut to fit, on a character boundary', () {
       final song = 'ç' * 150; // 300 bytes in UTF-8
       final txt = announcementToTxt(
