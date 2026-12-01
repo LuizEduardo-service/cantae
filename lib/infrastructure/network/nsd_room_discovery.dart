@@ -42,20 +42,28 @@ DiscoveredRoom? discoveredRoomFrom(
     nsd.Service service, nsd.ServiceStatus status) {
   final name = service.name;
   if (name == null) return null;
+  final txt = service.txt ?? const {};
+  final roomId = _text(txt['r']);
+  final id = RoomId(roomId == null || roomId.isEmpty ? name : roomId);
+  // The plugin reports a lost service with the record it found, TXT
+  // included, so a renamed handed-over room is lost by its room id.
   if (status == nsd.ServiceStatus.lost) {
     return DiscoveredRoom(
-        id: RoomId(name), host: '', port: 0, available: false);
+      id: id,
+      host: '',
+      port: 0,
+      generation: _generation(_text(txt['g'])),
+      available: false,
+    );
   }
   final host = service.host;
   final port = service.port;
   if (host == null || port == null) return null;
-  final txt = service.txt ?? const {};
   final song = _text(txt['s'])
       ?.replaceAll(RegExp(r'[\u0000-\u001F\u007F-\u009F]'), '')
       .trim();
-  final roomId = _text(txt['r']);
   return DiscoveredRoom(
-    id: RoomId(roomId == null || roomId.isEmpty ? name : roomId),
+    id: id,
     host: host,
     port: port,
     masterName: sanitizeRemoteDisplayName(_text(txt['m']) ?? ''),

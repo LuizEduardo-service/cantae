@@ -141,6 +141,36 @@ void main() {
       expect(room.host, equals('192.168.1.5'));
       expect(room.port, equals(5000));
     });
+
+    // Regression (ponytail review, phase 4): the system renamed the new
+    // master's record ("room-1 (2)"); when it left, the "lost" event came
+    // as room "room-1 (2)", so "room-1" stayed listed after the room ended.
+    test('a renamed handed-over room that leaves is lost by its room id',
+        () async {
+      final rooms = <DiscoveredRoom>[];
+      final subscription = NsdRoomDiscovery().discover().listen(rooms.add);
+      addTearDown(subscription.cancel);
+      await Future<void>.delayed(Duration.zero);
+      final renamed = Service(
+        name: 'room-1 (2)',
+        type: NsdRoomDiscovery.serviceType,
+        host: '192.168.1.6',
+        port: 5001,
+        txt: announcementToTxt(
+          const RoomAnnouncement(masterName: 'Pedro', generation: 1),
+          roomId: const RoomId('room-1'),
+        ),
+      );
+
+      fakePlatform.lastDiscovery!.add(renamed);
+      fakePlatform.lastDiscovery!.remove(renamed);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(rooms.map((r) => (r.id, r.available, r.generation)), [
+        (const RoomId('room-1'), true, 1),
+        (const RoomId('room-1'), false, 1),
+      ]);
+    });
   });
 
   // Failure modes (ROOM-20, 23, 37, NET-01): the announcement loses the
