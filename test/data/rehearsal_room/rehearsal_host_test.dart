@@ -8,8 +8,10 @@ import 'package:cantae/data/session/room_session_controller.dart';
 import 'package:cantae/data/transfer/chunked_file_receiver.dart';
 import 'package:cantae/data/transfer/chunked_file_sender.dart';
 import 'package:cantae/data/transfer/library_storage_paths.dart';
+import 'package:cantae/domain/audio/click_track_builder.dart';
 import 'package:cantae/domain/entities/custom_naipe.dart';
 import 'package:cantae/domain/entities/lyric_line.dart';
+import 'package:cantae/domain/entities/metronome_config.dart';
 import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_track.dart';
@@ -21,6 +23,7 @@ import 'package:cantae/domain/transfer/file_transfer_state.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../fixtures/fake_click_track_builder.dart';
 import '../../fixtures/recording_audio_engine.dart';
 import '../../fixtures/room_loopback.dart';
 
@@ -64,6 +67,23 @@ import '../../fixtures/room_loopback.dart';
 //   told who left;
 // - a person whose connection dropped vanishes at once (no "sem rede"),
 //   still counts as connected, or never leaves the list after 2 min.
+//
+// Failure modes, loop and metronome (CTL-01, CTL-02, CTL-03, CTL-07,
+// CTL-11, CTL-13, CTL-15, CTL-16, CTL-19, CTL-21, CTL-44):
+// - marking the loop start already sends something to the singers;
+// - the loop end reaches only some ready people, or not the master's own
+//   engine;
+// - an end at or before the start still sends a loop, or keeps the marked
+//   start;
+// - "Desligar loop" sends the song back to 0:00 instead of the room
+//   position;
+// - the metronome toggle changes only the master's phone;
+// - a song change keeps the old loop, a marked start, or the old
+//   metronome instead of the new song's "ligar ao abrir";
+// - the song ends with a start still marked, so the next end marks a loop
+//   from a stale position;
+// - the song data leaves the tempo out;
+// - a click that cannot be prepared makes the master's phone not ready.
 void main() {
   late Directory tmp;
   late RoomLoopback loop;
@@ -743,6 +763,230 @@ void main() {
       masterTime = masterTime!.add(const Duration(seconds: 2));
       await until(() => anaRow() == null);
       expect(loop.atMaster('ana')!.state, ParticipantState.disconnected);
+    });
+  });
+
+  group('loop and metronome', () {
+    const start0 = 1000000;
+    var clock = start0;
+    late FakeClickTrackBuilder clicks;
+    StreamSubscription<Object?>? answering;
+    const tempo = MetronomeConfig(bpm: 72, beatsPerMeasure: 4);
+
+    Song withTempo(Song song, MetronomeConfig config) => Song(
+          id: song.id,
+          name: song.name,
+          author: song.author,
+          tracks: song.tracks,
+          metronomeConfig: config,
+        );
+
+    setUp(() {
+      clock = start0;
+      clicks = FakeClickTrackBuilder();
+      host.dispose();
+      host = RehearsalHost(
+        controller: loop.master,
+        engine: engine,
+        sender: ChunkedFileSender(controller: loop.master),
+        clickBuilder: clicks,
+        nowMs: () => clock,
+        probeInterval: const Duration(hours: 1),
+      );
+      // Ana's clock equals the master's, so states arrive unshifted.
+      answering = ana.applicationMessages.listen((event) async {
+        final m = RoomApplicationMessage.tryDecode(event.$2);
+        if (m is! ClockProbeMessage) return;
+        await ana.sendEnvelope(
+          ClockProbeReplyMessage(probeId: m.probeId, t1: clock).encode(),
+        );
+      });
+    });
+
+    tearDown(() async => answering?.cancel());
+
+    Future<RoomPlaybackState> stateAtAna(int count) async =>
+        (await atAna.next<RoomPlaybackStateMessage>(count: count)).state;
+
+    /// Ana is ready and the room plays from 0:00 since `start0 + 2000`;
+    /// Ana has 2 states. The clock ends 5 s into the song.
+    Future<void> playingWithAna(Song song) async {
+      await host.setSong(song);
+      await loop.join(ana, 'ana', 'Ana');
+      final m = (await atAna.next<SongManifestMessage>()).manifest;
+      await send(ReadyMessage(songId: m.songId, songRevision: m.songRevision));
+      await stateAtAna(1);
+      expect(host.start().isSuccess, isTrue);
+      await stateAtAna(2);
+      clock = start0 + 2000 + 5000;
+    }
+
+    test(
+        'marking the loop start keeps the room position here and sends '
+        'nothing (CTL-01)', () async {
+      await playingWithAna(aveVerum);
+
+      expect(host.markLoopStart().isSuccess, isTrue);
+      await settle();
+
+      expect(host.current.pendingLoopStartMs, 5000);
+      expect(atAna.of<RoomPlaybackStateMessage>(), hasLength(2));
+      expect(host.current.state.hasLoop, isFalse);
+    });
+
+    test(
+        'marking the end sends one state with the loop to the ready person '
+        'and plays it here (CTL-02)', () async {
+      await playingWithAna(aveVerum);
+      host.markLoopStart();
+      clock += 10000; // 0:15
+      engine.clear();
+
+      expect(host.markLoopEnd().isSuccess, isTrue);
+      final looped = await stateAtAna(3);
+      await until(() => engine.calls.contains('playAt:${clock + 500}'));
+      await settle();
+
+      expect(looped.loopStartMs, 5000);
+      expect(looped.loopEndMs, 15000);
+      expect(looped.phase, RoomPhase.playing);
+      expect(atAna.of<RoomPlaybackStateMessage>(), hasLength(3));
+      expect(host.current.pendingLoopStartMs, isNull);
+      expect(host.current.state.loopStartMs, 5000);
+      expect(host.current.state.loopEndMs, 15000);
+      expect(
+          engine.calls, ['pause', 'seekAllTo:5000', 'playAt:${clock + 500}']);
+    });
+
+    test(
+        'an end at the start is refused with room.loop-invalid, sends no loop '
+        'and drops the marked start (CTL-03)', () async {
+      await playingWithAna(aveVerum);
+      host.markLoopStart();
+
+      final result = host.markLoopEnd(); // same instant: end = start
+      await settle();
+
+      expect(
+        result.when(success: (_) => null, failure: (f) => f.code),
+        'room.loop-invalid',
+      );
+      expect(atAna.of<RoomPlaybackStateMessage>(), hasLength(2));
+      expect(host.current.state.hasLoop, isFalse);
+      expect(host.current.pendingLoopStartMs, isNull);
+    });
+
+    test(
+        '"Desligar loop" sends the room continuing from where it is '
+        '(CTL-07)', () async {
+      await playingWithAna(aveVerum);
+      host.markLoopStart();
+      clock += 10000;
+      host.markLoopEnd(); // loop 0:05–0:15, at the end now
+      await stateAtAna(3);
+      clock += 3000; // 500 ms breath + 2.5 s into the section
+
+      expect(host.clearLoop().isSuccess, isTrue);
+      final cleared = await stateAtAna(4);
+
+      expect(cleared.hasLoop, isFalse);
+      expect(cleared.phase, RoomPhase.playing);
+      expect(cleared.anchorPositionMs, 7500);
+      expect(cleared.anchorEpochMs, clock);
+      expect(host.current.state.hasLoop, isFalse);
+    });
+
+    test(
+        'the metronome button turns the click on and off for everyone '
+        '(CTL-15)', () async {
+      await playingWithAna(withTempo(aveVerum, tempo));
+
+      expect(host.toggleMetronome().isSuccess, isTrue);
+      final on = await stateAtAna(3);
+      expect(host.toggleMetronome().isSuccess, isTrue);
+      final off = await stateAtAna(4);
+
+      expect(on.metronomeOn, isTrue);
+      expect(off.metronomeOn, isFalse);
+      expect(host.current.state.metronomeOn, isFalse);
+    });
+
+    test(
+        'a song change drops the loop and a marked start, and the metronome '
+        'follows the new song\'s "ligar ao abrir" (CTL-11, CTL-21)', () async {
+      await playingWithAna(aveVerum);
+      host.markLoopStart();
+      clock += 10000;
+      host.markLoopEnd();
+      host.markLoopStart();
+      host.pause();
+      expect(host.current.state.hasLoop, isTrue);
+      expect(host.current.pendingLoopStartMs, isNotNull);
+
+      await host.setSong(withTempo(
+        ubiCaritas,
+        const MetronomeConfig(
+            bpm: 60, beatsPerMeasure: 3, enabledByDefault: true),
+      ));
+
+      expect(host.current.state.hasLoop, isFalse);
+      expect(host.current.pendingLoopStartMs, isNull);
+      expect(host.current.state.metronomeOn, isTrue);
+
+      await host.setSong(withTempo(aveVerum, tempo)); // not "ligar ao abrir"
+      expect(host.current.state.metronomeOn, isFalse);
+      await host.setSong(ubiCaritas); // no tempo
+      expect(host.current.state.metronomeOn, isFalse);
+    });
+
+    test('the song ending drops a marked loop start (CTL-44)', () async {
+      await playingWithAna(aveVerum);
+      host.markLoopStart();
+
+      engine.emitPosition(180000);
+      final ended = await stateAtAna(3);
+
+      expect(ended.phase, RoomPhase.stopped);
+      expect(host.current.pendingLoopStartMs, isNull);
+    });
+
+    test('the song data carries the tempo (CTL-13)', () async {
+      await host.setSong(withTempo(aveVerum, tempo));
+      await loop.join(ana, 'ana', 'Ana');
+
+      final m = (await atAna.next<SongManifestMessage>()).manifest;
+
+      expect(m.tempo?.bpm, 72);
+      expect(m.tempo?.beatsPerMeasure, 4);
+      expect(m.tempo?.downbeatAccent, isTrue);
+    });
+
+    test(
+        'the click loads with a song that has a tempo; none without '
+        '(CTL-16)', () async {
+      await host.setSong(withTempo(aveVerum, tempo));
+
+      expect(engine.calls, contains('add:$metronomeTrackId'));
+      expect(engine.volumes[metronomeTrackId], 0);
+      expect(host.current.clickFailed, isFalse);
+
+      engine.clear();
+      await host.setSong(ubiCaritas);
+      expect(engine.calls, isNot(contains('add:$metronomeTrackId')));
+      expect(host.current.clickFailed, isFalse);
+    });
+
+    test(
+        'a click that cannot be prepared keeps the master ready and shows '
+        'clickFailed (CTL-19)', () async {
+      clicks.fail = true;
+
+      final result = await host.setSong(withTempo(aveVerum, tempo));
+
+      expect(result.isSuccess, isTrue);
+      expect(host.current.localReady, isTrue);
+      expect(host.current.clickFailed, isTrue);
+      expect(host.start().isSuccess, isTrue);
     });
   });
 }

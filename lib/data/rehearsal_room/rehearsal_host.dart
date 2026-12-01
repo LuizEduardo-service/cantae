@@ -4,10 +4,12 @@ import 'dart:typed_data';
 
 import 'package:cantae/data/library/track_file_importer.dart' show sha256OfFile;
 import 'package:cantae/data/rehearsal_room/playback_applier.dart';
+import 'package:cantae/data/rehearsal_room/room_click_track.dart';
 import 'package:cantae/data/session/room_application_message.dart';
 import 'package:cantae/data/session/room_session_controller.dart';
 import 'package:cantae/data/transfer/chunked_file_sender.dart';
 import 'package:cantae/domain/audio/audio_playback_engine.dart';
+import 'package:cantae/domain/audio/click_track_builder.dart';
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/core/unit.dart';
 import 'package:cantae/domain/entities/song.dart';
@@ -71,6 +73,14 @@ final class RehearsalHostView {
   final int durationMs;
   final List<RehearsalPerson> people;
 
+  /// The loop start the master marked, kept on this device until the end
+  /// is marked (CTL-01); `null` when none is marked.
+  final int? pendingLoopStartMs;
+
+  /// The song has a tempo but its click could not be prepared here
+  /// (CTL-19): the voices play without it.
+  final bool clickFailed;
+
   const RehearsalHostView({
     required this.song,
     required this.localReady,
@@ -78,6 +88,8 @@ final class RehearsalHostView {
     required this.state,
     required this.durationMs,
     required this.people,
+    this.pendingLoopStartMs,
+    this.clickFailed = false,
   });
 
   /// "N de M prontos": the master counts when its own device is ready.
@@ -122,6 +134,7 @@ class RehearsalHost {
     required RoomSessionController controller,
     required AudioPlaybackEngine engine,
     required ChunkedFileSender sender,
+    ClickTrackBuilder? clickBuilder,
     int Function()? nowMs,
     Future<String> Function(String path) hashFile = sha256OfFile,
     Duration probeInterval = defaultProbeInterval,
@@ -129,6 +142,7 @@ class RehearsalHost {
   })  : _controller = controller,
         _engine = engine,
         _sender = sender,
+        _clickBuilder = clickBuilder,
         _nowMs = nowMs ?? _systemNowMs,
         _hashFile = hashFile,
         _probeTimeout = probeTimeout {
@@ -136,7 +150,7 @@ class RehearsalHost {
     _subscriptions
       ..add(controller.snapshots.listen(_onSnapshot))
       ..add(controller.applicationMessages.listen(_onMessage))
-      ..add(_applier.finished.listen((_) => _transition(_authority.end())));
+      ..add(_applier.finished.listen((_) => _onSongFinished()));
     final snapshot = controller.currentSnapshot;
     if (snapshot != null) _onSnapshot(snapshot);
     _probeTimer = Timer.periodic(probeInterval, (_) => _probeAll());
@@ -147,6 +161,9 @@ class RehearsalHost {
   final RoomSessionController _controller;
   final AudioPlaybackEngine _engine;
   final ChunkedFileSender _sender;
+
+  /// Builds the room click when the song loads; `null` loads no click.
+  final ClickTrackBuilder? _clickBuilder;
   final int Function() _nowMs;
   final Future<String> Function(String path) _hashFile;
   final Duration _probeTimeout;
@@ -170,6 +187,8 @@ class RehearsalHost {
   RoomSongManifest? _manifest;
   bool _localReady = false;
   bool _localLoadFailed = false;
+  bool _clickFailed = false;
+  int? _pendingLoopStartMs;
 
   /// Probes waiting for their answer, by probe id.
   final _probes = <int, ({ParticipantId to, int t0, Timer timeout})>{};
@@ -198,6 +217,8 @@ class RehearsalHost {
               weak: entry.value.quality.weak,
             ),
         ],
+        pendingLoopStartMs: _pendingLoopStartMs,
+        clickFailed: _clickFailed,
       );
 
   /// Picks the room's song (REH-11/14): only while stopped or paused.
@@ -205,7 +226,10 @@ class RehearsalHost {
   /// then its data goes to every person connected. Fails with
   /// `room.local-load-failed` when a track does not open here (REH-70).
   Future<Result<Unit, RoomFailure>> setSong(Song? song) async {
-    final changed = _authority.changeSong(song?.id);
+    final changed = _authority.changeSong(
+      song?.id,
+      metronomeOn: song?.metronomeConfig?.enabledByDefault ?? false,
+    );
     final refused = changed.when<RoomFailure?>(
       success: (_) => null,
       failure: (f) => f,
@@ -216,6 +240,8 @@ class RehearsalHost {
     _manifest = null;
     _localReady = false;
     _localLoadFailed = false;
+    _clickFailed = false;
+    _pendingLoopStartMs = null;
     for (final person in _people.values) {
       person.naipe = null;
       if (person.status != PersonStatus.offline) {
@@ -255,6 +281,7 @@ class RehearsalHost {
       }
       if (revision != _authority.state.songRevision) return null;
       await _engine.loadSong(song);
+      await _loadClick(song);
       await _applier.songLoaded();
       return RoomSongManifest(
         songId: song.id,
@@ -264,11 +291,20 @@ class RehearsalHost {
         version: song.version,
         tracks: tracks,
         lyrics: song.lyrics,
+        tempo: ManifestTempo.fromSong(song),
       );
     } on Object {
       // An unreadable or missing file (infrastructure) is a local failure.
       return null;
     }
+  }
+
+  /// Loads the click before any state plays, so it starts aligned; a click
+  /// that fails leaves the voices playing (CTL-16, CTL-19).
+  Future<void> _loadClick(Song song) async {
+    final builder = _clickBuilder;
+    if (builder == null || song.metronomeConfig == null) return;
+    _clickFailed = !await RoomClickTrack.load(_engine, builder, song);
   }
 
   Future<ManifestTrack> _manifestTrack(SongTrack track) async {
@@ -308,6 +344,53 @@ class RehearsalHost {
   Result<Unit, RoomFailure> pause() => _transition(
         _authority.pause(_nowMs(), durationMs: _engine.durationMs ?? 0),
       );
+
+  /// "Marcar início do loop" (CTL-01): keeps the room position here and
+  /// sends nothing. Only while the room plays.
+  Result<Unit, RoomFailure> markLoopStart() {
+    final state = _authority.state;
+    if (state.phase != RoomPhase.playing) {
+      return Result.failure(RoomFailure(code: 'room.not-playing'));
+    }
+    _pendingLoopStartMs = state.positionAt(_nowMs(), _engine.durationMs ?? 0);
+    _emit();
+    return const Result.success(Unit());
+  }
+
+  /// "Marcar fim do loop" (CTL-02/03): the loop from the marked start to
+  /// the room position goes to everyone. The marked start is dropped either
+  /// way; an end at or before it fails with `room.loop-invalid`.
+  Result<Unit, RoomFailure> markLoopEnd() {
+    final startMs = _pendingLoopStartMs;
+    if (startMs == null) {
+      return Result.failure(RoomFailure(code: 'room.no-loop-start'));
+    }
+    _pendingLoopStartMs = null;
+    final nowMs = _nowMs();
+    final durationMs = _engine.durationMs ?? 0;
+    final endMs = _authority.state.positionAt(nowMs, durationMs);
+    final result = _transition(
+      _authority.setLoop(startMs, endMs, nowMs, durationMs: durationMs),
+    );
+    if (result.isFailure) _emit();
+    return result;
+  }
+
+  /// "Desligar loop" (CTL-07): everyone continues from the room position.
+  Result<Unit, RoomFailure> clearLoop() => _transition(
+        _authority.clearLoop(_nowMs(), durationMs: _engine.durationMs ?? 0),
+      );
+
+  /// The metronome button (CTL-15): on or off for everyone.
+  Result<Unit, RoomFailure> toggleMetronome() =>
+      _transition(_authority.setMetronome(!_authority.state.metronomeOn));
+
+  /// The song reached its end: everyone stops at 0:00 and a marked loop
+  /// start is dropped (CTL-44).
+  void _onSongFinished() {
+    _pendingLoopStartMs = null;
+    _transition(_authority.end());
+  }
 
   Result<Unit, RoomFailure> _transition(
     Result<RoomPlaybackState, RoomFailure> moved,

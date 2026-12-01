@@ -397,12 +397,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Loopback tests: start marked sends nothing; end sends one state with the loop to every ready person; end ≤ start → `room.loop-invalid`, nothing sent; clear sends the continuing state; metronome toggle sends; song change clears the loop and sets the metronome from "ligar ao abrir"; song end drops the pending start; click failure keeps the host ready.
-- [ ] Gate: `flutter test test/data/rehearsal_room/rehearsal_host_test.dart`
+- [x] Loopback tests: start marked sends nothing; end sends one state with the loop to every ready person; end ≤ start → `room.loop-invalid`, nothing sent; clear sends the continuing state; metronome toggle sends; song change clears the loop and sets the metronome from "ligar ao abrir"; song end drops the pending start; click failure keeps the host ready.
+- [x] Gate: `flutter test test/data/rehearsal_room/rehearsal_host_test.dart`
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): mark the loop and switch the metronome from the master`
+**Status**: ✅ Done
 
 ---
 

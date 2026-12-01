@@ -162,7 +162,7 @@ A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sinc
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| CTL-01 | P1: Loop | - | Pending |
+| CTL-01 | P1: Loop | - | Implementing |
 | CTL-02 | P1: Loop | - | Implementing |
 | CTL-03 | P1: Loop | - | Implementing |
 | CTL-04 | P1: Loop | - | Pending |
@@ -176,7 +176,7 @@ A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sinc
 | CTL-12 | P1: Loop | - | Implementing |
 | CTL-13 | P1: Metrônomo | - | Implementing |
 | CTL-14 | P1: Metrônomo | - | Pending |
-| CTL-15 | P1: Metrônomo | - | Pending |
+| CTL-15 | P1: Metrônomo | - | Implementing |
 | CTL-16 | P1: Metrônomo | - | Implementing |
 | CTL-17 | P1: Metrônomo | - | Pending |
 | CTL-18 | P1: Metrônomo | - | Pending |
@@ -205,7 +205,7 @@ A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sinc
 | CTL-41 | P2: Passar mestre | - | Pending |
 | CTL-42 | P2: Passar mestre | - | Implementing |
 | CTL-43 | P2: Passar mestre | - | Pending |
-| CTL-44 | Edge | - | Pending |
+| CTL-44 | Edge | - | Implementing |
 | CTL-45 | Edge | - | Implementing |
 | CTL-46 | Edge | - | Implementing |
 | CTL-47 | Edge | - | Implementing |
