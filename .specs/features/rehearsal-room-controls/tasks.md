@@ -376,12 +376,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Failure modes first: no tempo → false, no track; builder failure → false; `addTrack` throws → false; success → track at volume 0.
-- [ ] Gate: `flutter test test/data/rehearsal_room/room_click_track_test.dart`
+- [x] Failure modes first: no tempo → false, no track; builder failure → false; `addTrack` throws → false; success → track at volume 0.
+- [x] Gate: `flutter test test/data/rehearsal_room/room_click_track_test.dart`
 
 **Tests**: integration
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): load the room click track with the song`
+**Status**: ✅ Done
 
 ---
 

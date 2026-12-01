@@ -24,8 +24,15 @@ class RecordingAudioEngine implements AudioPlaybackEngine {
   /// When set, [loadSong] throws it (an unreadable track).
   Object? loadError;
 
+  /// When set, [addTrack] throws it (an unreadable click file).
+  Object? addTrackError;
+
   Song? loadedSong;
   final volumes = <String, double>{};
+
+  /// Tracks added with `exemptFromSolo: true`, and their files.
+  final exemptFromSolo = <String>{};
+  final addedFiles = <String, String>{};
   final _position = StreamController<int>.broadcast();
 
   void emitPosition(int ms) => _position.add(ms);
@@ -73,8 +80,13 @@ class RecordingAudioEngine implements AudioPlaybackEngine {
   }
 
   @override
-  Future<void> addTrack(SongTrack track, {bool exemptFromSolo = false}) async =>
-      calls.add('add:${track.id}');
+  Future<void> addTrack(SongTrack track, {bool exemptFromSolo = false}) async {
+    final error = addTrackError;
+    if (error != null) throw error;
+    if (exemptFromSolo) this.exemptFromSolo.add(track.id);
+    addedFiles[track.id] = track.filePath;
+    calls.add('add:${track.id}');
+  }
 
   @override
   Future<void> removeTrack(String trackId) async =>
