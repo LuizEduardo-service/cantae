@@ -943,12 +943,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Every assertion prints its `[controls-e2e]` line.
-- [ ] Gate: `flutter test test/e2e/rehearsal_room_controls_flow_test.dart`
+- [x] Every assertion prints its `[controls-e2e]` line.
+- [x] Gate: `flutter test test/e2e/rehearsal_room_controls_flow_test.dart`
 
 **Tests**: e2e
 **Gate**: full
 **Commit**: `test(rehearsal-room-controls): add the loop, metronome and idle close flow`
+**Status**: ✅ Done
 
 ---
 
