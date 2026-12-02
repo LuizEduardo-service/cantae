@@ -645,6 +645,25 @@ void main() {
           reason: 'probed as soon as she connected');
     });
 
+    // Regression (bug round, flaky active_room_handover_test): the state of
+    // a playing room waits for the first probe to answer or miss. When that
+    // probe had already missed before the start, it waited for the next
+    // periodic probe instead (up to 3 s with the defaults), so the singer
+    // started late, out of the 2 s lead.
+    test(
+        'a singer whose first probe already went unanswered gets the start '
+        'at once, unshifted (REH-18, REH-26)', () async {
+      clockedHost(probeTimeout: const Duration(milliseconds: 30));
+      await readyAna();
+      await settle(); // the probe sent on connection missed by now
+
+      expect(host.start().isSuccess, isTrue);
+      final started = await stateAtAna(2);
+
+      expect(started.phase, RoomPhase.playing);
+      expect(started.anchorEpochMs, start0 + 2000);
+    });
+
     test('the end of the song stops everyone at 0:00 (REH-25)', () async {
       clockedHost();
       await readyAna();

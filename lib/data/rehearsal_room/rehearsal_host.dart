@@ -632,12 +632,15 @@ class RehearsalHost {
       );
 
   /// Sends the state now, or — while playing with no clock sample yet —
-  /// once the first probe answers or misses.
+  /// once the probe in flight answers or misses. With no probe in flight
+  /// the last one already missed: waiting for the next periodic probe
+  /// would start this person late.
   void _sendStateOnTime(ParticipantId id) {
     final person = _people[id];
     if (person == null) return;
     if (_authority.state.phase == RoomPhase.playing &&
-        person.clock.offsetMs == null) {
+        person.clock.offsetMs == null &&
+        _probes.values.any((p) => p.to == id)) {
       person.stateDue = true;
       return;
     }
