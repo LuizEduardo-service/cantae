@@ -198,7 +198,7 @@ Card `surface` raio `radiusXl`: rótulo "Código da sala", código em `monoLarge
 ### `InlineBanner`
 Card com raio 16, padding 14–16.
 - Variantes: `info` (surface), `success` (accentSoft), `warning` (warningBg), `error` (dangerBg).
-- Estrutura: título 17/700 · texto 15 (opcional: um aviso pode ser só o título, como "A sala fecha em 5 min sem atividade") · ação opcional (botão tonal na cor do texto).
+- Estrutura: título 17/700 · texto 15 (opcional: um aviso pode ser só o título, como "A sala fecha em 5 min sem atividade") · ação opcional (botão tonal na cor do texto, área de toque ≥ 44×44).
 
 ### `Toast`
 Fundo `toastBg`, texto `onToast`, raio 14, check à esquerda. Posição: abaixo do topo nas telas de sala; acima do rodapé nas demais. Some sozinho em ~2,5 s.

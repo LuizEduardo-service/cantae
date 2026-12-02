@@ -63,9 +63,22 @@ class InlineBanner extends StatelessWidget {
               label: actionLabel,
               child: InkWell(
                 onTap: onAction,
-                child: Text(
-                  actionLabel!,
-                  style: CantaeTypography.label.copyWith(color: onColor),
+                // The text line alone is 21 dp tall: the tap area grows to
+                // the 44 dp minimum, the text stays on the left.
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: CantaeSpacing.minTouchTarget,
+                    minHeight: CantaeSpacing.minTouchTarget,
+                  ),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Text(
+                      actionLabel!,
+                      style: CantaeTypography.label.copyWith(color: onColor),
+                    ),
+                  ),
                 ),
               ),
             ),

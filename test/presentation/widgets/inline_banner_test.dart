@@ -1,4 +1,5 @@
 import 'package:cantae/presentation/theme/app_theme.dart';
+import 'package:cantae/presentation/theme/cantae_spacing.dart';
 import 'package:cantae/presentation/widgets/inline_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -80,6 +81,31 @@ void main() {
 
       expect(find.text('A sala fecha em 5 min sem atividade'), findsOneWidget);
       expect(find.byType(Text), findsOneWidget);
+    });
+
+    // Regression (ponytail review, phase 7): the action's tap area was only
+    // its text line, 21 dp tall, under the 44 dp minimum (AGENTS.md §3).
+    testWidgets('the action is at least a 44 x 44 dp touch target', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          InlineBanner(
+            variant: InlineBannerVariant.error,
+            title: 'Não deu para carregar a música.',
+            actionLabel: 'Tentar de novo',
+            onAction: () {},
+          ),
+          theme: AppTheme.light,
+        ),
+      );
+
+      final target = tester.getSize(find.ancestor(
+        of: find.text('Tentar de novo'),
+        matching: find.byType(InkWell),
+      ));
+      expect(target.height, greaterThanOrEqualTo(CantaeSpacing.minTouchTarget));
+      expect(target.width, greaterThanOrEqualTo(CantaeSpacing.minTouchTarget));
     });
   });
 }
