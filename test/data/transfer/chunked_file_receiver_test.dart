@@ -929,5 +929,101 @@ void main() {
       }
       storageRoot.deleteSync(recursive: true);
     });
+
+    // Regression (REH-66 flaky when its file ran alone): two chunk writes
+    // still running at cancel both clean the `.partial` up when they
+    // finish. Both saw it, the first deleted it, and the second delete
+    // threw (errno 2, or errno 5 while the file was still being deleted)
+    // as an uncaught error.
+    test('two chunk writes running at cancel both leave without an error',
+        () async {
+      final bus = StreamController<DiscoveredRoom>.broadcast();
+      final master = RoomSessionController(
+        transport: TcpSessionTransport(),
+        discovery: _FakeRoomDiscovery(bus),
+        handshakeService: HandshakeService(),
+        selfDeviceId: const DeviceId('master-device'),
+      );
+      final visitor = RoomSessionController(
+        transport: TcpSessionTransport(),
+        discovery: _FakeRoomDiscovery(bus),
+        handshakeService: HandshakeService(),
+        selfDeviceId: const DeviceId('visitor-device'),
+      );
+      addTearDown(() {
+        master.dispose();
+        visitor.dispose();
+        bus.close();
+      });
+      final participant = await _connectAndApprove(master, visitor, bus);
+      final storageRoot =
+          Directory.systemTemp.createTempSync('receiver_cancel_two');
+      addTearDown(() => storageRoot.deleteSync(recursive: true));
+      final partial =
+          File('${storageRoot.path}${Platform.pathSeparator}track-two.partial');
+
+      var started = 0;
+      final bothStarted = Completer<void>();
+      final release = Completer<void>();
+      var finished = 0;
+      Future<void> heldWriter({
+        required String partialFilePath,
+        required int chunkIndex,
+        required int chunkSize,
+        required Uint8List bytes,
+      }) async {
+        if (++started == 2) bothStarted.complete();
+        await release.future;
+        final file = File(partialFilePath);
+        if (!file.existsSync()) file.createSync(recursive: true);
+        final raf = file.openSync(mode: FileMode.append);
+        raf
+          ..setPositionSync(chunkIndex * chunkSize)
+          ..writeFromSync(bytes)
+          ..closeSync();
+        finished++;
+      }
+
+      final bytes = Uint8List.fromList(List.generate(12, (i) => i));
+      final sha = sha256.convert(bytes).toString();
+      final subscription = ChunkedFileReceiver(
+        controller: visitor,
+        storageRoot: storageRoot,
+        writeChunk: heldWriter,
+      )
+          .receiveTrack(
+              trackId: 'track-two', expectedSha256: sha, totalSizeBytes: 12)
+          .listen((_) {});
+      await master.sendEnvelopeTo(
+        participant.id,
+        TransferBeginMessage(
+          songId: 'song-1',
+          trackId: 'track-two',
+          totalSizeBytes: 12,
+          sha256Declared: sha,
+          chunkSize: 4,
+        ).encode(),
+      );
+      for (final i in [0, 1]) {
+        await master.sendEnvelopeTo(
+          participant.id,
+          ChunkDataMessage(
+            trackId: 'track-two',
+            chunkIndex: i,
+            bytes: Uint8List.sublistView(bytes, i * 4, i * 4 + 4),
+          ).encode(),
+        );
+      }
+      await bothStarted.future.timeout(const Duration(seconds: 5));
+
+      await subscription.cancel();
+      release.complete();
+      while (finished < 2) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+
+      expect(partial.existsSync(), isFalse);
+    });
   });
 }

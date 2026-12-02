@@ -195,7 +195,11 @@ class ChunkedFileReceiver {
         }
         if (cancelled) {
           final partial = File(partialPath);
-          if (await partial.exists()) await partial.delete();
+          try {
+            if (await partial.exists()) await partial.delete();
+          } on FileSystemException {
+            // Another write running at cancel, or the singer, deleted it.
+          }
           return;
         }
         receivedChunks.add(message.chunkIndex);
