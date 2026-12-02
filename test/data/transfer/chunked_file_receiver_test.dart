@@ -814,5 +814,120 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 200));
       expect(phases.last, TransferPhase.available);
     });
+
+    // Regression (REH-40/41 flaky under load, Windows errno 32 on rename):
+    // the sender resends a chunk whose ack came late, so a second write of
+    // that chunk can start while the first is still running. The first
+    // write finished the track, and the `.partial` was hashed and renamed
+    // while the second write still held it open.
+    test(
+        'a resent chunk still being written does not keep the file open '
+        'when the track completes', () async {
+      final bus = StreamController<DiscoveredRoom>.broadcast();
+      final master = RoomSessionController(
+        transport: TcpSessionTransport(),
+        discovery: _FakeRoomDiscovery(bus),
+        handshakeService: HandshakeService(),
+        selfDeviceId: const DeviceId('master-device'),
+      );
+      final visitor = RoomSessionController(
+        transport: TcpSessionTransport(),
+        discovery: _FakeRoomDiscovery(bus),
+        handshakeService: HandshakeService(),
+        selfDeviceId: const DeviceId('visitor-device'),
+      );
+      final release = Completer<void>();
+      addTearDown(() {
+        if (!release.isCompleted) release.complete();
+        master.dispose();
+        visitor.dispose();
+        bus.close();
+      });
+      final participant = await _connectAndApprove(master, visitor, bus);
+      final storageRoot =
+          Directory.systemTemp.createTempSync('receiver_resent_chunk');
+
+      // The first write of chunk 1 finishes only once its resend opened the
+      // file (or 300 ms passed); the resend keeps it open until released.
+      final resendOpened = Completer<void>();
+      final writesOf = <int, int>{};
+      var open = 0;
+      Future<void> slowWriter({
+        required String partialFilePath,
+        required int chunkIndex,
+        required int chunkSize,
+        required Uint8List bytes,
+      }) async {
+        final call = writesOf[chunkIndex] = (writesOf[chunkIndex] ?? 0) + 1;
+        if (chunkIndex == 1 && call == 1) {
+          await resendOpened.future
+              .timeout(const Duration(milliseconds: 300), onTimeout: () {});
+        }
+        final file = File(partialFilePath);
+        if (!file.existsSync()) file.createSync(recursive: true);
+        final raf = file.openSync(mode: FileMode.append);
+        open++;
+        try {
+          raf
+            ..setPositionSync(chunkIndex * chunkSize)
+            ..writeFromSync(bytes);
+          if (chunkIndex == 1 && call == 2) {
+            resendOpened.complete();
+            await release.future;
+          }
+        } finally {
+          raf.closeSync();
+          open--;
+        }
+      }
+
+      final bytes = Uint8List.fromList(List.generate(8, (i) => i));
+      final sha = sha256.convert(bytes).toString();
+      final phases = <TransferPhase>[];
+      int? openWhenAvailable;
+      final done = Completer<void>();
+      ChunkedFileReceiver(
+        controller: visitor,
+        storageRoot: storageRoot,
+        writeChunk: slowWriter,
+      )
+          .receiveTrack(
+              trackId: 'track-3', expectedSha256: sha, totalSizeBytes: 8)
+          .listen((p) {
+        phases.add(p.phase);
+        if (p.phase == TransferPhase.available) openWhenAvailable = open;
+      }, onDone: done.complete);
+      await master.sendEnvelopeTo(
+        participant.id,
+        TransferBeginMessage(
+          songId: 'song-1',
+          trackId: 'track-3',
+          totalSizeBytes: 8,
+          sha256Declared: sha,
+          chunkSize: 4,
+        ).encode(),
+      );
+      // Chunk 1 is sent twice: its ack was late, so the sender resent it.
+      for (final i in [0, 1, 1]) {
+        await master.sendEnvelopeTo(
+          participant.id,
+          ChunkDataMessage(
+            trackId: 'track-3',
+            chunkIndex: i,
+            bytes: Uint8List.sublistView(bytes, i * 4, i * 4 + 4),
+          ).encode(),
+        );
+      }
+
+      await done.future.timeout(const Duration(seconds: 5));
+      expect(phases.last, TransferPhase.available);
+      expect(openWhenAvailable, 0,
+          reason: 'the file was renamed while a write still held it open');
+      if (!release.isCompleted) release.complete();
+      while (open > 0) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      storageRoot.deleteSync(recursive: true);
+    });
   });
 }

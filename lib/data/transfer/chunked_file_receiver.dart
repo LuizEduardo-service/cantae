@@ -112,6 +112,10 @@ class ChunkedFileReceiver {
     int? chunkSize;
     int? totalChunks;
     var receivedChunks = <int>{};
+    // Chunks whose write is running: a resend of one (its ack was late) is
+    // dropped, so no second write holds the `.partial` open while the
+    // track completes and it is renamed (errno 32 on Windows).
+    final writing = <int>{};
     Completer<_AttemptOutcome>? attemptCompleter;
 
     // The underlying socket's flush() rejects a second concurrent call
@@ -170,8 +174,9 @@ class ChunkedFileReceiver {
       if (message is ChunkDataMessage &&
           message.trackId == trackId &&
           chunkSize != null) {
-        if (receivedChunks.contains(message.chunkIndex)) {
-          return; // already written (e.g. a retransmitted chunk).
+        if (receivedChunks.contains(message.chunkIndex) ||
+            !writing.add(message.chunkIndex)) {
+          return; // already written or being written (a retransmitted chunk).
         }
         try {
           await _writeChunk(
@@ -185,6 +190,8 @@ class ChunkedFileReceiver {
             completer.complete(_AttemptOutcome.storageFailure);
           }
           return;
+        } finally {
+          writing.remove(message.chunkIndex);
         }
         if (cancelled) {
           final partial = File(partialPath);
