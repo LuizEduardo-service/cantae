@@ -985,12 +985,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Docs match the screens; build gate passes.
-- [ ] Gate: build
+- [x] Docs match the screens; build gate passes.
+- [x] Gate: build
 
 **Tests**: none
 **Gate**: build
 **Commit**: `docs(rehearsal-room-controls): document the room controls and their device script`
+**Status**: ✅ Done
 
 ---
 
