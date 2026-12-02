@@ -19,10 +19,12 @@ import '../../domain/core/result.dart';
 import '../../domain/core/unit.dart';
 import '../../domain/entities/song.dart';
 import '../../domain/repositories/local_profile_repository.dart';
+import '../../domain/rehearsal_room/room_playback_state.dart';
 import '../../domain/session/ids.dart';
 import '../../domain/session/room.dart';
 import '../../domain/session/room_discovery.dart';
 import '../../domain/session/room_entry_rules.dart';
+import '../../domain/session/room_session_state_machine.dart';
 import 'audio_playback_engine_provider.dart';
 import 'click_track_builder_provider.dart';
 import 'room_exit_notice.dart';
@@ -91,10 +93,18 @@ class RoomRehearsals {
     ClickTrackBuilder? clickBuilder,
     Duration? probeInterval,
     Duration? probeTimeout,
+    Duration? handoverTimeout,
+    this.handoverConfirmTimeout = defaultHandoverConfirmTimeout,
   })  : _store = store,
         _clickBuilder = clickBuilder,
         _probeInterval = probeInterval,
-        _probeTimeout = probeTimeout;
+        _probeTimeout = probeTimeout,
+        _handoverTimeout = handoverTimeout;
+
+  /// The old master answers within its handover timeout and then tells
+  /// everyone, bounded by the same timeout, before it closes the old
+  /// connection: two of them, plus a margin.
+  static const defaultHandoverConfirmTimeout = Duration(seconds: 25);
 
   final AudioPlaybackEngine engine;
   final ReceivedSongStore _store;
@@ -106,6 +116,14 @@ class RoomRehearsals {
   final Duration? _probeInterval;
   final Duration? _probeTimeout;
 
+  /// Null keeps the host's own value (CTL-39); tests pass short ones.
+  final Duration? _handoverTimeout;
+
+  /// How long the new master waits, after "accepted", for the old master
+  /// to close the old connection (the swap is confirmed) before it gives
+  /// the room back (design, CTL-39).
+  final Duration handoverConfirmTimeout;
+
   /// Where received tracks are kept (`library/tracks/`).
   final Future<Directory> Function() storageRoot;
 
@@ -116,6 +134,8 @@ class RoomRehearsals {
         clickBuilder: _clickBuilder,
         probeInterval: _probeInterval ?? RehearsalHost.defaultProbeInterval,
         probeTimeout: _probeTimeout ?? RehearsalHost.defaultProbeTimeout,
+        handoverTimeout:
+            _handoverTimeout ?? RoomSessionStateMachine.handshakeTtl,
       );
 
   /// The new master after "Passar mestre" (CTL-34): the room of [offer]
@@ -164,6 +184,33 @@ class RoomRehearsals {
         key: handover.formerMasterKey,
         masterName: handover.newMasterName,
         clickFailed: handover.clickFailed,
+        clickBuilder: _clickBuilder,
+      );
+
+  /// The chosen person after a late "accepted" (CTL-39): a singer of the
+  /// old master again on [controller], with the song [from] still loaded
+  /// and the room [state] its copy had.
+  RehearsalMember resumeMember(
+    RoomSessionController controller,
+    Directory root,
+    RehearsalMemberView from,
+    RoomPlaybackState state,
+  ) =>
+      RehearsalMember.resume(
+        controller: controller,
+        engine: engine,
+        receiver: ChunkedFileReceiver(
+          controller: controller,
+          storageRoot: root,
+          maxWholeTrackRetries: 0,
+        ),
+        store: _store,
+        storageRoot: root,
+        song: from.song,
+        manifest: from.manifest,
+        state: state,
+        masterName: from.masterName,
+        clickFailed: from.clickFailed,
         clickBuilder: _clickBuilder,
       );
 
@@ -219,6 +266,10 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
   /// The singer's rehearsal while a join is in flight: it listens before
   /// the handshake ends, since the song data follows right after it.
   RehearsalMember? _joining;
+
+  /// Set while this device, the new master, waits for the old master to
+  /// confirm the swap (CTL-39).
+  _Confirmation? _confirmation;
 
   @visibleForTesting
   RehearsalMember? get pendingMember => _joining;
@@ -405,13 +456,19 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
   /// room for everyone in [offer], answers, and becomes the master with
   /// the same listening and without touching the engine. A room it cannot
   /// host, or an offer called off meanwhile, leaves it a singer (CTL-39).
+  /// After answering it waits for the old master to confirm the swap
+  /// ([_awaitConfirmation]).
   Future<void> _takeOver(HandoverOffer offer) async {
     final room = state;
     final old = room?.member;
     final rehearsals = _rehearsals;
     if (room == null || old == null || rehearsals == null) return;
+    // Read on the old connection, not on the member: the member is gone
+    // once this device answered, and a cancel can still come (CTL-39).
+    final cancels = _cancelsOn(room.controller);
     var cancelled = false;
-    final cancels = old.handoverCancels.listen((_) => cancelled = true);
+    final whileCreating = cancels.listen((_) => cancelled = true);
+    final root = await rehearsals.storageRoot();
     final controller = await _controllerForThisDevice();
     final created = await controller?.createRoom(
       masterName: offer.newMasterName,
@@ -428,7 +485,7 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
           ),
       ],
     );
-    await cancels.cancel();
+    await whileCreating.cancel();
     final hosting = created?.isSuccess ?? false;
     if (controller == null ||
         !hosting ||
@@ -444,13 +501,13 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
     }
     // One synchronous step: the member's applier stops repeating the loop
     // just as the host's takes over (design, shared engine).
-    final host =
-        rehearsals.adoptHost(controller, offer: offer, from: old.current);
+    final from = old.current;
+    final host = rehearsals.adoptHost(controller, offer: offer, from: from);
     final answered = old.answerHandover(accepted: true);
     _unwatch();
     old.dispose();
-    final manifest = host.current.song == null ? null : old.current.manifest;
-    _enter(ActiveRoom(
+    final manifest = host.current.song == null ? null : from.manifest;
+    final hosted = ActiveRoom(
       role: RoomRole.host,
       controller: controller,
       roomId: RoomId(offer.roomId),
@@ -460,12 +517,97 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
       songName: manifest?.name,
       host: host,
       listening: room.listening,
-    ));
+    );
+    _enter(hosted);
+    _awaitConfirmation(
+      former: room,
+      hosted: hosted,
+      from: from,
+      root: root,
+      cancels: cancels,
+    );
     _onRoleNotice?.call('Você agora é o Mestre.');
     await answered;
-    // The old master closes this connection itself; nothing is left to
-    // hear from it.
-    room.controller.dispose();
+  }
+
+  /// "HandoverCancelled" from the master on [controller].
+  Stream<Unit> _cancelsOn(RoomSessionController controller) =>
+      controller.applicationMessages
+          .where((event) => RoomApplicationMessage.tryDecode(event.$2)
+              is HandoverCancelledMessage)
+          .map((_) => const Unit());
+
+  /// After "accepted" (design, CTL-39): the old master closing the old
+  /// connection confirms the swap. A cancel (the answer came after its
+  /// timeout) or no close within [RoomRehearsals.handoverConfirmTimeout]
+  /// gives the room back: this device closes its copy and returns to the
+  /// old master as a singer, with the same listening.
+  void _awaitConfirmation({
+    required ActiveRoom former,
+    required ActiveRoom hosted,
+    required RehearsalMemberView from,
+    required Directory root,
+    required Stream<Unit> cancels,
+  }) {
+    final waiting = _Confirmation(former.controller);
+    _confirmation = waiting;
+    void giveBack() {
+      if (!identical(_confirmation, waiting)) return;
+      _confirmation = null;
+      waiting.stop();
+      _giveBack(former: former, hosted: hosted, from: from, root: root);
+    }
+
+    waiting
+      ..subscriptions.add(cancels.listen((_) => giveBack()))
+      ..subscriptions.add(former.controller.masterConnectionLost.listen((_) {
+        if (!identical(_confirmation, waiting)) return;
+        _confirmation = null;
+        waiting
+          ..stop()
+          ..controller.dispose();
+      }))
+      ..timer = Timer(_rehearsals!.handoverConfirmTimeout, giveBack);
+  }
+
+  void _giveBack({
+    required ActiveRoom former,
+    required ActiveRoom hosted,
+    required RehearsalMemberView from,
+    required Directory root,
+  }) {
+    final rehearsals = _rehearsals;
+    final host = hosted.host;
+    if (!mounted ||
+        !identical(state, hosted) ||
+        rehearsals == null ||
+        host == null) {
+      former.controller.dispose();
+      return;
+    }
+    // One synchronous step, as in the swap (design, shared engine).
+    final roomState = host.current.state;
+    host.dispose();
+    final member = rehearsals.resumeMember(
+      former.controller,
+      root,
+      from,
+      roomState,
+    );
+    _enter(ActiveRoom(
+      role: RoomRole.member,
+      controller: former.controller,
+      roomId: former.roomId,
+      masterName: former.masterName,
+      songId: former.songId,
+      songName: former.songName,
+      member: member,
+      listening: hosted.listening,
+    ));
+    unawaited(() async {
+      await hosted.controller.endRoom();
+      hosted.controller.dispose();
+    }());
   }
 
   /// Follows the room's rehearsal: an offer of the room (singer) and the
@@ -522,6 +664,7 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
   /// there is nothing left to close (dispose already released it).
   Future<void> close() async {
     if (!mounted) return;
+    _dropConfirmation();
     final room = state;
     if (room != null) {
       _unwatch();
@@ -555,6 +698,15 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
     }
   }
 
+  /// Stops waiting for the old master and lets its connection go.
+  void _dropConfirmation() {
+    final waiting = _confirmation;
+    _confirmation = null;
+    waiting
+      ?..stop()
+      ..controller.dispose();
+  }
+
   RoomListening? _newListening() {
     final rehearsals = _rehearsals;
     return rehearsals == null ? null : RoomListening(engine: rehearsals.engine);
@@ -570,6 +722,7 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
 
   @override
   void dispose() {
+    _dropConfirmation();
     _unwatch();
     final room = state;
     room?.host?.dispose();
@@ -579,6 +732,23 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
     _joining?.dispose();
     _searching?.dispose();
     super.dispose();
+  }
+}
+
+/// The new master's wait for the old master to confirm the swap: the old
+/// connection, what is read on it, and the deadline.
+class _Confirmation {
+  _Confirmation(this.controller);
+
+  final RoomSessionController controller;
+  final subscriptions = <StreamSubscription<Object?>>[];
+  Timer? timer;
+
+  void stop() {
+    timer?.cancel();
+    for (final subscription in subscriptions) {
+      unawaited(subscription.cancel());
+    }
   }
 }
 

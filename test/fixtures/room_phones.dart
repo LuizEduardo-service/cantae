@@ -57,6 +57,9 @@ class RoomPhone {
     Duration probeTimeout = const Duration(seconds: 1),
     bool rehearsalClock = false,
     ClickTrackBuilder? clickBuilder,
+    Duration? handoverTimeout,
+    Duration handoverConfirmTimeout =
+        RoomRehearsals.defaultHandoverConfirmTimeout,
     List<Override> overrides = const [],
   }) async {
     final recording =
@@ -93,6 +96,8 @@ class RoomPhone {
               clickBuilder: clickBuilder,
               probeInterval: probeInterval,
               probeTimeout: probeTimeout,
+              handoverTimeout: handoverTimeout,
+              handoverConfirmTimeout: handoverConfirmTimeout,
             )),
       clockProvider.overrideWithValue(() => DateTime.fromMillisecondsSinceEpoch(
           phone.nowMs ?? DateTime.now().millisecondsSinceEpoch)),

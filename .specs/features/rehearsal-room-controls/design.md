@@ -234,7 +234,7 @@ ManifestTempo? tempo;               // bpm 30..300, beatsPerMeasure 2..16, downb
 | End marked ≤ start | `room.loop-invalid`, the pending start is dropped | Banner "Trecho recusado" |
 | Loop message out of range / not from the master | Decoder + `LoopController.isValid`; only the master connection is read | None (ignored) |
 | Click file fails on one phone | `RoomClickTrack.load` returns `false`, the voices continue | Banner "Metrônomo desligado" on that phone only |
-| Offer not accepted in 10 s / P refuses / P leaves | M sends `HandoverCancelled` and keeps the host. A late accept from P gets a cancel, and P drops its new host | Toast "Não deu para passar o mestre." |
+| Offer not accepted in 10 s / P refuses / P leaves | M sends `HandoverCancelled` and keeps the host. A late accept from P gets a cancel. After answering, P keeps reading cancels on the old connection until M closes it (the confirmation); on a cancel, or no close within 25 s, P closes its copy and returns to M as a singer through the AD-017 return, same naipe and mix (bug round) | Toast "Não deu para passar o mestre." |
 | P's `createRoom` fails (advertise refused) | P answers `HandoverCancelled` | Same toast on M; P stays a singer |
 | A person cannot reach P | Handover return for 2 min, then the existing `rejoinFailed` | "Não deu para voltar à sala." |
 | Stale M record still on mDNS | Generation filter; `rejoin-refused` retried during a handover | None |

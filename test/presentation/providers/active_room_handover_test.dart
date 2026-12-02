@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cantae/data/rehearsal_room/rehearsal_host.dart';
 import 'package:cantae/data/rehearsal_room/rehearsal_member.dart';
@@ -9,9 +11,12 @@ import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
 import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
 import 'package:cantae/domain/session/ids.dart';
+import 'package:cantae/domain/session/session_transport.dart';
+import 'package:cantae/infrastructure/network/tcp_session_transport.dart';
 import 'package:cantae/presentation/providers/active_room_notifier.dart';
 import 'package:cantae/presentation/providers/master_room_notifier.dart';
 import 'package:cantae/presentation/providers/room_exit_notice.dart';
+import 'package:cantae/presentation/providers/room_listening.dart';
 import 'package:cantae/presentation/providers/room_providers.dart';
 import 'package:cantae/presentation/providers/singer_room_notifier.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -20,6 +25,48 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../fixtures/room_fakes.dart';
 import '../../fixtures/room_loopback.dart' show until;
 import '../../fixtures/room_phones.dart';
+
+/// Pedro's TCP: while [held] is set, his writes wait (an "accepted" still
+/// on its way when the old master times out).
+class _HoldingTransport implements SessionTransport {
+  final _tcp = TcpSessionTransport();
+  Completer<void>? held;
+
+  void release() {
+    final h = held;
+    held = null;
+    h?.complete();
+  }
+
+  @override
+  Future<void> listen(int port) => _tcp.listen(port);
+
+  @override
+  int get boundPort => _tcp.boundPort;
+
+  @override
+  Future<ParticipantId> connect(String host, int port) =>
+      _tcp.connect(host, port);
+
+  @override
+  Stream<ParticipantId> get incomingConnections => _tcp.incomingConnections;
+
+  @override
+  Stream<ParticipantId> get closedConnections => _tcp.closedConnections;
+
+  @override
+  Stream<Uint8List> receive(ParticipantId id) => _tcp.receive(id);
+
+  @override
+  Future<void> send(ParticipantId id, Uint8List bytes) async {
+    final h = held;
+    if (h != null) await h.future;
+    return _tcp.send(id, bytes);
+  }
+
+  @override
+  Future<void> close(ParticipantId id) => _tcp.close(id);
+}
 
 // Failure modes, the role swap on "Passar mestre" (CTL-34, CTL-36,
 // CTL-37) and the room closing itself (CTL-29):
@@ -31,6 +78,10 @@ import '../../fixtures/room_phones.dart';
 // - nobody is told "Você agora é o Mestre." / "Pedro agora é o Mestre.";
 // - the new master failing to host the room still swaps the old master
 //   out, so the room has no master;
+// - an "accepted" that reaches the old master after its timeout (or no
+//   confirmation at all) leaves the new master hosting an empty copy of
+//   the room while everyone stays with the old master (split room), or
+//   the new master cannot return to the old one;
 // - the room closing after 30 min without activity leaves the master on
 //   the room screen, or says nothing on the Biblioteca (master and
 //   singer).
@@ -203,6 +254,116 @@ void main() {
             pedro.container.read(roomExitNoticeProvider) ==
             'A sala fechou depois de 30 min sem atividade.',
         reason: 'the singer was not told why');
+  });
+
+  group('an "accepted" that comes too late (CTL-39)', () {
+    late List<_HoldingTransport> pedroWire;
+
+    /// Marina hosts Ave Verum and Pedro joins on a wire the test can hold.
+    Future<(RoomPhone, RoomPhone)> heldRoom({
+      Duration? marinaTimeout,
+      Duration pedroConfirm = const Duration(seconds: 25),
+    }) async {
+      pedroWire = [];
+      final marina = await RoomPhone.start(bus, 'marina', tmp,
+          probeTimeout: const Duration(milliseconds: 200),
+          handoverTimeout: marinaTimeout);
+      phones.add(marina);
+      final pedro = await RoomPhone.start(
+        bus,
+        'pedro',
+        tmp,
+        probeTimeout: const Duration(milliseconds: 200),
+        handoverConfirmTimeout: pedroConfirm,
+        overrides: [
+          sessionTransportFactoryProvider.overrideWithValue(() {
+            final wire = _HoldingTransport();
+            pedroWire.add(wire);
+            return wire;
+          }),
+        ],
+      );
+      phones.add(pedro);
+      await marina.host(song: aveVerum);
+      await until(() => marina.room!.host!.current.localReady);
+      await pedro.joinRoom(marina, 'Pedro');
+      await until(() => pedro.room!.member!.current.load == MemberLoad.ready,
+          reason: 'Pedro never loaded the song');
+      await until(() =>
+          marina.room!.host!.current.people.single.status ==
+          PersonStatus.ready);
+      return (marina, pedro);
+    }
+
+    Future<void> pedroBackWithMarina(
+      RoomPhone marina,
+      RoomPhone pedro,
+      ActiveRoom before,
+      RoomListening pedroListening,
+    ) async {
+      await until(() => pedro.room?.role == RoomRole.member,
+          reason: 'Pedro kept hosting his copy of the room');
+      expect(pedro.room!.roomId, before.roomId);
+      expect(pedro.room!.listening, same(pedroListening));
+      await until(
+          () => marina.room!.host!.current.people
+              .any((p) => p.name == 'Pedro' && p.status == PersonStatus.ready),
+          reason: 'Pedro never returned to Marina as a singer');
+      expect(pedro.room!.member!.current.connection, MemberConnection.synced);
+      expect(marina.room, same(before));
+      expect(marina.room!.host!.start().isSuccess, isTrue,
+          reason: 'Marina is still the master');
+      final discovery =
+          pedro.container.read(roomDiscoveryProvider) as InMemoryRoomDiscovery;
+      expect(discovery.stops, greaterThanOrEqualTo(1),
+          reason: 'Pedro still announces his copy of the room');
+      expect(pedro.engine.calls.where((c) => c.startsWith('load:')), isEmpty);
+    }
+
+    test(
+        'a cancel after the answer: the new master closes its copy and '
+        'returns to the old master as a singer, with the same listening',
+        () async {
+      final (marina, pedro) =
+          await heldRoom(marinaTimeout: const Duration(seconds: 1));
+      final before = marina.room!;
+      final pedroListening = pedro.room!.listening!;
+      pedro.engine.clear();
+      pedroWire.first.held = Completer<void>();
+
+      final passing = marina.rooms.handOver(pedroId);
+      await until(() => pedro.room?.role == RoomRole.host,
+          reason: 'Pedro never took the room');
+      final passed = await passing;
+      pedroWire.first.release();
+
+      expect(passed.when(success: (_) => null, failure: (f) => f.code),
+          'room.handover-failed');
+      await pedroBackWithMarina(marina, pedro, before, pedroListening);
+    });
+
+    test(
+        'no confirmation before the deadline: the new master gives the room '
+        'back the same way', () async {
+      final (marina, pedro) =
+          await heldRoom(pedroConfirm: const Duration(milliseconds: 300));
+      final before = marina.room!;
+      final pedroListening = pedro.room!.listening!;
+      pedro.engine.clear();
+      pedroWire.first.held = Completer<void>();
+
+      final passing = marina.rooms.handOver(pedroId);
+      await until(() => pedro.room?.role == RoomRole.host,
+          reason: 'Pedro never took the room');
+      await until(() => pedro.room?.role == RoomRole.member,
+          reason: 'Pedro kept hosting his copy of the room');
+      pedroWire.first.release();
+      final passed = await passing.timeout(const Duration(seconds: 15));
+
+      expect(passed.when(success: (_) => null, failure: (f) => f.code),
+          'room.handover-failed');
+      await pedroBackWithMarina(marina, pedro, before, pedroListening);
+    });
   });
 
   test('the master ending the room sets no idle notice', () async {

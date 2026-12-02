@@ -209,6 +209,46 @@ class RehearsalMember {
     return member;
   }
 
+  /// The chosen person after its "accepted" came too late (design,
+  /// CTL-39): it closed its copy of the room and is a singer of the old
+  /// master [masterName] again (`null`: the master it joined). It returns
+  /// on [controller] by the AD-017 path with its previous key, with [song]
+  /// still loaded on [engine], the same [manifest] and [state] (in this
+  /// device's clock); the engine is not touched.
+  factory RehearsalMember.resume({
+    required RoomSessionController controller,
+    required AudioPlaybackEngine engine,
+    required ChunkedFileReceiver receiver,
+    required ReceivedSongStore store,
+    required Directory storageRoot,
+    required Song? song,
+    required RoomSongManifest? manifest,
+    required RoomPlaybackState state,
+    required String? masterName,
+    bool clickFailed = false,
+    ClickTrackBuilder? clickBuilder,
+    int Function()? nowMs,
+  }) {
+    final member = RehearsalMember(
+      controller: controller,
+      engine: engine,
+      receiver: receiver,
+      store: store,
+      storageRoot: storageRoot,
+      clickBuilder: clickBuilder,
+      nowMs: nowMs,
+    )
+      .._song = song
+      .._manifest = manifest
+      .._load = song == null ? MemberLoad.waiting : MemberLoad.ready
+      .._state = state
+      .._clickFailed = clickFailed
+      .._masterName = masterName;
+    unawaited(member._applier.adopt(state));
+    member._startChangingMaster();
+    return member;
+  }
+
   static int _systemNowMs() => DateTime.now().millisecondsSinceEpoch;
 
   /// One request plus two new attempts after a wrong hash (REH-09).
