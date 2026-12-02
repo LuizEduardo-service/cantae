@@ -30,7 +30,7 @@ Confirma nos celulares o que o computador não consegue provar: a diferença aud
 7. **Mestre:** tocar "Pausar para todos" em 1:00 e "Continuar para todos".
    - **Esperado:** os dois param no mesmo ponto ("Pausado · 1:00 de 2:58") e voltam dali, não do começo.
 8. **Queda de Wi‑Fi no Cantor, tocando:** com a música tocando, desligar o Wi‑Fi do Cantor.
-   - **Esperado:** o áudio do Cantor continua; a pílula vira "× Sem rede"; o card "Seu áudio continua tocando", "A faixa já está no aparelho. Pausas do Mestre chegam quando a rede voltar." e "Reconectando… tentativa N" subindo; o botão "Reconectar agora". No Mestre, Ana em "Cantor · sem rede".
+   - **Esperado:** o áudio do Cantor continua; a pílula vira "× Sem rede"; o card "Seu áudio continua tocando", "A faixa já está no aparelho. Pausas e loops do Mestre chegam quando a rede voltar." e "Reconectando… tentativa N" subindo; o botão "Reconectar agora". No Mestre, Ana em "Cantor · sem rede".
 9. **Mestre, durante a queda:** tocar "Pausar para todos". **Cantor:** religar o Wi‑Fi em até 1 min.
    - **Esperado:** o Cantor volta sozinho, **sem pedido no Mestre**, a pílula volta a "Sincronizado" e o áudio pausa no ponto do Mestre.
 10. **Queda longa:** desligar o Wi‑Fi do Cantor por mais de 2 min.

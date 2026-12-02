@@ -176,7 +176,7 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
 
 ## 6.10b Cantor — sem rede (escuro)
 - StatusPill "× Sem rede".
-- Card: "Seu áudio continua tocando" (pausado: "Seu áudio está pausado.") + "A faixa já está no aparelho. Pausas do Mestre chegam quando a rede voltar." + "Reconectando… tentativa 3" (número em Geist Mono). Pendente: a frase deveria voltar a citar "e loops" ("Pausas e loops do Mestre…"), mas mudar o texto muda testes existentes; aguarda decisão.
+- Card: "Seu áudio continua tocando" (pausado: "Seu áudio está pausado.") + "A faixa já está no aparelho. Pausas e loops do Mestre chegam quando a rede voltar." + "Reconectando… tentativa 3" (número em Geist Mono).
 - Painel inferior com o mix e [P] Reconectar agora (uma tentativa na hora).
 
 ## 6.11 Tela do Visitante — Tema

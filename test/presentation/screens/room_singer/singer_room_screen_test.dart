@@ -364,8 +364,8 @@ void main() {
     expect(pill(tester).variant, StatusPillVariant.offline);
     expect(find.text('Seu áudio continua tocando'), findsOneWidget);
     expect(
-      find.text('A faixa já está no aparelho. Pausas do Mestre chegam quando '
-          'a rede voltar.'),
+      find.text('A faixa já está no aparelho. Pausas e loops do Mestre '
+          'chegam quando a rede voltar.'),
       findsOneWidget,
     );
     expect(find.text('Reconectando… tentativa 3'), findsOneWidget);

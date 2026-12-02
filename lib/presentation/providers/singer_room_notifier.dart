@@ -145,8 +145,8 @@ class SingerRoomState {
       ? 'Seu áudio continua tocando'
       : 'Seu áudio está pausado.';
 
-  String get offlineBody => 'A faixa já está no aparelho. Pausas do Mestre '
-      'chegam quando a rede voltar.';
+  String get offlineBody => 'A faixa já está no aparelho. Pausas e loops do '
+      'Mestre chegam quando a rede voltar.';
 
   /// "Reconectando… tentativa N" (REH-46).
   String get attemptLine => 'Reconectando… tentativa ${view?.attempt ?? 0}';

@@ -86,8 +86,8 @@ void main() {
       expect(state.offlineTitle, 'Seu áudio continua tocando');
       expect(
           state.offlineBody,
-          'A faixa já está no aparelho. Pausas do Mestre chegam quando a '
-          'rede voltar.');
+          'A faixa já está no aparelho. Pausas e loops do Mestre chegam '
+          'quando a rede voltar.');
       expect(state.attemptLine, 'Reconectando… tentativa 3');
       expect(state.primaryLabel, 'Reconectar agora');
     });
