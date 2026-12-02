@@ -720,8 +720,16 @@ class RehearsalMember {
     ));
   }
 
-  Future<void> _send(RoomApplicationMessage message) =>
-      _controller.sendEnvelope(message.encode());
+  /// A write to a connection the master already closed (room ended or
+  /// passed on in the middle) fails in the transport: the connection is
+  /// gone, and its close or "room ended" says what comes next.
+  Future<void> _send(RoomApplicationMessage message) async {
+    try {
+      await _controller.sendEnvelope(message.encode());
+    } on Object {
+      return;
+    }
+  }
 
   void _emit() {
     if (!_views.isClosed) _views.add(current);
