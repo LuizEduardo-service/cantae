@@ -292,11 +292,7 @@ class RoomSessionController {
     _rejoinKey = key;
     final completer = _joinCompleter = Completer<Result<Unit, Failure>>();
     _listenForMasterClose();
-    _joinTimer = Timer(timeout, () {
-      _finishJoin(
-          Result.failure(NetworkFailure(code: 'session.rejoin-timeout')));
-      _dropMasterConnection();
-    });
+    _armRejoinTimer(timeout);
 
     final connection = await _connectToRoom(target, timeout);
     if (connection == null) {
@@ -314,6 +310,16 @@ class RoomSessionController {
       RejoinRequestMessage(deviceId: _selfDeviceId.value),
     );
     return completer.future;
+  }
+
+  /// The return gives up after [timeout] and closes its connection.
+  void _armRejoinTimer(Duration timeout) {
+    _joinTimer?.cancel();
+    _joinTimer = Timer(timeout, () {
+      _finishJoin(
+          Result.failure(NetworkFailure(code: 'session.rejoin-timeout')));
+      _dropMasterConnection();
+    });
   }
 
   /// Connects to [room]; if its address no longer answers, looks for the
@@ -841,6 +847,13 @@ class RoomSessionController {
       final connection = _masterConnection;
       _rejoinKey = null;
       if (key == null || connection == null) return;
+      // Once the proof is out the master may accept it at any time, and a
+      // socket closed in the middle of the handshake shuts this device out
+      // (AD-017). From here the return waits as long as the master waits
+      // for a handshake.
+      if (_joinTimer != null) {
+        _armRejoinTimer(RoomSessionStateMachine.handshakeTtl);
+      }
       await _sendMessage(
         connection,
         RejoinProofMessage(
