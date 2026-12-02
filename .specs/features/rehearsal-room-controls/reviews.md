@@ -325,3 +325,42 @@ Checked and not findings:
 
 Verdict: Ship (no Must fix; finding 1 waits for the user).
 Not checked: the screens on real phones (no device in this run).
+
+## Phase 8
+
+**Range:** `6cf48ec..7bc16eb` (T39–T41). Test code, one fixture and docs; no app code changed.
+
+**What this change does:** Two E2E flows on real controllers over loopback TCP, with in-memory discovery, recording engines and one test clock. `rehearsal_room_controls_flow_test.dart` covers Marina and Ana: loop 0:10–0:20, three repetitions at identical instants on both engines with no room message, "Desligar loop" going on from the room position, the metronome reaching both at one `playAt`, a click volume that stays on its phone, and the warning at 25 min and the close at 30 min. `master_handover_flow_test.dart` covers Marina, Pedro, Ana and Bia: the handover while looping, Ana returning without a request, no stop and no reload, the next jump on its instant, Bia refused with `masterChanged`, a forged offer ignored, and Pedro pausing everyone including Marina. The `room_phones.dart` fixture passes a click builder, and the host and member adopted after a handover read the test clock. UI_SPEC §6.8/§6.9/§6.10/§6.10b and the device script `docs/device-test-rehearsal-room-controls.md` describe what was built.
+
+Artifacts (from the build gate run and two extra runs, all identical):
+- `[controls-e2e] three repetitions: Marina starts the section at (…22500, …33000, …43500), Ana at (…22500, …33000, …43500); Ana received 0 room messages meanwhile`
+- `[controls-e2e] "Desligar loop": Marina [pause, seekAllTo:11300, playAt:…44800], Ana [pause, seekAllTo:11300, playAt:…44800]`
+- `[controls-e2e] metronome on: playAt Marina …46800, Ana …46800`; click 30 % on Ana, 100 % on Marina; 25 min warning; 30 min close with the inactivity text on both
+- `[handover-e2e] during the swap: Marina [], Pedro [], Ana [] (no pause, no reload)`; next jump `[…33000]` on all three; Bia `masterChanged`; forged offer: Pedro still hosts; Pedro pauses: `[pause, seekAllTo:12000]` on all three
+
+Decisions:
+- The flows drive the notifiers the screens use (`MasterRoomNotifier`, `SingerRoomNotifier`), not a widget tree. The loop jumps are real `Timer`s armed from the test clock, and a widget test's fake timers would never fire them. The screens are covered by the Phase 7 widget tests.
+- In the loop part the clock ticks with real time (each repetition is a real 10.5 s wait, about 22 s per run). Before comparing instants exactly, the test stops the clock and lets a few probe rounds pass, because the master shifts each singer's state by a probe offset that can be 1 ms off while the clock ticks.
+
+### Nice to have
+
+1. **The fixture copies `RoomRehearsals.adoptHost` / `adoptMember`** (`test/fixtures/room_phones.dart` `_ClockedRehearsals`)
+   - **What this is:** The clocked phones need the adopted host and member on the test clock.
+   - **Problem:** The two overrides repeat the bodies in `active_room_notifier.dart`. If an argument is added there, the fixture's handover misses it and the E2E tests a slightly different app.
+   - **Fix:** Give `RoomRehearsals` an optional `nowMs` and drop the four overrides in the fixture.
+   - **If we skip it:** A later change to adoption has to be made twice.
+
+Checked and not findings:
+- `_stops` counts a `pause` only when it is not followed by `seekAllTo:<loop start>` and `playAt`, so a loop jump that lands during a slow handover does not fail the test, and a real stop still does.
+- The handover E2E keeps the clock frozen, so every jump instant comes from the room state alone; the adopted host's and member's timers wait the real remainder (about 10 s), within the 20 s `until`.
+- `pendingOnPedro` subscribes after the swap returns; Ana's return arrives later (the `until` waits for it), so a pending-approval snapshot for her would be seen.
+
+**Existing test files whose setup changed (no `expect` changed):** `test/fixtures/room_phones.dart` (optional `clickBuilder`, clocked `adoptHost` / `adoptMember`).
+
+**Not applied (needs the user):** the "e loops" sentence in §6.10b (see Phase 7). UI_SPEC now marks it pending.
+
+**Flaky tests:** `test/data/rehearsal_room/rehearsal_member_adopt_test.dart` "the same song data from the new master answers ready…" failed once in a full run ("no ReadyMessage #1", the 5 s `until`) and passed 3/3 alone. Together with Phase 7's `active_room_handover_test.dart` failure, that makes two Phase 6 loopback tests seen failing under full-suite load. Neither touches Phase 8 code. The known REH-72, REH-40/41 and REH-66 did not fail in this batch's runs. Build gate: 1812 passed.
+
+Verdict: Ship.
+Lean: -60 lines possible (finding 1).
+Not checked: the device script (no phones in this run); feature-level Verifier not dispatched (batch worker, no sub-agents).
