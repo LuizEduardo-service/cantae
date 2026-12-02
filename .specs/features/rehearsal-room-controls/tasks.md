@@ -964,12 +964,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Every assertion prints its `[handover-e2e]` line.
-- [ ] Gate: `flutter test test/e2e/master_handover_flow_test.dart`
+- [x] Every assertion prints its `[handover-e2e]` line.
+- [x] Gate: `flutter test test/e2e/master_handover_flow_test.dart`
 
 **Tests**: e2e
 **Gate**: full
 **Commit**: `test(rehearsal-room-controls): add the master handover flow`
+**Status**: ✅ Done
 
 ---
 
