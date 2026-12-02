@@ -349,6 +349,14 @@ class _PhaseBanner extends StatelessWidget {
               'Tentar de novo',
               onRetry,
             ),
+          // The same room now answers from the new master (CTL-41).
+          JoinOutcome.masterChanged => banner(
+              InlineBannerVariant.warning,
+              'A sala mudou de Mestre',
+              'Peça para entrar de novo.',
+              'Pedir para entrar de novo',
+              onRetry,
+            ),
           _ => const SizedBox.shrink(),
         };
     }

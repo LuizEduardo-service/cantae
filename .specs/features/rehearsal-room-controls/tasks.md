@@ -922,12 +922,13 @@ T41
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Tests: mapping unit test; join screen shows the text.
-- [ ] Gate: `flutter test test/domain/session test/presentation/screens/room_join`
+- [x] Tests: mapping unit test; join screen shows the text.
+- [x] Gate: `flutter test test/domain/session test/presentation/screens/room_join`
 
 **Tests**: widget
 **Gate**: quick
 **Commit**: `feat(rehearsal-room-controls): tell a waiting person the room changed master`
+**Status**: ✅ Done
 
 ---
 

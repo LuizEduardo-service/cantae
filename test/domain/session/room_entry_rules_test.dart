@@ -76,6 +76,15 @@ void main() {
       });
     }
 
+    test(
+        'session.master-changed → masterChanged: a pending request refused '
+        'by a handover (CTL-41)', () {
+      expect(
+        joinOutcomeFor(ValidationFailure(code: 'session.master-changed')),
+        JoinOutcome.masterChanged,
+      );
+    });
+
     test('an unknown code is treated as a network problem', () {
       expect(
         joinOutcomeFor(NetworkFailure(code: 'session.handshake-failed')),

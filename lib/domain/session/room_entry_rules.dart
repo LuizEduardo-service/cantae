@@ -44,6 +44,9 @@ enum JoinOutcome {
   connectionLost,
   invalidCode,
   cancelled,
+
+  /// The master passed the room on while the request waited (CTL-41).
+  masterChanged,
 }
 
 const Map<String, JoinOutcome> _outcomeByCode = {
@@ -53,6 +56,7 @@ const Map<String, JoinOutcome> _outcomeByCode = {
   'session.request-expired': JoinOutcome.expired,
   'session.invalid-code': JoinOutcome.invalidCode,
   'session.join-cancelled': JoinOutcome.cancelled,
+  'session.master-changed': JoinOutcome.masterChanged,
 };
 
 /// Maps a join failure to its outcome. Any other code is a network problem.
