@@ -277,3 +277,51 @@ Checked and not findings:
 
 Verdict: Ship (finding 1 applied; finding 2 left for a stabilization task).
 Not checked: the swap on real phones (mDNS rediscovery time, lock screen after a swap). No device in this run.
+
+## Phase 7
+
+**Range:** `a578d8b..5342c6d` (T34–T38). Load assumed: one room, up to 8 phones; the screens rebuild on discrete state changes, and only the summary, the bars and the lyrics follow the position.
+
+**What this change does:** The Sala do Mestre gets the controls row (`MasterRoomControls`: loop with its three labels, "Metrônomo ♩ 72" with the BPM in Geist Mono and read as on/off), the loop section on a read-only `PlaybackProgress` while the loop is on, "Trecho recusado", the "Metrônomo" row in the master's panel, "Metrônomo desligado", the 25 min warning with a tonal "Manter aberta", and "Passar mestre" at the top of "Pessoas" (`PassMasterSheet` → `ConfirmSheet`). While passing, every control is off with "Passando o mestre para Pedro…". After a handover the old master opens the Tela do Cantor and the new master the Sala do Mestre; each screen shows `roomRoleNoticeProvider` once and clears it. The Tela do Cantor shows the loop section and "Repetindo trecho 0:41–1:12 · Mestre: Marina", the "Metrônomo" row only while the room metronome is on, and the click failure. Entrar em sala maps `session.master-changed` to "A sala mudou de Mestre" / "Peça para entrar de novo." with "Pedir para entrar de novo".
+
+Fixed inside the tasks (red first): `TonalButton` had a fixed 44 dp height, so "Marcar início do loop" at 130 % in half of 360 dp spilled out of the pill. It now grows (`9c4fa08`). The `PlaybackProgress` caption times were not in Geist Mono (CTL-08) (`47a3bea`).
+
+Decisions:
+- The master's `PlaybackProgress` shows only while the loop is on. UI_SPEC §6.9 has no bar, and the header already says "Tocando · 0:52 de 2:58".
+- `InlineBanner.message` is optional, for the title-only warning.
+
+### Should fix (not applied: needs the user)
+
+1. **The `InlineBanner` action is a 21 dp touch target** (`lib/presentation/widgets/inline_banner.dart`, action `InkWell`)
+   - **What this is:** The text action inside a banner, for example "Tentar de novo" (Tela do Cantor, load failed), "Alinhar faixas" (Editor de letra), "Escolher outra sala" and "Pedir para entrar de novo" (Entrar em sala).
+   - **Problem:** The tap area is only the text line, 21 dp tall, under the 44 dp minimum (AGENTS.md §3). Seen while adding "Manter aberta", which now uses a `TonalButton` instead.
+   - **Fix:** Give the action a 44 × 44 dp minimum (`ConstrainedBox` + `Align`). It was written red first and then reverted. The taller banner makes the existing `test/presentation/screens/lyrics_editor/lyrics_editor_screen_test.dart:327-328` tap "Acrescentar linha" right after `ensureVisible` without a pump, so the tap lands on the old position and the test fails. The fix needs `await tester.pump()` after `ensureVisible` there. That is a step change in an existing test, which needs the user's OK.
+   - **If we skip it:** Banner actions stay hard to hit, mostly with a large font.
+
+### Nice to have
+
+2. **The two control pills can have different heights** (`lib/presentation/widgets/master_room_controls.dart` `Row`)
+   - **What this is:** Loop and metronome side by side.
+   - **Problem:** At 360 dp and 130 %, "Marcar início do loop" wraps to two lines and "Metrônomo ♩ 72" stays on one, so the pills differ in height.
+   - **Fix:** `IntrinsicHeight` around the row with `CrossAxisAlignment.stretch`.
+   - **If we skip it:** A small visual mismatch at large fonts.
+3. **`RoomListeningPanel` click callbacks default to no-ops** (`master_room_screen.dart` `onClickVolume ?? (_) {}`)
+   - **What this is:** The panel's "Metrônomo" row.
+   - **Problem:** Both callers always pass them, so the defaults are dead code.
+   - **Fix:** Make them required together with `showClickRow`.
+   - **If we skip it:** Two unused fallbacks.
+
+Checked and not findings:
+- After a handover `MasterRoomNotifier` leaves because the controller changed; by then `activeRoomProvider` is already the member room, so `_onLeft` reads the new role. "Encerrar" and the idle close leave no active room and still go to the Biblioteca (the existing tests pass unchanged).
+- `ActiveRoomNotifier` sets the role notice in the same synchronous step as the swap, so the screen that opens reads it in its first post-frame callback.
+- "Pedir para entrar de novo" runs `retry()`, which looks the room up again by id in the current discovery list. After a handover that is the new master's record (same room id, same code).
+- The `PassMasterSheet` list is a snapshot: a person who leaves before the confirmation makes `handOver` fail with "Não deu para passar o mestre." (CTL-39).
+
+**Existing test files whose setup changed (no `expect` changed):** `test/presentation/screens/room_master/master_room_screen_test.dart` (view/state helpers take the new fields, a `room-member` route, the fake active room is kept), `test/presentation/screens/room_singer/singer_room_screen_test.dart` (state helper fields, a `room-host` route), `test/fixtures/room_fakes.dart` (`FakeActiveRoomNotifier.swapTo`). New test cases were added to `buttons_test.dart`, `inline_banner_test.dart`, `playback_progress_test.dart` and `room_entry_rules_test.dart`; none of their existing cases changed.
+
+**Not applied (needs the user):** UI_SPEC §6.10b says "e loops" returns to the no-network sentence with this feature. Changing `SingerRoomState.offlineBody` would change the existing expects at `test/presentation/providers/singer_room_notifier_test.dart:89` and `test/presentation/screens/room_singer/singer_room_screen_test.dart:349`.
+
+**Flaky tests:** `test/presentation/providers/active_room_handover_test.dart` "passing the master swaps the roles…" failed once in a full `test/presentation` run (no assertion output captured) and passed 3/3 alone. The Phase 7 build gate passed (1810).
+
+Verdict: Ship (no Must fix; finding 1 waits for the user).
+Not checked: the screens on real phones (no device in this run).
