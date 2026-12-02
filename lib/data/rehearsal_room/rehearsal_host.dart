@@ -671,9 +671,12 @@ class RehearsalHost {
   Future<void> end({RoomEndReason reason = RoomEndReason.master}) async {
     _probeTimer.cancel();
     final ended = RoomEndedMessage(reason: reason).encode();
-    for (final id in _connected.toList()) {
-      await _controller.sendEnvelopeTo(id, ended);
-    }
+    // Everyone at once, and for a bounded time: a frozen phone must not
+    // hold the others nor the end (as in the handover, phase 5 review).
+    await Future.wait([
+      for (final id in _connected.toList())
+        _controller.sendEnvelopeTo(id, ended),
+    ]).timeout(_handoverTimeout, onTimeout: () => const []);
     await _engine.stop();
     await _controller.endRoom();
   }
