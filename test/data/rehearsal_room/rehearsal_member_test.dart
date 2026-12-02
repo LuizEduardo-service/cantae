@@ -677,6 +677,8 @@ void main() {
         '10 s of silence with the socket still open: the singer closes it '
         'and returns (REH-72)', () async {
       await readyInRoom();
+      await until(() => member.current.state != null,
+          reason: 'the state answering her ready never arrived');
       final seen = <MemberConnection>[];
       member.view.listen((v) {
         if (seen.isEmpty || seen.last != v.connection) seen.add(v.connection);
