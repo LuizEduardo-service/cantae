@@ -904,6 +904,26 @@ void main() {
       expect(host.current.pendingLoopStartMs, isNull);
     });
 
+    // Verifier follow-up (G-B): the screen never offers it, the host still
+    // refuses it.
+    test(
+        'an end with no marked start is refused with room.no-loop-start and '
+        'sends no loop', () async {
+      await playingWithAna(aveVerum);
+      clock += 10000;
+
+      final result = host.markLoopEnd();
+      await settle();
+
+      expect(
+        result.when(success: (_) => null, failure: (f) => f.code),
+        'room.no-loop-start',
+      );
+      expect(atAna.of<RoomPlaybackStateMessage>(), hasLength(2));
+      expect(host.current.state.hasLoop, isFalse);
+      expect(host.current.state.phase, RoomPhase.playing);
+    });
+
     test(
         '"Desligar loop" sends the room continuing from where it is '
         '(CTL-07)', () async {
