@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -198,6 +199,37 @@ void main() {
     expect(code(await passing), 'room.handover-failed');
     expect(loop.atMaster('ana')?.state, ParticipantState.connected);
   });
+
+  // Verifier follow-up (G-D): every other test passes a short deadline, so
+  // only this one sees the real 10 s.
+  test(
+      'by default the chosen person has 10 s: nothing fails at 9.9 s, it is '
+      'cancelled at 10 s (CTL-39)', () async {
+    host.dispose();
+    host = RehearsalHost(
+      controller: loop.master,
+      engine: engine,
+      sender: ChunkedFileSender(controller: loop.master),
+    );
+    await until(() => host.canReceiveMaster(pedroId));
+
+    final stopwatch = Stopwatch()..start();
+    var done = false;
+    final passing = host.handOver(pedroId);
+    unawaited(passing.whenComplete(() => done = true));
+    await atPedro.next<HandoverOfferMessage>();
+    await Future<void>.delayed(
+        const Duration(milliseconds: 9900) - stopwatch.elapsed);
+
+    expect(done, isFalse, reason: 'cancelled before 10 s');
+    expect(host.current.handingOverTo, 'Pedro');
+
+    expect(code(await passing), 'room.handover-failed');
+    expect(stopwatch.elapsedMilliseconds, lessThan(11500));
+    expect(host.current.handingOverTo, isNull);
+    await atPedro.next<HandoverCancelledMessage>();
+    expect(loop.atMaster('pedro')?.state, ParticipantState.connected);
+  }, timeout: const Timeout(Duration(seconds: 30)));
 
   group('accepted', () {
     late RoomSessionController caio;
