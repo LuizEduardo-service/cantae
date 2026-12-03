@@ -225,3 +225,36 @@ Run in a scratch `git worktree` at `D:/cantae_verify_wt`, a detached checkout of
 **Residual risks (documented by the author, user-accepted)**: bug-round #8: a real network drop between the proof and the end of the handshake still locks the person out (AD-017 unchanged). Nothing has run on a device yet (`docs/device-test-rehearsal-room.md`).
 
 **Next steps**: Fixes 1–3 (minor). Update `spec.md` traceability.
+
+---
+
+## Verifier follow-up
+
+Fixes 1–3 and the traceability update are closed. No app code changed; no bug found.
+
+| Gap | Commit | What closed it |
+| --- | --- | --- |
+| M10 / CTL-25 (Fix 1) | `b8014ac` | Four tests in `rehearsal_host_test.dart` "room inactivity": pause, "Marcar início do loop", "Marcar fim do loop" and "Passar mestre" each restart the idle time. |
+| G-D (Fix 3) | `1298b77` | `rehearsal_host_handover_test.dart`: a default `RehearsalHost` has not failed the handover at 9.9 s and returns `room.handover-failed` before 11.5 s. The toast is the notifier's (already covered at `master_room_notifier_test.dart:769-771`). |
+| G-B | `8c74b53` | `markLoopEnd` with no marked start → `room.no-loop-start`, no state sent, still playing. |
+| G-A, G-B, G-C (Fix 2) | `2155cd4` | `spec.md`: CTL-06 uses the AD-019 formula; CTL-39 and the assumptions add the 25 s confirmation window and the return as a singer (bug round #4, option B); the failure codes are listed; CTL-01..CTL-48 → Verified. |
+
+**Mutant-kill evidence** (one mutant at a time in `lib/data/rehearsal_room/rehearsal_host.dart`, restored with `git checkout` after each run):
+
+| Mutant | Test | Result |
+| --- | --- | --- |
+| `pause()` without `_touch()` (`:521`) | pause restarts the time at the pause instant | killed: `:1111` `endedForInactivity` Expected false, Actual true |
+| `markLoopStart()` without `_touch()` (`:536`) | "Marcar início do loop" restarts the time | killed: `:1132` Expected false, Actual true |
+| `markLoopEnd()` without `_touch()` (`:551`) | "Marcar fim do loop" hides the warning | killed: `:1156` `closingSoon` Expected false, Actual true |
+| `handOver()` without `_touch()` (`:719`) | "Passar mestre" hides the warning | killed: `:1182` `closingSoon` Expected false, Actual true |
+| default handover timeout 9 s (`:210`) | the 10 s default | killed: `:224` done before 9.9 s |
+| default handover timeout 12 s (`:210`) | the 10 s default | killed: `:228` 12013 ms, not < 11500 |
+
+Sensor after the follow-up: 10/10 for M1–M10.
+
+**Limits of the new tests**
+- Pause and loop start act after a clock jump with no probe tick in between; the loop-start test then ends the song (no action) so the room stops without a restart.
+- A loop end that is accepted keeps the room playing (looping, so the song never ends), and every way out of playing restarts the time on its own. Its `_touch()` is equivalent there. The test therefore uses a paused room with a marked start, where the end is refused (`room.not-playing`) but still counts as the master's tap. The screen does not offer that tap paused.
+- The 10 s test runs in real time (about 10 s).
+
+**Gate after the follow-up**: `flutter analyze` no issues; `dart format` 0 changed; `flutter test` 1827 passed (1821 + 6 new), 0 failed; `check_layers` OK. `validate_state` and `validate_spec` exit 0.
