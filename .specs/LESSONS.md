@@ -194,6 +194,30 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: lib/data/transfer/chunked_file_receiver.dart:204 (G7, validation.md iteration 2) (data/transfer)
 - last seen: 2026-11-29T03:07:23Z
 
+### L-033 - When an AC lists several actions that must each cause an effect, test every listed action separately, with timers long enough that background ticks cannot mask a missing call
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `rehearsal-room` · harmful: 0
+- features: rehearsal-room-controls
+- evidence: validation.md M10 rehearsal_host.dart:521 (rehearsal-room)
+- last seen: 2026-12-03T01:59:31Z
+
+### L-034 - When a design decision changes a formula or value the spec states, update the spec AC text in the same commit
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `specs` · harmful: 0
+- features: rehearsal-room-controls
+- evidence: validation.md G-A CTL-06 vs AD-019 (specs)
+- last seen: 2026-12-03T01:59:31Z
+
+### L-035 - List every new failure code in the spec next to the AC that produces it
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `specs` · harmful: 0
+- features: rehearsal-room-controls
+- evidence: validation.md G-B room.no-loop room.no-loop-start (specs)
+- last seen: 2026-12-03T01:59:32Z
+
+### L-036 - Pin every spec-named timeout default with a test, and add any new timeout to the spec when a fix introduces one
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `timeouts` · harmful: 0
+- features: rehearsal-room-controls
+- evidence: validation.md G-C/G-D CTL-39 25 s window, 10 s default (timeouts)
+- last seen: 2026-12-03T01:59:33Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
