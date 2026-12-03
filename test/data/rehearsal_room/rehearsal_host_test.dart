@@ -1091,6 +1091,107 @@ void main() {
       }
     });
 
+    // Verifier follow-up (M10): pause, the loop marks and "Passar mestre"
+    // each restart the time themselves. While playing every probe tick
+    // restarts it too, so each test moves the clock and acts before any
+    // tick runs, or acts on a room that is not playing.
+    test('pause restarts the time at the pause instant (CTL-25)', () async {
+      engine.durationOnLoad = 60 * minute;
+      await host.setSong(aveVerum);
+      expect(host.start().isSuccess, isTrue);
+      await ticks(); // playing: the ticks keep the time at t0
+
+      clock = t0 + 10 * minute; // no tick runs before the pause
+      expect(host.pause().isSuccess, isTrue);
+      final pausedAt = clock;
+
+      clock = pausedAt + 25 * minute - 1000;
+      await ticks();
+      expect(host.current.closingSoon, isFalse);
+      expect(host.current.endedForInactivity, isFalse);
+      clock = pausedAt + 25 * minute;
+      await until(() => host.current.closingSoon, reason: 'no warning');
+    });
+
+    test('"Marcar início do loop" restarts the time (CTL-25)', () async {
+      engine.durationOnLoad = 60 * minute;
+      await host.setSong(aveVerum);
+      expect(host.start().isSuccess, isTrue);
+      await ticks();
+
+      clock = t0 + 10 * minute; // no tick runs before the mark
+      expect(host.markLoopStart().isSuccess, isTrue);
+      final markedAt = clock;
+      // The song ends before any tick: the room stops with no action.
+      engine.emitPosition(60 * minute);
+      await until(() => host.current.state.phase == RoomPhase.stopped);
+
+      clock = markedAt + 25 * minute - 1000;
+      await ticks();
+      expect(host.current.closingSoon, isFalse);
+      expect(host.current.endedForInactivity, isFalse);
+      clock = markedAt + 25 * minute;
+      await until(() => host.current.closingSoon, reason: 'no warning');
+    });
+
+    // A loop end that is set keeps the room playing, and every way out of
+    // playing restarts the time on its own; only a paused room shows it.
+    test(
+        '"Marcar fim do loop" hides the warning and restarts the time '
+        '(CTL-25, CTL-30)', () async {
+      await host.setSong(aveVerum);
+      expect(host.start().isSuccess, isTrue);
+      await ticks();
+      clock = t0 + 5000;
+      expect(host.markLoopStart().isSuccess, isTrue);
+      expect(host.pause().isSuccess, isTrue);
+      final pausedAt = clock;
+      expect(host.current.pendingLoopStartMs, isNotNull);
+
+      clock = pausedAt + 25 * minute;
+      await until(() => host.current.closingSoon, reason: 'no warning');
+
+      host.markLoopEnd(); // refused paused, but still the master's tap
+      final markedAt = clock;
+      expect(host.current.closingSoon, isFalse);
+      clock = markedAt + 24 * minute;
+      await ticks();
+      expect(host.current.closingSoon, isFalse);
+      expect(host.current.endedForInactivity, isFalse);
+    });
+
+    test(
+        '"Passar mestre" hides the warning and restarts the time, even when '
+        'the room stays here (CTL-25, CTL-30)', () async {
+      host.dispose();
+      host = RehearsalHost(
+        controller: loop.master,
+        engine: engine,
+        sender: ChunkedFileSender(controller: loop.master),
+        nowMs: () => clock,
+        probeInterval: const Duration(milliseconds: 20),
+        handoverTimeout: const Duration(milliseconds: 50),
+      );
+      await loop.join(ana, 'ana', 'Ana');
+      await until(() => host.canReceiveMaster(anaId));
+      clock = t0 + 25 * minute;
+      await until(() => host.current.closingSoon, reason: 'no warning');
+
+      final passing = host.handOver(anaId);
+      final triedAt = clock;
+      expect(host.current.closingSoon, isFalse);
+      expect(
+        (await passing).when(success: (_) => null, failure: (f) => f.code),
+        'room.handover-failed',
+        reason: 'Ana never answers',
+      );
+
+      clock = triedAt + 24 * minute;
+      await ticks();
+      expect(host.current.closingSoon, isFalse);
+      expect(host.current.endedForInactivity, isFalse);
+    });
+
     // Ponytail review, phase 3: "Desligar loop" is the one loop action that
     // also works paused, where nothing else keeps the room active.
     test(
