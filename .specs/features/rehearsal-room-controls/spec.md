@@ -40,6 +40,8 @@ A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sinc
 | "Silenciar" | Também silencia o clique | "Silenciar" zera o áudio deste aparelho | n |
 | Quem pode receber o mestre | Só quem está conectado e com a música pronta (ou qualquer conectado quando a sala não tem música) | O novo Mestre precisa ter os arquivos para enviar a quem entrar depois | n |
 | Prazo para assumir | 10 s; sem confirmação o Mestre antigo continua Mestre e vê "Não deu para passar o mestre." | Mesmo prazo da troca de chaves da sessão (`handshakeTtl`) | n |
+| Confirmação da troca no novo Mestre | Depois de responder que assume, o aparelho escolhido espera até 25 s a conexão antiga fechar; um cancelamento ou o prazo vencido o fazem voltar ao Mestre antigo como Cantor | Uma resposta que chega depois dos 10 s não pode deixar duas salas abertas; 25 s = os 10 s do Mestre antigo mais os envios de troca, com margem (`defaultHandoverConfirmTimeout`) | y |
+| Códigos de falha | `room.no-loop-start` (fim sem início marcado), `room.loop-invalid` (fim ≤ início, CTL-03), `room.no-loop` (desligar sem loop ativo), `room.handing-over` (controle durante a troca, CTL-38), `room.handover-not-eligible` (pessoa que não pode receber, CTL-31), `room.handover-failed` (troca cancelada, CTL-39) | Códigos usados no código; a UI os traduz, o domínio não conhece texto | n |
 | Código e nome da sala após passar | O código continua o mesmo; o anúncio passa a "Sala de <novo Mestre>" e o aparelho antigo para de anunciar | Quem já tem o código continua conseguindo entrar | n |
 | Pedidos de entrada pendentes ao passar | São recusados; quem pediu vê "A sala mudou de Mestre. Peça para entrar de novo." | A aprovação é do Mestre que recebeu o pedido | n |
 | Aviso de inatividade | Só o Mestre vê, aos 25 min parado; os Cantores só ficam sabendo quando a sala fecha | Só o Mestre pode manter a sala aberta | n |
@@ -66,7 +68,7 @@ A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sinc
 3. IF o fim marcado é menor ou igual ao início THEN o app SHALL mostrar o banner "Trecho recusado", não enviar loop e voltar o botão para "Marcar início do loop". (CTL-03)
 4. WHILE a música não está tocando e não há loop ativo, o botão de loop SHALL ficar desativado com a frase "Inicie a música para marcar o loop.". (CTL-04)
 5. WHILE o loop está ativo e a sala toca, cada aparelho SHALL voltar do fim ao início do trecho pelo próprio relógio, sem receber mensagem a cada volta. (CTL-05)
-6. WHILE o loop está ativo, a posição da sala SHALL ser `início + ((posição sem loop − início) mod (fim − início))` depois de passar o fim, igual em todos os aparelhos para o mesmo estado e instante. (CTL-06)
+6. WHILE o loop está ativo, depois de passar o fim a posição da sala SHALL ser `início + max(0, (e mod C) − 500)`, com `e = posição sem loop − fim` e `C = (fim − início) + 500` (cada volta segura 500 ms no início, AD-019), igual em todos os aparelhos para o mesmo estado e instante. (CTL-06)
 7. WHEN o Mestre toca "Desligar loop" THEN todos os aparelhos SHALL continuar da posição atual da sala, sem voltar ao início da música, e o botão SHALL voltar a "Marcar início do loop". (CTL-07)
 8. WHILE o loop está ativo, o `PlaybackProgress` do Mestre e do Cantor SHALL mostrar a região do trecho; a legenda do Mestre SHALL ser "Repetindo trecho 0:41–1:12" e a do Cantor "Repetindo trecho 0:41–1:12 · Mestre: Marina" (tempos em Geist Mono). (CTL-08)
 9. WHEN o Mestre pausa e continua com o loop ativo THEN o loop SHALL continuar ativo e a reprodução SHALL retomar na posição pausada, dentro do trecho. (CTL-09)
@@ -138,7 +140,7 @@ A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sinc
 6. WHEN o novo Mestre assume THEN o Mestre antigo SHALL ir para a Tela do Cantor mantendo naipe e mix, e o novo Mestre SHALL ir para a Sala do Mestre mantendo naipe e mix. (CTL-36)
 7. WHEN o novo Mestre assume THEN o novo Mestre SHALL ver o toast "Você agora é o Mestre." e as demais pessoas "Pedro agora é o Mestre.". (CTL-37)
 8. WHILE a troca está em andamento, a Sala do Mestre antiga SHALL desativar iniciar, pausar, loop, metrônomo, trocar música e passar mestre, com a frase "Passando o mestre para Pedro…". (CTL-38)
-9. IF o aparelho escolhido não assume em 10 s, recusa ou sai da sala antes THEN o Mestre antigo SHALL continuar Mestre, com todos ainda conectados a ele, e ver o toast "Não deu para passar o mestre.". (CTL-39)
+9. IF o aparelho escolhido não assume em 10 s, recusa ou sai da sala antes THEN o Mestre antigo SHALL continuar Mestre, com todos ainda conectados a ele, e ver o toast "Não deu para passar o mestre.". Se o aparelho escolhido já respondeu que assume, ele SHALL esperar até 25 s pela confirmação do Mestre antigo (o fim da conexão antiga); se recebe o cancelamento ou o prazo passa, ele SHALL fechar a sua cópia da sala e voltar ao Mestre antigo como Cantor, com a música, o naipe e o mix mantidos e sem novo pedido de aprovação (rodada de bugs #4, opção B). (CTL-39)
 10. IF uma pessoa não consegue alcançar o novo Mestre THEN ela SHALL seguir o caminho de volta existente (tentativas por 2 min, depois "Não deu para voltar à sala."). (CTL-40)
 11. WHEN o Mestre passa o mestre com pedidos de entrada pendentes THEN cada pedido SHALL ser recusado e quem pediu SHALL ver "A sala mudou de Mestre. Peça para entrar de novo.". (CTL-41)
 12. IF uma mensagem de passar mestre vem de quem não é o Mestre, aponta para quem não está conectado ou uma pessoa tenta se reconectar ao novo Mestre sem ter estado na sala THEN o aparelho SHALL ignorá-la ou recusar a conexão, sem mudar a sala. (CTL-42)
@@ -162,54 +164,54 @@ A sala de ensaio (feature `rehearsal-room`) já toca, pausa e mantém todos sinc
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| CTL-01 | P1: Loop | - | Implementing |
-| CTL-02 | P1: Loop | - | Implementing |
-| CTL-03 | P1: Loop | - | Implementing |
-| CTL-04 | P1: Loop | - | Implementing |
-| CTL-05 | P1: Loop | - | Implementing |
-| CTL-06 | P1: Loop | - | Implementing |
-| CTL-07 | P1: Loop | - | Implementing |
-| CTL-08 | P1: Loop | - | Implementing |
-| CTL-09 | P1: Loop | - | Implementing |
-| CTL-10 | P1: Loop | - | Implementing |
-| CTL-11 | P1: Loop | - | Implementing |
-| CTL-12 | P1: Loop | - | Implementing |
-| CTL-13 | P1: Metrônomo | - | Implementing |
-| CTL-14 | P1: Metrônomo | - | Implementing |
-| CTL-15 | P1: Metrônomo | - | Implementing |
-| CTL-16 | P1: Metrônomo | - | Implementing |
-| CTL-17 | P1: Metrônomo | - | Implementing |
-| CTL-18 | P1: Metrônomo | - | Implementing |
-| CTL-19 | P1: Metrônomo | - | Implementing |
-| CTL-20 | P1: Metrônomo | - | Implementing |
-| CTL-21 | P1: Metrônomo | - | Implementing |
-| CTL-22 | P1: Metrônomo | - | Implementing |
-| CTL-23 | P1: Metrônomo | - | Implementing |
-| CTL-24 | P1: Sala aberta | - | Implementing |
-| CTL-25 | P1: Sala aberta | - | Implementing |
-| CTL-26 | P1: Sala aberta | - | Implementing |
-| CTL-27 | P1: Sala aberta | - | Implementing |
-| CTL-28 | P1: Sala aberta | - | Implementing |
-| CTL-29 | P1: Sala aberta | - | Implementing |
-| CTL-30 | P1: Sala aberta | - | Implementing |
-| CTL-31 | P2: Passar mestre | - | Implementing |
-| CTL-32 | P2: Passar mestre | - | Implementing |
-| CTL-33 | P2: Passar mestre | - | Implementing |
-| CTL-34 | P2: Passar mestre | - | Implementing |
-| CTL-35 | P2: Passar mestre | - | Implementing |
-| CTL-36 | P2: Passar mestre | - | Implementing |
-| CTL-37 | P2: Passar mestre | - | Implementing |
-| CTL-38 | P2: Passar mestre | - | Implementing |
-| CTL-39 | P2: Passar mestre | - | Implementing |
-| CTL-40 | P2: Passar mestre | - | Implementing |
-| CTL-41 | P2: Passar mestre | - | Implementing |
-| CTL-42 | P2: Passar mestre | - | Implementing |
-| CTL-43 | P2: Passar mestre | - | Implementing |
-| CTL-44 | Edge | - | Implementing |
-| CTL-45 | Edge | - | Implementing |
-| CTL-46 | Edge | - | Implementing |
-| CTL-47 | Edge | - | Implementing |
-| CTL-48 | Edge | - | Implementing |
+| CTL-01 | P1: Loop | - | Verified |
+| CTL-02 | P1: Loop | - | Verified |
+| CTL-03 | P1: Loop | - | Verified |
+| CTL-04 | P1: Loop | - | Verified |
+| CTL-05 | P1: Loop | - | Verified |
+| CTL-06 | P1: Loop | - | Verified |
+| CTL-07 | P1: Loop | - | Verified |
+| CTL-08 | P1: Loop | - | Verified |
+| CTL-09 | P1: Loop | - | Verified |
+| CTL-10 | P1: Loop | - | Verified |
+| CTL-11 | P1: Loop | - | Verified |
+| CTL-12 | P1: Loop | - | Verified |
+| CTL-13 | P1: Metrônomo | - | Verified |
+| CTL-14 | P1: Metrônomo | - | Verified |
+| CTL-15 | P1: Metrônomo | - | Verified |
+| CTL-16 | P1: Metrônomo | - | Verified |
+| CTL-17 | P1: Metrônomo | - | Verified |
+| CTL-18 | P1: Metrônomo | - | Verified |
+| CTL-19 | P1: Metrônomo | - | Verified |
+| CTL-20 | P1: Metrônomo | - | Verified |
+| CTL-21 | P1: Metrônomo | - | Verified |
+| CTL-22 | P1: Metrônomo | - | Verified |
+| CTL-23 | P1: Metrônomo | - | Verified |
+| CTL-24 | P1: Sala aberta | - | Verified |
+| CTL-25 | P1: Sala aberta | - | Verified |
+| CTL-26 | P1: Sala aberta | - | Verified |
+| CTL-27 | P1: Sala aberta | - | Verified |
+| CTL-28 | P1: Sala aberta | - | Verified |
+| CTL-29 | P1: Sala aberta | - | Verified |
+| CTL-30 | P1: Sala aberta | - | Verified |
+| CTL-31 | P2: Passar mestre | - | Verified |
+| CTL-32 | P2: Passar mestre | - | Verified |
+| CTL-33 | P2: Passar mestre | - | Verified |
+| CTL-34 | P2: Passar mestre | - | Verified |
+| CTL-35 | P2: Passar mestre | - | Verified |
+| CTL-36 | P2: Passar mestre | - | Verified |
+| CTL-37 | P2: Passar mestre | - | Verified |
+| CTL-38 | P2: Passar mestre | - | Verified |
+| CTL-39 | P2: Passar mestre | - | Verified |
+| CTL-40 | P2: Passar mestre | - | Verified |
+| CTL-41 | P2: Passar mestre | - | Verified |
+| CTL-42 | P2: Passar mestre | - | Verified |
+| CTL-43 | P2: Passar mestre | - | Verified |
+| CTL-44 | Edge | - | Verified |
+| CTL-45 | Edge | - | Verified |
+| CTL-46 | Edge | - | Verified |
+| CTL-47 | Edge | - | Verified |
+| CTL-48 | Edge | - | Verified |
 
 **Coverage:** 48 total, 0 mapped to tasks, 48 unmapped ⚠️ (mapeamento no Tasks)
 
