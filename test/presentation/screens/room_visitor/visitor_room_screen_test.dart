@@ -253,6 +253,19 @@ void main() {
     );
 
     expect(find.text('Repetindo trecho 0:41–1:12'), findsOneWidget);
+    final caption = tester.widget<MonoNumbersText>(find.byWidgetPredicate(
+        (w) => w is MonoNumbersText && w.text == 'Repetindo trecho 0:41–1:12'));
+    final rich = tester.widget<RichText>(find.descendant(
+        of: find.byWidget(caption), matching: find.byType(RichText)));
+    final spans = <InlineSpan>[];
+    rich.text.visitChildren((span) {
+      spans.add(span);
+      return true;
+    });
+    for (final t in ['0:41', '1:12']) {
+      final time = spans.whereType<TextSpan>().firstWhere((s) => s.text == t);
+      expect(time.style?.fontFamily, 'Geist Mono', reason: t);
+    }
   });
 
   testWidgets(

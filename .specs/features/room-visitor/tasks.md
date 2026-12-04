@@ -665,6 +665,25 @@ T26
 
 ---
 
+### T28: Fix — loop caption times in Geist Mono ✅ Done
+
+**What**: Validation Fix 2. The `0:41` and `1:12` of "Repetindo trecho 0:41–1:12" use `fontFamily == 'Geist Mono'`.
+**Where**: `test/presentation/screens/room_visitor/visitor_room_screen_test.dart`
+**Depends on**: None
+**Reuses**: the header's Geist Mono check in the same file
+**Requirement**: VIS-21
+
+**Tools**: MCP: NONE · Skill: NONE
+
+**Done when**:
+- [x] Gate: `flutter test test/presentation/screens/room_visitor`
+
+**Tests**: widget
+**Gate**: quick
+**Commit**: `test(room-visitor): assert the loop times are in Geist Mono`
+
+---
+
 ## Phase Execution Map
 
 ```
@@ -735,6 +754,7 @@ Batches (~7 tasks, whole phases): A = Phases 1–3 (T1–T9), B = Phases 4–5 (
 | T23 | T22 | T22 → T23 | ✅ |
 | T24–T26 | None | — | ✅ |
 | T27 | None | — | ✅ |
+| T28 | None | — | ✅ |
 
 ---
 
@@ -764,7 +784,7 @@ Batches (~7 tasks, whole phases): A = Phases 1–3 (T1–T9), B = Phases 4–5 (
 | VIS-11–12 | T1, T6, T14, T16, T17 |
 | VIS-13–15 | T7, T15, T16, T1 |
 | VIS-16 | T9, T14, T23 |
-| VIS-17–27 | T19, T18, T7 (VIS-20) |
+| VIS-17–27 | T19, T18, T7 (VIS-20), T28 |
 | VIS-28–39 | T4, T8, T10, T11, T18, T19, T21, T22, T27 |
 | VIS-40–46 | T2, T7, T8, T10, T22 |
 | VIS-47–50 | T10, T19 |
