@@ -78,7 +78,7 @@ T22, T23, T24, T25, T26
 
 ## Task Breakdown
 
-### T1: `LocalProfile` with preferences
+### T1: `LocalProfile` with preferences ✅ Done
 
 **What**: Add `photoFile`, `defaultNaipe`, `showNameInRooms` (default true), `themeChoice` (default `ThemeChoice.system`) and `onboarded` to `LocalProfile`; add `enum ThemeChoice { system, light, dark }` in the same file.
 **Where**: `lib/domain/entities/local_profile.dart`
@@ -89,8 +89,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Const constructor with defaults; existing callers compile unchanged.
-- [ ] Gate: build.
+- [x] Const constructor with defaults; existing callers compile unchanged.
+- [x] Gate: build.
 
 **Tests**: none
 **Gate**: build
