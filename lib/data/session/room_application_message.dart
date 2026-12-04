@@ -713,11 +713,18 @@ final class HandoverPerson {
   /// The person's one-time return key, 32 bytes.
   final Uint8List key;
 
+  /// Room role and Visitante audio grant, kept across the handover
+  /// (VIS-51). A pending request is not carried (VIS-52).
+  final MemberRole memberRole;
+  final bool audioGranted;
+
   const HandoverPerson({
     required this.deviceId,
     required this.name,
     this.naipe,
     required this.key,
+    this.memberRole = MemberRole.singer,
+    this.audioGranted = false,
   });
 }
 
@@ -732,7 +739,10 @@ void _writePerson(_Writer w, HandoverPerson p) {
       ..u8(naipe.naipe.index)
       ..optStr(naipe.customName);
   }
-  w.blob(p.key);
+  w
+    ..blob(p.key)
+    ..u8(p.memberRole.index)
+    ..flag(p.audioGranted);
 }
 
 HandoverPerson _readPerson(_Reader r) => HandoverPerson(
@@ -742,6 +752,8 @@ HandoverPerson _readPerson(_Reader r) => HandoverPerson(
           ? NaipeKey(r.oneOf(Naipe.values), customName: r.optStr())
           : null,
       key: r.blobOf(HandoverSecrets.oneTimeKeyLength),
+      memberRole: r.oneOf(MemberRole.values),
+      audioGranted: r.flag(),
     );
 
 /// The body of a [HandoverOfferMessage] before it is sealed (CTL-34): what

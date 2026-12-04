@@ -257,7 +257,7 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 | VIS-48 | P2: Música que o Visitante já tem | Specify | Pending |
 | VIS-49 | P2: Música que o Visitante já tem | Specify | Pending |
 | VIS-50 | P2: Música que o Visitante já tem | Specify | Pending |
-| VIS-51 | P2: Visitante na troca de Mestre e na volta | Specify | Pending |
+| VIS-51 | P2: Visitante na troca de Mestre e na volta | Execute | In progress |
 | VIS-52 | P2: Visitante na troca de Mestre e na volta | Specify | Pending |
 | VIS-53 | P2: Visitante na troca de Mestre e na volta | Specify | Pending |
 

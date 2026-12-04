@@ -695,6 +695,44 @@ void main() {
       expect(HandoverOffer.tryDecode(bytesOf(64, 200)), isNull);
     });
 
+    // Failure modes (VIS-51): a Visitante's role or grant is lost in the
+    // offer, so the new master treats it as a Cantor or drops its audio; a
+    // person cut after the key, or with a bad role byte, is accepted.
+    test('each person keeps the room role and the audio grant (VIS-51)', () {
+      HandoverPerson withRole(String id, MemberRole role, bool granted) =>
+          HandoverPerson(
+            deviceId: id,
+            name: id,
+            key: bytesOf(32, id.length),
+            memberRole: role,
+            audioGranted: granted,
+          );
+      final d = HandoverOffer.tryDecode(offer(people: [
+        withRole('dev-ana', MemberRole.singer, false),
+        withRole('dev-bia', MemberRole.visitor, true),
+        withRole('dev-caio', MemberRole.visitor, false),
+      ], formerMaster: person('dev-marina', 'Marina'))
+          .encode())!;
+
+      expect(d.people.map((p) => p.memberRole),
+          [MemberRole.singer, MemberRole.visitor, MemberRole.visitor]);
+      expect(d.people.map((p) => p.audioGranted), [false, true, false]);
+      expect(d.formerMaster.memberRole, MemberRole.singer);
+      expect(d.formerMaster.audioGranted, isFalse);
+    });
+
+    test('a person without role and grant, or with a bad role, is refused', () {
+      final bytes =
+          offer(people: [], formerMaster: person('dev-m', 'M')).encode();
+      // The former master is last: drop its role and grant bytes.
+      expect(
+          HandoverOffer.tryDecode(
+              Uint8List.sublistView(bytes, 0, bytes.length - 2)),
+          isNull);
+      final badRole = Uint8List.fromList(bytes)..[bytes.length - 2] = 2;
+      expect(HandoverOffer.tryDecode(badRole), isNull);
+    });
+
     test('the four messages round-trip with tags 0x16–0x19', () {
       final sealed = bytesOf(120, 9);
       final o = roundTrip<HandoverOfferMessage>(HandoverOfferMessage(sealed));

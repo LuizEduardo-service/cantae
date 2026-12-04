@@ -205,7 +205,7 @@ T26
 
 ---
 
-### T5: Role and grant in the handover offer
+### T5: Role and grant in the handover offer ✅ Done
 
 **What**: `HandoverPerson.memberRole` and `audioGranted`, written at the end of each person (`_writePerson` / `_readPerson`).
 **Where**: `lib/data/session/room_application_message.dart`
@@ -216,8 +216,8 @@ T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Round-trip an offer with a Cantor, a Visitante with and without grant, and the former master; truncated person → null.
-- [ ] Gate: `flutter test test/data/session/room_rehearsal_message_test.dart`
+- [x] Round-trip an offer with a Cantor, a Visitante with and without grant, and the former master; truncated person → null.
+- [x] Gate: `flutter test test/data/session/room_rehearsal_message_test.dart`
 
 **Tests**: unit
 **Gate**: quick
