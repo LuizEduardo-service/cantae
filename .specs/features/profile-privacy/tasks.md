@@ -98,7 +98,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T2: `ProfileRules`
+### T2: `ProfileRules` ✅ Done
 
 **What**: `checkPhoto(fileName, sizeBytes)` (JPG/JPEG/PNG/HEIC any case, ≤ 10 MB, else `profile.photo-invalid`) and `roomIdentity(profile)` (`Named(name)` / `Hidden`), plus `RoomIdentity`.
 **Where**: `lib/domain/profile/profile_rules.dart`
@@ -109,8 +109,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Failure modes listed in the test header first; tests cover every extension, 10 MB exactly / +1 byte, no extension, and both identities.
-- [ ] Gate: `flutter test test/domain/profile`
+- [x] Failure modes listed in the test header first; tests cover every extension, 10 MB exactly / +1 byte, no extension, and both identities.
+- [x] Gate: `flutter test test/domain/profile`
 
 **Tests**: unit
 **Gate**: quick
