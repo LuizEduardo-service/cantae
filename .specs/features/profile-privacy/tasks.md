@@ -198,7 +198,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T7: `LocalDataEraser`
+### T7: `LocalDataEraser` ✅ Done
 
 **What**: Domain port and `DriftFileLocalDataEraser`: delete every row of every table in one transaction (foreign keys off for it), then `<docs>/library`, `<docs>/profile` and the temp folder's contents; idempotent.
 **Where**: `lib/infrastructure/files/local_data_eraser_impl.dart`
@@ -209,8 +209,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Failure modes listed first. Tests (memory DB with songs, tracks, lyrics, history, custom naipes, profile + temp folders): every table empty and folders gone; the next `load()` creates a different device id; a folder delete that fails → `erase.files-failed` and a second run finishes; already-empty state succeeds.
-- [ ] Gate: `flutter test test/infrastructure/files`
+- [x] Failure modes listed first. Tests (memory DB with songs, tracks, lyrics, history, custom naipes, profile + temp folders): every table empty and folders gone; the next `load()` creates a different device id; a folder delete that fails → `erase.files-failed` and a second run finishes; already-empty state succeeds.
+- [x] Gate: `flutter test test/infrastructure/files`
 
 **Tests**: integration
 **Gate**: quick
