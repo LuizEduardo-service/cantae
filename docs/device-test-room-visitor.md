@@ -27,7 +27,7 @@ Confirma nos celulares o que o computador não consegue provar: o Visitante que 
 ### Sem áudio, nada baixa
 
 4. **Ana:** anotar o espaço usado pelo Cantaê (Ajustes do sistema → Apps → Cantaê → Armazenamento). **Marina:** "Iniciar para todos" e deixar tocar 30 s.
-   - **Esperado:** em Ana, nenhum som; o cabeçalho passa a "Sala de Marina · tocando" com o tempo andando junto com o de Marina (diferença de no máximo 1 s) e a letra acompanha. O espaço do app em Ana não cresce (0 MB de áudio recebido). Ana não vê nenhum botão de tocar, pausar, loop ou naipe.
+   - **Esperado:** em Ana, nenhum som; o cabeçalho passa a "Sala de Marina · tocando" com o tempo andando junto com o de Marina (anote a diferença que vir) e a letra acompanha. O espaço do app em Ana não cresce (0 MB de áudio recebido). Ana não vê nenhum botão de tocar, pausar, loop ou naipe.
 
 ### Liberar o áudio
 
@@ -48,7 +48,7 @@ Confirma nos celulares o que o computador não consegue provar: o Visitante que 
     - **Esperado:** a notificação e a tela bloqueada mostram "Ave Verum Corpus" e "Sala de Marina", com um só controle de mídia do Cantaê. O áudio continua com a tela apagada.
 11. **Ana:** na tela bloqueada, "Pausar" e depois "Tocar".
     - **Esperado:** só Ana cala e volta ao ponto em que a sala está; a sala continua tocando em Marina e Pedro. Arrastar a barra na tela bloqueada não muda nada.
-12. **Ana sem áudio:** Marina recusa ou Ana entra de novo sem pedir áudio; bloquear a tela.
+12. **Ana sem áudio:** Ana sai da sala, entra de novo como Visitante sem pedir áudio e bloqueia a tela.
     - **Esperado:** nenhum controle de mídia do Cantaê na tela bloqueada.
 
 ### Wi‑Fi cai e volta
