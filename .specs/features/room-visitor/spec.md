@@ -217,8 +217,8 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 | VIS-08 | P1: Mestre aprova e vê Visitantes | Execute | In progress |
 | VIS-09 | P1: Mestre aprova e vê Visitantes | Execute | In progress |
 | VIS-10 | P1: Mestre aprova e vê Visitantes | Execute | In progress |
-| VIS-11 | P1: Mestre aprova e vê Visitantes | Execute | In progress |
-| VIS-12 | P1: Mestre aprova e vê Visitantes | Execute | In progress |
+| VIS-11 | P1: Mestre aprova e vê Visitantes | Execute | Implemented |
+| VIS-12 | P1: Mestre aprova e vê Visitantes | Execute | Implemented |
 | VIS-13 | P1: Mestre aprova e vê Visitantes | Execute | Implemented |
 | VIS-14 | P1: Mestre aprova e vê Visitantes | Execute | Implemented |
 | VIS-15 | P1: Mestre aprova e vê Visitantes | Execute | Implemented |

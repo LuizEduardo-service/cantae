@@ -1,5 +1,6 @@
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/session/ids.dart';
+import 'package:cantae/domain/session/participant_session.dart' show MemberRole;
 import 'package:cantae/presentation/providers/host_room_notifier.dart';
 import 'package:cantae/presentation/providers/library_providers.dart';
 import 'package:cantae/presentation/providers/room_providers.dart';
@@ -28,6 +29,9 @@ import '../../../fixtures/room_fakes.dart';
 // - leaving with people asks nothing, or leaving an empty room asks;
 //   system back skips the confirmation;
 // - the screen breaks in the dark theme or at 360 dp with 130 % font.
+// - (VIS-08, VIS-09, VIS-11) a request does not say its role; "Aprovar
+//   como visitante" approves as Cantor or shows on a Visitante request;
+//   a Visitante in the room reads "Cantor".
 const _ave = Song(id: 'ave', name: 'Ave Verum Corpus', author: 'Mozart');
 const _cantate = Song(id: 'cantate', name: 'Cantate Domino', author: '');
 
@@ -82,6 +86,8 @@ HostRoomState _ready({
 
 const _ana = RoomPersonView(id: ParticipantId('ana'), name: 'Ana');
 const _bruno = RoomPersonView(id: ParticipantId('bruno'), name: 'Bruno');
+const _biaVisitor = RoomPersonView(
+    id: ParticipantId('bia'), name: 'Bia', memberRole: MemberRole.visitor);
 
 void main() {
   late InMemoryLocalProfiles profiles;
@@ -344,5 +350,37 @@ void main() {
         greaterThanOrEqualTo(CantaeSpacing.minTouchTarget),
       );
     }
+  });
+
+  testWidgets(
+      'each request says its role; "Aprovar como visitante" only for a '
+      'Cantor request (VIS-08, VIS-09, VIS-11)', (tester) async {
+    await pump(tester, _ready(pending: [_ana, _biaVisitor]));
+
+    expect(find.text('quer entrar como Cantor'), findsOneWidget);
+    expect(find.text('quer entrar como Visitante'), findsOneWidget);
+    expect(find.text('Aprovar como visitante'), findsOneWidget);
+    await tester.tap(find.text('Aprovar como visitante'));
+    await tester.tap(find.text('Aprovar').last);
+
+    expect(host.calls.sublist(1), ['approveVisitor:ana', 'approve:bia']);
+  });
+
+  testWidgets('a Visitante in the room reads "Ana · Visitante" (VIS-11)',
+      (tester) async {
+    await pump(
+      tester,
+      _ready(members: [
+        const RoomPersonView(
+            id: ParticipantId('ana'),
+            name: 'Ana',
+            memberRole: MemberRole.visitor),
+        _bruno,
+      ]),
+    );
+
+    expect(find.text('Na sala · 2 de 8'), findsOneWidget);
+    expect(find.text(' · Visitante'), findsOneWidget);
+    expect(find.text(' · Cantor'), findsOneWidget);
   });
 }

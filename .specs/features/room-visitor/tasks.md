@@ -445,7 +445,7 @@ T26
 
 ---
 
-### T17: Criar sala — approve as Visitante
+### T17: Criar sala — approve as Visitante ✅ Done
 
 **What**: The join requests on Criar sala use the role and "Aprovar como visitante"; the people list shows " · Visitante".
 **Where**: `lib/presentation/screens/room_create/room_create_screen.dart`
@@ -456,8 +456,8 @@ T26
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Screen tests: both request roles; approve as Visitante; "Ana · Visitante".
-- [ ] Gate: `flutter test test/presentation/screens/room_create`
+- [x] Screen tests: both request roles; approve as Visitante; "Ana · Visitante".
+- [x] Gate: `flutter test test/presentation/screens/room_create`
 
 **Tests**: widget
 **Gate**: quick

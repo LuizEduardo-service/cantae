@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../domain/session/ids.dart';
+import '../../../domain/session/participant_session.dart' show MemberRole;
 import '../../providers/host_room_notifier.dart';
 import '../../theme/cantae_colors.dart';
 import '../../theme/cantae_spacing.dart';
@@ -105,6 +106,7 @@ class _RoomCreateScreenState extends ConsumerState<RoomCreateScreen> {
           state: state,
           onChooseSong: () => _chooseSong(state.songId),
           onApprove: _notifier.approve,
+          onApproveAsVisitor: (id) => _notifier.approve(id, asVisitor: true),
           onReject: _notifier.reject,
         ),
     };
@@ -167,12 +169,14 @@ class _Room extends StatelessWidget {
     required this.state,
     required this.onChooseSong,
     required this.onApprove,
+    required this.onApproveAsVisitor,
     required this.onReject,
   });
 
   final HostRoomState state;
   final VoidCallback onChooseSong;
   final void Function(ParticipantId id) onApprove;
+  final void Function(ParticipantId id) onApproveAsVisitor;
   final void Function(ParticipantId id) onReject;
 
   @override
@@ -201,6 +205,7 @@ class _Room extends StatelessWidget {
         HostPeopleSections(
           people: people,
           onApprove: onApprove,
+          onApproveAsVisitor: onApproveAsVisitor,
           onReject: onReject,
         ),
       ],
@@ -215,11 +220,15 @@ class HostPeopleSections extends StatelessWidget {
     super.key,
     required this.people,
     required this.onApprove,
+    required this.onApproveAsVisitor,
     required this.onReject,
   });
 
   final HostPeople people;
   final void Function(ParticipantId id) onApprove;
+
+  /// "Aprovar como visitante", offered for a Cantor request (VIS-09).
+  final void Function(ParticipantId id) onApproveAsVisitor;
   final void Function(ParticipantId id) onReject;
 
   @override
@@ -233,8 +242,10 @@ class HostPeopleSections extends StatelessWidget {
           for (final person in people.pending)
             JoinRequestRow(
               name: person.name,
+              memberRole: person.memberRole,
               roomFull: people.isFull,
               onApprove: () => onApprove(person.id),
+              onApproveAsVisitor: () => onApproveAsVisitor(person.id),
               onReject: () => onReject(person.id),
             ),
           const SizedBox(height: CantaeSpacing.space6),
@@ -253,7 +264,12 @@ class HostPeopleSections extends StatelessWidget {
         HostSectionLabel('Na sala · ${people.members.length} de 8'),
         const RoomPersonRow(name: 'Você', role: 'Mestre'),
         for (final person in people.members)
-          RoomPersonRow(name: person.name, role: 'Cantor'),
+          RoomPersonRow(
+            name: person.name,
+            role: person.memberRole == MemberRole.visitor
+                ? 'Visitante'
+                : 'Cantor',
+          ),
       ],
     );
   }
