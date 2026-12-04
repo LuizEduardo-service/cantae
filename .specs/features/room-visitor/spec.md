@@ -233,7 +233,7 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 | VIS-24 | P1: Tela do Visitante | Specify | Pending |
 | VIS-25 | P1: Tela do Visitante | Specify | Pending |
 | VIS-26 | P1: Tela do Visitante | Specify | Pending |
-| VIS-27 | P1: Tela do Visitante | Specify | Pending |
+| VIS-27 | P1: Tela do Visitante | Execute | In progress |
 | VIS-28 | P1: Pedir e liberar áudio | Specify | Pending |
 | VIS-29 | P1: Pedir e liberar áudio | Execute | In progress |
 | VIS-30 | P1: Pedir e liberar áudio | Execute | In progress |
@@ -241,7 +241,7 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 | VIS-32 | P1: Pedir e liberar áudio | Execute | In progress |
 | VIS-33 | P1: Pedir e liberar áudio | Execute | In progress |
 | VIS-34 | P1: Pedir e liberar áudio | Execute | In progress |
-| VIS-35 | P1: Pedir e liberar áudio | Specify | Pending |
+| VIS-35 | P1: Pedir e liberar áudio | Execute | In progress |
 | VIS-36 | P1: Pedir e liberar áudio | Execute | In progress |
 | VIS-37 | P1: Pedir e liberar áudio | Execute | In progress |
 | VIS-38 | P1: Pedir e liberar áudio | Execute | In progress |

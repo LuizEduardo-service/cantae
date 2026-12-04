@@ -465,7 +465,7 @@ T26
 
 ---
 
-### T18: `VisitorRoomNotifier`
+### T18: `VisitorRoomNotifier` ✅ Done
 
 **What**: State (`view`, `listening` with naipe `null`, `masterName`, `ended`), position tick, actions `requestAudio`, `cancelAudioRequest`, `toggleSilence`, `leave`; toasts VIS-06, VIS-33, VIS-35; exit notices as the singer.
 **Where**: `lib/presentation/providers/visitor_room_notifier.dart`
@@ -476,8 +476,8 @@ T26
 **Tools**: MCP: NONE · Skill: `flutter-widget-performance`
 
 **Done when**:
-- [ ] Provider tests on loopback controllers: every action, every toast once, exit notices, position follows the room without a loaded song.
-- [ ] Gate: `flutter test test/presentation/providers`
+- [x] Provider tests on loopback controllers: every action, every toast once, exit notices, position follows the room without a loaded song.
+- [x] Gate: `flutter test test/presentation/providers`
 
 **Tests**: unit
 **Gate**: quick
