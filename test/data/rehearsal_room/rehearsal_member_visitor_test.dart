@@ -517,4 +517,29 @@ void main() {
     expect(requested().length, requestsBefore, reason: 'nothing downloaded');
     expect(anaEngine.calls.where((c) => c.startsWith('load:')), isEmpty);
   });
+
+  test(
+      'a request open when the Visitante drops is closed on both sides on '
+      'the return (review, phase 4)', () async {
+    await host.setSong(aveVerum);
+    await join();
+    await noAudio();
+    await member.requestAudio();
+    await until(() => host.current.people
+        .any((p) => p.id == anaId && p.audio == AudioAccess.requested));
+    final proxy = loop.proxies['ana']!;
+
+    proxy
+      ..blocked = true
+      ..cut();
+    await until(() => member.current.connection == MemberConnection.offline);
+    proxy.blocked = false;
+    await until(() => member.current.connection == MemberConnection.synced);
+    await until(() => member.current.audio == VisitorAudio.none);
+    await settle();
+
+    expect(host.current.people.firstWhere((p) => p.id == anaId).audio,
+        AudioAccess.none,
+        reason: 'the row says "pediu áudio" while the card says "sem áudio"');
+  });
 }

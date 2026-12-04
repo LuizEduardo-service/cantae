@@ -986,6 +986,11 @@ class RehearsalHost {
         person
           ..status = PersonStatus.loading
           ..role = session.memberRole;
+        // The access message cannot say "requested", so a request open
+        // across a drop closes here, as the device shows it.
+        if (person.audio == AudioAccess.requested) {
+          person.audio = AudioAccess.none;
+        }
         // The role first, so the device never starts loading as a Cantor.
         _sendAccessTo(id, person);
         _sendManifestTo(id);

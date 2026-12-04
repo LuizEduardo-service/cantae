@@ -85,3 +85,30 @@ Checked and not findings:
 Verdict: Ship (finding 1 applied).
 Lean: -0 lines possible.
 Not checked: behavior on real phones.
+
+---
+
+## Phase 4
+
+**Range:** `d686f90..7a557c2` (T10–T11). Load assumed: one room, up to 8 phones; a Visitante checks its files once per song and sends a request or a cancel a few times per rehearsal.
+
+**What this change does:** A Visitante's phone follows the room without audio: it keeps the song data (for the lyrics) and the room state, but asks for no track, loads nothing and saves nothing. With every file already here it plays the song for that song only; a grant loads the song and every next one at full choir. The phone asks for audio and withdraws the request, and keeps its grant through a drop or a master change.
+
+### Should fix
+
+1. **A request open across a drop showed two different answers** (`lib/data/rehearsal_room/rehearsal_host.dart` `_onParticipant`, connected)
+   - **What this is:** On every (re)connect the master sends `RoomAccessMessage`, whose audio is only none, granted or refused.
+   - **Problem:** Ana asks for audio, her Wi‑Fi drops for 10 s and she returns. The master still has her as "pediu áudio", but the access message says none, so her card shows "Você está sem áudio". The Mestre sees "Liberar áudio" for a request Ana no longer sees; a "Recusar" then shows a "não liberou" toast for it.
+   - **Fix:** On connect, a pending request closes on the master too (same rule as the handover, VIS-52). Four lines.
+   - **If we skip it:** The row and the card disagree until someone taps something.
+   - **Applied:** see the `fix(room-visitor)` commit that records this review (regression test "a request open when the Visitante drops is closed on both sides on the return", red first).
+
+Checked and not findings:
+- A grant that lands while the Visitante is still checking its files is not lost: the check re-reads the access after the file check (`_startPreparing`).
+- A Visitante without audio keeps the older song in the engine; room states are not applied while `noAudio`, so the old song never plays with the new song's state (tested, mutation killed).
+- `refused` and `none` keep `ownSong`: the master never granted it, and the song is already here.
+- `adopt`/`resume` build a Cantor member: only a Cantor can receive or give back the room (VIS-16).
+- `MemberLoad.noAudio` hits no exhaustive `switch` in presentation; the Cantor screen compares with `==` only.
+
+Verdict: Ship (finding 1 applied).
+Not checked: behavior on real phones.
