@@ -247,10 +247,10 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 | VIS-38 | P1: Pedir e liberar áudio | Specify | Pending |
 | VIS-39 | P1: Pedir e liberar áudio | Specify | Pending |
 | VIS-40 | P1: Visitante não controla nem baixa sem liberação | Specify | Pending |
-| VIS-41 | P1: Visitante não controla nem baixa sem liberação | Specify | Pending |
-| VIS-42 | P1: Visitante não controla nem baixa sem liberação | Specify | Pending |
-| VIS-43 | P1: Visitante não controla nem baixa sem liberação | Specify | Pending |
-| VIS-44 | P1: Visitante não controla nem baixa sem liberação | Specify | Pending |
+| VIS-41 | P1: Visitante não controla nem baixa sem liberação | Execute | In progress |
+| VIS-42 | P1: Visitante não controla nem baixa sem liberação | Execute | In progress |
+| VIS-43 | P1: Visitante não controla nem baixa sem liberação | Execute | In progress |
+| VIS-44 | P1: Visitante não controla nem baixa sem liberação | Execute | In progress |
 | VIS-45 | P1: Visitante não controla nem baixa sem liberação | Specify | Pending |
 | VIS-46 | P1: Visitante não controla nem baixa sem liberação | Specify | Pending |
 | VIS-47 | P2: Música que o Visitante já tem | Specify | Pending |

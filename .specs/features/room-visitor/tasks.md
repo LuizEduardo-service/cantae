@@ -143,7 +143,7 @@ T26
 
 ---
 
-### T2: `RoomAccessRules`
+### T2: `RoomAccessRules` ✅ Done
 
 **What**: Pure rule `RoomAccessRules.check(MemberRole, AudioAccess, RoomRequestKind) → Result<Unit, RoomFailure>` with `enum AudioAccess { none, requested, granted }` and `enum RoomRequestKind`, as in the design: Visitante may `ready`, `loadFailed`, `leave`, `probeReply`; `trackRequest` only with `granted` (else `room.visitor-not-allowed`); `naipeChoice` and `handoverAnswer` → `room.visitor-not-allowed`; `audioRequest` → `room.audio-request-pending` / `room.audio-already-granted`; `audioRequestCancel` only with `requested`; a Cantor may all but the audio kinds.
 **Where**: `lib/domain/rehearsal_room/room_access_rules.dart`
@@ -154,9 +154,9 @@ T26
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Failure modes listed first, then the full role × access × kind table asserted (every cell, codes exact).
-- [ ] `python scripts/check_layers.py` clean (no Flutter import).
-- [ ] Gate: `flutter test test/domain/rehearsal_room/room_access_rules_test.dart`
+- [x] Failure modes listed first, then the full role × access × kind table asserted (every cell, codes exact).
+- [x] `python scripts/check_layers.py` clean (no Flutter import).
+- [x] Gate: `flutter test test/domain/rehearsal_room/room_access_rules_test.dart`
 
 **Tests**: unit
 **Gate**: quick
