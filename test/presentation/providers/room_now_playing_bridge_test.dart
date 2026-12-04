@@ -283,6 +283,32 @@ void main() {
       expect(masterPhase(), RoomPhase.playing);
       await until(() => anaRemote.last.playing);
     });
+
+    test(
+        'a Cantor request approved as Visitante: Pausar silences this phone '
+        'only (VIS-06, VIS-39)', () async {
+      final room = await marina.host(song: aveVerum);
+      await until(() => room.host!.current.localReady);
+      // The bridge follows Ana as a Cantor first, then switches (VIS-06).
+      bridge(ana);
+      await ana.joinRoom(marina, 'Ana', asVisitor: true); // a Cantor request
+      await until(() => ana.room!.member!.current.load == MemberLoad.noAudio);
+      ana.container.listen(visitorRoomProvider, (_, __) {});
+      final host = marina.room!.host!;
+      expect(host.grantAudio(host.current.people.single.id).isSuccess, isTrue);
+      await until(() => ana.room!.member!.current.load == MemberLoad.ready);
+      await until(
+          () => host.current.people.single.status == PersonStatus.ready);
+      host.start();
+      await until(
+          () => anaRemote.published.isNotEmpty && anaRemote.last.playing,
+          reason: 'nothing published on the Visitante with audio');
+
+      await anaRemote.send(const RemotePause());
+      expect(
+          ana.container.read(visitorRoomProvider).listening.silenced, isTrue);
+      expect(masterPhase(), RoomPhase.playing);
+    });
   });
 
   test(

@@ -704,6 +704,25 @@ T26
 
 ---
 
+### T30: Fix — lock screen for a Cantor request approved as Visitante ✅ Done
+
+**What**: Validation Fix 4. The bridge follows Ana as a Cantor first and switches when she is approved as Visitante: with audio, Pausar silences this phone only while the master keeps playing. No bug found; a mutant that drops the switch turns the test red.
+**Where**: `test/presentation/providers/room_now_playing_bridge_test.dart`
+**Depends on**: None
+**Reuses**: the "on a Visitante" group
+**Requirement**: VIS-06, VIS-39
+
+**Tools**: MCP: NONE · Skill: NONE
+
+**Done when**:
+- [x] Gate: `flutter test test/presentation/providers/room_now_playing_bridge_test.dart`
+
+**Tests**: unit
+**Gate**: quick
+**Commit**: `test(room-visitor): cover the lock screen after a role switch`
+
+---
+
 ## Phase Execution Map
 
 ```
@@ -776,6 +795,7 @@ Batches (~7 tasks, whole phases): A = Phases 1–3 (T1–T9), B = Phases 4–5 (
 | T27 | None | — | ✅ |
 | T28 | None | — | ✅ |
 | T29 | None | — | ✅ |
+| T30 | None | — | ✅ |
 
 ---
 
@@ -800,13 +820,13 @@ Batches (~7 tasks, whole phases): A = Phases 1–3 (T1–T9), B = Phases 4–5 (
 | Requirement | Tasks |
 | --- | --- |
 | VIS-01–04 | T12, T3, T22, T24 |
-| VIS-05–07 | T10, T20, T22 |
+| VIS-05–07 | T10, T20, T22, T30 |
 | VIS-08–10 | T13, T16, T17, T1, T25 |
 | VIS-11–12 | T1, T6, T14, T16, T17 |
 | VIS-13–15 | T7, T15, T16, T1 |
 | VIS-16 | T9, T14, T23 |
 | VIS-17–27 | T19, T18, T7 (VIS-20), T28 |
-| VIS-28–39 | T4, T8, T10, T11, T18, T19, T21, T22, T27, T29 |
+| VIS-28–39 | T4, T8, T10, T11, T18, T19, T21, T22, T27, T29, T30 |
 | VIS-40–46 | T2, T7, T8, T10, T22 |
 | VIS-47–50 | T10, T19 |
 | VIS-51–53 | T5, T6, T9, T11, T23, T29 |
