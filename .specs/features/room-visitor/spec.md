@@ -109,7 +109,7 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 23. WHERE the song has no timed lyrics the Tela do Visitante SHALL show "Esta música não tem letra sincronizada."
 24. The Tela do Visitante SHALL show at the bottom the fixed sentence "Visitantes acompanham a letra. Só o Mestre controla a sala."
 25. The Tela do Visitante SHALL show no naipe selector, mix slider, metronome row, loop control or playback control.
-26. WHEN the Visitante taps "Sair" THEN the app SHALL show the `ConfirmSheet` "Sair da sala?" / "Você deixa de acompanhar o ensaio." with "Continuar na sala" / "Sair", and confirming SHALL leave the room and open the Biblioteca.
+26. WHEN the Visitante taps "Sair" THEN the app SHALL show the `ConfirmSheet` "Sair da sala?" / "Você deixa de acompanhar o ensaio." with "Continuar na sala" / "Sair da sala", and confirming SHALL leave the room and open the Biblioteca.
 27. WHEN the room ends (Mestre ended it, 30 min idle, return failed) THEN the Visitante SHALL reach the Biblioteca with the same toasts as the Cantor.
 
 **Independent Test**: Widget da Tela do Visitante em cada estado (sem música, parado, tocando, pausado, em loop, sem letra, sem rede), nos dois temas.
