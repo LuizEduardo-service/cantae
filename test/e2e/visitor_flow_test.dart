@@ -278,6 +278,42 @@ void main() {
         '${_instant(ana) - _instant(marina)} ms); Ana volumes '
         '${ana.engine.volumes}');
 
+    // Ana's engine follows the master's pause and loop (VIS-34).
+    final room = marina.room!.host!;
+    final zero =
+        room.current.state.anchorEpochMs - room.current.state.anchorPositionMs;
+    marina.nowMs = ana.nowMs = zero + 70000;
+    ana.engine.clear();
+    expect(master.pause().isSuccess, isTrue);
+    await _until(tester, () => ana.engine.calls.contains('pause'));
+    _step('Marina paused: Ana engine ${_timeline(ana)}');
+
+    expect(master.start().isSuccess, isTrue);
+    await _until(
+        tester, () => ana.engine.calls.any((c) => c.startsWith('playAt:')));
+    final playing = room.current.state;
+    final zeroAgain = playing.anchorEpochMs - playing.anchorPositionMs;
+    final loopStart = playing.anchorPositionMs + 2000;
+    marina.nowMs = ana.nowMs = zeroAgain + loopStart;
+    expect(master.loopAction().isSuccess, isTrue);
+    marina.nowMs = ana.nowMs = zeroAgain + loopStart + 10000;
+    marina.engine.clear();
+    ana.engine.clear();
+    expect(master.loopAction().isSuccess, isTrue);
+    bool loops(RoomPhone p) {
+      final calls = _timeline(p);
+      final at = calls.indexOf('seekAllTo:$loopStart');
+      return at >= 0 &&
+          at + 1 < calls.length &&
+          calls[at + 1].startsWith('playAt:');
+    }
+
+    await _until(tester, () => loops(ana) && loops(marina));
+    expect(_instant(ana), _instant(marina));
+    _step('Marina looped from $loopStart ms: Ana engine ${_timeline(ana)}, '
+        'playAt=${_instant(ana)} (Marina ${_instant(marina)})');
+    expect(master.loopAction().isSuccess, isTrue); // clears the loop
+
     // The next song loads without a new request (VIS-36).
     expect(master.pause().isSuccess, isTrue);
     await tester.runAsync(() async {

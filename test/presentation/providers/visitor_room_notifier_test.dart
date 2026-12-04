@@ -6,6 +6,8 @@ import 'package:cantae/data/session/room_application_message.dart'
 import 'package:cantae/domain/rehearsal_room/room_access_rules.dart';
 import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
 import 'package:cantae/domain/rehearsal_room/room_song_manifest.dart';
+import 'package:cantae/domain/audio/click_track_builder.dart';
+import 'package:cantae/domain/entities/metronome_config.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/session/participant_session.dart';
 import 'package:cantae/presentation/providers/room_exit_notice.dart';
@@ -13,6 +15,7 @@ import 'package:cantae/presentation/providers/visitor_room_notifier.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../fixtures/fake_click_track_builder.dart';
 import '../../fixtures/room_fakes.dart';
 import '../../fixtures/room_loopback.dart' show until;
 import '../../fixtures/room_phones.dart';
@@ -195,11 +198,14 @@ void main() {
       bus = RoomBus();
       tmp = await Directory.systemTemp.createTemp('visitor_room_');
       aveVerum = aveVerumIn(tmp);
-      marina = await RoomPhone.start(bus, 'marina', tmp);
-      ana = await RoomPhone.start(bus, 'ana', tmp, overrides: [
-        visitorRoomProvider.overrideWith((ref) =>
-            VisitorRoomNotifier(ref, tick: const Duration(milliseconds: 10))),
-      ]);
+      marina = await RoomPhone.start(bus, 'marina', tmp,
+          clickBuilder: FakeClickTrackBuilder());
+      ana = await RoomPhone.start(bus, 'ana', tmp,
+          clickBuilder: FakeClickTrackBuilder(),
+          overrides: [
+            visitorRoomProvider.overrideWith((ref) => VisitorRoomNotifier(ref,
+                tick: const Duration(milliseconds: 10))),
+          ]);
     });
 
     tearDown(() async {
@@ -315,6 +321,36 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(
           toasts, containsAllInOrder(['Áudio silenciado', 'Áudio de volta']));
+    });
+
+    test(
+        'a Visitante with audio hears the room click while the master has '
+        'the metronome on (VIS-34)', () async {
+      final withTempo = Song(
+        id: aveVerum.id,
+        name: aveVerum.name,
+        author: aveVerum.author,
+        tracks: aveVerum.tracks,
+        playbackTrack: aveVerum.playbackTrack,
+        lyrics: aveVerum.lyrics,
+        metronomeConfig: const MetronomeConfig(bpm: 72, beatsPerMeasure: 4),
+      );
+      await joined(song: withTempo);
+      final id = marina.room!.host!.current.people.single.id;
+      expect(marina.room!.host!.grantAudio(id).isSuccess, isTrue);
+      await until(() => state().load == MemberLoad.ready,
+          reason: 'the granted Visitante never loaded the song');
+      expect(ana.engine.volumes[metronomeTrackId] ?? 0, 0);
+
+      expect(marina.room!.host!.toggleMetronome().isSuccess, isTrue);
+      await until(() => (ana.engine.volumes[metronomeTrackId] ?? 0) > 0,
+          reason: 'the Visitante never heard the click');
+      expect(state().listening.clickOutput, greaterThan(0));
+
+      expect(marina.room!.host!.toggleMetronome().isSuccess, isTrue);
+      await until(() => ana.engine.volumes[metronomeTrackId] == 0,
+          reason: 'the click kept playing after the master turned it off');
+      expect(state().listening.clickOutput, 0);
     });
 
     test(

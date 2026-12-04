@@ -645,6 +645,26 @@ T26
 
 ---
 
+### T27: Fix — test the Visitante's room click, pause and loop ✅ Done
+
+**What**: Validation Fix 1. A Visitante with audio hears the click while the master has the metronome on and stops hearing it when it is off; in the E2E, Ana's engine follows the master's pause and loop.
+**Where**: `test/presentation/providers/visitor_room_notifier_test.dart`, `test/e2e/visitor_flow_test.dart`
+**Depends on**: None
+**Reuses**: `FakeClickTrackBuilder`, `RoomPhone`
+**Requirement**: VIS-34
+
+**Tools**: MCP: NONE · Skill: NONE
+
+**Done when**:
+- [x] M10 (no `setRoomMetronome` in `VisitorRoomNotifier`) turns the new notifier test red.
+- [x] Gate: `flutter test test/presentation/providers/visitor_room_notifier_test.dart test/e2e/visitor_flow_test.dart`
+
+**Tests**: unit, e2e
+**Gate**: quick
+**Commit**: `test(room-visitor): assert the Visitante hears the click`
+
+---
+
 ## Phase Execution Map
 
 ```
@@ -714,6 +734,7 @@ Batches (~7 tasks, whole phases): A = Phases 1–3 (T1–T9), B = Phases 4–5 (
 | T22 | T20, T16 | T20, T16 → T22 | ✅ |
 | T23 | T22 | T22 → T23 | ✅ |
 | T24–T26 | None | — | ✅ |
+| T27 | None | — | ✅ |
 
 ---
 
@@ -744,7 +765,7 @@ Batches (~7 tasks, whole phases): A = Phases 1–3 (T1–T9), B = Phases 4–5 (
 | VIS-13–15 | T7, T15, T16, T1 |
 | VIS-16 | T9, T14, T23 |
 | VIS-17–27 | T19, T18, T7 (VIS-20) |
-| VIS-28–39 | T4, T8, T10, T11, T18, T19, T21, T22 |
+| VIS-28–39 | T4, T8, T10, T11, T18, T19, T21, T22, T27 |
 | VIS-40–46 | T2, T7, T8, T10, T22 |
 | VIS-47–50 | T10, T19 |
 | VIS-51–53 | T5, T6, T9, T11, T23 |
