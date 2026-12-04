@@ -313,6 +313,22 @@ void main() {
       await until(() => row(anaId).audio == AudioAccess.none);
     });
 
+    // Regression (phase 3 review): "Recusar" tapped as the cancel arrives
+    // told the Visitante "não liberou" for a request it had withdrawn.
+    test('"Recusar" after the cancel sends nothing', () async {
+      await joinAndAsk();
+      await fromAna(const AudioRequestCancelledMessage());
+      await until(() => row(anaId).audio == AudioAccess.none);
+
+      final refused = host.refuseAudio(anaId);
+      await settle();
+
+      expect(refused.when(success: (_) => null, failure: (f) => f.code),
+          'room.no-audio-request');
+      expect(atAna.of<RoomAccessMessage>().map((m) => m.audio),
+          [AudioAccessGrant.none]);
+    });
+
     test(
         '"Liberar áudio" tells the Visitante and its track request is served '
         '(VIS-32)', () async {

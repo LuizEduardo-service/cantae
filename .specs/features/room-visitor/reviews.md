@@ -48,3 +48,40 @@ Checked and not findings:
 
 Verdict: Ship.
 Not checked: the role on a real phone pair (T22/T23 run it end to end on loopback).
+
+---
+
+## Phase 3
+
+**Range:** `05a507f..c717783` (T7–T9). Load assumed: one room, up to 8 phones; every message a person sends passes the access rule once; grants and refusals happen a few times per rehearsal.
+
+**What this change does:** The master keeps each person's room role and, for a Visitante, its audio (none, asked, granted). Everyone hears the role before the song data; a Visitante without audio gets the room state without sending "ready", and its forged track requests, naipe choices and handover answers are dropped by `RoomAccessRules`. The master grants or refuses audio (both count as activity), sees who asked, and "N de M prontos" counts only Cantores. On "Passar mestre" Visitantes are not eligible, a pending request is dropped and told, and the new master seeds role and grant.
+
+### Should fix
+
+1. **"Recusar" answered a request the Visitante had already withdrawn** (`lib/data/rehearsal_room/rehearsal_host.dart` `_answerAudio`)
+   - **What this is:** `refuseAudio` sets the Visitante back to no audio and sends `RoomAccessMessage(refused)`, which shows "<Mestre> não liberou o áudio." on the Visitante's phone.
+   - **Problem:** It ran from any state but `granted`. The Visitante taps "Cancelar pedido" while the Mestre taps "Recusar": the cancel lands first, the row is already "sem áudio", and the refusal still goes out. The Visitante sees a "não liberou" toast for a request it withdrew.
+   - **Fix:** A refusal needs an open request; otherwise `room.no-audio-request` and nothing is sent. One guard in the switch.
+   - **If we skip it:** A confusing toast in a race the spec calls out (Edge Case cancelar × liberar).
+   - **Applied:** see the `fix(room-visitor)` commit that records this review (regression test "Recusar after the cancel sends nothing", red first).
+
+### Nice to have
+
+2. **A cancelled handover still drops pending audio requests** (`rehearsal_host.dart` `handOver` → `_dropAudioRequests`)
+   - **What this is:** Before the offer goes out, every pending request is closed and the Visitante told "sem áudio" (VIS-52).
+   - **Problem:** If the chosen Cantor refuses or the 10 s pass, the room stays with this master but the requests are gone. The Visitante taps "Pedir áudio" again.
+   - **Fix:** Drop the requests in `_completeHandover` instead, and send the new master's state from there. Not done: the design says "antes da oferta", and the cost is one extra tap in a rare case.
+   - **If we skip it:** One repeated tap after a failed handover.
+
+Checked and not findings:
+- A Visitante with audio who is loading waits for "ready" like a Cantor, so it never gets a playing state before its song loads (`getsState`).
+- A forged "ready" from a Visitante without audio only changes a row "N de M prontos" ignores.
+- Granting an offline Visitante sets `granted`; the access message goes out on its return (`_sendAccessTo` on connect).
+- `room_handover_test.dart` record literals gained the two new `HandoverMember` fields (compile-only, same assertions).
+
+**Handoff to T14/T16:** `MasterRoomNotifier.summaryAt` lists every person with status `loading` as "ainda carregando". A Visitante without audio stays `loading` forever, so the header would read "1 de 1 prontos · Ana ainda carregando". The summary must skip Visitantes (VIS-14). Not reachable yet: no screen admits a Visitante before T12–T16.
+
+Verdict: Ship (finding 1 applied).
+Lean: -0 lines possible.
+Not checked: behavior on real phones.

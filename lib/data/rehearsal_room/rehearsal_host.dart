@@ -623,7 +623,7 @@ class RehearsalHost {
   Result<Unit, RoomFailure> grantAudio(ParticipantId id) =>
       _answerAudio(id, AudioAccess.granted, AudioAccessGrant.granted);
 
-  /// "Recusar" an audio request (VIS-33): the Visitante may ask again.
+  /// "Recusar" an open audio request (VIS-33): the Visitante may ask again.
   Result<Unit, RoomFailure> refuseAudio(ParticipantId id) =>
       _answerAudio(id, AudioAccess.none, AudioAccessGrant.refused);
 
@@ -638,6 +638,9 @@ class RehearsalHost {
       _Person(role: MemberRole.singer) => 'room.not-a-visitor',
       // The grant is never taken back (D3).
       _Person(audio: AudioAccess.granted) => 'room.audio-already-granted',
+      // A refusal answers an open request only, never a withdrawn one.
+      _Person(audio: AudioAccess.none) when told == AudioAccessGrant.refused =>
+        'room.no-audio-request',
       _ => null,
     };
     if (code != null) return Result.failure(RoomFailure(code: code));
