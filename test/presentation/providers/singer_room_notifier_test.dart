@@ -5,6 +5,8 @@ import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
 import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
+import 'package:cantae/domain/session/ids.dart';
+import 'package:cantae/presentation/providers/active_room_notifier.dart';
 import 'package:cantae/presentation/providers/library_providers.dart';
 import 'package:cantae/presentation/providers/singer_room_notifier.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -30,6 +32,19 @@ import '../../fixtures/room_phones.dart';
 // - a failed return does not say so;
 // - the master ending the room leaves the singer in it with no toast;
 // - "Sair" leaves the singer in the room or the audio playing.
+// Loop, metronome and a new master (CTL-08, CTL-18, CTL-19, CTL-36,
+// CTL-37):
+// - the loop region or the caption "Repetindo trecho 0:41–1:12 · Mestre:
+//   Marina" is missing, or stays without a loop;
+// - the click row shows while the room metronome is off, or its volume
+//   and M are not this phone's;
+// - a click that could not be prepared shows no banner;
+// - this phone taking the room counts as leaving it (the screen goes to
+//   the Biblioteca instead of the master room);
+// - a new master is not named ("Pedro agora é o Mestre.", "Mestre:
+//   Pedro").
+// - the room closing for inactivity tells the singer "O Mestre encerrou a
+//   sala." instead of why it closed (CTL-29).
 RehearsalMemberView _view({
   MemberLoad load = MemberLoad.ready,
   MemberConnection connection = MemberConnection.synced,
@@ -71,8 +86,8 @@ void main() {
       expect(state.offlineTitle, 'Seu áudio continua tocando');
       expect(
           state.offlineBody,
-          'A faixa já está no aparelho. Pausas do Mestre chegam quando a '
-          'rede voltar.');
+          'A faixa já está no aparelho. Pausas e loops do Mestre chegam '
+          'quando a rede voltar.');
       expect(state.attemptLine, 'Reconectando… tentativa 3');
       expect(state.primaryLabel, 'Reconectar agora');
     });
@@ -90,6 +105,48 @@ void main() {
       expect(state.rejoinFailed, isTrue);
       expect(state.rejoinFailedText, 'Não deu para voltar à sala.');
       expect(state.primaryLabel, isNull);
+    });
+
+    test(
+        'a loop shows its region and "Repetindo trecho 0:41–1:12 · Mestre: '
+        'Marina" (CTL-08)', () {
+      final looping = s(const RehearsalMemberView(
+        manifest: null,
+        song: null,
+        load: MemberLoad.ready,
+        state: RoomPlaybackState(
+          songId: 'song-ave-verum',
+          phase: RoomPhase.playing,
+          loopStartMs: 41000,
+          loopEndMs: 72000,
+        ),
+      ));
+
+      expect(looping.loopStartMs, 41000);
+      expect(looping.loopEndMs, 72000);
+      expect(
+          looping.loopCaption, 'Repetindo trecho 0:41–1:12 · Mestre: Marina');
+      expect(s(_view()).loopCaption, isNull);
+      expect(s(_view()).loopStartMs, isNull);
+    });
+
+    test(
+        'the click row only while the room metronome is on, and the click '
+        'failure text (CTL-18, CTL-19)', () {
+      SingerRoomState of({required bool on, bool failed = false}) =>
+          s(RehearsalMemberView(
+            manifest: null,
+            song: null,
+            load: MemberLoad.ready,
+            state: RoomPlaybackState(songId: 'song-ave-verum', metronomeOn: on),
+            clickFailed: failed,
+          ));
+
+      expect(of(on: false).showClickRow, isFalse);
+      expect(of(on: true).showClickRow, isTrue);
+      expect(of(on: true).clickFailedText, isNull);
+      expect(of(on: true, failed: true).clickFailedText,
+          'Não foi possível preparar o metrônomo.');
     });
 
     test('synced: no card and no primary action', () {
@@ -337,5 +394,101 @@ void main() {
       expect(ana.engine.calls, contains('stop'));
       await until(() => departures.contains('Ana'));
     });
+
+    test(
+        "the master's metronome brings the click row; volume and M are this "
+        "phone's (CTL-18)", () async {
+      final n = await joined(song: aveVerum);
+      await ready();
+      expect(state().showClickRow, isFalse);
+
+      expect(marina.room!.host!.toggleMetronome().isSuccess, isTrue);
+      await until(() => state().showClickRow);
+      expect(state().listening.metronomeOn, isTrue);
+
+      await n.setClickVolume(0.3);
+      expect(state().listening.clickVolume, 0.3);
+      await n.toggleClickMuted();
+      expect(state().listening.clickMuted, isTrue);
+      expect(marina.room!.listening!.state.clickVolume, 1.0);
+    });
+
+    test(
+        'taking the room is not leaving it: the screen goes to the master '
+        'room (CTL-36)', () async {
+      await joined(song: aveVerum);
+      await ready();
+      await until(() =>
+          marina.room!.host!.canReceiveMaster(const ParticipantId('ana')));
+
+      expect(
+          (await marina.rooms.handOver(const ParticipantId('ana'))).isSuccess,
+          isTrue);
+
+      await until(() => state().goToMaster);
+      expect(state().inRoom, isTrue);
+      expect(state().ended, isFalse);
+      expect(ana.room!.role, RoomRole.host);
+    });
+
+    test(
+        'another person taking the room: "Pedro agora é o Mestre." and '
+        '"Mestre: Pedro" (CTL-37)', () async {
+      final pedro = await RoomPhone.start(bus, 'pedro', tmp);
+      addTearDown(pedro.dispose);
+      final n = await joined(song: aveVerum);
+      final toasts = <String>[];
+      n.toasts.listen(toasts.add);
+      await ready();
+      await pedro.joinRoom(marina, 'Pedro');
+      await until(() =>
+          marina.room!.host!.canReceiveMaster(const ParticipantId('pedro')));
+
+      expect(
+          (await marina.rooms.handOver(const ParticipantId('pedro'))).isSuccess,
+          isTrue);
+
+      await until(() => toasts.contains('Pedro agora é o Mestre.'));
+      expect(state().masterLine, 'Mestre: Pedro');
+      expect(state().inRoom, isTrue);
+      expect(state().goToMaster, isFalse);
+    });
+  });
+
+  // Regression (phase 6 review): a room closed for inactivity was told to
+  // the singer as "O Mestre encerrou a sala.".
+  test(
+      'the room closing for inactivity says "A sala fechou depois de 30 min '
+      'sem atividade." (CTL-29)', () async {
+    final bus = RoomBus();
+    final tmp = await Directory.systemTemp.createTemp('singer_idle_');
+    final marina = await RoomPhone.start(bus, 'marina', tmp,
+        rehearsalClock: true,
+        probeInterval: const Duration(milliseconds: 20),
+        probeTimeout: const Duration(milliseconds: 20));
+    final ana = await RoomPhone.start(bus, 'ana', tmp);
+    addTearDown(() async {
+      await ana.dispose();
+      await marina.dispose();
+      await bus.close();
+      await deleteSoon(tmp);
+    });
+    final t0 = DateTime.now().millisecondsSinceEpoch;
+    marina.nowMs = t0;
+    await marina.host();
+    await ana.joinRoom(marina, 'Ana');
+    ana.container.listen(singerRoomProvider, (_, __) {});
+    final toasts = <String>[];
+    ana.container.read(singerRoomProvider.notifier).toasts.listen(toasts.add);
+    await until(() => marina.room!.host!.current.people.isNotEmpty);
+
+    marina.nowMs = t0 + 30 * 60 * 1000;
+
+    await until(() => !ana.container.read(singerRoomProvider).inRoom);
+    final state = ana.container.read(singerRoomProvider);
+    expect(state.ended, isTrue);
+    expect(state.endedForInactivity, isTrue);
+    expect(state.endedText, 'A sala fechou depois de 30 min sem atividade.');
+    expect(toasts, ['A sala fechou depois de 30 min sem atividade.']);
   });
 }

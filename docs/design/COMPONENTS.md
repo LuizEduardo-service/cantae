@@ -45,10 +45,18 @@ Rótulo de seção ("Naipes", "Seus dados"). `caption` 13/600 `text2`. Pode ter 
 Fundo `fillSecondary`, texto `text`. Mesmas medidas do primário.
 
 ### `TonalButton`
-Dentro de cards ou ao lado do botão primário (ações de loop do Modo solo). Fundo `fillOnSurface` (neutro, texto `text`) ou `accentSoft` (positivo, texto `onAccentSoft`). Altura 44, pílula, ocupa a largura disponível.
+Dentro de cards ou ao lado do botão primário (ações de loop do Modo solo). Fundo `fillOnSurface` (neutro, texto `text`) ou `accentSoft` (positivo, texto `onAccentSoft`). Altura mínima 44, pílula, ocupa a largura disponível; um rótulo que quebra em duas linhas com a fonte grande aumenta a altura em vez de vazar do botão.
 - Desabilitado (sem `onPressed`): fundo `fillField`, texto `textDisabled`, semântica "não habilitado".
 - `semanticLabel` opcional: o leitor de tela lê esse texto no lugar do visível quando o botão precisa de contexto ("Aprovar Marina" num botão "Aprovar").
-- Props: `label`, `onPressed`, `positive`.
+- `monoNumbers` opcional: os números do rótulo em Geist Mono ("Metrônomo ♩ 72").
+- Props: `label`, `onPressed`, `positive`, `semanticLabel`, `monoNumbers`.
+
+### `MasterRoomControls`
+Linha de controles da Sala do Mestre (CTL-01/04/14/17): loop e metrônomo, dois `TonalButton` lado a lado; cabe em 360 dp com a fonte a 130 %.
+- Loop: "Marcar início do loop" → "Marcar fim do loop" → "Desligar loop" (positivo).
+- Metrônomo: "Metrônomo ♩ 72" (BPM em Geist Mono), positivo quando ligado; o leitor de tela anuncia ligado/desligado, nunca só pela cor. Sem andamento: "Metrônomo" desativado.
+- Botão desativado: a frase do porquê fica acima da linha, como região viva ("Inicie a música para marcar o loop.", "Esta música não tem andamento.").
+- Props: `loopLabel`, `loopPositive`, `onLoop`, `loopBlockedReason`, `metronomeLabel`, `metronomeOn`, `onMetronome`, `metronomeBlockedReason` (sem `on…` = desativado).
 
 ### `DestructiveButton`
 - `tonal`: `dangerBg` + `onDanger` — inicia o fluxo ("Apagar desta música", "Encerrar").
@@ -170,7 +178,7 @@ Modo solo, "Mix por naipe": uma faixa por linha.
 - Props: `naipe` (nulo = Playback ou Metrônomo), `label`, `volume`, `muted`, `solo`, `onVolumeChanged`, `onMuteToggled`, `onSoloToggled`, `showSolo` (padrão verdadeiro; falso esconde o S, como na linha "Metrônomo").
 
 ### `PlaybackProgress`
-Tempo atual e total em mono, trilho `divider/fillSecondary`, preenchido `accent`, região de loop `accentTrack`. Abaixo, texto opcional "Repetindo trecho 0:41–1:12 · Mestre: Marina".
+Tempo atual e total em mono, trilho `divider/fillSecondary`, preenchido `accent`, região de loop `accentTrack`. Abaixo, texto opcional "Repetindo trecho 0:41–1:12 · Mestre: Marina", com os tempos em Geist Mono.
 - Arrastar a barra mostra o tempo do dedo e só busca (`onSeek`) ao soltar, uma vez.
 - Leitor de tela: "Posição da música", valor em `m:ss.s`.
 - Sem `onSeek`, fica só leitura: acompanha a posição, não arrasta, mantém o preenchido `accent` e o leitor de tela não oferece mudar o valor (Tela do Cantor).
@@ -178,7 +186,7 @@ Tempo atual e total em mono, trilho `divider/fillSecondary`, preenchido `accent`
 
 ### `MonoNumbersText`
 Frase com os números em Geist Mono e as palavras no estilo dado ("Tocando · 0:52 de 2:58", "2 de 3 prontos", "Reconectando… tentativa 3", "Sala 4827"). Um só item para o leitor de tela.
-- Props: `text`, `style`.
+- Props: `text`, `style`, `textAlign`.
 
 ### `RoomCodeDisplay`
 Card `surface` raio `radiusXl`: rótulo "Código da sala", código em `monoLarge` (encolhe para caber em fonte grande), botão "Copiar" (`TonalButton`, toast "Código copiado"), frase de instrução. Leitor de tela: um só item "Código da sala 4 8 2 7", dígito por dígito.
@@ -190,7 +198,7 @@ Card `surface` raio `radiusXl`: rótulo "Código da sala", código em `monoLarge
 ### `InlineBanner`
 Card com raio 16, padding 14–16.
 - Variantes: `info` (surface), `success` (accentSoft), `warning` (warningBg), `error` (dangerBg).
-- Estrutura: título 17/700 · texto 15 · ação opcional (botão tonal na cor do texto).
+- Estrutura: título 17/700 · texto 15 (opcional: um aviso pode ser só o título, como "A sala fecha em 5 min sem atividade") · ação opcional (botão tonal na cor do texto, área de toque ≥ 44×44).
 
 ### `Toast`
 Fundo `toastBg`, texto `onToast`, raio 14, check à esquerda. Posição: abaixo do topo nas telas de sala; acima do rodapé nas demais. Some sozinho em ~2,5 s.
@@ -199,6 +207,13 @@ Fundo `toastBg`, texto `onToast`, raio 14, check à esquerda. Posição: abaixo 
 Folha inferior com scrim.
 - Props: `title`, `message`, `safeLabel`, `destructiveLabel`, `steps` (1 ou 2), `typedConfirmation` (ex.: `"APAGAR"`).
 - Na etapa 2, botão final desabilitado até a confirmação digitada coincidir (sem diferenciar maiúsculas).
+
+### `PassMasterSheet`
+Folha inferior "Passar mestre" da Sala do Mestre (CTL-31/32), com o mesmo scrim e raio da `ConfirmSheet`.
+- Uma linha por pessoa que pode receber: selo do naipe (neutro sem naipe, o mesmo do `ParticipantRow`) + nome em `body`, altura ≥ 44. Tocar fecha a folha com a pessoa escolhida; quem chama pede a confirmação.
+- Ninguém pode receber: a frase "Ninguém pode receber agora. Só quem já carregou a música." como região viva.
+- Leitor de tela: título como cabeçalho; cada linha é um botão "Pedro, Tenor".
+- API: `PassMasterSheet.show(context, people:, emptyText:)` com `PassMasterChoice(value, name, naipe)`; devolve o `value` escolhido ou nulo.
 
 ### `TempoSheet`
 Folha inferior "Andamento" do metrônomo (RF50), com o mesmo scrim e raio da `ConfirmSheet`.

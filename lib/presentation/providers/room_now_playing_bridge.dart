@@ -14,24 +14,41 @@ import 'singer_room_notifier.dart';
 ///
 /// Lives only while a room screen watches it. The Modo solo never opens
 /// while a room is active (REH-71), so the two never listen to
-/// [PlaybackRemote] at the same time.
+/// [PlaybackRemote] at the same time. Follows the role: after "Passar
+/// mestre" it shows the new master's room, and Tocar / Pausar act for
+/// everyone only on the new master (CTL-43).
 class RoomNowPlayingBridge {
   RoomNowPlayingBridge(this._ref)
       : _remote = _ref.read(playbackRemoteProvider) {
-    final room = _ref.read(activeRoomProvider);
-    if (room == null) return;
-    if (room.role == RoomRole.host) {
-      _followMaster();
-    } else {
-      _followSinger();
-    }
+    _ref.listen<ActiveRoom?>(activeRoomProvider, (_, next) {
+      if (next?.role != _role) _follow(next?.role);
+    });
+    _follow(_ref.read(activeRoomProvider)?.role);
   }
 
   final Ref _ref;
   final PlaybackRemote _remote;
+  RoomRole? _role;
+  ProviderSubscription<Object?>? _screen;
   StreamSubscription<RemoteCommand>? _commands;
   Object? _published;
   bool _shown = false;
+
+  void _follow(RoomRole? role) {
+    _role = role;
+    _screen?.close();
+    _screen = null;
+    unawaited(_commands?.cancel());
+    _commands = null;
+    switch (role) {
+      case RoomRole.host:
+        _followMaster();
+      case RoomRole.member:
+        _followSinger();
+      case null:
+        _clear();
+    }
+  }
 
   void _followMaster() {
     final notifier = _ref.read(masterRoomProvider.notifier);
@@ -52,7 +69,8 @@ class RoomNowPlayingBridge {
       );
     }
 
-    _ref.listen<MasterRoomState>(masterRoomProvider, (_, s) => show(s));
+    _screen =
+        _ref.listen<MasterRoomState>(masterRoomProvider, (_, s) => show(s));
     show(_ref.read(masterRoomProvider));
     // "Pausar / Tocar" act for everyone (REH-60); a seek is ignored (REH-62).
     _commands = _remote.commands.listen((command) {
@@ -92,7 +110,8 @@ class RoomNowPlayingBridge {
       );
     }
 
-    _ref.listen<SingerRoomState>(singerRoomProvider, (_, s) => show(s));
+    _screen =
+        _ref.listen<SingerRoomState>(singerRoomProvider, (_, s) => show(s));
     show(_ref.read(singerRoomProvider));
     // The singer does not control the room: "Pausar / Tocar" silence this
     // phone only (REH-61); a seek is ignored (REH-62).
@@ -126,6 +145,7 @@ class RoomNowPlayingBridge {
   }
 
   void dispose() {
+    _screen?.close();
     unawaited(_commands?.cancel());
     _clear();
   }

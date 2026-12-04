@@ -16,9 +16,11 @@ import 'package:cantae/presentation/providers/room_listening.dart';
 import 'package:cantae/presentation/providers/singer_room_notifier.dart';
 import 'package:cantae/presentation/screens/room_singer/singer_room_screen.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
+import 'package:cantae/presentation/theme/cantae_spacing.dart';
 import 'package:cantae/presentation/widgets/buttons.dart';
 import 'package:cantae/presentation/widgets/lyric_view.dart';
 import 'package:cantae/presentation/widgets/mix_slider.dart';
+import 'package:cantae/presentation/widgets/mix_track_row.dart';
 import 'package:cantae/presentation/widgets/naipe_selector.dart';
 import 'package:cantae/presentation/widgets/playback_progress.dart';
 import 'package:cantae/presentation/widgets/status_pill.dart';
@@ -90,6 +92,10 @@ SingerRoomState _state({
   int attempt = 0,
   List<LyricLine> lyrics = _lyrics,
   RoomListeningState listening = const RoomListeningState(),
+  int? loopStartMs,
+  int? loopEndMs,
+  bool metronomeOn = false,
+  bool clickFailed = false,
 }) =>
     SingerRoomState(
       inRoom: true,
@@ -99,10 +105,17 @@ SingerRoomState _state({
         manifest: load == MemberLoad.waiting ? null : _manifest(lyrics: lyrics),
         song: load == MemberLoad.ready ? _ave : null,
         load: load,
-        state: RoomPlaybackState(songId: 'ave-verum', phase: phase),
+        state: RoomPlaybackState(
+          songId: 'ave-verum',
+          phase: phase,
+          loopStartMs: loopStartMs,
+          loopEndMs: loopEndMs,
+          metronomeOn: metronomeOn,
+        ),
         durationMs: load == MemberLoad.ready ? 178000 : 0,
         connection: connection,
         attempt: attempt,
+        clickFailed: clickFailed,
       ),
     );
 
@@ -147,6 +160,12 @@ class _FakeSinger extends StateNotifier<SingerRoomState>
     calls.add('leave');
     state = SingerRoomState(inRoom: false, masterName: state.masterName);
   }
+
+  @override
+  Future<void> setClickVolume(double volume) async => calls.add('clickVolume');
+
+  @override
+  Future<void> toggleClickMuted() async => calls.add('clickMuted');
 }
 
 class _FakeRemote implements PlaybackRemote {
@@ -194,6 +213,11 @@ void main() {
               path: 'room/join',
               name: 'room-join',
               builder: (_, __) => const Text('route:room-join'),
+            ),
+            GoRoute(
+              path: 'room/host',
+              name: 'room-host',
+              builder: (_, __) => const Text('route:room-host'),
             ),
           ],
         ),
@@ -340,8 +364,8 @@ void main() {
     expect(pill(tester).variant, StatusPillVariant.offline);
     expect(find.text('Seu áudio continua tocando'), findsOneWidget);
     expect(
-      find.text('A faixa já está no aparelho. Pausas do Mestre chegam quando '
-          'a rede voltar.'),
+      find.text('A faixa já está no aparelho. Pausas e loops do Mestre '
+          'chegam quando a rede voltar.'),
       findsOneWidget,
     );
     expect(find.text('Reconectando… tentativa 3'), findsOneWidget);
@@ -450,6 +474,25 @@ void main() {
     expect(find.text('O Mestre encerrou a sala.'), findsNothing);
   });
 
+  // Regression (phase 6 review): the screen always wrote "O Mestre
+  // encerrou a sala." over the notice of a room closed for inactivity.
+  testWidgets(
+      'the room closed for inactivity: Biblioteca with "A sala fechou '
+      'depois de 30 min sem atividade." (CTL-29)', (tester) async {
+    await pump(tester, _state(phase: RoomPhase.paused));
+
+    singer.emit(const SingerRoomState(
+      inRoom: false,
+      ended: true,
+      endedForInactivity: true,
+      masterName: 'Marina',
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('route:library'), findsOneWidget);
+    expect(notice(tester), 'A sala fechou depois de 30 min sem atividade.');
+  });
+
   testWidgets('not in a room: goes to the Biblioteca', (tester) async {
     await pump(tester, const SingerRoomState(inRoom: false));
 
@@ -529,4 +572,180 @@ void main() {
       }
     });
   }
+
+  // rehearsal-room-controls (T37). What can go wrong:
+  // - the loop is on but the bar shows no section, or the caption does not
+  //   say who repeats it (CTL-08);
+  // - the "Metrônomo" row is missing while the room metronome is on, stays
+  //   when it is off, or its volume and M do not reach this phone (CTL-18);
+  // - the click failure is silent (CTL-19);
+  // - this phone took the room but the screen stays, or the old master
+  //   arriving here is not told who the new master is (CTL-36, CTL-37);
+  // - breaks at 360 dp 130 % in a theme.
+  group('controls (rehearsal-room-controls)', () {
+    testWidgets(
+        'loop on: the bar shows the section and "Repetindo trecho 0:41–1:12 '
+        '· Mestre: Marina" (CTL-08)', (tester) async {
+      await pump(
+        tester,
+        _state(
+          phase: RoomPhase.playing,
+          loopStartMs: 41000,
+          loopEndMs: 72000,
+        ),
+      );
+
+      final bar =
+          tester.widget<PlaybackProgress>(find.byType(PlaybackProgress));
+      expect(bar.loopStartMs, 41000);
+      expect(bar.loopEndMs, 72000);
+      expect(bar.onSeek, isNull);
+      expect(find.text('Repetindo trecho 0:41–1:12 · Mestre: Marina'),
+          findsOneWidget);
+    });
+
+    testWidgets('no loop: no section and no caption', (tester) async {
+      await pump(tester, _state(phase: RoomPhase.playing));
+
+      final bar =
+          tester.widget<PlaybackProgress>(find.byType(PlaybackProgress));
+      expect(bar.loopStartMs, isNull);
+      expect(bar.caption, isNull);
+      expect(find.textContaining('Repetindo trecho'), findsNothing);
+    });
+
+    testWidgets(
+        'the "Metrônomo" row shows only while the room metronome is on and '
+        'changes only this phone (CTL-18)', (tester) async {
+      await pump(tester, _state(phase: RoomPhase.playing));
+      expect(find.byType(MixTrackRow), findsNothing);
+
+      singer.emit(_state(
+        phase: RoomPhase.playing,
+        metronomeOn: true,
+        listening: const RoomListeningState(
+          metronomeOn: true,
+          clickVolume: 0.7,
+          clickMuted: true,
+        ),
+      ));
+      await tester.pump();
+
+      final row = tester.widget<MixTrackRow>(find.byType(MixTrackRow));
+      expect(row.label, 'Metrônomo');
+      expect(row.volume, 0.7);
+      expect(row.muted, isTrue);
+      expect(row.showSolo, isFalse);
+      await tester.tap(find.descendant(
+        of: find.byType(MixTrackRow),
+        matching: find.text('M'),
+      ));
+      await tester.drag(
+        find.descendant(
+          of: find.byType(MixTrackRow),
+          matching: find.byType(Slider),
+        ),
+        const Offset(-80, 0),
+      );
+      await tester.pump();
+      expect(singer.calls.first, 'clickMuted');
+      expect(singer.calls.skip(1), everyElement('clickVolume'));
+      expect(singer.calls.skip(1), isNotEmpty);
+
+      singer.emit(_state(phase: RoomPhase.playing));
+      await tester.pump();
+      expect(find.byType(MixTrackRow), findsNothing);
+    });
+
+    testWidgets(
+        'the click could not be prepared: "Metrônomo desligado" with the '
+        'reason (CTL-19)', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(
+        tester,
+        _state(phase: RoomPhase.playing, metronomeOn: true, clickFailed: true),
+      );
+
+      expect(find.text('Metrônomo desligado'), findsOneWidget);
+      expect(
+          find.text('Não foi possível preparar o metrônomo.'), findsOneWidget);
+      expect(
+        tester
+            .getSemantics(find.text('Metrônomo desligado'))
+            .getSemanticsData()
+            .flagsCollection
+            .isLiveRegion,
+        isTrue,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('this phone took the room: the master room opens (CTL-36)',
+        (tester) async {
+      await pump(tester, _state(phase: RoomPhase.playing));
+
+      singer.emit(_state(phase: RoomPhase.playing).copyWith(goToMaster: true));
+      await tester.pumpAndSettle();
+
+      expect(find.text('route:room-host'), findsOneWidget);
+      expect(find.text('route:library'), findsNothing);
+    });
+
+    testWidgets(
+        'the old master arriving here sees "Pedro agora é o Mestre." once '
+        '(CTL-37)', (tester) async {
+      await pump(tester, _state(), extra: [
+        roomRoleNoticeProvider.overrideWith((ref) => 'Pedro agora é o Mestre.'),
+      ]);
+      await tester.pump();
+
+      expect(find.text('Pedro agora é o Mestre.'), findsOneWidget);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(SingerRoomScreen)),
+      );
+      expect(container.read(roomRoleNoticeProvider), isNull);
+      await tester.pump(const Duration(seconds: 3));
+    });
+
+    for (final (name, theme) in [
+      ('light', AppTheme.light),
+      ('dark', AppTheme.dark),
+    ]) {
+      testWidgets(
+          'loop caption, metronome row and click failure fit 360 dp at '
+          '130 % in the $name theme', (tester) async {
+        await pump(
+          tester,
+          _state(
+            phase: RoomPhase.playing,
+            loopStartMs: 41000,
+            loopEndMs: 72000,
+            metronomeOn: true,
+            clickFailed: true,
+            listening: const RoomListeningState(metronomeOn: true),
+          ),
+          theme: theme,
+          textScale: 1.3,
+          size: const Size(360, 800),
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(PrimaryButton), findsNothing);
+        final mute = find.descendant(
+          of: find.byType(MixTrackRow),
+          matching: find.text('M'),
+        );
+        expect(mute, findsOneWidget);
+        final toggle = find.ancestor(of: mute, matching: find.byType(InkWell));
+        expect(tester.getSize(toggle.first).height,
+            greaterThanOrEqualTo(CantaeSpacing.minTouchTarget));
+        await tester.scrollUntilVisible(
+          find.textContaining('Repetindo trecho'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
 }

@@ -11,6 +11,7 @@ import 'package:cantae/data/session/room_application_message.dart';
 import 'package:cantae/data/session/room_session_controller.dart';
 import 'package:cantae/data/transfer/chunked_file_receiver.dart';
 import 'package:cantae/data/transfer/chunked_file_sender.dart';
+import 'package:cantae/domain/audio/click_track_builder.dart';
 import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_track.dart';
@@ -55,6 +56,10 @@ class RoomPhone {
     Duration probeInterval = const Duration(hours: 1),
     Duration probeTimeout = const Duration(seconds: 1),
     bool rehearsalClock = false,
+    ClickTrackBuilder? clickBuilder,
+    Duration? handoverTimeout,
+    Duration handoverConfirmTimeout =
+        RoomRehearsals.defaultHandoverConfirmTimeout,
     List<Override> overrides = const [],
   }) async {
     final recording =
@@ -80,6 +85,7 @@ class RoomPhone {
               store: store,
               root: root,
               nowMs: nowMs,
+              clickBuilder: clickBuilder,
               probeInterval: probeInterval,
               probeTimeout: probeTimeout,
             )
@@ -87,8 +93,11 @@ class RoomPhone {
               engine: recording,
               store: store,
               storageRoot: () async => root,
+              clickBuilder: clickBuilder,
               probeInterval: probeInterval,
               probeTimeout: probeTimeout,
+              handoverTimeout: handoverTimeout,
+              handoverConfirmTimeout: handoverConfirmTimeout,
             )),
       clockProvider.overrideWithValue(() => DateTime.fromMillisecondsSinceEpoch(
           phone.nowMs ?? DateTime.now().millisecondsSinceEpoch)),
@@ -147,9 +156,11 @@ class _ClockedRehearsals extends RoomRehearsals {
     required this.nowMs,
     required this.probeInterval,
     required this.probeTimeout,
+    this.clickBuilder,
   }) : super(
           store: store,
           storageRoot: () async => root,
+          clickBuilder: clickBuilder,
           probeInterval: probeInterval,
           probeTimeout: probeTimeout,
         );
@@ -159,15 +170,68 @@ class _ClockedRehearsals extends RoomRehearsals {
   final int Function() nowMs;
   final Duration probeInterval;
   final Duration probeTimeout;
+  final ClickTrackBuilder? clickBuilder;
 
   @override
   RehearsalHost host(RoomSessionController controller) => RehearsalHost(
         controller: controller,
         engine: engine,
         sender: ChunkedFileSender(controller: controller),
+        clickBuilder: clickBuilder,
         nowMs: nowMs,
         probeInterval: probeInterval,
         probeTimeout: probeTimeout,
+      );
+
+  /// The new master after a handover reads the same test clock.
+  @override
+  RehearsalHost adoptHost(
+    RoomSessionController controller, {
+    required HandoverOffer offer,
+    required RehearsalMemberView from,
+  }) =>
+      RehearsalHost.adopt(
+        controller: controller,
+        engine: engine,
+        sender: ChunkedFileSender(controller: controller),
+        song: from.song,
+        manifest: from.manifest,
+        state: offer.state,
+        people: [...offer.people, offer.formerMaster],
+        clickFailed: from.clickFailed,
+        clickBuilder: clickBuilder,
+        nowMs: nowMs,
+        probeInterval: probeInterval,
+        probeTimeout: probeTimeout,
+      );
+
+  /// The old master after a handover reads the same test clock.
+  @override
+  RehearsalMember adoptMember(
+    RoomSessionController controller,
+    Directory root,
+    HostHandover handover,
+  ) =>
+      RehearsalMember.adopt(
+        controller: controller,
+        engine: engine,
+        receiver: ChunkedFileReceiver(
+          controller: controller,
+          storageRoot: root,
+          maxWholeTrackRetries: 0,
+        ),
+        store: store,
+        storageRoot: root,
+        song: handover.song,
+        manifest: handover.manifest,
+        state: handover.state,
+        roomId: handover.roomId,
+        generation: handover.generation,
+        key: handover.formerMasterKey,
+        masterName: handover.newMasterName,
+        clickFailed: handover.clickFailed,
+        clickBuilder: clickBuilder,
+        nowMs: nowMs,
       );
 
   @override
@@ -182,6 +246,7 @@ class _ClockedRehearsals extends RoomRehearsals {
         ),
         store: store,
         storageRoot: root,
+        clickBuilder: clickBuilder,
         nowMs: nowMs,
       );
 }

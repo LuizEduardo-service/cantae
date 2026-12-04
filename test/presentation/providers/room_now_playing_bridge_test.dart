@@ -4,7 +4,11 @@ import 'dart:io';
 import 'package:cantae/data/session/room_application_message.dart';
 import 'package:cantae/domain/audio/playback_remote.dart';
 import 'package:cantae/domain/entities/song.dart';
+import 'package:cantae/data/rehearsal_room/rehearsal_host.dart';
+import 'package:cantae/data/rehearsal_room/rehearsal_member.dart';
 import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
+import 'package:cantae/domain/session/ids.dart';
+import 'package:cantae/presentation/providers/active_room_notifier.dart';
 import 'package:cantae/presentation/providers/background_audio_providers.dart';
 import 'package:cantae/presentation/providers/master_room_notifier.dart';
 import 'package:cantae/presentation/providers/room_now_playing_bridge.dart';
@@ -26,6 +30,9 @@ import '../../fixtures/room_phones.dart';
 //   anything to the room, instead of silencing this phone only;
 // - a seek from the lock screen moves the room;
 // - the notification stays after leaving or ending the room.
+// - (CTL-43) after "Passar mestre" the lock screen still names the old
+//   master, or Tocar / Pausar still act for everyone on the old master's
+//   phone (or only on this phone on the new master's).
 class _FakeRemote implements PlaybackRemote {
   final published = <NowPlaying>[];
   var clears = 0;
@@ -216,5 +223,44 @@ void main() {
 
       await until(() => anaRemote.clears > 0);
     });
+  });
+
+  test(
+      'after "Passar mestre" both say "Sala de Ana"; Tocar / Pausar act for '
+      'everyone only on Ana, and only on this phone on Marina (CTL-43)',
+      () async {
+    final room = await marina.host(song: aveVerum);
+    await until(() => room.host!.current.localReady);
+    await ana.joinRoom(marina, 'Ana');
+    await until(() => ana.room!.member!.current.load == MemberLoad.ready);
+    await until(
+        () => room.host!.current.people.single.status == PersonStatus.ready);
+    bridge(marina);
+    bridge(ana);
+    expect(room.host!.start().isSuccess, isTrue);
+    await until(() =>
+        marinaRemote.published.isNotEmpty &&
+        marinaRemote.last.playing &&
+        anaRemote.published.isNotEmpty &&
+        anaRemote.last.playing);
+
+    expect((await marina.rooms.handOver(const ParticipantId('ana'))).isSuccess,
+        isTrue);
+
+    await until(() => anaRemote.last.subtitle == 'Sala de Ana',
+        reason: 'the new master still shows the old room name');
+    await until(() => marinaRemote.last.subtitle == 'Sala de Ana',
+        reason: 'the old master still shows its own room');
+    final atAna = ana.room!.host!;
+    expect(marina.room!.role, RoomRole.member);
+
+    await marinaRemote.send(const RemotePause());
+    await until(() => marina.room!.listening!.state.silenced);
+    expect(atAna.current.state.phase, RoomPhase.playing,
+        reason: 'the old master paused the room');
+
+    await anaRemote.send(const RemotePause());
+    await until(() => atAna.current.state.phase == RoomPhase.paused,
+        reason: 'the new master did not pause for everyone');
   });
 }

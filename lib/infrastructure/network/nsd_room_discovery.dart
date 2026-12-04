@@ -15,12 +15,25 @@ import 'package:cantae/domain/session/room_entry_rules.dart';
 const int _txtEntryMaxBytes = 255;
 
 /// The TXT record of a room: `m` master name, `s` song, `v` protocol
-/// version. Never the code nor key material (NET-01).
-Map<String, Uint8List?> announcementToTxt(RoomAnnouncement announcement) => {
+/// version, `g` room generation and `r` room id (both only above generation
+/// 0, AD-018). Never the code nor key material (NET-01).
+///
+/// After "Passar mestre" the old and the new master may announce the same
+/// service name at once, and the system can rename the second one (for
+/// example `room-7f3a (2)`); `r` keeps the room id readable anyway.
+Map<String, Uint8List?> announcementToTxt(
+  RoomAnnouncement announcement, {
+  RoomId? roomId,
+}) =>
+    {
       'm': _cutUtf8(announcement.masterName, _txtEntryMaxBytes - 2),
       if (announcement.songName case final song?)
         's': _cutUtf8(song, _txtEntryMaxBytes - 2),
       'v': Uint8List.fromList(utf8.encode('${announcement.protocolVersion}')),
+      if (announcement.generation > 0) ...{
+        'g': Uint8List.fromList(utf8.encode('${announcement.generation}')),
+        if (roomId != null) 'r': _cutUtf8(roomId.value, _txtEntryMaxBytes - 2),
+      },
     };
 
 /// Maps an mDNS event to a room, or null when the service is unusable.
@@ -29,25 +42,41 @@ DiscoveredRoom? discoveredRoomFrom(
     nsd.Service service, nsd.ServiceStatus status) {
   final name = service.name;
   if (name == null) return null;
+  final txt = service.txt ?? const {};
+  final roomId = _text(txt['r']);
+  final id = RoomId(roomId == null || roomId.isEmpty ? name : roomId);
+  // The plugin reports a lost service with the record it found, TXT
+  // included, so a renamed handed-over room is lost by its room id.
   if (status == nsd.ServiceStatus.lost) {
     return DiscoveredRoom(
-        id: RoomId(name), host: '', port: 0, available: false);
+      id: id,
+      host: '',
+      port: 0,
+      generation: _generation(_text(txt['g'])),
+      available: false,
+    );
   }
   final host = service.host;
   final port = service.port;
   if (host == null || port == null) return null;
-  final txt = service.txt ?? const {};
   final song = _text(txt['s'])
       ?.replaceAll(RegExp(r'[\u0000-\u001F\u007F-\u009F]'), '')
       .trim();
   return DiscoveredRoom(
-    id: RoomId(name),
+    id: id,
     host: host,
     port: port,
     masterName: sanitizeRemoteDisplayName(_text(txt['m']) ?? ''),
     songName: (song == null || song.isEmpty) ? null : song,
     protocolVersion: int.tryParse(_text(txt['v']) ?? '') ?? 0,
+    generation: _generation(_text(txt['g'])),
   );
+}
+
+/// A missing, garbage or negative `g` is generation 0.
+int _generation(String? text) {
+  final value = int.tryParse(text ?? '') ?? 0;
+  return value < 0 ? 0 : value;
 }
 
 /// `discovery.permission-denied` when the system refused local network
@@ -88,7 +117,7 @@ class NsdRoomDiscovery implements RoomDiscovery {
           name: id.value,
           type: serviceType,
           port: port,
-          txt: announcementToTxt(announcement),
+          txt: announcementToTxt(announcement, roomId: id),
         ),
       );
       return const Result.success(Unit());

@@ -10,7 +10,9 @@ import '../../../domain/audio/lyric_cursor.dart';
 import '../../../domain/entities/lyric_line.dart';
 import '../../../domain/entities/naipe.dart';
 import '../../../domain/rehearsal_room/room_mix_plan.dart';
+import '../../providers/active_room_notifier.dart';
 import '../../providers/master_room_notifier.dart';
+import '../../providers/room_exit_notice.dart';
 import '../../providers/room_listening.dart';
 import '../../providers/room_now_playing_bridge.dart';
 import '../../theme/cantae_colors.dart';
@@ -22,11 +24,15 @@ import '../../widgets/confirm_sheet.dart';
 import '../../widgets/inline_banner.dart';
 import '../../widgets/join_request_row.dart';
 import '../../widgets/lyric_view.dart';
+import '../../widgets/master_room_controls.dart';
 import '../../widgets/mix_slider.dart';
+import '../../widgets/mix_track_row.dart';
 import '../../widgets/mono_numbers_text.dart';
 import '../../widgets/naipe_selector.dart';
 import '../../widgets/nav_pill.dart';
 import '../../widgets/participant_row.dart';
+import '../../widgets/pass_master_sheet.dart';
+import '../../widgets/playback_progress.dart';
 import '../../widgets/room_person_row.dart';
 import '../../widgets/segmented_control.dart';
 import '../../widgets/toast.dart';
@@ -56,10 +62,51 @@ class _MasterRoomScreenState extends ConsumerState<MasterRoomScreen> {
       if (mounted) Toast.show(context, message);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && !ref.read(masterRoomProvider).inRoom) {
+      if (!mounted) return;
+      if (!ref.read(masterRoomProvider).inRoom) {
         context.goNamed('library');
+        return;
+      }
+      // "Você agora é o Mestre." after a handover, once (CTL-37).
+      final notice = ref.read(roomRoleNoticeProvider);
+      if (notice != null) {
+        ref.read(roomRoleNoticeProvider.notifier).state = null;
+        Toast.show(context, notice);
       }
     });
+  }
+
+  /// Out of the room: after "Passar mestre" this phone stays in it as a
+  /// singer (CTL-36); otherwise the room is over.
+  void _onLeft() {
+    final room = ref.read(activeRoomProvider);
+    context.goNamed(
+      room != null && room.role == RoomRole.member ? 'room-member' : 'library',
+    );
+  }
+
+  /// "Passar mestre": pick a person, confirm, pass (CTL-31..33).
+  Future<void> _passMaster() async {
+    final state = ref.read(masterRoomProvider);
+    final chosen = await PassMasterSheet.show<RehearsalPerson>(
+      context,
+      people: [
+        for (final p in state.passMasterCandidates)
+          PassMasterChoice(value: p, name: p.name, naipe: p.naipe),
+      ],
+      emptyText: state.passMasterEmptyText ?? '',
+    );
+    if (chosen == null || !mounted) return;
+    final confirmed = await ConfirmSheet.show(
+      context,
+      title: 'Passar mestre para ${chosen.name}?',
+      message: '${chosen.name} passa a controlar a sala. Você continua '
+          'cantando.',
+      safeLabel: 'Continuar como mestre',
+      destructiveLabel: 'Passar mestre',
+    );
+    if (!confirmed || !mounted) return;
+    await _notifier.passMasterTo(chosen.id);
   }
 
   @override
@@ -100,7 +147,7 @@ class _MasterRoomScreenState extends ConsumerState<MasterRoomScreen> {
   Widget build(BuildContext context) {
     ref.watch(roomNowPlayingBridgeProvider);
     ref.listen<bool>(masterRoomProvider.select((s) => s.inRoom), (was, now) {
-      if (was == true && !now) context.goNamed('library');
+      if (was == true && !now) _onLeft();
     });
     final state = ref.watch(masterRoomProvider);
     final view = state.view;
@@ -129,6 +176,7 @@ class _MasterRoomScreenState extends ConsumerState<MasterRoomScreen> {
                 view: view,
                 notifier: _notifier,
                 onChooseSong: () => _chooseSong(view.song?.id),
+                onPassMaster: _passMaster,
               ),
         footer: _Footer(state: state, notifier: _notifier, onEnd: _end),
       ),
@@ -161,19 +209,23 @@ class _Body extends StatelessWidget {
     required this.view,
     required this.notifier,
     required this.onChooseSong,
+    required this.onPassMaster,
   });
 
   final MasterRoomState state;
   final RehearsalHostView view;
   final MasterRoomNotifier notifier;
   final VoidCallback onChooseSong;
+  final VoidCallback onPassMaster;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final song = view.song;
     final weak = state.weakBanner;
+    final clickFailed = state.clickFailedText;
     final listening = song != null && view.localReady;
+    final chooseSong = state.canChangeSong ? onChooseSong : null;
 
     return ListView(
       padding: const EdgeInsets.only(
@@ -193,7 +245,11 @@ class _Body extends StatelessWidget {
           _Summary(state: state, position: notifier.position)
         else ...[
           const SizedBox(height: CantaeSpacing.space3),
-          TonalButton(label: 'Escolher música', onPressed: onChooseSong),
+          TonalButton(label: 'Escolher música', onPressed: chooseSong),
+        ],
+        if (song != null && view.state.hasLoop) ...[
+          const SizedBox(height: CantaeSpacing.space3),
+          _LoopProgress(state: state, position: notifier.position),
         ],
         if (song != null && view.localLoadFailed) ...[
           const SizedBox(height: CantaeSpacing.space4),
@@ -202,11 +258,22 @@ class _Body extends StatelessWidget {
             title: 'Uma faixa desta música não abre neste aparelho.',
             message: 'Escolha outra música para o ensaio.',
             actionLabel: 'Trocar música',
-            onAction: onChooseSong,
+            onAction: chooseSong,
           ),
         ] else if (song != null && state.canChangeSong) ...[
           const SizedBox(height: CantaeSpacing.space3),
           TonalButton(label: 'Trocar música', onPressed: onChooseSong),
+        ],
+        if (clickFailed != null) ...[
+          const SizedBox(height: CantaeSpacing.space4),
+          Semantics(
+            liveRegion: true,
+            child: InlineBanner(
+              variant: InlineBannerVariant.error,
+              title: 'Metrônomo desligado',
+              message: clickFailed,
+            ),
+          ),
         ],
         if (weak != null) ...[
           const SizedBox(height: CantaeSpacing.space4),
@@ -221,7 +288,7 @@ class _Body extends StatelessWidget {
         ],
         const SizedBox(height: CantaeSpacing.space5),
         if (song == null)
-          _People(state: state)
+          _People(state: state, onPassMaster: onPassMaster)
         else ...[
           SegmentedControl<MasterTab>(
             options: const [
@@ -233,7 +300,7 @@ class _Body extends StatelessWidget {
           ),
           const SizedBox(height: CantaeSpacing.space4),
           if (state.tab == MasterTab.people)
-            _People(state: state)
+            _People(state: state, onPassMaster: onPassMaster)
           else
             RoomLyrics(
               lines: [
@@ -252,9 +319,36 @@ class _Body extends StatelessWidget {
             onNaipe: notifier.chooseNaipe,
             onMix: notifier.setMix,
             onSilence: notifier.toggleSilence,
+            showClickRow: state.showClickRow,
+            onClickVolume: notifier.setClickVolume,
+            onClickMuted: notifier.toggleClickMuted,
           ),
         ],
       ],
+    );
+  }
+}
+
+/// The room loop's section on the bar, "Repetindo trecho 0:41–1:12"
+/// (CTL-08); read only, it follows the position like the summary.
+class _LoopProgress extends StatelessWidget {
+  const _LoopProgress({required this.state, required this.position});
+
+  final MasterRoomState state;
+  final ValueListenable<int> position;
+
+  @override
+  Widget build(BuildContext context) {
+    final loop = state.view!.state;
+    return ValueListenableBuilder<int>(
+      valueListenable: position,
+      builder: (context, ms, _) => PlaybackProgress(
+        positionMs: ms,
+        durationMs: state.durationMs,
+        loopStartMs: loop.loopStartMs,
+        loopEndMs: loop.loopEndMs,
+        caption: state.loop.caption,
+      ),
     );
   }
 }
@@ -290,18 +384,29 @@ ParticipantState _participantState(PersonStatus status) => switch (status) {
 /// "Pessoas": the master and every person, with naipe, state and latency
 /// (REH-07/08/09/34/42/51). Without a song there is no state to show yet.
 class _People extends StatelessWidget {
-  const _People({required this.state});
+  const _People({required this.state, required this.onPassMaster});
 
   final MasterRoomState state;
+  final VoidCallback onPassMaster;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final view = state.view!;
+    // "Passar mestre" at the top of "Pessoas" (CTL-31), off while passing
+    // (CTL-38).
+    final passMaster = [
+      TonalButton(
+        label: 'Passar mestre',
+        onPressed: state.canPassMaster ? onPassMaster : null,
+      ),
+      const SizedBox(height: CantaeSpacing.space3),
+    ];
     if (view.song == null) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          ...passMaster,
           HostSectionLabel('Na sala · ${view.people.length} de 8'),
           const RoomPersonRow(name: 'Você', role: 'Mestre'),
           for (final person in view.people)
@@ -317,6 +422,7 @@ class _People extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        ...passMaster,
         ParticipantRow(
           name: 'Você',
           role: 'Mestre',
@@ -394,6 +500,9 @@ class RoomListeningPanel extends StatelessWidget {
     required this.onMix,
     required this.onSilence,
     this.showNaipe = true,
+    this.showClickRow = false,
+    this.onClickVolume,
+    this.onClickMuted,
   });
 
   final List<NaipeKey> options;
@@ -404,6 +513,12 @@ class RoomListeningPanel extends StatelessWidget {
 
   /// The Tela do Cantor shows the naipe above the lyrics instead.
   final bool showNaipe;
+
+  /// The room metronome is on: the "Metrônomo" row with this phone's click
+  /// volume and M (CTL-18).
+  final bool showClickRow;
+  final ValueChanged<double>? onClickVolume;
+  final VoidCallback? onClickMuted;
 
   @override
   Widget build(BuildContext context) {
@@ -422,6 +537,20 @@ class RoomListeningPanel extends StatelessWidget {
         ],
         MixSlider(mix: listening.mix, onChanged: onMix),
         const SizedBox(height: CantaeSpacing.space3),
+        if (showClickRow) ...[
+          MixTrackRow(
+            naipe: null,
+            label: 'Metrônomo',
+            volume: listening.clickVolume,
+            muted: listening.clickMuted,
+            solo: false,
+            showSolo: false,
+            onVolumeChanged: onClickVolume ?? (_) {},
+            onMuteToggled: onClickMuted ?? () {},
+            onSoloToggled: () {},
+          ),
+          const SizedBox(height: CantaeSpacing.space3),
+        ],
         Semantics(
           toggled: silenced,
           child: TonalButton(
@@ -492,12 +621,57 @@ class _Footer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
-    // Without a song the title already says to pick one.
-    final reason = state.song == null ? null : state.actionBlockedReason;
+    // Without a song the title already says to pick one; passing the room
+    // still says so (CTL-38).
+    final reason = state.song == null && !state.handingOver
+        ? null
+        : state.actionBlockedReason;
+    final closingSoon = state.closingSoonText;
+    final refused = state.loopRefusedText;
+    final loop = state.loop;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (closingSoon != null) ...[
+          Semantics(
+            liveRegion: true,
+            child: InlineBanner(
+              variant: InlineBannerVariant.warning,
+              title: closingSoon,
+            ),
+          ),
+          const SizedBox(height: CantaeSpacing.space2),
+          // A tonal button, not the banner's text action: 44 dp to tap
+          // (CTL-28).
+          TonalButton(label: 'Manter aberta', onPressed: notifier.keepOpen),
+          const SizedBox(height: CantaeSpacing.space3),
+        ],
+        if (refused != null) ...[
+          Semantics(
+            liveRegion: true,
+            child: InlineBanner(
+              variant: InlineBannerVariant.error,
+              title: 'Trecho recusado',
+              message: refused,
+            ),
+          ),
+          const SizedBox(height: CantaeSpacing.space3),
+        ],
+        if (state.song != null) ...[
+          MasterRoomControls(
+            loopLabel: loop.label,
+            loopPositive: loop.positive,
+            onLoop: loop.enabled ? notifier.loopAction : null,
+            loopBlockedReason: loop.blockedReason,
+            metronomeLabel: state.metronomeLabel,
+            metronomeOn: state.metronomeOn,
+            onMetronome:
+                state.metronomeEnabled ? notifier.toggleMetronome : null,
+            metronomeBlockedReason: state.metronomeBlockedReason,
+          ),
+          const SizedBox(height: CantaeSpacing.space3),
+        ],
         if (reason != null) ...[
           Semantics(
             liveRegion: true,

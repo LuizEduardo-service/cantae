@@ -325,6 +325,7 @@ void main() {
       final setup = await _open(tester, song: _song(tracks: const []));
 
       await tester.ensureVisible(find.text('Acrescentar linha'));
+      await tester.pump();
       await tester.tap(find.text('Acrescentar linha'));
       await tester.pumpAndSettle();
       await tester.enterText(_textField('Texto da linha'), 'vere passum');

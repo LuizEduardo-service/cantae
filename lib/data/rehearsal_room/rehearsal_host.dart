@@ -4,16 +4,20 @@ import 'dart:typed_data';
 
 import 'package:cantae/data/library/track_file_importer.dart' show sha256OfFile;
 import 'package:cantae/data/rehearsal_room/playback_applier.dart';
+import 'package:cantae/data/rehearsal_room/room_handover.dart';
+import 'package:cantae/data/rehearsal_room/room_click_track.dart';
 import 'package:cantae/data/session/room_application_message.dart';
 import 'package:cantae/data/session/room_session_controller.dart';
 import 'package:cantae/data/transfer/chunked_file_sender.dart';
 import 'package:cantae/domain/audio/audio_playback_engine.dart';
+import 'package:cantae/domain/audio/click_track_builder.dart';
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/core/unit.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_track.dart';
 import 'package:cantae/domain/rehearsal_room/clock_offset_estimator.dart';
 import 'package:cantae/domain/rehearsal_room/connection_quality_tracker.dart';
+import 'package:cantae/domain/rehearsal_room/room_idle_clock.dart';
 import 'package:cantae/domain/rehearsal_room/room_failure.dart';
 import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
 import 'package:cantae/domain/rehearsal_room/room_playback_authority.dart';
@@ -22,6 +26,7 @@ import 'package:cantae/domain/rehearsal_room/room_song_manifest.dart';
 import 'package:cantae/domain/session/ids.dart';
 import 'package:cantae/domain/session/participant_session.dart';
 import 'package:cantae/domain/session/room_session_snapshot.dart';
+import 'package:cantae/domain/session/room_session_state_machine.dart';
 import 'package:path/path.dart' as p;
 
 /// Where one person stands with the room's song, as the master sees it.
@@ -71,6 +76,25 @@ final class RehearsalHostView {
   final int durationMs;
   final List<RehearsalPerson> people;
 
+  /// The loop start the master marked, kept on this device until the end
+  /// is marked (CTL-01); `null` when none is marked.
+  final int? pendingLoopStartMs;
+
+  /// The song has a tempo but its click could not be prepared here
+  /// (CTL-19): the voices play without it.
+  final bool clickFailed;
+
+  /// 25 min without activity: "A sala fecha em 5 min sem atividade"
+  /// (CTL-27).
+  final bool closingSoon;
+
+  /// The room closed itself after 30 min without activity (CTL-29).
+  final bool endedForInactivity;
+
+  /// The name of the person the room is being passed to: the controls are
+  /// locked, "Passando o mestre para Pedro…" (CTL-38); `null` otherwise.
+  final String? handingOverTo;
+
   const RehearsalHostView({
     required this.song,
     required this.localReady,
@@ -78,6 +102,11 @@ final class RehearsalHostView {
     required this.state,
     required this.durationMs,
     required this.people,
+    this.pendingLoopStartMs,
+    this.clickFailed = false,
+    this.closingSoon = false,
+    this.endedForInactivity = false,
+    this.handingOverTo,
   });
 
   /// "N de M prontos": the master counts when its own device is ready.
@@ -88,6 +117,57 @@ final class RehearsalHostView {
   /// People connected plus the master (REH-07).
   int get totalCount =>
       1 + people.where((p) => p.status != PersonStatus.offline).length;
+}
+
+/// A finished "Passar mestre" (CTL-34/36): what the old master needs to
+/// stay in the room as a singer of the new master.
+final class HostHandover {
+  const HostHandover({
+    required this.roomId,
+    required this.newMasterId,
+    required this.newMasterName,
+    required this.generation,
+    required this.formerMasterKey,
+    required this.song,
+    required this.manifest,
+    required this.state,
+    required this.clickFailed,
+  });
+
+  final RoomId roomId;
+  final ParticipantId newMasterId;
+  final String newMasterName;
+  final int generation;
+
+  /// The old master's one-time key for its return.
+  final Uint8List formerMasterKey;
+  final Song? song;
+  final RoomSongManifest? manifest;
+
+  /// The room state in this device's clock.
+  final RoomPlaybackState state;
+  final bool clickFailed;
+}
+
+typedef _AdoptedRoom = ({
+  Song? song,
+  RoomSongManifest? manifest,
+  RoomPlaybackState state,
+  List<HandoverPerson> people,
+  bool clickFailed,
+});
+
+/// A handover waiting for the chosen person's answer.
+class _PendingHandover {
+  _PendingHandover(this.to, this.name);
+
+  final ParticipantId to;
+  final String name;
+  final accepted = Completer<bool>();
+
+  void answer(bool yes) {
+    if (!accepted.isCompleted) accepted.complete(yes);
+  }
 }
 
 class _Person {
@@ -122,40 +202,142 @@ class RehearsalHost {
     required RoomSessionController controller,
     required AudioPlaybackEngine engine,
     required ChunkedFileSender sender,
+    ClickTrackBuilder? clickBuilder,
     int Function()? nowMs,
     Future<String> Function(String path) hashFile = sha256OfFile,
     Duration probeInterval = defaultProbeInterval,
     Duration probeTimeout = defaultProbeTimeout,
+    Duration handoverTimeout = RoomSessionStateMachine.handshakeTtl,
+  }) : this._(
+          controller: controller,
+          engine: engine,
+          sender: sender,
+          clickBuilder: clickBuilder,
+          nowMs: nowMs,
+          hashFile: hashFile,
+          probeInterval: probeInterval,
+          probeTimeout: probeTimeout,
+          handoverTimeout: handoverTimeout,
+        );
+
+  /// The new master after "Passar mestre" (CTL-34, CTL-48): the room
+  /// continues here with [song] already loaded on [engine], the same
+  /// [manifest], [state] (in this device's clock, revision kept) and
+  /// [people] (everyone else, the old master included) listed "sem rede"
+  /// until they return. The engine is not touched (AD-018) and the
+  /// inactivity time starts at zero. A room with no song ([song] and
+  /// [manifest] `null`) keeps its revisions all the same (CTL-31).
+  RehearsalHost.adopt({
+    required RoomSessionController controller,
+    required AudioPlaybackEngine engine,
+    required ChunkedFileSender sender,
+    required Song? song,
+    required RoomSongManifest? manifest,
+    required RoomPlaybackState state,
+    required List<HandoverPerson> people,
+    bool clickFailed = false,
+    ClickTrackBuilder? clickBuilder,
+    int Function()? nowMs,
+    Future<String> Function(String path) hashFile = sha256OfFile,
+    Duration probeInterval = defaultProbeInterval,
+    Duration probeTimeout = defaultProbeTimeout,
+    Duration handoverTimeout = RoomSessionStateMachine.handshakeTtl,
+  }) : this._(
+          controller: controller,
+          engine: engine,
+          sender: sender,
+          clickBuilder: clickBuilder,
+          nowMs: nowMs,
+          hashFile: hashFile,
+          probeInterval: probeInterval,
+          probeTimeout: probeTimeout,
+          handoverTimeout: handoverTimeout,
+          adopted: (
+            song: song,
+            manifest: manifest,
+            state: state,
+            people: people,
+            clickFailed: clickFailed,
+          ),
+        );
+
+  RehearsalHost._({
+    required RoomSessionController controller,
+    required AudioPlaybackEngine engine,
+    required ChunkedFileSender sender,
+    required ClickTrackBuilder? clickBuilder,
+    required int Function()? nowMs,
+    required Future<String> Function(String path) hashFile,
+    required Duration probeInterval,
+    required Duration probeTimeout,
+    required Duration handoverTimeout,
+    _AdoptedRoom? adopted,
   })  : _controller = controller,
         _engine = engine,
         _sender = sender,
+        _clickBuilder = clickBuilder,
         _nowMs = nowMs ?? _systemNowMs,
         _hashFile = hashFile,
-        _probeTimeout = probeTimeout {
+        _probeTimeout = probeTimeout,
+        _handoverTimeout = handoverTimeout,
+        _authority = RoomPlaybackAuthority(
+          initial: adopted?.state ?? const RoomPlaybackState(),
+        ) {
     _applier = PlaybackApplier(engine: engine, nowMs: _nowMs);
+    if (adopted != null) _adopt(adopted);
     _subscriptions
       ..add(controller.snapshots.listen(_onSnapshot))
       ..add(controller.applicationMessages.listen(_onMessage))
-      ..add(_applier.finished.listen((_) => _transition(_authority.end())));
+      ..add(_applier.finished.listen((_) => _onSongFinished()));
     final snapshot = controller.currentSnapshot;
     if (snapshot != null) _onSnapshot(snapshot);
-    _probeTimer = Timer.periodic(probeInterval, (_) => _probeAll());
+    _idle = RoomIdleClock(_nowMs());
+    _probeTimer = Timer.periodic(probeInterval, (_) {
+      _probeAll();
+      _checkIdle();
+    });
   }
 
   static int _systemNowMs() => DateTime.now().millisecondsSinceEpoch;
 
+  void _adopt(_AdoptedRoom room) {
+    _song = room.song;
+    _manifest = room.manifest;
+    _localReady = room.song != null;
+    _clickFailed = room.clickFailed;
+    for (final person in room.people) {
+      _people[ParticipantId(person.deviceId)] = _Person(person.name)
+        ..naipe = person.naipe
+        ..status = PersonStatus.offline;
+    }
+    unawaited(_applier.adopt(room.state));
+  }
+
   final RoomSessionController _controller;
   final AudioPlaybackEngine _engine;
   final ChunkedFileSender _sender;
+
+  /// Builds the room click when the song loads; `null` loads no click.
+  final ClickTrackBuilder? _clickBuilder;
   final int Function() _nowMs;
   final Future<String> Function(String path) _hashFile;
   final Duration _probeTimeout;
+  final Duration _handoverTimeout;
   late final Timer _probeTimer;
+  late final RoomIdleClock _idle;
+  bool _closingSoon = false;
+  bool _endedForInactivity = false;
   late final PlaybackApplier _applier;
-  final _authority = RoomPlaybackAuthority();
+  final RoomPlaybackAuthority _authority;
   final _subscriptions = <StreamSubscription<Object?>>[];
   final _views = StreamController<RehearsalHostView>.broadcast();
   final _departures = StreamController<String>.broadcast();
+  final _handovers = StreamController<HostHandover>.broadcast();
+
+  _PendingHandover? _handover;
+
+  /// The room went to another master: this host answers nothing more.
+  bool _handedOver = false;
 
   final _people = <ParticipantId, _Person>{};
 
@@ -170,6 +352,8 @@ class RehearsalHost {
   RoomSongManifest? _manifest;
   bool _localReady = false;
   bool _localLoadFailed = false;
+  bool _clickFailed = false;
+  int? _pendingLoopStartMs;
 
   /// Probes waiting for their answer, by probe id.
   final _probes = <int, ({ParticipantId to, int t0, Timer timeout})>{};
@@ -180,6 +364,9 @@ class RehearsalHost {
   /// The name of each person who left on purpose ("<nome> saiu da sala.",
   /// REH-57).
   Stream<String> get departures => _departures.stream;
+
+  /// Fires once when the room went to another master (CTL-34/36).
+  Stream<HostHandover> get handovers => _handovers.stream;
 
   RehearsalHostView get current => RehearsalHostView(
         song: _song,
@@ -198,6 +385,11 @@ class RehearsalHost {
               weak: entry.value.quality.weak,
             ),
         ],
+        pendingLoopStartMs: _pendingLoopStartMs,
+        clickFailed: _clickFailed,
+        closingSoon: _closingSoon,
+        endedForInactivity: _endedForInactivity,
+        handingOverTo: _handover?.name,
       );
 
   /// Picks the room's song (REH-11/14): only while stopped or paused.
@@ -205,17 +397,24 @@ class RehearsalHost {
   /// then its data goes to every person connected. Fails with
   /// `room.local-load-failed` when a track does not open here (REH-70).
   Future<Result<Unit, RoomFailure>> setSong(Song? song) async {
-    final changed = _authority.changeSong(song?.id);
+    if (_locked) return _lockedFailure();
+    final changed = _authority.changeSong(
+      song?.id,
+      metronomeOn: song?.metronomeConfig?.enabledByDefault ?? false,
+    );
     final refused = changed.when<RoomFailure?>(
       success: (_) => null,
       failure: (f) => f,
     );
     if (refused != null) return Result.failure(refused);
+    _touch();
     final revision = _authority.state.songRevision;
     _song = song;
     _manifest = null;
     _localReady = false;
     _localLoadFailed = false;
+    _clickFailed = false;
+    _pendingLoopStartMs = null;
     for (final person in _people.values) {
       person.naipe = null;
       if (person.status != PersonStatus.offline) {
@@ -255,6 +454,7 @@ class RehearsalHost {
       }
       if (revision != _authority.state.songRevision) return null;
       await _engine.loadSong(song);
+      await _loadClick(song);
       await _applier.songLoaded();
       return RoomSongManifest(
         songId: song.id,
@@ -264,11 +464,20 @@ class RehearsalHost {
         version: song.version,
         tracks: tracks,
         lyrics: song.lyrics,
+        tempo: ManifestTempo.fromSong(song),
       );
     } on Object {
       // An unreadable or missing file (infrastructure) is a local failure.
       return null;
     }
+  }
+
+  /// Loads the click before any state plays, so it starts aligned; a click
+  /// that fails leaves the voices playing (CTL-16, CTL-19).
+  Future<void> _loadClick(Song song) async {
+    final builder = _clickBuilder;
+    if (builder == null || song.metronomeConfig == null) return;
+    _clickFailed = !await RoomClickTrack.load(_engine, builder, song);
   }
 
   Future<ManifestTrack> _manifestTrack(SongTrack track) async {
@@ -298,16 +507,114 @@ class RehearsalHost {
   /// played here and sent to every ready person. Refused while this device
   /// has not loaded the song (REH-16).
   Result<Unit, RoomFailure> start() {
+    if (_locked) return _lockedFailure();
     if (!_localReady) {
       return Result.failure(RoomFailure(code: 'room.not-ready'));
     }
+    _touch();
     return _transition(_authority.start(_nowMs()));
   }
 
   /// "Pausar para todos" at the position the room reached (REH-22).
-  Result<Unit, RoomFailure> pause() => _transition(
-        _authority.pause(_nowMs(), durationMs: _engine.durationMs ?? 0),
-      );
+  Result<Unit, RoomFailure> pause() {
+    if (_locked) return _lockedFailure();
+    _touch();
+    return _transition(
+      _authority.pause(_nowMs(), durationMs: _engine.durationMs ?? 0),
+    );
+  }
+
+  /// "Marcar início do loop" (CTL-01): keeps the room position here and
+  /// sends nothing. Only while the room plays.
+  Result<Unit, RoomFailure> markLoopStart() {
+    if (_locked) return _lockedFailure();
+    final state = _authority.state;
+    if (state.phase != RoomPhase.playing) {
+      return Result.failure(RoomFailure(code: 'room.not-playing'));
+    }
+    _pendingLoopStartMs = state.positionAt(_nowMs(), _engine.durationMs ?? 0);
+    _touch();
+    _emit();
+    return const Result.success(Unit());
+  }
+
+  /// "Marcar fim do loop" (CTL-02/03): the loop from the marked start to
+  /// the room position goes to everyone. The marked start is dropped either
+  /// way; an end at or before it fails with `room.loop-invalid`.
+  Result<Unit, RoomFailure> markLoopEnd() {
+    if (_locked) return _lockedFailure();
+    final startMs = _pendingLoopStartMs;
+    if (startMs == null) {
+      return Result.failure(RoomFailure(code: 'room.no-loop-start'));
+    }
+    _pendingLoopStartMs = null;
+    _touch();
+    final nowMs = _nowMs();
+    final durationMs = _engine.durationMs ?? 0;
+    final endMs = _authority.state.positionAt(nowMs, durationMs);
+    final result = _transition(
+      _authority.setLoop(startMs, endMs, nowMs, durationMs: durationMs),
+    );
+    if (result.isFailure) _emit();
+    return result;
+  }
+
+  /// "Desligar loop" (CTL-07): everyone continues from the room position.
+  Result<Unit, RoomFailure> clearLoop() {
+    if (_locked) return _lockedFailure();
+    _touch();
+    return _transition(
+      _authority.clearLoop(_nowMs(), durationMs: _engine.durationMs ?? 0),
+    );
+  }
+
+  /// The metronome button (CTL-15): on or off for everyone.
+  Result<Unit, RoomFailure> toggleMetronome() {
+    if (_locked) return _lockedFailure();
+    _touch();
+    return _transition(_authority.setMetronome(!_authority.state.metronomeOn));
+  }
+
+  /// A master action outside playback (approve, reject, "Manter aberta"):
+  /// the room counts as active again (CTL-25, CTL-28).
+  void noteActivity() {
+    _touch();
+    _emit();
+  }
+
+  /// Any master action restarts the inactivity time and hides the warning
+  /// (CTL-25, CTL-30).
+  void _touch() {
+    _idle.touch(_nowMs());
+    _closingSoon = false;
+  }
+
+  /// On every probe tick: the warning at 25 min, the close at 30 min; the
+  /// room playing counts as activity (CTL-26, CTL-27, CTL-29).
+  void _checkIdle() {
+    final status = _idle.status(
+      _nowMs(),
+      playing: _authority.state.phase == RoomPhase.playing,
+    );
+    if (status == RoomIdleStatus.expired) {
+      _endedForInactivity = true;
+      _closingSoon = false;
+      _emit();
+      unawaited(end(reason: RoomEndReason.inactivity));
+      return;
+    }
+    final closingSoon = status == RoomIdleStatus.warning;
+    if (closingSoon == _closingSoon) return;
+    _closingSoon = closingSoon;
+    _emit();
+  }
+
+  /// The song reached its end: everyone stops at 0:00 and a marked loop
+  /// start is dropped (CTL-44).
+  void _onSongFinished() {
+    _pendingLoopStartMs = null;
+    _transition(_authority.end());
+  }
 
   Result<Unit, RoomFailure> _transition(
     Result<RoomPlaybackState, RoomFailure> moved,
@@ -325,12 +632,15 @@ class RehearsalHost {
       );
 
   /// Sends the state now, or — while playing with no clock sample yet —
-  /// once the first probe answers or misses.
+  /// once the probe in flight answers or misses. With no probe in flight
+  /// the last one already missed: waiting for the next periodic probe
+  /// would start this person late.
   void _sendStateOnTime(ParticipantId id) {
     final person = _people[id];
     if (person == null) return;
     if (_authority.state.phase == RoomPhase.playing &&
-        person.clock.offsetMs == null) {
+        person.clock.offsetMs == null &&
+        _probes.values.any((p) => p.to == id)) {
       person.stateDue = true;
       return;
     }
@@ -357,16 +667,145 @@ class RehearsalHost {
     );
   }
 
-  /// "Encerrar" (REH-54): every person hears the room ended before the
+  /// "Encerrar" (REH-54), or the room idle for 30 min (CTL-29, [reason]
+  /// inactivity): every person hears the room ended, and why, before the
   /// connections close, so nobody tries to return; this device's audio
   /// stops.
-  Future<void> end() async {
+  Future<void> end({RoomEndReason reason = RoomEndReason.master}) async {
     _probeTimer.cancel();
-    for (final id in _connected.toList()) {
-      await _controller.sendEnvelopeTo(id, const RoomEndedMessage().encode());
-    }
+    final ended = RoomEndedMessage(reason: reason).encode();
+    // Everyone at once, and for a bounded time: a frozen phone must not
+    // hold the others nor the end (as in the handover, phase 5 review).
+    await Future.wait([
+      for (final id in _connected.toList())
+        _controller.sendEnvelopeTo(id, ended),
+    ]).timeout(_handoverTimeout, onTimeout: () => const []);
     await _engine.stop();
     await _controller.endRoom();
+  }
+
+  // --- Passar mestre -----------------------------------------------------
+
+  /// While the room is being passed on, or once it was, the master's
+  /// controls do nothing (CTL-38).
+  bool get _locked => _handover != null || _handedOver;
+
+  static Result<Unit, RoomFailure> _lockedFailure() =>
+      Result.failure(RoomFailure(code: 'room.handing-over'));
+
+  /// [id] can take the room: connected and with the song ready, or any
+  /// connected person while the room has no song (CTL-31).
+  bool canReceiveMaster(ParticipantId id) =>
+      _connected.contains(id) &&
+      (_song == null || _people[id]?.status == PersonStatus.ready);
+
+  /// "Passar mestre" (CTL-34): offers the room to [to] and waits up to
+  /// [_handoverTimeout] for the answer. On "accepted" pending requests are
+  /// refused (CTL-41), each other person is told to return to [to]
+  /// (CTL-35), this device stops hosting and [handovers] fires. A timeout,
+  /// a refusal or [to] leaving cancels it: everyone stays here and it
+  /// fails with `room.handover-failed` (CTL-39). [myName] and [myNaipe]
+  /// are this device's, kept for its return as a singer (CTL-36).
+  Future<Result<Unit, RoomFailure>> handOver(
+    ParticipantId to, {
+    String myName = '',
+    NaipeKey? myNaipe,
+  }) async {
+    if (_locked) return _lockedFailure();
+    final person = _people[to];
+    if (person == null || !canReceiveMaster(to)) {
+      return Result.failure(RoomFailure(code: 'room.handover-not-eligible'));
+    }
+    _touch();
+    final pending = _handover = _PendingHandover(to, person.name);
+    _emit();
+    final state = _authority.state;
+    final built = await RoomHandover.build(
+      controller: _controller,
+      to: to,
+      toName: person.name,
+      people: [
+        for (final id in _connected)
+          if (id != to && _people[id] != null)
+            (id: id, name: _people[id]!.name, naipe: _people[id]!.naipe),
+      ],
+      state: state.phase == RoomPhase.playing
+          ? state.shiftedBy(person.clock.offsetMs ?? 0)
+          : state,
+      formerMasterName: myName,
+      formerMasterNaipe: myNaipe,
+    );
+    final plan = built.when<HandoverPlan?>(
+      success: (p) => p,
+      failure: (_) => null,
+    );
+    if (plan == null) return _cancelHandover(to);
+    _send(to, HandoverOfferMessage(plan.sealedOffer));
+    final accepted = await pending.accepted.future
+        .timeout(_handoverTimeout, onTimeout: () => false);
+    if (!accepted) return _cancelHandover(to);
+    await _completeHandover(pending, plan);
+    return const Result.success(Unit());
+  }
+
+  /// Everyone stays here; [to], if it opened a host, closes it (CTL-39).
+  Result<Unit, RoomFailure> _cancelHandover(ParticipantId to) {
+    _handover = null;
+    _send(to, const HandoverCancelledMessage());
+    _emit();
+    return Result.failure(RoomFailure(code: 'room.handover-failed'));
+  }
+
+  Future<void> _completeHandover(
+    _PendingHandover pending,
+    HandoverPlan plan,
+  ) async {
+    _handedOver = true;
+    _probeTimer.cancel();
+    _controller.refusePending('session.master-changed');
+    // Everyone at once, and for a bounded time: a frozen phone must not
+    // hold the others nor this device (ponytail review, phase 5).
+    await Future.wait([
+      for (final id in _connected.toList())
+        if (id != pending.to && plan.nonces[id] != null)
+          _controller.sendEnvelopeTo(
+            id,
+            MasterChangedMessage(
+              newMasterDeviceId: pending.to.value,
+              newMasterName: pending.name,
+              generation: plan.generation,
+              nonce: plan.nonces[id]!,
+            ).encode(),
+          ),
+    ]).timeout(_handoverTimeout, onTimeout: () => const []);
+    final roomId = _controller.currentSnapshot?.room.id;
+    // Stops announcing and closes the old connections; everyone returns to
+    // the new master by itself.
+    await _controller.endRoom();
+    _handover = null;
+    if (roomId != null && !_handovers.isClosed) {
+      _handovers.add(HostHandover(
+        roomId: roomId,
+        newMasterId: pending.to,
+        newMasterName: pending.name,
+        generation: plan.generation,
+        formerMasterKey: plan.formerMasterKey,
+        song: _song,
+        manifest: _manifest,
+        state: _authority.state,
+        clickFailed: _clickFailed,
+      ));
+    }
+  }
+
+  void _onHandoverAnswer(ParticipantId sender, bool accepted) {
+    final pending = _handover;
+    if (pending != null && pending.to == sender) {
+      pending.answer(accepted);
+    } else if (accepted) {
+      // Too late, or not asked: whoever opened a host must close it.
+      _send(sender, const HandoverCancelledMessage());
+    }
   }
 
   // --- Probes -------------------------------------------------------------
@@ -419,6 +858,7 @@ class RehearsalHost {
   // --- People -------------------------------------------------------------
 
   void _onSnapshot(RoomSessionSnapshot snapshot) {
+    if (_handedOver) return;
     var changed = false;
     final seen = <ParticipantId>{};
     for (final session in snapshot.participants) {
@@ -428,6 +868,10 @@ class RehearsalHost {
     }
     for (final id in _people.keys.toList()) {
       if (!seen.contains(id)) changed = _forget(id) || changed;
+    }
+    final pending = _handover;
+    if (pending != null && !_connected.contains(pending.to)) {
+      pending.answer(false); // the chosen person left (CTL-39)
     }
     if (changed) _emit();
   }
@@ -486,7 +930,7 @@ class RehearsalHost {
   void _onMessage((ParticipantId, Uint8List) event) {
     final (sender, payload) = event;
     final person = _people[sender];
-    if (person == null) return;
+    if (person == null || _handedOver) return;
     final message = RoomApplicationMessage.tryDecode(payload);
     switch (message) {
       case final TrackRequestMessage m:
@@ -507,6 +951,10 @@ class RehearsalHost {
         _onProbeReply(sender, person, m);
       case LeaveRoomMessage():
         _onLeave(sender, person);
+      case HandoverAcceptedMessage():
+        _onHandoverAnswer(sender, true);
+      case HandoverCancelledMessage():
+        _onHandoverAnswer(sender, false);
       default:
         return;
     }
@@ -576,8 +1024,10 @@ class RehearsalHost {
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());
     }
+    _handover?.answer(false);
     _applier.dispose();
     unawaited(_views.close());
     unawaited(_departures.close());
+    unawaited(_handovers.close());
   }
 }

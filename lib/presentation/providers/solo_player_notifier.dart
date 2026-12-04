@@ -31,9 +31,6 @@ const String loopEndBeforeStartMessage =
 const String metronomeFailedMessage = 'Não foi possível preparar o metrônomo.';
 const String tempoSaveFailedMessage = 'Não foi possível salvar o andamento.';
 
-/// Engine track id of the metronome's click track.
-const String metronomeTrackId = 'metronome';
-
 /// Subtitle on the lock screen and the notification (BGA-05).
 const String soloSubtitle = 'Modo solo';
 

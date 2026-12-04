@@ -288,7 +288,7 @@ class _LoadedScaffold extends StatelessWidget {
             InlineBanner(
               variant: InlineBannerVariant.error,
               title: 'Não foi possível salvar',
-              message: state.saveError!,
+              message: state.saveError,
             ),
             const SizedBox(height: CantaeSpacing.space3),
           ],

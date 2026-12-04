@@ -130,6 +130,12 @@ void main() {
         'session.rejoin-refused');
   });
 
+  test('a v2 return is refused (CTL-46)', () {
+    final m = awayMachine();
+    expect(code(m.beginRejoin(ana, 2, now)), 'session.rejoin-refused');
+    expect(m.participant(ana)!.state, ParticipantState.away);
+  });
+
   // Test updated per user decision 2026-11-28 (ponytail review, phase 3): a
   // Wi‑Fi drop often leaves the master's socket open, so the master still
   // sees the singer connected. A return proving the CURRENT key is the same
@@ -260,5 +266,109 @@ void main() {
     expect(s.state, ParticipantState.pendingApproval);
     expect(s.previousSessionKey, isNull);
     expect(code(m.approve(const ParticipantId('p3'), now)), isNull);
+  });
+
+  // Failure modes (CTL-35, CTL-40, CTL-42): the new master seeds everyone who
+  // was in the room as `away` with their one-time handover key.
+  // - a proof with the seeded key is still refused (no return);
+  // - the return checks a key other than the seeded one;
+  // - a seeded person never expires: a return after 2 min is let in, or the
+  //   slot stays held;
+  // - seeding goes past 8 people;
+  // - a seeded id gets in through a normal join without the master's approval;
+  // - seeding the same id twice resets a person already back in the room.
+  group('seedReturning', () {
+    final seededKey = Uint8List.fromList(List.generate(32, (i) => 200 - i));
+
+    test('a seeded person is away with the key, the name and the time', () {
+      final m = newMachine();
+
+      expect(code(m.seedReturning(ana, 'Ana', seededKey, now)), isNull);
+
+      final s = m.participant(ana)!;
+      expect(s.state, ParticipantState.away);
+      expect(s.previousSessionKey, seededKey);
+      expect(s.sessionKey, isNull);
+      expect(s.awaySince, now);
+      expect(s.displayName, 'Ana');
+      expect(s.role, ParticipantRole.visitor);
+    });
+
+    test('a proof with the seeded key returns without approval', () {
+      final m = newMachine()..seedReturning(ana, 'Ana', seededKey, now);
+
+      final key = m.beginRejoin(ana, roomProtocolVersion, now);
+      expect(key.when(success: (k) => k, failure: (_) => null), seededKey);
+      expect(code(m.acceptRejoin(ana, now)), isNull);
+      expect(m.participant(ana)!.state, ParticipantState.approved);
+      expect(code(m.completeHandshake(ana, newKey)), isNull);
+      expect(m.participant(ana)!.state, ParticipantState.connected);
+      expect(m.participant(ana)!.sessionKey, newKey);
+    });
+
+    test('a seeded person who does not return in 2 min is refused', () {
+      final m = newMachine()..seedReturning(ana, 'Ana', seededKey, now);
+      final late = now.add(const Duration(minutes: 2, milliseconds: 1));
+
+      expect(code(m.beginRejoin(ana, roomProtocolVersion, late)),
+          'session.rejoin-refused');
+      expect(code(m.acceptRejoin(ana, late)), 'session.rejoin-refused');
+    });
+
+    test('after 2 min the seeded slots are free', () {
+      final m = newMachine();
+      for (var i = 0; i < 8; i++) {
+        m.seedReturning(ParticipantId('p$i'), 'P$i', seededKey, now);
+      }
+      expect(code(m.requestJoin(const DeviceId('nona'), '4827', now)),
+          'session.room-full');
+
+      m.tick(now.add(const Duration(minutes: 2, milliseconds: 1)));
+
+      final s = m.participant(const ParticipantId('p3'))!;
+      expect(s.state, ParticipantState.disconnected);
+      expect(s.previousSessionKey, isNull);
+      expect(code(m.requestJoin(const DeviceId('nona'), '4827', now)), isNull);
+    });
+
+    test('seeding a 9th person is refused', () {
+      final m = newMachine();
+      for (var i = 0; i < 8; i++) {
+        expect(
+            code(m.seedReturning(ParticipantId('p$i'), 'P$i', seededKey, now)),
+            isNull);
+      }
+
+      expect(code(m.seedReturning(ana, 'Ana', seededKey, now)),
+          'session.room-full');
+      expect(m.participant(ana), isNull);
+    });
+
+    test('a seeded id asking to join normally waits for approval', () {
+      final m = newMachine()..seedReturning(ana, 'Ana', seededKey, now);
+
+      expect(code(m.requestJoin(const DeviceId('ana'), '4827', now)), isNull);
+
+      final s = m.participant(ana)!;
+      expect(s.state, ParticipantState.pendingApproval);
+      expect(s.previousSessionKey, isNull,
+          reason: 'a normal join drops the seeded key');
+      expect(code(m.completeHandshake(ana, newKey)),
+          'session.participant-not-approved');
+      expect(code(m.beginRejoin(ana, roomProtocolVersion, now)),
+          'session.rejoin-refused');
+    });
+
+    test('seeding an id that is already in the room is refused', () {
+      final m = newMachine()..seedReturning(ana, 'Ana', seededKey, now);
+      m.beginRejoin(ana, roomProtocolVersion, now);
+      m.acceptRejoin(ana, now);
+      m.completeHandshake(ana, newKey);
+
+      expect(code(m.seedReturning(ana, 'Ana', seededKey, now)),
+          'session.already-joined');
+      expect(m.participant(ana)!.state, ParticipantState.connected);
+      expect(m.participant(ana)!.sessionKey, newKey);
+    });
   });
 }

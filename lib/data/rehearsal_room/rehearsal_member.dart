@@ -4,11 +4,15 @@ import 'dart:typed_data';
 
 import 'package:cantae/data/rehearsal_room/playback_applier.dart';
 import 'package:cantae/data/rehearsal_room/received_song_store.dart';
+import 'package:cantae/data/rehearsal_room/room_handover.dart';
+import 'package:cantae/data/rehearsal_room/room_click_track.dart';
 import 'package:cantae/data/session/room_application_message.dart';
 import 'package:cantae/data/session/room_session_controller.dart';
 import 'package:cantae/data/transfer/chunked_file_receiver.dart';
 import 'package:cantae/data/transfer/library_storage_paths.dart';
 import 'package:cantae/domain/audio/audio_playback_engine.dart';
+import 'package:cantae/domain/audio/click_track_builder.dart';
+import 'package:cantae/domain/core/unit.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/rehearsal_room/manifest_planner.dart';
 import 'package:cantae/domain/rehearsal_room/reconnect_policy.dart';
@@ -73,6 +77,17 @@ final class RehearsalMemberView {
   /// return was needed.
   final int attempt;
 
+  /// The song has a tempo but its click could not be prepared here
+  /// (CTL-19): the voices play without it.
+  final bool clickFailed;
+
+  /// Why the room ended, once [connection] is ended (CTL-29).
+  final RoomEndReason? endReason;
+
+  /// The new master's name after "Passar mestre" (CTL-37); `null` while
+  /// the master is the one this device joined.
+  final String? masterName;
+
   const RehearsalMemberView({
     required this.manifest,
     required this.song,
@@ -82,7 +97,17 @@ final class RehearsalMemberView {
     this.durationMs = 0,
     this.connection = MemberConnection.synced,
     this.attempt = 0,
+    this.clickFailed = false,
+    this.endReason,
+    this.masterName,
   });
+
+  /// The room loop the master set, if any (CTL-08).
+  int? get loopStartMs => state?.loopStartMs;
+  int? get loopEndMs => state?.loopEndMs;
+
+  /// The room metronome is on (CTL-16/18).
+  bool get metronomeOn => state?.metronomeOn ?? false;
 }
 
 /// One track being received: cancelling it stops the reception.
@@ -111,6 +136,7 @@ class RehearsalMember {
     required ChunkedFileReceiver receiver,
     required ReceivedSongStore store,
     required Directory storageRoot,
+    ClickTrackBuilder? clickBuilder,
     int Function()? nowMs,
     Duration watchdogInterval = const Duration(seconds: 1),
     Duration? retryDelay,
@@ -121,6 +147,7 @@ class RehearsalMember {
         _receiver = receiver,
         _store = store,
         _storageRoot = storageRoot,
+        _clickBuilder = clickBuilder,
         _nowMs = nowMs ?? _systemNowMs,
         _retryDelay = retryDelay,
         _attemptTimeout = attemptTimeout {
@@ -130,6 +157,96 @@ class RehearsalMember {
       ..add(controller.applicationMessages.listen(_onMessage))
       ..add(controller.masterConnectionLost.listen((_) => _lost()));
     _watchdog = Timer.periodic(watchdogInterval, (_) => _checkSilence());
+  }
+
+  /// The old master after "Passar mestre" (CTL-36): a singer of the new
+  /// master [masterName] from the start, with [song] already loaded on
+  /// [engine], the same [manifest] and [state]. It returns to the room
+  /// [roomId] at [generation] or newer with its one-time [key], without a
+  /// new approval, and the engine is not touched (AD-018). With no song
+  /// ([song] and [manifest] `null`, CTL-31) it waits for the new master's.
+  factory RehearsalMember.adopt({
+    required RoomSessionController controller,
+    required AudioPlaybackEngine engine,
+    required ChunkedFileReceiver receiver,
+    required ReceivedSongStore store,
+    required Directory storageRoot,
+    required Song? song,
+    required RoomSongManifest? manifest,
+    required RoomPlaybackState state,
+    required RoomId roomId,
+    required int generation,
+    required Uint8List key,
+    required String masterName,
+    bool clickFailed = false,
+    ClickTrackBuilder? clickBuilder,
+    int Function()? nowMs,
+    Duration watchdogInterval = const Duration(seconds: 1),
+    Duration? retryDelay,
+    Duration? attemptTimeout,
+  }) {
+    final member = RehearsalMember(
+      controller: controller,
+      engine: engine,
+      receiver: receiver,
+      store: store,
+      storageRoot: storageRoot,
+      clickBuilder: clickBuilder,
+      nowMs: nowMs,
+      watchdogInterval: watchdogInterval,
+      retryDelay: retryDelay,
+      attemptTimeout: attemptTimeout,
+    )
+      .._song = song
+      .._manifest = manifest
+      .._load = song == null ? MemberLoad.waiting : MemberLoad.ready
+      .._state = state
+      .._clickFailed = clickFailed
+      .._masterName = masterName;
+    unawaited(member._applier.adopt(state));
+    controller.expectHandover(generation: generation, key: key, roomId: roomId);
+    member._startChangingMaster();
+    return member;
+  }
+
+  /// The chosen person after its "accepted" came too late (design,
+  /// CTL-39): it closed its copy of the room and is a singer of the old
+  /// master [masterName] again (`null`: the master it joined). It returns
+  /// on [controller] by the AD-017 path with its previous key, with [song]
+  /// still loaded on [engine], the same [manifest] and [state] (in this
+  /// device's clock); the engine is not touched.
+  factory RehearsalMember.resume({
+    required RoomSessionController controller,
+    required AudioPlaybackEngine engine,
+    required ChunkedFileReceiver receiver,
+    required ReceivedSongStore store,
+    required Directory storageRoot,
+    required Song? song,
+    required RoomSongManifest? manifest,
+    required RoomPlaybackState state,
+    required String? masterName,
+    bool clickFailed = false,
+    ClickTrackBuilder? clickBuilder,
+    int Function()? nowMs,
+  }) {
+    final member = RehearsalMember(
+      controller: controller,
+      engine: engine,
+      receiver: receiver,
+      store: store,
+      storageRoot: storageRoot,
+      clickBuilder: clickBuilder,
+      nowMs: nowMs,
+    )
+      .._song = song
+      .._manifest = manifest
+      .._load = song == null ? MemberLoad.waiting : MemberLoad.ready
+      .._state = state
+      .._clickFailed = clickFailed
+      .._masterName = masterName;
+    unawaited(member._applier.adopt(state));
+    member._startChangingMaster();
+    return member;
   }
 
   static int _systemNowMs() => DateTime.now().millisecondsSinceEpoch;
@@ -149,6 +266,9 @@ class RehearsalMember {
   final ChunkedFileReceiver _receiver;
   final ReceivedSongStore _store;
   final Directory _storageRoot;
+
+  /// Builds the room click when the song loads; `null` loads no click.
+  final ClickTrackBuilder? _clickBuilder;
   final int Function() _nowMs;
   late final PlaybackApplier _applier;
   late final Timer _watchdog;
@@ -173,6 +293,16 @@ class RehearsalMember {
   Song? _song;
   MemberLoad _load = MemberLoad.waiting;
   String? _failureCode;
+  bool _clickFailed = false;
+  RoomEndReason? _endReason;
+  String? _masterName;
+
+  /// Returning to a new master after "Passar mestre" (CTL-35): the audio
+  /// and the status stay as they are, and a refusal is tried again.
+  bool _changingMaster = false;
+  final _offers = StreamController<HandoverOffer>.broadcast();
+  final _offerCancels = StreamController<Unit>.broadcast();
+  final _masterChanges = StreamController<String>.broadcast();
 
   /// Grows with every preparation started; an older one stops at its next
   /// step.
@@ -180,6 +310,17 @@ class RehearsalMember {
   final _receptions = <_Reception>[];
 
   Stream<RehearsalMemberView> get view => _views.stream;
+
+  /// The master offers this device the room, already opened (CTL-34). The
+  /// owner opens a host for it and answers with [answerHandover].
+  Stream<HandoverOffer> get handoverOffers => _offers.stream;
+
+  /// The master called an offer off (timeout or a late answer, CTL-39):
+  /// the owner closes the host it opened for it.
+  Stream<Unit> get handoverCancels => _offerCancels.stream;
+
+  /// The name of each new master, for "Pedro agora é o Mestre." (CTL-37).
+  Stream<String> get masterChanges => _masterChanges.stream;
 
   RehearsalMemberView get current => RehearsalMemberView(
         manifest: _manifest,
@@ -190,7 +331,15 @@ class RehearsalMember {
         durationMs: _load == MemberLoad.ready ? _engine.durationMs ?? 0 : 0,
         connection: _connection,
         attempt: _policy?.attempt ?? 0,
+        clickFailed: _clickFailed,
+        endReason: _endReason,
+        masterName: _masterName,
       );
+
+  /// Tells the master whether this device took the room it offered.
+  Future<void> answerHandover({required bool accepted}) => _send(accepted
+      ? const HandoverAcceptedMessage()
+      : const HandoverCancelledMessage());
 
   /// "Tentar de novo" (REH-10): asks again only for what is missing.
   Future<void> retryLoad() async {
@@ -242,8 +391,14 @@ class RehearsalMember {
       case final ClockProbeMessage m:
         unawaited(
             _send(ClockProbeReplyMessage(probeId: m.probeId, t1: _nowMs())));
-      case RoomEndedMessage():
-        unawaited(_onEnded());
+      case final RoomEndedMessage m:
+        unawaited(_onEnded(m.reason));
+      case final HandoverOfferMessage m:
+        unawaited(_onOffer(m.sealed));
+      case HandoverCancelledMessage():
+        if (!_offerCancels.isClosed) _offerCancels.add(const Unit());
+      case final MasterChangedMessage m:
+        _onMasterChanged(m);
       default:
         return;
     }
@@ -252,12 +407,19 @@ class RehearsalMember {
   // --- Following the room ---------------------------------------------------
 
   /// A state for the song loaded here goes to the engine (REH-20/22/24);
-  /// the applier drops repeated or older ones.
+  /// the applier drops repeated or older ones. A loop past the end of the
+  /// loaded song is ignored (CTL-12).
   void _onState(RoomPlaybackState state) {
     final manifest = _manifest;
     if (manifest == null ||
         state.songId != manifest.songId ||
         state.songRevision != manifest.songRevision) {
+      return;
+    }
+    final durationMs = _engine.durationMs ?? 0;
+    if (_load == MemberLoad.ready &&
+        state.hasLoop &&
+        state.loopEndMs! > durationMs) {
       return;
     }
     final current = _state;
@@ -277,6 +439,7 @@ class RehearsalMember {
   }
 
   void _checkSilence() {
+    if (_changingMaster) return;
     final listening = _connection == MemberConnection.synced ||
         _connection == MemberConnection.weak;
     if (!listening) return;
@@ -297,7 +460,9 @@ class RehearsalMember {
   /// The connection dropped without "room ended": the engine is left alone
   /// (REH-45) and the member tries to return (REH-46).
   void _lost() {
-    if (_closed || _connection == MemberConnection.offline) return;
+    if (_closed || _changingMaster || _connection == MemberConnection.offline) {
+      return;
+    }
     _connection = MemberConnection.offline;
     _policy = ReconnectPolicy(lostAtMs: _nowMs());
     _emit();
@@ -317,7 +482,9 @@ class RehearsalMember {
       if (_closed || _policy != policy) return;
       final code = result.when(success: (_) => null, failure: (f) => f.code);
       if (code == null) return _endReturn(policy, MemberConnection.synced);
-      if (code == 'session.rejoin-refused') return _endReturn(policy, null);
+      if (code == 'session.rejoin-refused' && !_changingMaster) {
+        return _endReturn(policy, null);
+      }
       final wake = _wake = Completer<void>();
       final timer = Timer(_retryDelay ?? policy.retryDelay, () {
         if (!wake.isCompleted) wake.complete();
@@ -333,20 +500,58 @@ class RehearsalMember {
   /// [to] = synced when back in; `null` = the return failed.
   void _endReturn(ReconnectPolicy policy, MemberConnection? to) {
     if (_policy != policy) return;
+    final changingMaster = _changingMaster;
+    _changingMaster = false;
     if (to == MemberConnection.synced) {
       _policy = null;
       _lastHeardMs = _nowMs();
-      unawaited(_applier.realign());
+      // After a master change the state revision is the same: nothing to
+      // realign, and the engine must not restart (CTL-35).
+      if (!changingMaster) unawaited(_applier.realign());
     }
     _connection = to ?? MemberConnection.rejoinFailed;
     _emit();
   }
 
-  /// "O Mestre encerrou a sala." (REH-55): the audio stops and no return
-  /// is tried.
-  Future<void> _onEnded() async {
+  // --- Passar mestre -------------------------------------------------------
+
+  Future<void> _onOffer(Uint8List sealed) async {
+    final opened = await RoomHandover.open(_controller, sealed);
+    final offer = opened.when<HandoverOffer?>(
+      success: (o) => o,
+      failure: (_) => null, // tampered: the master times out (CTL-42)
+    );
+    if (offer != null && !_offers.isClosed) _offers.add(offer);
+  }
+
+  /// The master passed the room on (CTL-35, CTL-37, CTL-40): this device
+  /// returns to the new master with its one-time key, without stopping
+  /// the audio, for up to 2 min.
+  void _onMasterChanged(MasterChangedMessage m) {
+    final key = _controller.handoverKey(
+      m.nonce,
+      DeviceId(m.newMasterDeviceId),
+    );
+    if (_closed || key == null) return;
+    _controller.expectHandover(generation: m.generation, key: key);
+    _masterName = m.newMasterName;
+    _startChangingMaster();
+    if (!_masterChanges.isClosed) _masterChanges.add(m.newMasterName);
+  }
+
+  void _startChangingMaster() {
+    _changingMaster = true;
+    final policy = _policy = ReconnectPolicy(lostAtMs: _nowMs());
+    _emit();
+    unawaited(_returnToRoom(policy));
+  }
+
+  /// "O Mestre encerrou a sala." (REH-55) or closed for inactivity
+  /// (CTL-29): the audio stops and no return is tried.
+  Future<void> _onEnded(RoomEndReason reason) async {
     _stopReturning();
     _connection = MemberConnection.ended;
+    _endReason = reason;
     _emit();
     await _controller.leaveRoom();
     await _engine.stop();
@@ -386,6 +591,7 @@ class RehearsalMember {
     if (replaced) _song = null;
     _load = MemberLoad.loading;
     _failureCode = null;
+    _clickFailed = false;
     _emit();
     final valid = RoomSongManifest.validate(manifest);
     if (valid.isFailure) {
@@ -517,6 +723,8 @@ class RehearsalMember {
       return _fail(manifest, preparation, 'room.load-failed');
     }
     if (preparation != _preparation) return;
+    await _loadClick(song);
+    if (preparation != _preparation) return;
     _song = song;
     _load = MemberLoad.ready;
     _emit();
@@ -525,6 +733,15 @@ class RehearsalMember {
       songId: manifest.songId,
       songRevision: manifest.songRevision,
     ));
+  }
+
+  /// Loads the click before any state plays, so it starts aligned; a click
+  /// that fails leaves the voices playing and the singer ready (CTL-16,
+  /// CTL-19).
+  Future<void> _loadClick(Song song) async {
+    final builder = _clickBuilder;
+    if (builder == null || song.metronomeConfig == null) return;
+    _clickFailed = !await RoomClickTrack.load(_engine, builder, song);
   }
 
   Future<void> _fail(
@@ -543,8 +760,16 @@ class RehearsalMember {
     ));
   }
 
-  Future<void> _send(RoomApplicationMessage message) =>
-      _controller.sendEnvelope(message.encode());
+  /// A write to a connection the master already closed (room ended or
+  /// passed on in the middle) fails in the transport: the connection is
+  /// gone, and its close or "room ended" says what comes next.
+  Future<void> _send(RoomApplicationMessage message) async {
+    try {
+      await _controller.sendEnvelope(message.encode());
+    } on Object {
+      return;
+    }
+  }
 
   void _emit() {
     if (!_views.isClosed) _views.add(current);
@@ -563,5 +788,8 @@ class RehearsalMember {
     }
     _applier.dispose();
     unawaited(_views.close());
+    unawaited(_offers.close());
+    unawaited(_offerCancels.close());
+    unawaited(_masterChanges.close());
   }
 }

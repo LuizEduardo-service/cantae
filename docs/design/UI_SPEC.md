@@ -17,6 +17,7 @@ Onboarding (1ª vez)
             → Criar sala (a partir da música)
        → Criar sala → Sala do Mestre
        → Entrar em sala → Tela do Cantor | Tela do Visitante
+Sala do Mestre ⇄ Tela do Cantor (Passar mestre: quem passa vai para o Cantor, quem recebe para o Mestre)
        → Perfil → Backup · Importar/Exportar · Privacidade
 Encerrar/Sair de sala → Biblioteca
 ```
@@ -135,6 +136,7 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
 | conexão | Não foi possível falar com a sala | Tentar de novo |
 | permissão (Android) | Sem acesso à rede local | Abrir ajustes |
 | código inválido | Código não encontrado (borda de erro no campo) | Digitar de novo |
+| mestre mudou (o Mestre passou o mestre com o pedido esperando, CTL-41) | A sala mudou de Mestre ("Peça para entrar de novo.") | Pedir para entrar de novo (pede de novo à mesma sala, agora do novo Mestre) |
 
 - Durante "aguardando", o campo e os outros `RoomTile`s ficam desativados e o da sala do pedido tem borda `accent`. Aprovado, abre a Tela do Cantor (§6.10).
 
@@ -142,26 +144,39 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
 - **Topo:** "Sala 4827" (código em Geist Mono) · botão "1 pedido para entrar" / "N pedidos para entrar" só com pedidos (abre a folha "Pedidos para entrar" com `JoinRequestRow`; sala cheia: "Sala cheia: 8 de 8.").
 - **Cabeçalho:** nome da música (ou "Escolha a música do ensaio" + "Escolher música") + resumo: parado, "N de M prontos" (M = conectados + o Mestre), com "· Pedro ainda carregando" ou, com mais de um, "· Pedro e mais N ainda carregando"; "Tocando · 0:52 de 2:58"; "Pausado · 0:52 de 2:58". Números em Geist Mono. "Trocar música" (`SongChoiceSheet`) só parado ou pausado.
 - **Corpo:** `SegmentedControl` "Pessoas / Letra" (a letra não tinha espaço fixo; PRD §6.9 pede a letra). "Pessoas": "Você · Mestre" e uma `ParticipantRow` por pessoa (naipe, "Cantor · carregando / pronto / falha ao carregar / sem rede", latência em ms). "Letra": `LyricView` com "Próxima é sua" para o naipe do Mestre, ou "Esta música não tem letra sincronizada.". Sem música, a lista mínima "Na sala · N de 8".
-- **Painel do Mestre (ele também canta):** "Seu naipe" (`NaipeSelector`, só os naipes da música; "Escolha seu naipe" até escolher), `MixSlider`, "Silenciar" / "Voltar o áudio".
+- **Pessoas:** no topo, "Passar mestre" (`TonalButton`, também sem música) → `PassMasterSheet` com quem está conectado e com a música pronta (sem música, todos os conectados), selo do naipe + nome; ninguém: "Ninguém pode receber agora. Só quem já carregou a música." → `ConfirmSheet` (ver Confirmações).
+- **Loop na barra:** com o loop ligado, um `PlaybackProgress` só leitura sob o resumo mostra a região do trecho e "Repetindo trecho 0:41–1:12" (tempos em Geist Mono). Sem loop não há barra; o resumo já diz "Tocando · 0:52 de 2:58".
+- **Painel do Mestre (ele também canta):** "Seu naipe" (`NaipeSelector`, só os naipes da música; "Escolha seu naipe" até escolher), `MixSlider`, com o metrônomo da sala ligado a linha "Metrônomo" (`MixTrackRow` com volume e M, sem S; só neste aparelho, começa em 100 %), "Silenciar" / "Voltar o áudio".
+- **Banner error "Metrônomo desligado":** "Não foi possível preparar o metrônomo." quando o clique não prepara neste aparelho; as vozes continuam.
 - **Banner warning:** "<nome> está com conexão fraca. O áudio já carregou e continua tocando. Peça para chegar perto do roteador."
-- **Rodapé:** [D tonal] Encerrar · [P] Iniciar para todos / Pausar para todos / Continuar para todos. Desativado, com a frase acima: "Carregando a música neste aparelho" ou "Uma faixa desta música não abre neste aparelho.". A linha de controles (loop, metrônomo, Passar mestre) chega com a feature `rehearsal-room-controls`.
-- **Estados implementados:** sem música; preparando (este aparelho carregando, cantores carregando); pronto; tocando; pausado; faixa que não abre neste aparelho (banner error com "Trocar música"); pedidos pendentes; participante degradado; participante sem rede (até 2 min). Fora desta feature: em loop, aviso de 30 min ("A sala fecha em 5 min sem atividade" + "Manter aberta").
-- **Confirmações:** Encerrar (ConfirmSheet "Encerrar a sala?" / "Todos saem e o áudio para.", "Continuar na sala" / "Encerrar sala"); voltar pelo sistema pede o mesmo. Passar mestre (escolher pessoa + confirmar) chega com `rehearsal-room-controls`.
-- **Tela bloqueada:** notificação com a música e "Sala de Marina"; Pausar/Tocar = para todos.
+- **Rodapé (de cima para baixo):**
+  - aos 25 min sem atividade, banner warning "A sala fecha em 5 min sem atividade" (região viva) e o `TonalButton` "Manter aberta" logo abaixo (44 dp); qualquer ação do Mestre também tira o aviso;
+  - "Trecho recusado" (banner error, "O fim do trecho precisa vir depois do início.") quando o fim marcado não fica depois do início;
+  - com música, a linha de controles (`MasterRoomControls`): loop "Marcar início do loop" → "Marcar fim do loop" → "Desligar loop" (positivo) e "Metrônomo ♩ 72" (positivo quando ligado; toast "Metrônomo ligado para todos" / "Metrônomo desligado para todos"). Desativados, com a frase acima: "Inicie a música para marcar o loop." e "Esta música não tem andamento.";
+  - [D tonal] Encerrar · [P] Iniciar para todos / Pausar para todos / Continuar para todos. Desativado, com a frase acima: "Carregando a música neste aparelho", "Uma faixa desta música não abre neste aparelho." ou "Passando o mestre para Pedro…".
+- **Passando o mestre:** até Pedro assumir (no máximo 10 s), iniciar/pausar, loop, metrônomo, "Trocar música"/"Escolher música" e "Passar mestre" ficam desativados com a frase "Passando o mestre para Pedro…". Se não der: o toast "Não deu para passar o mestre." e tudo volta.
+- **Estados implementados:** sem música; preparando (este aparelho carregando, cantores carregando); pronto; tocando; pausado; em loop (início marcado, loop ligado, trecho recusado); metrônomo ligado, sem andamento e falha do clique; aviso de 25 min; passando o mestre; faixa que não abre neste aparelho (banner error com "Trocar música"); pedidos pendentes; participante degradado; participante sem rede (até 2 min).
+- **Fim por inatividade:** aos 30 min sem atividade a sala fecha como em "Encerrar"; todos voltam à Biblioteca com "A sala fechou depois de 30 min sem atividade.".
+- **Confirmações:** Encerrar (ConfirmSheet "Encerrar a sala?" / "Todos saem e o áudio para.", "Continuar na sala" / "Encerrar sala"); voltar pelo sistema pede o mesmo. Passar mestre (ConfirmSheet "Passar mestre para Pedro?" / "Pedro passa a controlar a sala. Você continua cantando.", "Continuar como mestre" / "Passar mestre").
+- **Depois de passar o mestre:** quem passou vai para a Tela do Cantor (mesmo naipe e mix) com o toast "Pedro agora é o Mestre."; quem recebeu abre a Sala do Mestre (mesmo naipe e mix) com "Você agora é o Mestre.". O áudio não para.
+- **Tela bloqueada:** notificação com a música e "Sala de Marina"; Pausar/Tocar = para todos. Depois de passar o mestre, "Sala de Pedro" em todos, e Tocar/Pausar para todos só no novo Mestre.
 
 ## 6.10 Tela do Cantor — Tema
 - **Topo:** Sair (ConfirmSheet "Sair da sala?" / "Seu áudio para.") · StatusPill Sincronizado / Conexão fraca / × Sem rede.
 - **Cabeçalho:** nome da música (antes dela, "Sala de Marina"); "Mestre: Marina"; `PlaybackProgress` só leitura (segue a sala, sem arrastar).
 - **Naipe:** "Seu naipe" com `NaipeSelector` (só os naipes da música, nomes ou letras se não couberem; toast "Naipe: Tenor"); "Escolha seu naipe" até escolher.
 - **Letra:** `LyricView` com "Próxima é sua" quando aplicável; sem letra com tempo, "Esta música não tem letra sincronizada.".
-- **Painel inferior:** `MixSlider`; Silenciar / Voltar o áudio (toggle com toast "Áudio silenciado" / "Áudio de volta"). Metrônomo (volume local) chega com `rehearsal-room-controls`.
-- **Estados implementados:** aguardando o Mestre ("Aguardando o Mestre escolher a música"), carregando ("Carregando a música…"), falha ao carregar ("Não deu para carregar a música." + "Tentar de novo"), pronto, tocando, pausado, conexão fraca, **sem rede com áudio continuando** (6.10b), volta falhou ("Não deu para voltar à sala." + [S] Sair · [P] Pedir para entrar de novo, que fecha a sala e abre Entrar em sala). Fora desta feature: em loop.
-- **Saída:** "O Mestre encerrou a sala." e "Não deu para voltar à sala." aparecem como toast na Biblioteca, onde a pessoa chega.
+- **Loop:** com o loop da sala ligado, o `PlaybackProgress` mostra a região do trecho e "Repetindo trecho 0:41–1:12 · Mestre: Marina" (tempos em Geist Mono). Cada aparelho repete o trecho pelo próprio relógio.
+- **Painel inferior:** `MixSlider`; com o metrônomo da sala ligado, a linha "Metrônomo" (`MixTrackRow` com volume e M, sem S; só neste aparelho, começa em 100 %; "Silenciar" também cala o clique); Silenciar / Voltar o áudio (toggle com toast "Áudio silenciado" / "Áudio de volta").
+- **Banner error "Metrônomo desligado":** "Não foi possível preparar o metrônomo."; as vozes continuam.
+- **Estados implementados:** aguardando o Mestre ("Aguardando o Mestre escolher a música"), carregando ("Carregando a música…"), falha ao carregar ("Não deu para carregar a música." + "Tentar de novo"), pronto, tocando, pausado, em loop, metrônomo ligado, falha do clique, conexão fraca, **sem rede com áudio continuando** (6.10b), volta falhou ("Não deu para voltar à sala." + [S] Sair · [P] Pedir para entrar de novo, que fecha a sala e abre Entrar em sala).
+- **Novo Mestre:** quando outra pessoa recebe o mestre, o toast "Pedro agora é o Mestre." e "Mestre: Pedro"; a volta ao novo Mestre é sozinha, sem pedido. Quando este aparelho recebe, abre a Sala do Mestre com "Você agora é o Mestre.".
+- **Saída:** "O Mestre encerrou a sala.", "A sala fechou depois de 30 min sem atividade." e "Não deu para voltar à sala." aparecem como toast na Biblioteca, onde a pessoa chega.
 - **Tela bloqueada:** notificação com a música e "Sala de Marina"; Pausar/Tocar = silenciar ou voltar só neste aparelho.
 
 ## 6.10b Cantor — sem rede (escuro)
 - StatusPill "× Sem rede".
-- Card: "Seu áudio continua tocando" (pausado: "Seu áudio está pausado.") + "A faixa já está no aparelho. Pausas do Mestre chegam quando a rede voltar." + "Reconectando… tentativa 3" (número em Geist Mono). "e loops" volta à frase com `rehearsal-room-controls`.
+- Card: "Seu áudio continua tocando" (pausado: "Seu áudio está pausado.") + "A faixa já está no aparelho. Pausas e loops do Mestre chegam quando a rede voltar." + "Reconectando… tentativa 3" (número em Geist Mono).
 - Painel inferior com o mix e [P] Reconectar agora (uma tentativa na hora).
 
 ## 6.11 Tela do Visitante — Tema

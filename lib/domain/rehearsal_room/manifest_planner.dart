@@ -1,5 +1,6 @@
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/entities/custom_naipe.dart';
+import 'package:cantae/domain/entities/metronome_config.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_origin.dart';
 import 'package:cantae/domain/entities/song_track.dart';
@@ -49,10 +50,21 @@ abstract final class ManifestPlanner {
       version: manifest.version,
       tracks: tracks,
       lyrics: manifest.lyrics,
+      metronomeConfig: _configOf(manifest.tempo),
       playbackTrack: playback,
       origin: SongOrigin.received,
     ));
   }
+
+  /// The master's tempo, off when the song opens here: "ligar ao abrir" is
+  /// the master's choice (CTL-13).
+  static MetronomeConfig? _configOf(ManifestTempo? tempo) => tempo == null
+      ? null
+      : MetronomeConfig(
+          bpm: tempo.bpm,
+          beatsPerMeasure: tempo.beatsPerMeasure,
+          downbeatAccent: tempo.downbeatAccent,
+        );
 
   static SongTrack _toTrack(ManifestTrack entry, String path) {
     final customName = entry.customNaipeName?.trim();

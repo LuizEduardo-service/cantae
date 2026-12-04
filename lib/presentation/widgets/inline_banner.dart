@@ -14,14 +14,17 @@ class InlineBanner extends StatelessWidget {
     super.key,
     required this.variant,
     required this.title,
-    required this.message,
+    this.message,
     this.actionLabel,
     this.onAction,
   });
 
   final InlineBannerVariant variant;
   final String title;
-  final String message;
+
+  /// Optional: some warnings are only a title ("A sala fecha em 5 min sem
+  /// atividade").
+  final String? message;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -48,9 +51,11 @@ class InlineBanner extends StatelessWidget {
         children: [
           Text(title,
               style: CantaeTypography.listTitle.copyWith(color: onColor)),
-          const SizedBox(height: CantaeSpacing.space1),
-          Text(message,
-              style: CantaeTypography.bodySmall.copyWith(color: onColor)),
+          if (message != null) ...[
+            const SizedBox(height: CantaeSpacing.space1),
+            Text(message!,
+                style: CantaeTypography.bodySmall.copyWith(color: onColor)),
+          ],
           if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: CantaeSpacing.space3),
             Semantics(
@@ -58,9 +63,22 @@ class InlineBanner extends StatelessWidget {
               label: actionLabel,
               child: InkWell(
                 onTap: onAction,
-                child: Text(
-                  actionLabel!,
-                  style: CantaeTypography.label.copyWith(color: onColor),
+                // The text line alone is 21 dp tall: the tap area grows to
+                // the 44 dp minimum, the text stays on the left.
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: CantaeSpacing.minTouchTarget,
+                    minHeight: CantaeSpacing.minTouchTarget,
+                  ),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Text(
+                      actionLabel!,
+                      style: CantaeTypography.label.copyWith(color: onColor),
+                    ),
+                  ),
                 ),
               ),
             ),

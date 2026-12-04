@@ -12,10 +12,20 @@
 // 8. Two tracks with the same id (they would share one local path).
 // A valid manifest must pass unchanged, including exactly 32 tracks and
 // exactly 100 MB.
+//
+// Tempo (rehearsal-room-controls T4, CTL-13):
+// 9. A song without tempo must stay valid (the tempo is optional).
+// 10. A tempo outside 30–300 bpm or 2–16 beats per measure must be
+//     `room.manifest-invalid` (the bounds of `MetronomeConfig`); the bounds
+//     themselves pass.
+// 11. The song's tempo must travel whole: bpm, beats per measure and the
+//     downbeat accent, including an accent switched off.
 
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/entities/lyric_line.dart';
+import 'package:cantae/domain/entities/metronome_config.dart';
 import 'package:cantae/domain/entities/naipe.dart';
+import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/rehearsal_room/room_failure.dart';
 import 'package:cantae/domain/rehearsal_room/room_song_manifest.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,6 +57,7 @@ RoomSongManifest _manifest({
   String songId = 'ave-verum',
   String name = 'Ave Verum Corpus',
   List<ManifestTrack>? tracks,
+  ManifestTempo? tempo,
 }) =>
     RoomSongManifest(
       songId: songId,
@@ -56,6 +67,7 @@ RoomSongManifest _manifest({
       version: 'SATB',
       tracks: tracks ?? [_track()],
       lyrics: const [LyricLine(text: 'Ave, ave verum corpus', onsetMs: 0)],
+      tempo: tempo,
     );
 
 String? _failureCode(Result<RoomSongManifest, RoomFailure> result) =>
@@ -171,6 +183,74 @@ void main() {
       _expectInvalid(
         _manifest(tracks: [_track(), _track(naipe: Naipe.tenor)]),
       );
+    });
+  });
+
+  group('tempo', () {
+    ManifestTempo tempo({int bpm = 72, int beatsPerMeasure = 4}) =>
+        ManifestTempo(
+          bpm: bpm,
+          beatsPerMeasure: beatsPerMeasure,
+          downbeatAccent: true,
+        );
+
+    test('no tempo is valid', () {
+      final manifest = _manifest();
+      expect(manifest.tempo, isNull);
+      expect(_failureCode(RoomSongManifest.validate(manifest)), isNull);
+    });
+
+    test('the bounds 30 / 300 bpm and 2 / 16 beats are valid', () {
+      for (final t in [
+        tempo(bpm: 30),
+        tempo(bpm: 300),
+        tempo(beatsPerMeasure: 2),
+        tempo(beatsPerMeasure: 16),
+      ]) {
+        expect(
+          _failureCode(RoomSongManifest.validate(_manifest(tempo: t))),
+          isNull,
+        );
+      }
+    });
+
+    test('29 bpm', () => _expectInvalid(_manifest(tempo: tempo(bpm: 29))));
+
+    test('301 bpm', () => _expectInvalid(_manifest(tempo: tempo(bpm: 301))));
+
+    test('1 beat per measure', () {
+      _expectInvalid(_manifest(tempo: tempo(beatsPerMeasure: 1)));
+    });
+
+    test('17 beats per measure', () {
+      _expectInvalid(_manifest(tempo: tempo(beatsPerMeasure: 17)));
+    });
+
+    test('fromSong carries bpm, beats and the accent (CTL-13)', () {
+      const song = Song(
+        id: 'ave-verum',
+        name: 'Ave Verum Corpus',
+        author: 'W. A. Mozart',
+        metronomeConfig: MetronomeConfig(
+          bpm: 72,
+          beatsPerMeasure: 3,
+          downbeatAccent: false,
+          enabledByDefault: true,
+        ),
+      );
+      final t = ManifestTempo.fromSong(song)!;
+      expect(t.bpm, equals(72));
+      expect(t.beatsPerMeasure, equals(3));
+      expect(t.downbeatAccent, isFalse);
+    });
+
+    test('fromSong of a song without tempo is null', () {
+      const song = Song(
+        id: 'ave-verum',
+        name: 'Ave Verum Corpus',
+        author: 'W. A. Mozart',
+      );
+      expect(ManifestTempo.fromSong(song), isNull);
     });
   });
 }

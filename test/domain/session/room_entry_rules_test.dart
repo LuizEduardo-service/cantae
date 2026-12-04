@@ -52,8 +52,8 @@ void main() {
     });
   });
 
-  test('the room protocol version is 2 (AD-016)', () {
-    expect(roomProtocolVersion, 2);
+  test('the room protocol version is 3 (AD-019)', () {
+    expect(roomProtocolVersion, 3);
   });
 
   group('joinOutcomeFor', () {
@@ -75,6 +75,15 @@ void main() {
         );
       });
     }
+
+    test(
+        'session.master-changed → masterChanged: a pending request refused '
+        'by a handover (CTL-41)', () {
+      expect(
+        joinOutcomeFor(ValidationFailure(code: 'session.master-changed')),
+        JoinOutcome.masterChanged,
+      );
+    });
 
     test('an unknown code is treated as a network problem', () {
       expect(

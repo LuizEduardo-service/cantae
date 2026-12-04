@@ -24,12 +24,21 @@ import 'package:flutter_test/flutter_test.dart';
 // - a received custom naipe ("Mezzo") is stored again under another id
 //   when the device already has it, or its tracks point at nothing;
 // - a database error escapes as an exception instead of a StorageFailure.
+//
+// Tempo (CTL-13):
+// - a received song loses the master's tempo, so the library and the room
+//   click have none;
+// - a song received without tempo gets a made-up one;
+// - a replaced received copy keeps the old tempo;
+// - the received tempo turns the metronome on when the song opens
+//   (the master's "ligar ao abrir" is the master's choice).
 const _sha = 'aa11bb22cc33dd44ee55ff6600112233445566778899aabbccddeeff00112233';
 
 RoomSongManifest _manifest({
   String name = 'Ave Verum Corpus',
   List<ManifestTrack>? tracks,
   List<LyricLine>? lyrics,
+  ManifestTempo? tempo,
 }) =>
     RoomSongManifest(
       songId: 'song-ave-verum',
@@ -60,6 +69,7 @@ RoomSongManifest _manifest({
           ],
       lyrics: lyrics ??
           const [LyricLine(text: 'Ave, ave verum corpus', onsetMs: 1500)],
+      tempo: tempo,
     );
 
 Map<String, String> _paths(RoomSongManifest m) => {
@@ -240,5 +250,60 @@ void main() {
     expect(result.when(success: (_) => null, failure: (f) => f.code),
         'room.track-missing');
     expect(_valueOf(await songs.getAll()), isEmpty);
+  });
+
+  group('tempo (CTL-13)', () {
+    test(
+        'a song received with a tempo keeps it in the library, not turned on '
+        'when it opens', () async {
+      final m = _manifest(
+        tempo: const ManifestTempo(
+            bpm: 72, beatsPerMeasure: 3, downbeatAccent: false),
+      );
+
+      final played = _valueOf(await store.store(m, _paths(m)));
+
+      final saved = _valueOf(await songs.getById('song-ave-verum'));
+      for (final song in [saved, played]) {
+        final config = song.metronomeConfig!;
+        expect(config.bpm, 72);
+        expect(config.beatsPerMeasure, 3);
+        expect(config.downbeatAccent, isFalse);
+        expect(config.enabledByDefault, isFalse);
+      }
+    });
+
+    test('a song received without a tempo has none', () async {
+      final m = _manifest();
+
+      await store.store(m, _paths(m));
+
+      final saved = _valueOf(await songs.getById('song-ave-verum'));
+      expect(saved.metronomeConfig, isNull);
+    });
+
+    test('a replaced received song takes the new tempo', () async {
+      final old = _manifest(
+        tempo: const ManifestTempo(
+            bpm: 60, beatsPerMeasure: 4, downbeatAccent: true),
+      );
+      await store.store(old, _paths(old));
+      final m = _manifest(
+        tempo: const ManifestTempo(
+            bpm: 96, beatsPerMeasure: 6, downbeatAccent: false),
+      );
+
+      await store.store(m, _paths(m));
+
+      final saved = _valueOf(await songs.getById('song-ave-verum'));
+      expect(saved.metronomeConfig!.bpm, 96);
+      expect(saved.metronomeConfig!.beatsPerMeasure, 6);
+      expect(saved.metronomeConfig!.downbeatAccent, isFalse);
+
+      final none = _manifest();
+      await store.store(none, _paths(none));
+      final cleared = _valueOf(await songs.getById('song-ave-verum'));
+      expect(cleared.metronomeConfig, isNull);
+    });
   });
 }

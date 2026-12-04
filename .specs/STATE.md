@@ -105,6 +105,18 @@
 
 ---
 
+### AD-018 — Passar mestre: the new master hosts the same room; everyone returns with a one-time key
+**Decision:** On "Passar mestre" the old master sends the chosen person a `HandoverOffer` sealed with AES-GCM (key from HKDF over their session key). It holds the room id, code, next mDNS generation (TXT `g`), the state in the new master's clock and, per person, a one-time key. Each person's key is `HMAC-SHA-256(sessionKey, "cantae-handover" ‖ nonce ‖ newMasterId)`, computed by the old master and by the person, never sent in clear. The new master opens a host controller with the same id and code and seeds everyone as `away` with that key. The others (old master included) return through the AD-017 `rejoin()` path, accepting only announcements with `g ≥` the expected generation. The state revision is kept and appliers `adopt` it, so no engine pauses.
+**Rationale:** User choices in rehearsal-room-controls (context D1, design D4). Reuses the tested return path instead of a new admission path; envelopes are signed but not encrypted, so raw keys must not travel.
+
+---
+
+### AD-019 — Loop and metronome live in the room state; loop repetitions end with a 500 ms breath
+**Decision:** Amends AD-016. `RoomPlaybackState` gains `loopStartMs`/`loopEndMs` and `metronomeOn`. After the loop end, the position follows `start + max(0, (e mod C) − 500)` with `C = (end − start) + 500`; each device schedules its own jump (pause, seek to start, `playAt` at the room instant), with no network message per repetition. The click track loads with the song at volume 0 on every device; the metronome toggles volume only. `roomProtocolVersion` becomes 3.
+**Rationale:** User choice D3 (rehearsal-room-controls Design): re-anchoring every repetition keeps all phones aligned; a gapless local seek accumulates drift.
+
+---
+
 ## Handoff
 
 Phase 5 (UI): **theme-tokens**, **library-screen**, **song-detail-screen**, **track-align-screen**, **lyrics-editor**, **solo-player**, **solo-metronome**, **background-audio**, **stabilize-flaky-tests**, **rehearsal-history** and **track-upload** are merged to `develop` and pushed (`7e76f21`). **fix/phase-5-state-debts** (streamed transfer hash, Detalhe upload button semantics, orphan library files) is merged to `develop` locally (`03d0e64`), **not pushed**. **room-entry** (Criar sala + Entrar em sala, RF01/RF02/RF26/RF27/RF29) is complete and verified on branch `feature/phase-5-room-entry` (not merged). **rehearsal-room** (RF03–RF07, RF22, RF24, RF29) is implemented on `feature/phase-5-rehearsal-room`, waiting for its Verifier.

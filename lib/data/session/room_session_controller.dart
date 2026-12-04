@@ -10,6 +10,7 @@ import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/core/unit.dart';
 import 'package:cantae/domain/session/envelope.dart';
 import 'package:cantae/domain/session/envelope_authenticator.dart';
+import 'package:cantae/domain/session/handover_secrets.dart';
 import 'package:cantae/domain/session/handshake_service.dart';
 import 'package:cantae/domain/session/ids.dart';
 import 'package:cantae/domain/session/participant_session.dart';
@@ -78,6 +79,11 @@ class RoomSessionController {
   /// Set while a return waits for the master's challenge.
   Uint8List? _rejoinKey;
 
+  /// After "Passar mestre" (AD-018): the oldest room generation a return
+  /// accepts, and whether the last address is forgotten (the old master's).
+  int _minGeneration = 0;
+  bool _findRoomAgain = false;
+
   RoomSessionController({
     required SessionTransport transport,
     required RoomDiscovery discovery,
@@ -120,26 +126,43 @@ class RoomSessionController {
   /// The 4-digit code of the room this controller hosts, if any.
   String? get roomCode => _stateMachine?.room.code;
 
+  /// The generation of the room this controller hosts (AD-018); 0 when it
+  /// hosts none or the room was never handed over.
+  int get roomGeneration => _announcement?.generation ?? 0;
+
   /// Hosts a room announced as [masterName]'s, with [songName] if chosen.
   /// Fails with the discovery's code when the room cannot be announced; a
   /// retry needs a new controller.
+  ///
+  /// After "Passar mestre" (AD-018) the new master hosts the same room: the
+  /// same [id] and [code], the next [generation], and everyone who was in
+  /// it [returning] with their one-time key, without a new approval.
   Future<Result<RoomId, Failure>> createRoom({
     String masterName = '',
     String? songName,
+    RoomId? id,
+    String? code,
+    int generation = 0,
+    List<ReturningPerson> returning = const [],
   }) async {
     await _transport.listen(0);
-    final roomId = RoomId(_generateRoomId());
-    final code = _generateCode();
+    final roomId = id ?? RoomId(_generateRoomId());
     final room = Room(
       id: roomId,
-      code: code,
+      code: code ?? _generateCode(),
       masterId: _selfDeviceId,
       state: RoomLifecycle.advertising,
     );
-    _stateMachine = RoomSessionStateMachine(room: room);
+    final machine = _stateMachine = RoomSessionStateMachine(room: room);
+    for (final person in returning) {
+      machine.seedReturning(person.id, person.displayName, person.key, _now());
+    }
     _emitSnapshot();
-    final announcement =
-        RoomAnnouncement(masterName: masterName, songName: songName);
+    final announcement = RoomAnnouncement(
+      masterName: masterName,
+      songName: songName,
+      generation: generation,
+    );
     final advertised = await _discovery.advertise(
       roomId,
       _transport.boundPort,
@@ -169,21 +192,29 @@ class RoomSessionController {
     final current = _announcement;
     final machine = _stateMachine;
     if (current == null || machine == null) return;
-    final next =
-        RoomAnnouncement(masterName: current.masterName, songName: songName);
+    final next = RoomAnnouncement(
+      masterName: current.masterName,
+      songName: songName,
+      generation: current.generation,
+    );
     await _discovery.stopAdvertising();
     await _discovery.advertise(machine.room.id, _transport.boundPort, next);
     _announcement = next;
   }
 
+  /// Rooms on the Wi‑Fi. After "Passar mestre" the old and the new master
+  /// announce the same room id for a moment (AD-018); the old master's
+  /// record leaving does not hide the newer one.
   Stream<DiscoveredRoom> discoverRooms() {
-    return _discovery.discover().map((room) {
+    return _discovery.discover().where((room) {
       if (room.available) {
         _knownRooms[room.id] = room;
-      } else {
-        _knownRooms.remove(room.id);
+        return true;
       }
-      return room;
+      final known = _knownRooms[room.id];
+      if (known != null && known.generation > room.generation) return false;
+      _knownRooms.remove(room.id);
+      return true;
     });
   }
 
@@ -205,6 +236,8 @@ class RoomSessionController {
     _resetJoinerSide();
     _lastRoom = discovered;
     _lastSessionKey = null;
+    _minGeneration = discovered.generation;
+    _findRoomAgain = false;
     final completer = _joinCompleter = Completer<Result<Unit, Failure>>();
     _listenForMasterClose();
 
@@ -259,11 +292,7 @@ class RoomSessionController {
     _rejoinKey = key;
     final completer = _joinCompleter = Completer<Result<Unit, Failure>>();
     _listenForMasterClose();
-    _joinTimer = Timer(timeout, () {
-      _finishJoin(
-          Result.failure(NetworkFailure(code: 'session.rejoin-timeout')));
-      _dropMasterConnection();
-    });
+    _armRejoinTimer(timeout);
 
     final connection = await _connectToRoom(target, timeout);
     if (connection == null) {
@@ -283,16 +312,30 @@ class RoomSessionController {
     return completer.future;
   }
 
+  /// The return gives up after [timeout] and closes its connection.
+  void _armRejoinTimer(Duration timeout) {
+    _joinTimer?.cancel();
+    _joinTimer = Timer(timeout, () {
+      _finishJoin(
+          Result.failure(NetworkFailure(code: 'session.rejoin-timeout')));
+      _dropMasterConnection();
+    });
+  }
+
   /// Connects to [room]; if its address no longer answers, looks for the
   /// same room id at another address (the master's Wi‑Fi address changed).
+  /// After "Passar mestre" it goes straight to the search and takes only a
+  /// record of the expected generation or newer (AD-018).
   Future<ParticipantId?> _connectToRoom(
     DiscoveredRoom room,
     Duration timeout,
   ) async {
-    try {
-      return await _transport.connect(room.host, room.port);
-    } on Object {
-      // Old address gone; try to find the room again below.
+    if (!_findRoomAgain) {
+      try {
+        return await _transport.connect(room.host, room.port);
+      } on Object {
+        // Old address gone; try to find the room again below.
+      }
     }
     final DiscoveredRoom moved;
     try {
@@ -301,7 +344,8 @@ class RoomSessionController {
           .firstWhere((r) =>
               r.id == room.id &&
               r.available &&
-              (r.host != room.host || r.port != room.port))
+              r.generation >= _minGeneration &&
+              (_findRoomAgain || r.host != room.host || r.port != room.port))
           .timeout(timeout);
     } on Object {
       return null;
@@ -323,6 +367,54 @@ class RoomSessionController {
         if (message != null) unawaited(_handleVisitorMessage(message));
       }
     }));
+  }
+
+  /// The master passed the room on (AD-018): the next [rejoin] looks for
+  /// the room again, accepts only announcements of [generation] or newer,
+  /// and proves the one-time [key]. [roomId] is needed only by a device
+  /// that never joined through this controller (the old master turned
+  /// singer); otherwise the room is the one this device was in.
+  // SPEC_DEVIATION: design.md names only `generation` and `key`.
+  // Reason: the old master's new joiner controller never joined, so it has
+  // no room id of its own to return to.
+  void expectHandover({
+    required int generation,
+    required Uint8List key,
+    RoomId? roomId,
+  }) {
+    final id = roomId ?? _lastRoom?.id;
+    if (id == null) return;
+    _lastRoom = DiscoveredRoom(
+      id: id,
+      host: '',
+      port: 0,
+      generation: generation,
+    );
+    _lastSessionKey = key;
+    _minGeneration = generation;
+    _findRoomAgain = true;
+  }
+
+  /// This device's one-time key for the handover to [newMaster], from the
+  /// current session key (AD-018); `null` when not in a room.
+  Uint8List? handoverKey(Uint8List nonce, DeviceId newMaster) {
+    final key = _visitorSessionKey;
+    if (key == null) return null;
+    return HandoverSecrets.personKey(key, nonce, newMaster.value);
+  }
+
+  /// Seals [bytes] so only the master can open them (AD-018).
+  Future<Result<Uint8List, Failure>> sealForMaster(Uint8List bytes) async {
+    final key = _visitorSessionKey;
+    if (key == null) return _notConnected();
+    return Result.success(await HandoverSecrets.seal(key, bytes));
+  }
+
+  /// Opens bytes the master sealed for this device; fails closed.
+  Future<Result<Uint8List, Failure>> openFromMaster(Uint8List sealed) async {
+    final key = _visitorSessionKey;
+    if (key == null) return _notConnected();
+    return HandoverSecrets.open(key, sealed);
   }
 
   /// "Cancelar pedido" (ROOM-30): ends a request still waiting.
@@ -518,6 +610,61 @@ class RoomSessionController {
     return result;
   }
 
+  /// Refuses every request still waiting for approval with [reasonCode]
+  /// (CTL-41: the master changed, so the approval is no longer theirs).
+  void refusePending(String reasonCode) {
+    final machine = _stateMachine;
+    if (machine == null) return;
+    for (final person in machine.allParticipants.toList()) {
+      if (person.state != ParticipantState.pendingApproval) continue;
+      machine.reject(person.id);
+      unawaited(_refuseAndClose(person.id, reasonCode));
+    }
+    _emitSnapshot();
+  }
+
+  /// The one-time key [id] will prove to [newMaster] after "Passar mestre"
+  /// (AD-018), from this room's session key with [id]; `null` when [id] is
+  /// not connected.
+  Uint8List? handoverKeyFor(
+    ParticipantId id,
+    Uint8List nonce,
+    DeviceId newMaster,
+  ) {
+    final key = _connectedKey(id);
+    if (key == null) return null;
+    return HandoverSecrets.personKey(key, nonce, newMaster.value);
+  }
+
+  /// Seals [bytes] so only the connected [id] can open them (AD-018).
+  Future<Result<Uint8List, Failure>> sealFor(
+    ParticipantId id,
+    Uint8List bytes,
+  ) async {
+    final key = _connectedKey(id);
+    if (key == null) return _notConnected();
+    return Result.success(await HandoverSecrets.seal(key, bytes));
+  }
+
+  /// Opens bytes the connected [id] sealed; fails closed.
+  Future<Result<Uint8List, Failure>> openFrom(
+    ParticipantId id,
+    Uint8List sealed,
+  ) async {
+    final key = _connectedKey(id);
+    if (key == null) return _notConnected();
+    return HandoverSecrets.open(key, sealed);
+  }
+
+  Uint8List? _connectedKey(ParticipantId id) {
+    final session = _stateMachine?.participant(id);
+    if (session?.state != ParticipantState.connected) return null;
+    return session?.sessionKey;
+  }
+
+  static Result<Uint8List, Failure> _notConnected() =>
+      Result.failure(NotFoundFailure(code: 'session.participant-not-found'));
+
   /// The person left on purpose (REH-57): out at once, slot free, no return.
   Result<Unit, Failure> removeParticipant(ParticipantId id) {
     final machine = _stateMachine;
@@ -700,6 +847,13 @@ class RoomSessionController {
       final connection = _masterConnection;
       _rejoinKey = null;
       if (key == null || connection == null) return;
+      // Once the proof is out the master may accept it at any time, and a
+      // socket closed in the middle of the handshake shuts this device out
+      // (AD-017). From here the return waits as long as the master waits
+      // for a handshake.
+      if (_joinTimer != null) {
+        _armRejoinTimer(RoomSessionStateMachine.handshakeTtl);
+      }
       await _sendMessage(
         connection,
         RejoinProofMessage(
@@ -719,6 +873,9 @@ class RoomSessionController {
         success: (key) async {
           _visitorSessionKey = key;
           _lastSessionKey = key;
+          // Back in: a later return tries this address first. Until then a
+          // refused attempt (a stale host) searches the Wi‑Fi again.
+          _findRoomAgain = false;
           await _sendMessage(
             _masterConnection!,
             HandshakeResponseMessage(publicKey: keyPair.publicKeyBytes),
@@ -936,6 +1093,21 @@ Uint8List rejoinProof(
       Hmac(sha256, previousKey)
           .convert([...nonce, ...utf8.encode(deviceId)]).bytes,
     );
+
+/// Someone the new master expects back after "Passar mestre" (AD-018).
+class ReturningPerson {
+  const ReturningPerson({
+    required this.id,
+    required this.displayName,
+    required this.key,
+  });
+
+  final ParticipantId id;
+  final String displayName;
+
+  /// The one-time key the person proves on return.
+  final Uint8List key;
+}
 
 class _PendingRejoin {
   const _PendingRejoin(this.id, this.previousKey, this.nonce);

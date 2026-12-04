@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 33,
+  "next_id": 37,
   "lessons": [
     {
       "id": "L-003",
@@ -544,6 +544,78 @@
       ],
       "created": "2026-11-29T03:07:23Z",
       "last_seen": "2026-11-29T03:07:23Z"
+    },
+    {
+      "id": "L-033",
+      "key": "surviving_mutant::when an ac lists several actions that must each cause an effect test every listed action separately with timers long enough that background ticks cannot mask a missing call",
+      "text": "When an AC lists several actions that must each cause an effect, test every listed action separately, with timers long enough that background ticks cannot mask a missing call",
+      "signal": "surviving_mutant",
+      "scope": "rehearsal-room",
+      "status": "candidate",
+      "features": [
+        "rehearsal-room-controls"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md M10 rehearsal_host.dart:521 (rehearsal-room)"
+      ],
+      "created": "2026-12-03T01:59:31Z",
+      "last_seen": "2026-12-03T01:59:31Z"
+    },
+    {
+      "id": "L-034",
+      "key": "spec_precision_gap::when a design decision changes a formula or value the spec states update the spec ac text in the same commit",
+      "text": "When a design decision changes a formula or value the spec states, update the spec AC text in the same commit",
+      "signal": "spec_precision_gap",
+      "scope": "specs",
+      "status": "candidate",
+      "features": [
+        "rehearsal-room-controls"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md G-A CTL-06 vs AD-019 (specs)"
+      ],
+      "created": "2026-12-03T01:59:31Z",
+      "last_seen": "2026-12-03T01:59:31Z"
+    },
+    {
+      "id": "L-035",
+      "key": "spec_precision_gap::list every new failure code in the spec next to the ac that produces it",
+      "text": "List every new failure code in the spec next to the AC that produces it",
+      "signal": "spec_precision_gap",
+      "scope": "specs",
+      "status": "candidate",
+      "features": [
+        "rehearsal-room-controls"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md G-B room.no-loop room.no-loop-start (specs)"
+      ],
+      "created": "2026-12-03T01:59:32Z",
+      "last_seen": "2026-12-03T01:59:32Z"
+    },
+    {
+      "id": "L-036",
+      "key": "spec_precision_gap::pin every spec named timeout default with a test and add any new timeout to the spec when a fix introduces one",
+      "text": "Pin every spec-named timeout default with a test, and add any new timeout to the spec when a fix introduces one",
+      "signal": "spec_precision_gap",
+      "scope": "timeouts",
+      "status": "candidate",
+      "features": [
+        "rehearsal-room-controls"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md G-C/G-D CTL-39 25 s window, 10 s default (timeouts)"
+      ],
+      "created": "2026-12-03T01:59:33Z",
+      "last_seen": "2026-12-03T01:59:33Z"
     }
   ]
 }

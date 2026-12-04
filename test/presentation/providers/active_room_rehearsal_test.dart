@@ -5,6 +5,8 @@ import 'package:cantae/data/rehearsal_room/rehearsal_member.dart';
 import 'package:cantae/data/repositories/drift_custom_naipe_repository.dart';
 import 'package:cantae/data/repositories/drift_song_repository.dart';
 import 'package:cantae/data/session/room_session_controller.dart';
+import 'package:cantae/domain/audio/click_track_builder.dart';
+import 'package:cantae/domain/entities/metronome_config.dart';
 import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_track.dart';
@@ -16,6 +18,7 @@ import 'package:cantae/infrastructure/database/app_database.dart';
 import 'package:cantae/infrastructure/network/tcp_session_transport.dart';
 import 'package:cantae/presentation/providers/active_room_notifier.dart';
 import 'package:cantae/presentation/providers/audio_playback_engine_provider.dart';
+import 'package:cantae/presentation/providers/click_track_builder_provider.dart';
 import 'package:cantae/presentation/providers/room_providers.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -23,6 +26,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../fixtures/fake_click_track_builder.dart';
 import '../../fixtures/recording_audio_engine.dart';
 import '../../fixtures/room_fakes.dart';
 import '../../fixtures/room_loopback.dart' show until;
@@ -35,6 +39,8 @@ import '../../fixtures/room_loopback.dart' show until;
 // - closing the room leaves the rehearsal alive (timers, streams) or the
 //   audio playing, or the singers never hear the room ended;
 // - the app's providers build the room without a rehearsal.
+// - (CTL-16, CTL-19) the app's rehearsals load no click, so the room
+//   metronome is never heard.
 class _Device {
   _Device(RoomBus bus, String id, Directory tmp)
       : discovery = InMemoryRoomDiscovery(bus),
@@ -308,5 +314,46 @@ void main() {
     final room = hosted.when(success: (r) => r, failure: (f) => fail(f.code));
     await until(() => room.host!.current.localReady);
     expect(engine.calls, contains('load:song-ave-verum'));
+  });
+
+  test(
+      "the app's rehearsals load the click from its provider with a song "
+      'that has a tempo (CTL-16)', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    final engine = RecordingAudioEngine()..durationOnLoad = 120000;
+    final clicks = FakeClickTrackBuilder();
+    final root = Directory('${tmp.path}/app/library/tracks')
+      ..createSync(recursive: true);
+    final container = ProviderContainer(overrides: [
+      roomDiscoveryProvider.overrideWithValue(InMemoryRoomDiscovery(bus)),
+      localProfileRepositoryProvider
+          .overrideWithValue(InMemoryLocalProfiles('marina')),
+      appDatabaseProvider.overrideWithValue(db),
+      audioPlaybackEngineProvider.overrideWithValue(engine),
+      libraryStorageRootProvider.overrideWithValue(() async => root),
+      clickTrackBuilderProvider.overrideWithValue(clicks),
+    ]);
+    addTearDown(() async {
+      container.dispose();
+      await db.close();
+      await engine.close();
+    });
+    final withTempo = Song(
+      id: aveVerum.id,
+      name: aveVerum.name,
+      author: aveVerum.author,
+      tracks: aveVerum.tracks,
+      metronomeConfig: const MetronomeConfig(bpm: 72, beatsPerMeasure: 4),
+    );
+
+    final hosted = await container
+        .read(activeRoomProvider.notifier)
+        .host(masterName: 'Marina', song: withTempo);
+
+    final room = hosted.when(success: (r) => r, failure: (f) => fail(f.code));
+    await until(() => room.host!.current.localReady);
+    expect(clicks.builds.single.config.bpm, 72);
+    expect(engine.exemptFromSolo, contains(metronomeTrackId));
+    expect(room.host!.current.clickFailed, isFalse);
   });
 }

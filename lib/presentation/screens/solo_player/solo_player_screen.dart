@@ -485,7 +485,7 @@ class _Footer extends StatelessWidget {
             child: InlineBanner(
               variant: InlineBannerVariant.error,
               title: 'Trecho recusado',
-              message: view.loopError!,
+              message: view.loopError,
             ),
           ),
         ],
@@ -496,7 +496,7 @@ class _Footer extends StatelessWidget {
             child: InlineBanner(
               variant: InlineBannerVariant.error,
               title: 'Metrônomo desligado',
-              message: view.metronomeError!,
+              message: view.metronomeError,
             ),
           ),
         ],

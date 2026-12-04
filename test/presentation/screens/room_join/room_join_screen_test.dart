@@ -330,6 +330,29 @@ void main() {
     });
   }
 
+  testWidgets(
+      'the room changed master: "A sala mudou de Mestre. Peça para entrar de '
+      'novo." and asking again (CTL-41)', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pump(
+      tester,
+      _phase(JoinPhase.outcome,
+          outcome: JoinOutcome.masterChanged, target: _marina),
+    );
+
+    expect(find.text('A sala mudou de Mestre'), findsOneWidget);
+    expect(find.text('Peça para entrar de novo.'), findsOneWidget);
+    final node = tester.getSemantics(find.ancestor(
+      of: find.text('A sala mudou de Mestre'),
+      matching: find.byWidgetPredicate(
+          (w) => w is Semantics && (w.properties.liveRegion ?? false)),
+    ));
+    expect(node.getSemanticsData().flagsCollection.isLiveRegion, isTrue);
+    await tapText(tester, 'Pedir para entrar de novo');
+    expect(join.calls.last, 'retry');
+    semantics.dispose();
+  });
+
   testWidgets('another version says to update both phones (ROOM-34)',
       (tester) async {
     await pump(

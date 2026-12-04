@@ -135,6 +135,7 @@ void main() {
     test('RejoinRequestMessage round-trips device id and version', () {
       final decoded = SessionWireMessage.decode(const RejoinRequestMessage(
         deviceId: 'ana-device',
+        // ignore: avoid_redundant_argument_values
         protocolVersion: 3,
       ).encode()) as RejoinRequestMessage;
 

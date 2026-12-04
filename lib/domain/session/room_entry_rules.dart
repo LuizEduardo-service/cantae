@@ -3,7 +3,7 @@ import '../core/result.dart';
 
 /// Version of the room wire protocol (AD-015). Bump it on any change to the
 /// session wire format; the master refuses a different version.
-const int roomProtocolVersion = 2;
+const int roomProtocolVersion = 3;
 
 /// Longest name shown in a room (ROOM-02).
 const int displayNameMaxLength = 40;
@@ -44,6 +44,9 @@ enum JoinOutcome {
   connectionLost,
   invalidCode,
   cancelled,
+
+  /// The master passed the room on while the request waited (CTL-41).
+  masterChanged,
 }
 
 const Map<String, JoinOutcome> _outcomeByCode = {
@@ -53,6 +56,7 @@ const Map<String, JoinOutcome> _outcomeByCode = {
   'session.request-expired': JoinOutcome.expired,
   'session.invalid-code': JoinOutcome.invalidCode,
   'session.join-cancelled': JoinOutcome.cancelled,
+  'session.master-changed': JoinOutcome.masterChanged,
 };
 
 /// Maps a join failure to its outcome. Any other code is a network problem.

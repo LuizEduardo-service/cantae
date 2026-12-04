@@ -2,6 +2,7 @@ import 'dart:ui' show SemanticsAction;
 
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/theme/cantae_colors.dart';
+import 'package:cantae/presentation/theme/cantae_typography.dart';
 import 'package:cantae/presentation/widgets/playback_progress.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -130,6 +131,33 @@ void main() {
       )));
 
       expect(find.text('Repetindo trecho 0:41–1:12'), findsOneWidget);
+    });
+
+    testWidgets(
+        'regression: the caption times are in Geist Mono, the words are '
+        'not (CTL-08)', (tester) async {
+      await tester.pumpWidget(_wrap(const PlaybackProgress(
+        positionMs: 0,
+        durationMs: 100000,
+        caption: 'Repetindo trecho 0:41–1:12 · Mestre: Marina',
+      )));
+
+      final rich = tester.widget<RichText>(find.text(
+        'Repetindo trecho 0:41–1:12 · Mestre: Marina',
+        findRichText: true,
+      ));
+      final spans = <TextSpan>[];
+      rich.text.visitChildren((span) {
+        if (span is TextSpan && span.text != null) spans.add(span);
+        return true;
+      });
+      final mono = CantaeTypography.mono.fontFamily;
+      for (final time in ['0:41', '1:12']) {
+        final span = spans.singleWhere((s) => s.text == time);
+        expect(span.style?.fontFamily, mono, reason: time);
+      }
+      final words = spans.firstWhere((s) => s.text!.startsWith('Repetindo'));
+      expect(words.style?.fontFamily, isNot(mono));
     });
 
     testWidgets('slider is labelled "Posição da música" with the time value',

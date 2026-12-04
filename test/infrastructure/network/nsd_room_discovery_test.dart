@@ -141,6 +141,36 @@ void main() {
       expect(room.host, equals('192.168.1.5'));
       expect(room.port, equals(5000));
     });
+
+    // Regression (ponytail review, phase 4): the system renamed the new
+    // master's record ("room-1 (2)"); when it left, the "lost" event came
+    // as room "room-1 (2)", so "room-1" stayed listed after the room ended.
+    test('a renamed handed-over room that leaves is lost by its room id',
+        () async {
+      final rooms = <DiscoveredRoom>[];
+      final subscription = NsdRoomDiscovery().discover().listen(rooms.add);
+      addTearDown(subscription.cancel);
+      await Future<void>.delayed(Duration.zero);
+      final renamed = Service(
+        name: 'room-1 (2)',
+        type: NsdRoomDiscovery.serviceType,
+        host: '192.168.1.6',
+        port: 5001,
+        txt: announcementToTxt(
+          const RoomAnnouncement(masterName: 'Pedro', generation: 1),
+          roomId: const RoomId('room-1'),
+        ),
+      );
+
+      fakePlatform.lastDiscovery!.add(renamed);
+      fakePlatform.lastDiscovery!.remove(renamed);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(rooms.map((r) => (r.id, r.available, r.generation)), [
+        (const RoomId('room-1'), true, 1),
+        (const RoomId('room-1'), false, 1),
+      ]);
+    });
   });
 
   // Failure modes (ROOM-20, 23, 37, NET-01): the announcement loses the
@@ -161,6 +191,7 @@ void main() {
       final txt = announcementToTxt(const RoomAnnouncement(
         masterName: 'Marina Conceição',
         songName: 'Ave Verum Corpus',
+        // ignore: avoid_redundant_argument_values
         protocolVersion: 3,
       ));
 
@@ -171,6 +202,94 @@ void main() {
       expect(room.protocolVersion, 3);
       expect(room.available, isTrue);
       expect(txt.keys.toSet(), {'m', 's', 'v'});
+    });
+
+    // Failure modes (T10, CTL-34/35): the room generation is lost in the TXT
+    // record, so a returning person accepts the old master's stale record;
+    // an older app's record (no `g`) or a garbage `g` throws or reads as a
+    // newer generation instead of 0.
+    test('the room generation survives the TXT record as g', () {
+      final txt = announcementToTxt(const RoomAnnouncement(
+        masterName: 'Pedro',
+        generation: 2,
+      ));
+
+      final room = discoveredRoomFrom(service(txt: txt), ServiceStatus.found)!;
+
+      expect(utf8.decode(txt['g']!), '2');
+      expect(room.generation, 2);
+      expect(room.masterName, 'Pedro');
+    });
+
+    test('generation 0 is not written; a record without g reads as 0', () {
+      final txt = announcementToTxt(const RoomAnnouncement(masterName: 'Ana'));
+      expect(txt.containsKey('g'), isFalse);
+      expect(const RoomAnnouncement(masterName: 'Ana').generation, 0);
+
+      final room = discoveredRoomFrom(service(txt: txt), ServiceStatus.found)!;
+      expect(room.generation, 0);
+    });
+
+    test('a garbage or negative g reads as 0', () {
+      for (final g in [
+        utf8.encode('abc'),
+        utf8.encode('-3'),
+        utf8.encode(''),
+        utf8.encode('99999999999999999999999'),
+        [0xFF, 0xFE],
+      ]) {
+        final room = discoveredRoomFrom(
+          service(txt: {
+            'm': Uint8List.fromList(utf8.encode('Ana')),
+            'g': Uint8List.fromList(g),
+          }),
+          ServiceStatus.found,
+        )!;
+        expect(room.generation, 0, reason: 'g = $g');
+      }
+      final noValue =
+          discoveredRoomFrom(service(txt: {'g': null}), ServiceStatus.found)!;
+      expect(noValue.generation, 0);
+    });
+
+    // Failure modes (CTL-34/35, Phase 2 handoff): after "Passar mestre" the
+    // old and the new master announce the same service name; the system
+    // renames the second one and the returning people never find the room
+    // by its id.
+    test('a handed-over room keeps its id in TXT r even if renamed', () {
+      final txt = announcementToTxt(
+        const RoomAnnouncement(masterName: 'Pedro', generation: 1),
+        roomId: const RoomId('room-1'),
+      );
+
+      final room = discoveredRoomFrom(
+        Service(
+          name: 'room-1 (2)',
+          type: NsdRoomDiscovery.serviceType,
+          host: '192.168.1.6',
+          port: 5001,
+          txt: txt,
+        ),
+        ServiceStatus.found,
+      )!;
+
+      expect(utf8.decode(txt['r']!), 'room-1');
+      expect(room.id, const RoomId('room-1'));
+      expect(room.generation, 1);
+    });
+
+    test('generation 0 writes no r; a record without r uses the name', () {
+      final txt = announcementToTxt(
+        const RoomAnnouncement(masterName: 'Marina'),
+        roomId: const RoomId('room-1'),
+      );
+      expect(txt.containsKey('r'), isFalse);
+
+      final room = discoveredRoomFrom(service(txt: txt), ServiceStatus.found)!;
+      expect(room.id, const RoomId('room-1'));
+      final empty = discoveredRoomFrom(
+          service(txt: {'r': Uint8List(0)}), ServiceStatus.found)!;
+      expect(empty.id, const RoomId('room-1'));
     });
 
     test('a 300-byte song name is cut to fit, on a character boundary', () {

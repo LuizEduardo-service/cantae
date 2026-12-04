@@ -8,8 +8,10 @@ import 'package:cantae/data/session/room_session_controller.dart';
 import 'package:cantae/data/transfer/chunked_file_receiver.dart';
 import 'package:cantae/data/transfer/chunked_file_sender.dart';
 import 'package:cantae/data/transfer/library_storage_paths.dart';
+import 'package:cantae/domain/audio/click_track_builder.dart';
 import 'package:cantae/domain/entities/custom_naipe.dart';
 import 'package:cantae/domain/entities/lyric_line.dart';
+import 'package:cantae/domain/entities/metronome_config.dart';
 import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_track.dart';
@@ -21,6 +23,7 @@ import 'package:cantae/domain/transfer/file_transfer_state.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../fixtures/fake_click_track_builder.dart';
 import '../../fixtures/recording_audio_engine.dart';
 import '../../fixtures/room_loopback.dart';
 
@@ -64,6 +67,32 @@ import '../../fixtures/room_loopback.dart';
 //   told who left;
 // - a person whose connection dropped vanishes at once (no "sem rede"),
 //   still counts as connected, or never leaves the list after 2 min.
+//
+// Failure modes, loop and metronome (CTL-01, CTL-02, CTL-03, CTL-07,
+// CTL-11, CTL-13, CTL-15, CTL-16, CTL-19, CTL-21, CTL-44):
+// - marking the loop start already sends something to the singers;
+// - the loop end reaches only some ready people, or not the master's own
+//   engine;
+// - an end at or before the start still sends a loop, or keeps the marked
+//   start;
+// - "Desligar loop" sends the song back to 0:00 instead of the room
+//   position;
+// - the metronome toggle changes only the master's phone;
+// - a song change keeps the old loop, a marked start, or the old
+//   metronome instead of the new song's "ligar ao abrir";
+// - the song ends with a start still marked, so the next end marks a loop
+//   from a stale position;
+// - the song data leaves the tempo out;
+// - a click that cannot be prepared makes the master's phone not ready.
+//
+// Failure modes, room inactivity (CTL-25, CTL-26, CTL-27, CTL-28, CTL-29,
+// CTL-30):
+// - the warning shows before 25 min, or never;
+// - "Manter aberta" or another master action leaves the warning up, or
+//   does not restart the 30 min;
+// - a room playing a long time closes, or warns;
+// - at 30 min the room closes without telling the people why, or the
+//   master's audio keeps playing.
 void main() {
   late Directory tmp;
   late RoomLoopback loop;
@@ -616,6 +645,25 @@ void main() {
           reason: 'probed as soon as she connected');
     });
 
+    // Regression (bug round, flaky active_room_handover_test): the state of
+    // a playing room waits for the first probe to answer or miss. When that
+    // probe had already missed before the start, it waited for the next
+    // periodic probe instead (up to 3 s with the defaults), so the singer
+    // started late, out of the 2 s lead.
+    test(
+        'a singer whose first probe already went unanswered gets the start '
+        'at once, unshifted (REH-18, REH-26)', () async {
+      clockedHost(probeTimeout: const Duration(milliseconds: 30));
+      await readyAna();
+      await settle(); // the probe sent on connection missed by now
+
+      expect(host.start().isSuccess, isTrue);
+      final started = await stateAtAna(2);
+
+      expect(started.phase, RoomPhase.playing);
+      expect(started.anchorEpochMs, start0 + 2000);
+    });
+
     test('the end of the song stops everyone at 0:00 (REH-25)', () async {
       clockedHost();
       await readyAna();
@@ -743,6 +791,487 @@ void main() {
       masterTime = masterTime!.add(const Duration(seconds: 2));
       await until(() => anaRow() == null);
       expect(loop.atMaster('ana')!.state, ParticipantState.disconnected);
+    });
+  });
+
+  group('loop and metronome', () {
+    const start0 = 1000000;
+    var clock = start0;
+    late FakeClickTrackBuilder clicks;
+    StreamSubscription<Object?>? answering;
+    const tempo = MetronomeConfig(bpm: 72, beatsPerMeasure: 4);
+
+    Song withTempo(Song song, MetronomeConfig config) => Song(
+          id: song.id,
+          name: song.name,
+          author: song.author,
+          tracks: song.tracks,
+          metronomeConfig: config,
+        );
+
+    setUp(() {
+      clock = start0;
+      clicks = FakeClickTrackBuilder();
+      host.dispose();
+      host = RehearsalHost(
+        controller: loop.master,
+        engine: engine,
+        sender: ChunkedFileSender(controller: loop.master),
+        clickBuilder: clicks,
+        nowMs: () => clock,
+        probeInterval: const Duration(hours: 1),
+      );
+      // Ana's clock equals the master's, so states arrive unshifted.
+      answering = ana.applicationMessages.listen((event) async {
+        final m = RoomApplicationMessage.tryDecode(event.$2);
+        if (m is! ClockProbeMessage) return;
+        await ana.sendEnvelope(
+          ClockProbeReplyMessage(probeId: m.probeId, t1: clock).encode(),
+        );
+      });
+    });
+
+    tearDown(() async => answering?.cancel());
+
+    Future<RoomPlaybackState> stateAtAna(int count) async =>
+        (await atAna.next<RoomPlaybackStateMessage>(count: count)).state;
+
+    /// Ana is ready and the room plays from 0:00 since `start0 + 2000`;
+    /// Ana has 2 states. The clock ends 5 s into the song.
+    Future<void> playingWithAna(Song song) async {
+      await host.setSong(song);
+      await loop.join(ana, 'ana', 'Ana');
+      final m = (await atAna.next<SongManifestMessage>()).manifest;
+      await send(ReadyMessage(songId: m.songId, songRevision: m.songRevision));
+      await stateAtAna(1);
+      expect(host.start().isSuccess, isTrue);
+      await stateAtAna(2);
+      clock = start0 + 2000 + 5000;
+    }
+
+    test(
+        'marking the loop start keeps the room position here and sends '
+        'nothing (CTL-01)', () async {
+      await playingWithAna(aveVerum);
+
+      expect(host.markLoopStart().isSuccess, isTrue);
+      await settle();
+
+      expect(host.current.pendingLoopStartMs, 5000);
+      expect(atAna.of<RoomPlaybackStateMessage>(), hasLength(2));
+      expect(host.current.state.hasLoop, isFalse);
+    });
+
+    test(
+        'marking the end sends one state with the loop to the ready person '
+        'and plays it here (CTL-02)', () async {
+      await playingWithAna(aveVerum);
+      host.markLoopStart();
+      clock += 10000; // 0:15
+      engine.clear();
+
+      expect(host.markLoopEnd().isSuccess, isTrue);
+      final looped = await stateAtAna(3);
+      await until(() => engine.calls.contains('playAt:${clock + 500}'));
+      await settle();
+
+      expect(looped.loopStartMs, 5000);
+      expect(looped.loopEndMs, 15000);
+      expect(looped.phase, RoomPhase.playing);
+      expect(atAna.of<RoomPlaybackStateMessage>(), hasLength(3));
+      expect(host.current.pendingLoopStartMs, isNull);
+      expect(host.current.state.loopStartMs, 5000);
+      expect(host.current.state.loopEndMs, 15000);
+      expect(
+          engine.calls, ['pause', 'seekAllTo:5000', 'playAt:${clock + 500}']);
+    });
+
+    test(
+        'an end at the start is refused with room.loop-invalid, sends no loop '
+        'and drops the marked start (CTL-03)', () async {
+      await playingWithAna(aveVerum);
+      host.markLoopStart();
+
+      final result = host.markLoopEnd(); // same instant: end = start
+      await settle();
+
+      expect(
+        result.when(success: (_) => null, failure: (f) => f.code),
+        'room.loop-invalid',
+      );
+      expect(atAna.of<RoomPlaybackStateMessage>(), hasLength(2));
+      expect(host.current.state.hasLoop, isFalse);
+      expect(host.current.pendingLoopStartMs, isNull);
+    });
+
+    // Verifier follow-up (G-B): the screen never offers it, the host still
+    // refuses it.
+    test(
+        'an end with no marked start is refused with room.no-loop-start and '
+        'sends no loop', () async {
+      await playingWithAna(aveVerum);
+      clock += 10000;
+
+      final result = host.markLoopEnd();
+      await settle();
+
+      expect(
+        result.when(success: (_) => null, failure: (f) => f.code),
+        'room.no-loop-start',
+      );
+      expect(atAna.of<RoomPlaybackStateMessage>(), hasLength(2));
+      expect(host.current.state.hasLoop, isFalse);
+      expect(host.current.state.phase, RoomPhase.playing);
+    });
+
+    test(
+        '"Desligar loop" sends the room continuing from where it is '
+        '(CTL-07)', () async {
+      await playingWithAna(aveVerum);
+      host.markLoopStart();
+      clock += 10000;
+      host.markLoopEnd(); // loop 0:05–0:15, at the end now
+      await stateAtAna(3);
+      clock += 3000; // 500 ms breath + 2.5 s into the section
+
+      expect(host.clearLoop().isSuccess, isTrue);
+      final cleared = await stateAtAna(4);
+
+      expect(cleared.hasLoop, isFalse);
+      expect(cleared.phase, RoomPhase.playing);
+      expect(cleared.anchorPositionMs, 7500);
+      expect(cleared.anchorEpochMs, clock);
+      expect(host.current.state.hasLoop, isFalse);
+    });
+
+    test(
+        'the metronome button turns the click on and off for everyone '
+        '(CTL-15)', () async {
+      await playingWithAna(withTempo(aveVerum, tempo));
+
+      expect(host.toggleMetronome().isSuccess, isTrue);
+      final on = await stateAtAna(3);
+      expect(host.toggleMetronome().isSuccess, isTrue);
+      final off = await stateAtAna(4);
+
+      expect(on.metronomeOn, isTrue);
+      expect(off.metronomeOn, isFalse);
+      expect(host.current.state.metronomeOn, isFalse);
+    });
+
+    test(
+        'a song change drops the loop and a marked start, and the metronome '
+        'follows the new song\'s "ligar ao abrir" (CTL-11, CTL-21)', () async {
+      await playingWithAna(aveVerum);
+      host.markLoopStart();
+      clock += 10000;
+      host.markLoopEnd();
+      host.markLoopStart();
+      host.pause();
+      expect(host.current.state.hasLoop, isTrue);
+      expect(host.current.pendingLoopStartMs, isNotNull);
+
+      await host.setSong(withTempo(
+        ubiCaritas,
+        const MetronomeConfig(
+            bpm: 60, beatsPerMeasure: 3, enabledByDefault: true),
+      ));
+
+      expect(host.current.state.hasLoop, isFalse);
+      expect(host.current.pendingLoopStartMs, isNull);
+      expect(host.current.state.metronomeOn, isTrue);
+
+      await host.setSong(withTempo(aveVerum, tempo)); // not "ligar ao abrir"
+      expect(host.current.state.metronomeOn, isFalse);
+      await host.setSong(ubiCaritas); // no tempo
+      expect(host.current.state.metronomeOn, isFalse);
+    });
+
+    test('the song ending drops a marked loop start (CTL-44)', () async {
+      await playingWithAna(aveVerum);
+      host.markLoopStart();
+
+      engine.emitPosition(180000);
+      final ended = await stateAtAna(3);
+
+      expect(ended.phase, RoomPhase.stopped);
+      expect(host.current.pendingLoopStartMs, isNull);
+    });
+
+    test('the song data carries the tempo (CTL-13)', () async {
+      await host.setSong(withTempo(aveVerum, tempo));
+      await loop.join(ana, 'ana', 'Ana');
+
+      final m = (await atAna.next<SongManifestMessage>()).manifest;
+
+      expect(m.tempo?.bpm, 72);
+      expect(m.tempo?.beatsPerMeasure, 4);
+      expect(m.tempo?.downbeatAccent, isTrue);
+    });
+
+    test(
+        'the click loads with a song that has a tempo; none without '
+        '(CTL-16)', () async {
+      await host.setSong(withTempo(aveVerum, tempo));
+
+      expect(engine.calls, contains('add:$metronomeTrackId'));
+      expect(engine.volumes[metronomeTrackId], 0);
+      expect(host.current.clickFailed, isFalse);
+
+      engine.clear();
+      await host.setSong(ubiCaritas);
+      expect(engine.calls, isNot(contains('add:$metronomeTrackId')));
+      expect(host.current.clickFailed, isFalse);
+    });
+
+    test(
+        'a click that cannot be prepared keeps the master ready and shows '
+        'clickFailed (CTL-19)', () async {
+      clicks.fail = true;
+
+      final result = await host.setSong(withTempo(aveVerum, tempo));
+
+      expect(result.isSuccess, isTrue);
+      expect(host.current.localReady, isTrue);
+      expect(host.current.clickFailed, isTrue);
+      expect(host.start().isSuccess, isTrue);
+    });
+  });
+
+  group('room inactivity', () {
+    const t0 = 2000000;
+    const minute = 60 * 1000;
+    var clock = t0;
+
+    setUp(() {
+      clock = t0;
+      host.dispose();
+      host = RehearsalHost(
+        controller: loop.master,
+        engine: engine,
+        sender: ChunkedFileSender(controller: loop.master),
+        nowMs: () => clock,
+        // The idle check runs on the probe tick; short here.
+        probeInterval: const Duration(milliseconds: 20),
+      );
+    });
+
+    /// A few probe ticks at the current clock.
+    Future<void> ticks() =>
+        Future<void>.delayed(const Duration(milliseconds: 120));
+
+    test(
+        '25 min without activity shows the warning; 24:59 does not '
+        '(CTL-27)', () async {
+      clock = t0 + 25 * minute - 1000;
+      await ticks();
+      expect(host.current.closingSoon, isFalse);
+
+      clock = t0 + 25 * minute;
+      await until(() => host.current.closingSoon, reason: 'no warning');
+    });
+
+    test('"Manter aberta" hides the warning and restarts the 30 min (CTL-28)',
+        () async {
+      clock = t0 + 25 * minute;
+      await until(() => host.current.closingSoon);
+
+      host.noteActivity();
+      expect(host.current.closingSoon, isFalse);
+
+      clock = t0 + 25 * minute + 25 * minute - 1000;
+      await ticks();
+      expect(host.current.closingSoon, isFalse);
+      expect(host.current.endedForInactivity, isFalse);
+    });
+
+    test(
+        'a song change, the metronome and start restart the time and hide '
+        'the warning (CTL-25, CTL-30)', () async {
+      await host.setSong(aveVerum);
+      // Pause comes only after playing, which already keeps the room
+      // active (CTL-26), so it is not told apart here.
+      final actions = <String, void Function()>{
+        'song change': () => unawaited(host.setSong(ubiCaritas)),
+        'metronome': () => host.toggleMetronome(),
+        'start': () => host.start(),
+      };
+      var lastActionAt = t0;
+      for (final action in actions.entries) {
+        clock = lastActionAt + 25 * minute;
+        await until(() => host.current.closingSoon, reason: action.key);
+
+        action.value();
+        lastActionAt = clock;
+        await until(() => !host.current.closingSoon, reason: action.key);
+
+        clock = lastActionAt + 24 * minute;
+        await ticks();
+        expect(host.current.closingSoon, isFalse, reason: action.key);
+      }
+    });
+
+    // Verifier follow-up (M10): pause, the loop marks and "Passar mestre"
+    // each restart the time themselves. While playing every probe tick
+    // restarts it too, so each test moves the clock and acts before any
+    // tick runs, or acts on a room that is not playing.
+    test('pause restarts the time at the pause instant (CTL-25)', () async {
+      engine.durationOnLoad = 60 * minute;
+      await host.setSong(aveVerum);
+      expect(host.start().isSuccess, isTrue);
+      await ticks(); // playing: the ticks keep the time at t0
+
+      clock = t0 + 10 * minute; // no tick runs before the pause
+      expect(host.pause().isSuccess, isTrue);
+      final pausedAt = clock;
+
+      clock = pausedAt + 25 * minute - 1000;
+      await ticks();
+      expect(host.current.closingSoon, isFalse);
+      expect(host.current.endedForInactivity, isFalse);
+      clock = pausedAt + 25 * minute;
+      await until(() => host.current.closingSoon, reason: 'no warning');
+    });
+
+    test('"Marcar início do loop" restarts the time (CTL-25)', () async {
+      engine.durationOnLoad = 60 * minute;
+      await host.setSong(aveVerum);
+      expect(host.start().isSuccess, isTrue);
+      await ticks();
+
+      clock = t0 + 10 * minute; // no tick runs before the mark
+      expect(host.markLoopStart().isSuccess, isTrue);
+      final markedAt = clock;
+      // The song ends before any tick: the room stops with no action.
+      engine.emitPosition(60 * minute);
+      await until(() => host.current.state.phase == RoomPhase.stopped);
+
+      clock = markedAt + 25 * minute - 1000;
+      await ticks();
+      expect(host.current.closingSoon, isFalse);
+      expect(host.current.endedForInactivity, isFalse);
+      clock = markedAt + 25 * minute;
+      await until(() => host.current.closingSoon, reason: 'no warning');
+    });
+
+    // A loop end that is set keeps the room playing, and every way out of
+    // playing restarts the time on its own; only a paused room shows it.
+    test(
+        '"Marcar fim do loop" hides the warning and restarts the time '
+        '(CTL-25, CTL-30)', () async {
+      await host.setSong(aveVerum);
+      expect(host.start().isSuccess, isTrue);
+      await ticks();
+      clock = t0 + 5000;
+      expect(host.markLoopStart().isSuccess, isTrue);
+      expect(host.pause().isSuccess, isTrue);
+      final pausedAt = clock;
+      expect(host.current.pendingLoopStartMs, isNotNull);
+
+      clock = pausedAt + 25 * minute;
+      await until(() => host.current.closingSoon, reason: 'no warning');
+
+      host.markLoopEnd(); // refused paused, but still the master's tap
+      final markedAt = clock;
+      expect(host.current.closingSoon, isFalse);
+      clock = markedAt + 24 * minute;
+      await ticks();
+      expect(host.current.closingSoon, isFalse);
+      expect(host.current.endedForInactivity, isFalse);
+    });
+
+    test(
+        '"Passar mestre" hides the warning and restarts the time, even when '
+        'the room stays here (CTL-25, CTL-30)', () async {
+      host.dispose();
+      host = RehearsalHost(
+        controller: loop.master,
+        engine: engine,
+        sender: ChunkedFileSender(controller: loop.master),
+        nowMs: () => clock,
+        probeInterval: const Duration(milliseconds: 20),
+        handoverTimeout: const Duration(milliseconds: 50),
+      );
+      await loop.join(ana, 'ana', 'Ana');
+      await until(() => host.canReceiveMaster(anaId));
+      clock = t0 + 25 * minute;
+      await until(() => host.current.closingSoon, reason: 'no warning');
+
+      final passing = host.handOver(anaId);
+      final triedAt = clock;
+      expect(host.current.closingSoon, isFalse);
+      expect(
+        (await passing).when(success: (_) => null, failure: (f) => f.code),
+        'room.handover-failed',
+        reason: 'Ana never answers',
+      );
+
+      clock = triedAt + 24 * minute;
+      await ticks();
+      expect(host.current.closingSoon, isFalse);
+      expect(host.current.endedForInactivity, isFalse);
+    });
+
+    // Ponytail review, phase 3: "Desligar loop" is the one loop action that
+    // also works paused, where nothing else keeps the room active.
+    test(
+        '"Desligar loop" on a paused room hides the warning and restarts the '
+        'time (CTL-25, CTL-30)', () async {
+      await host.setSong(aveVerum);
+      host.start();
+      await ticks(); // the start is applied before the clock moves
+      clock = t0 + 2000 + 5000;
+      host.markLoopStart();
+      clock = t0 + 2000 + 15000;
+      expect(host.markLoopEnd().isSuccess, isTrue);
+      expect(host.pause().isSuccess, isTrue);
+      final pausedAt = clock;
+      expect(host.current.state.hasLoop, isTrue);
+
+      clock = pausedAt + 25 * minute;
+      await until(() => host.current.closingSoon, reason: 'no warning');
+
+      expect(host.clearLoop().isSuccess, isTrue);
+      expect(host.current.closingSoon, isFalse);
+      clock = pausedAt + 25 * minute + 24 * minute;
+      await ticks();
+      expect(host.current.closingSoon, isFalse);
+    });
+
+    test('a room playing for 40 min never warns or closes (CTL-26)', () async {
+      engine.durationOnLoad = 50 * minute; // a long piece, still playing
+      await host.setSong(aveVerum);
+      await loop.join(ana, 'ana', 'Ana');
+      expect(host.start().isSuccess, isTrue);
+
+      for (var at = 5; at <= 40; at += 5) {
+        clock = t0 + at * minute;
+        await ticks();
+      }
+
+      expect(host.current.state.phase, RoomPhase.playing);
+      expect(host.current.closingSoon, isFalse);
+      expect(host.current.endedForInactivity, isFalse);
+      expect(atAna.of<RoomEndedMessage>(), isEmpty);
+      expect(loop.atMaster('ana')!.state, ParticipantState.connected);
+    });
+
+    test(
+        '30 min without activity ends the room for everyone, saying why, and '
+        'stops the master audio (CTL-29)', () async {
+      await host.setSong(aveVerum);
+      await loop.join(ana, 'ana', 'Ana');
+      await atAna.next<SongManifestMessage>();
+      engine.clear();
+
+      clock = t0 + 30 * minute;
+      final ended = await atAna.next<RoomEndedMessage>();
+      await until(() => engine.calls.contains('stop'));
+
+      expect(ended.reason, RoomEndReason.inactivity);
+      expect(host.current.endedForInactivity, isTrue);
+      await until(
+          () => loop.atMaster('ana')?.state == ParticipantState.disconnected);
     });
   });
 }

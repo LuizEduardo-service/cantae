@@ -2,6 +2,9 @@ import 'package:cantae/domain/core/failures.dart';
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/entities/metronome_config.dart';
 
+/// Engine track id of the metronome's click track (Modo solo and the room).
+const String metronomeTrackId = 'metronome';
+
 /// Prepares the metronome's click track for a song: an audio file as long
 /// as the song, with a click on every beat of [MetronomeConfig]. The engine
 /// plays it as one more track, so it stays on the shared timeline.

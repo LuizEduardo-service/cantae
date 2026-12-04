@@ -7,6 +7,7 @@ import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/core/unit.dart';
 import 'package:cantae/domain/entities/lyric_line.dart';
 import 'package:cantae/domain/entities/naipe.dart';
+import 'package:cantae/domain/entities/metronome_config.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_track.dart';
 import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
@@ -18,13 +19,17 @@ import 'package:cantae/presentation/providers/host_room_notifier.dart';
 import 'package:cantae/presentation/providers/library_providers.dart';
 import 'package:cantae/presentation/providers/master_room_notifier.dart';
 import 'package:cantae/presentation/providers/room_listening.dart';
+import 'package:cantae/presentation/providers/room_exit_notice.dart';
 import 'package:cantae/presentation/screens/room_master/master_room_screen.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
+import 'package:cantae/presentation/theme/cantae_spacing.dart';
 import 'package:cantae/presentation/widgets/buttons.dart';
 import 'package:cantae/presentation/widgets/lyric_view.dart';
 import 'package:cantae/presentation/widgets/mix_slider.dart';
+import 'package:cantae/presentation/widgets/mix_track_row.dart';
 import 'package:cantae/presentation/widgets/naipe_selector.dart';
 import 'package:cantae/presentation/widgets/participant_row.dart';
+import 'package:cantae/presentation/widgets/playback_progress.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,6 +86,24 @@ const _ave = Song(
 const _ana = ParticipantId('ana');
 const _pedro = ParticipantId('pedro');
 
+const _aveTempo = Song(
+  id: 'ave-verum',
+  name: 'Ave Verum Corpus',
+  author: 'W. A. Mozart',
+  tracks: [
+    SongTrack(id: 't-s', filePath: 's.mp3', naipe: Naipe.soprano),
+    SongTrack(id: 't-t', filePath: 't.mp3', naipe: Naipe.tenor),
+  ],
+  metronomeConfig: MetronomeConfig(bpm: 72, beatsPerMeasure: 4),
+);
+
+const _pedroReady = RehearsalPerson(
+  id: _pedro,
+  name: 'Pedro',
+  status: PersonStatus.ready,
+  naipe: NaipeKey(Naipe.tenor),
+);
+
 RehearsalHostView _view({
   Song? song = _ave,
   bool localReady = true,
@@ -94,14 +117,31 @@ RehearsalHostView _view({
       latencyMs: 38,
     ),
   ],
+  int? pendingLoopStartMs,
+  int? loopStartMs,
+  int? loopEndMs,
+  bool metronomeOn = false,
+  bool clickFailed = false,
+  bool closingSoon = false,
+  String? handingOverTo,
 }) =>
     RehearsalHostView(
       song: song,
       localReady: localReady,
       localLoadFailed: localLoadFailed,
-      state: RoomPlaybackState(songId: song?.id, phase: phase),
+      state: RoomPlaybackState(
+        songId: song?.id,
+        phase: phase,
+        loopStartMs: loopStartMs,
+        loopEndMs: loopEndMs,
+        metronomeOn: metronomeOn,
+      ),
       durationMs: song == null ? 0 : 178000,
       people: people,
+      pendingLoopStartMs: pendingLoopStartMs,
+      clickFailed: clickFailed,
+      closingSoon: closingSoon,
+      handingOverTo: handingOverTo,
     );
 
 MasterRoomState _state({
@@ -110,6 +150,8 @@ MasterRoomState _state({
   bool roomFull = false,
   MasterTab tab = MasterTab.people,
   RoomListeningState listening = const RoomListeningState(),
+  bool loopRefused = false,
+  List<RehearsalPerson> passMasterCandidates = const [],
 }) =>
     MasterRoomState(
       inRoom: true,
@@ -120,6 +162,8 @@ MasterRoomState _state({
       roomFull: roomFull,
       tab: tab,
       listening: listening,
+      loopRefused: loopRefused,
+      passMasterCandidates: passMasterCandidates,
     );
 
 class _FakeMaster extends StateNotifier<MasterRoomState>
@@ -187,6 +231,33 @@ class _FakeMaster extends StateNotifier<MasterRoomState>
 
   @override
   Future<void> toggleSilence() async => calls.add('silence');
+
+  @override
+  Result<Unit, Failure> loopAction() {
+    calls.add('loop');
+    return const Result.success(Unit());
+  }
+
+  @override
+  Result<Unit, Failure> toggleMetronome() {
+    calls.add('metronome');
+    return const Result.success(Unit());
+  }
+
+  @override
+  Future<void> setClickVolume(double volume) async => calls.add('clickVolume');
+
+  @override
+  Future<void> toggleClickMuted() async => calls.add('clickMuted');
+
+  @override
+  void keepOpen() => calls.add('keepOpen');
+
+  @override
+  Future<Result<Unit, Failure>> passMasterTo(ParticipantId id) async {
+    calls.add('pass:${id.value}');
+    return const Result.success(Unit());
+  }
 }
 
 class _FakeRemote implements PlaybackRemote {
@@ -204,6 +275,7 @@ class _FakeRemote implements PlaybackRemote {
 
 void main() {
   late _FakeMaster master;
+  late FakeActiveRoomNotifier activeRoom;
 
   Future<void> pump(
     WidgetTester tester,
@@ -230,6 +302,11 @@ void main() {
               name: 'room-host',
               builder: (_, __) => const MasterRoomScreen(),
             ),
+            GoRoute(
+              path: 'room/member',
+              name: 'room-member',
+              builder: (_, __) => const Text('route:member'),
+            ),
           ],
         ),
       ],
@@ -238,7 +315,7 @@ void main() {
       overrides: [
         masterRoomProvider.overrideWith((ref) => master = _FakeMaster(initial)),
         activeRoomProvider.overrideWith(
-          (ref) => FakeActiveRoomNotifier(
+          (ref) => activeRoom = FakeActiveRoomNotifier(
             inRoom: hostRoom,
             role: RoomRole.host,
           ),
@@ -665,4 +742,399 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  // rehearsal-room-controls (T36). States and what can go wrong:
+  // - the controls row is missing, a tap does not reach the room, or a
+  //   button that cannot act gives no reason (CTL-01, CTL-04, CTL-14,
+  //   CTL-17);
+  // - the loop is on but the bar shows no section or the caption is wrong
+  //   (CTL-08); "Trecho recusado" does not show (CTL-03);
+  // - the metronome on shows no "Metrônomo" row, or its volume and M do
+  //   not reach this phone's click (CTL-18); the click failure is silent
+  //   (CTL-19);
+  // - at 25 min the warning is missing or "Manter aberta" does not keep
+  //   the room or is too small to tap (CTL-27, CTL-28);
+  // - "Passar mestre" passes without asking, with the wrong texts, or to
+  //   the wrong person; nobody eligible shows a blank sheet (CTL-31..33);
+  // - while passing, a control still acts or nothing says why (CTL-38);
+  // - after the swap the old master lands in the Biblioteca instead of the
+  //   singer screen (CTL-36); the new master is not told (CTL-37);
+  // - breaks at 360 dp 130 % in a theme, or two primary actions.
+  group('controls (rehearsal-room-controls)', () {
+    TonalButton tonal(WidgetTester tester, String label) =>
+        tester.widget<TonalButton>(find.ancestor(
+          of: find.text(label, findRichText: true),
+          matching: find.byType(TonalButton),
+        ));
+
+    testWidgets(
+        'stopped: "Marcar início do loop" is off with "Inicie a música para '
+        'marcar o loop." and the metronome reads "Metrônomo ♩ 72" '
+        '(CTL-04, CTL-14)', (tester) async {
+      await pump(tester, _state(view: _view(song: _aveTempo)));
+
+      expect(tonal(tester, 'Marcar início do loop').onPressed, isNull);
+      expect(find.text('Inicie a música para marcar o loop.'), findsOneWidget);
+      expect(tonal(tester, 'Metrônomo ♩ 72').onPressed, isNotNull);
+      expect(tonal(tester, 'Metrônomo ♩ 72').positive, isFalse);
+      expect(find.byType(PlaybackProgress), findsNothing);
+    });
+
+    testWidgets(
+        'playing: "Marcar início do loop" marks; a marked start reads '
+        '"Marcar fim do loop" (CTL-01)', (tester) async {
+      await pump(
+        tester,
+        _state(view: _view(song: _aveTempo, phase: RoomPhase.playing)),
+      );
+
+      expect(find.text('Inicie a música para marcar o loop.'), findsNothing);
+      await tester.tap(find.text('Marcar início do loop'));
+      expect(master.calls, ['loop']);
+
+      master.emit(_state(
+        view: _view(
+          song: _aveTempo,
+          phase: RoomPhase.playing,
+          pendingLoopStartMs: 41000,
+        ),
+      ));
+      await tester.pump();
+      await tester.tap(find.text('Marcar fim do loop'));
+      expect(master.calls, ['loop', 'loop']);
+    });
+
+    testWidgets(
+        'loop on: "Desligar loop" is positive and the bar shows the section '
+        'with "Repetindo trecho 0:41–1:12" (CTL-08)', (tester) async {
+      await pump(
+        tester,
+        _state(
+          view: _view(
+            song: _aveTempo,
+            phase: RoomPhase.playing,
+            loopStartMs: 41000,
+            loopEndMs: 72000,
+          ),
+        ),
+      );
+      master.positionValue.value = 50000;
+      await tester.pump();
+
+      expect(tonal(tester, 'Desligar loop').positive, isTrue);
+      final bar =
+          tester.widget<PlaybackProgress>(find.byType(PlaybackProgress));
+      expect(bar.loopStartMs, 41000);
+      expect(bar.loopEndMs, 72000);
+      expect(bar.positionMs, 50000);
+      expect(bar.durationMs, 178000);
+      expect(bar.onSeek, isNull);
+      expect(find.text('Repetindo trecho 0:41–1:12'), findsOneWidget);
+
+      await tester.tap(find.text('Desligar loop'));
+      expect(master.calls, ['loop']);
+    });
+
+    testWidgets('an end before the start shows "Trecho recusado" (CTL-03)',
+        (tester) async {
+      await pump(
+        tester,
+        _state(
+          view: _view(song: _aveTempo, phase: RoomPhase.playing),
+          loopRefused: true,
+        ),
+      );
+
+      expect(find.text('Trecho recusado'), findsOneWidget);
+      expect(find.text('O fim do trecho precisa vir depois do início.'),
+          findsOneWidget);
+    });
+
+    testWidgets(
+        'the metronome button reaches the room; on, it is positive and the '
+        '"Metrônomo" row changes only this phone (CTL-15, CTL-18)',
+        (tester) async {
+      await pump(tester, _state(view: _view(song: _aveTempo)));
+
+      expect(find.byType(MixTrackRow), findsNothing);
+      await tester.tap(find.text('Metrônomo ♩ 72', findRichText: true));
+      expect(master.calls, ['metronome']);
+
+      master.emit(_state(
+        view: _view(song: _aveTempo, metronomeOn: true),
+        listening: const RoomListeningState(
+          metronomeOn: true,
+          clickVolume: 0.4,
+        ),
+      ));
+      await tester.pump();
+
+      expect(tonal(tester, 'Metrônomo ♩ 72').positive, isTrue);
+      final row = tester.widget<MixTrackRow>(find.byType(MixTrackRow));
+      expect(row.label, 'Metrônomo');
+      expect(row.volume, 0.4);
+      expect(row.muted, isFalse);
+      expect(row.showSolo, isFalse);
+      await tester.tap(find.descendant(
+        of: find.byType(MixTrackRow),
+        matching: find.text('M'),
+      ));
+      await tester.drag(
+        find.descendant(
+          of: find.byType(MixTrackRow),
+          matching: find.byType(Slider),
+        ),
+        const Offset(80, 0),
+      );
+      await tester.pump();
+      expect(master.calls.take(2), ['metronome', 'clickMuted']);
+      expect(master.calls.skip(2), everyElement('clickVolume'));
+      expect(master.calls.skip(2), isNotEmpty);
+    });
+
+    testWidgets(
+        'a song without tempo: "Metrônomo" is off with "Esta música não tem '
+        'andamento." (CTL-17)', (tester) async {
+      await pump(tester, _state());
+
+      expect(tonal(tester, 'Metrônomo').onPressed, isNull);
+      expect(find.text('Esta música não tem andamento.'), findsOneWidget);
+    });
+
+    testWidgets(
+        'the click could not be prepared: "Metrônomo desligado" with the '
+        'reason (CTL-19)', (tester) async {
+      await pump(
+        tester,
+        _state(
+            view: _view(song: _aveTempo, metronomeOn: true, clickFailed: true)),
+      );
+
+      expect(find.text('Metrônomo desligado'), findsOneWidget);
+      expect(
+          find.text('Não foi possível preparar o metrônomo.'), findsOneWidget);
+    });
+
+    testWidgets(
+        '25 min without activity: the warning with "Manter aberta", 44 dp, '
+        'which keeps the room open (CTL-27, CTL-28)', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester, _state(view: _view(closingSoon: true)));
+
+      expect(find.text('A sala fecha em 5 min sem atividade'), findsOneWidget);
+      expect(
+        tester
+            .getSemantics(find.text('A sala fecha em 5 min sem atividade'))
+            .getSemanticsData()
+            .flagsCollection
+            .isLiveRegion,
+        isTrue,
+      );
+      final keep = find.ancestor(
+        of: find.text('Manter aberta'),
+        matching: find.byType(InkWell),
+      );
+      expect(tester.getSize(keep).height,
+          greaterThanOrEqualTo(CantaeSpacing.minTouchTarget));
+      await tester.tap(find.text('Manter aberta'));
+      expect(master.calls, ['keepOpen']);
+
+      master.emit(_state());
+      await tester.pump();
+      expect(find.text('A sala fecha em 5 min sem atividade'), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets(
+        '"Passar mestre" lists who can take the room, asks "Passar mestre '
+        'para Pedro?" and passes on confirm (CTL-31, CTL-33)', (tester) async {
+      await pump(
+        tester,
+        _state(
+          view: _view(people: const [_pedroReady]),
+          passMasterCandidates: const [_pedroReady],
+        ),
+      );
+
+      await tester.tap(find.text('Passar mestre'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Pedro, Tenor'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Passar mestre para Pedro?'), findsOneWidget);
+      expect(
+          find.text('Pedro passa a controlar a sala. Você continua cantando.'),
+          findsOneWidget);
+      expect(find.text('Continuar como mestre'), findsOneWidget);
+      expect(master.calls, isEmpty);
+
+      await tester.tap(find.text('Passar mestre').last);
+      await tester.pumpAndSettle();
+      expect(master.calls, ['pass:pedro']);
+    });
+
+    testWidgets('"Continuar como mestre" passes nothing (CTL-33)',
+        (tester) async {
+      await pump(
+        tester,
+        _state(
+          view: _view(people: const [_pedroReady]),
+          passMasterCandidates: const [_pedroReady],
+        ),
+      );
+
+      await tester.tap(find.text('Passar mestre'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Pedro, Tenor'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Continuar como mestre'));
+      await tester.pumpAndSettle();
+
+      expect(master.calls, isEmpty);
+      expect(find.text('Sala 4827'), findsOneWidget);
+    });
+
+    testWidgets(
+        'nobody can take the room: the sheet says why (CTL-32); without a '
+        'song "Passar mestre" is still offered (CTL-31)', (tester) async {
+      await pump(
+        tester,
+        _state(view: _view(song: null, localReady: false)),
+      );
+
+      await tester.tap(find.text('Passar mestre'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Ninguém pode receber agora. Só quem já carregou a música.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+        'passing: every control is off and "Passando o mestre para Pedro…" '
+        'says why (CTL-38)', (tester) async {
+      await pump(
+        tester,
+        _state(
+          view: _view(
+            song: _aveTempo,
+            phase: RoomPhase.playing,
+            handingOverTo: 'Pedro',
+            people: const [_pedroReady],
+          ),
+          passMasterCandidates: const [_pedroReady],
+        ),
+      );
+
+      expect(find.text('Passando o mestre para Pedro…'), findsOneWidget);
+      expect(primaryButton(tester).onPressed, isNull);
+      expect(tonal(tester, 'Marcar início do loop').onPressed, isNull);
+      expect(tonal(tester, 'Metrônomo ♩ 72').onPressed, isNull);
+      expect(tonal(tester, 'Passar mestre').onPressed, isNull);
+      expect(find.text('Trocar música'), findsNothing);
+      await tester.tap(find.text('Passar mestre'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pedro, Tenor'), findsNothing);
+      expect(master.calls, isEmpty);
+    });
+
+    testWidgets(
+        'passing a room with no song still says "Passando o mestre para '
+        'Pedro…" and "Escolher música" is off (CTL-38)', (tester) async {
+      await pump(
+        tester,
+        _state(
+          view: _view(song: null, localReady: false, handingOverTo: 'Pedro'),
+        ),
+      );
+
+      expect(find.text('Passando o mestre para Pedro…'), findsOneWidget);
+      expect(tonal(tester, 'Escolher música').onPressed, isNull);
+    });
+
+    testWidgets(
+        'after the handover the old master goes to the singer screen, not '
+        'the Biblioteca (CTL-36)', (tester) async {
+      await pump(tester, _state(), hostRoom: true, extra: [
+        playbackRemoteProvider.overrideWithValue(_FakeRemote()),
+      ]);
+
+      activeRoom.swapTo(RoomRole.member, masterName: 'Pedro');
+      master.emit(const MasterRoomState(inRoom: false));
+      await tester.pumpAndSettle();
+
+      expect(find.text('route:member'), findsOneWidget);
+      expect(find.text('route:library'), findsNothing);
+    });
+
+    testWidgets(
+        'the new master sees "Você agora é o Mestre." once when the room '
+        'opens (CTL-37)', (tester) async {
+      await pump(tester, _state(), extra: [
+        roomRoleNoticeProvider.overrideWith((ref) => 'Você agora é o Mestre.'),
+      ]);
+      await tester.pump();
+
+      expect(find.text('Você agora é o Mestre.'), findsOneWidget);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MasterRoomScreen)),
+      );
+      expect(container.read(roomRoleNoticeProvider), isNull);
+      await tester.pump(const Duration(seconds: 3));
+    });
+
+    for (final (name, theme) in [
+      ('light', AppTheme.light),
+      ('dark', AppTheme.dark),
+    ]) {
+      testWidgets(
+          'loop, metronome row, refusal and the warning fit 360 dp at 130 % '
+          'in the $name theme, one primary', (tester) async {
+        await pump(
+          tester,
+          _state(
+            view: _view(
+              song: _aveTempo,
+              phase: RoomPhase.playing,
+              loopStartMs: 41000,
+              loopEndMs: 72000,
+              metronomeOn: true,
+              closingSoon: true,
+              clickFailed: true,
+              people: const [_pedroReady],
+            ),
+            loopRefused: true,
+            listening: const RoomListeningState(metronomeOn: true),
+            passMasterCandidates: const [_pedroReady],
+          ),
+          theme: theme,
+          textScale: 1.3,
+          size: const Size(360, 800),
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(PrimaryButton), findsOneWidget);
+        for (final label in ['Desligar loop', 'Metrônomo ♩ 72']) {
+          final button = find.ancestor(
+            of: find.text(label, findRichText: true),
+            matching: find.byType(TonalButton),
+          );
+          expect(tester.getSize(button).height,
+              greaterThanOrEqualTo(CantaeSpacing.minTouchTarget));
+        }
+        await tester.scrollUntilVisible(
+          find.text('Passar mestre'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.scrollUntilVisible(
+          find.byType(MixTrackRow),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
 }
