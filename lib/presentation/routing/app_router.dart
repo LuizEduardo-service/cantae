@@ -5,7 +5,7 @@ import '../screens/coming_soon/coming_soon_screen.dart';
 import '../screens/room_create/room_create_screen.dart';
 import '../screens/room_join/room_join_screen.dart';
 import '../screens/room_master/master_room_screen.dart';
-import '../screens/room_singer/singer_room_screen.dart';
+import '../screens/room_member/room_member_screen.dart';
 import '../screens/history/rehearsal_history_screen.dart';
 import '../screens/library/library_screen.dart';
 import '../screens/lyrics_editor/lyrics_editor_screen.dart';
@@ -48,7 +48,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/room/member',
         name: 'room-member',
-        builder: (context, state) => const SingerRoomScreen(),
+        builder: (context, state) => const RoomMemberScreen(),
       ),
       GoRoute(
         path: '/room/join',

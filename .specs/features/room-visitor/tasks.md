@@ -505,7 +505,7 @@ T26
 
 ---
 
-### T20: `room-member` picks the screen by role
+### T20: `room-member` picks the screen by role ✅ Done
 
 **What**: `RoomMemberScreen` shows `VisitorRoomScreen` when `view.visitor`, else `SingerRoomScreen`; the router builds it.
 **Where**: `lib/presentation/screens/room_member/room_member_screen.dart`
@@ -516,8 +516,8 @@ T26
 **Tools**: MCP: NONE · Skill: `flutter-routing`
 
 **Done when**:
-- [ ] Screen tests: Visitante → Tela do Visitante; Cantor → Tela do Cantor; Cantor approved as Visitante switches with the toast.
-- [ ] Gate: `flutter test` (full)
+- [x] Screen tests: Visitante → Tela do Visitante; Cantor → Tela do Cantor; Cantor approved as Visitante switches with the toast.
+- [x] Gate: `flutter test` (full)
 
 **Tests**: widget
 **Gate**: full

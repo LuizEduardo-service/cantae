@@ -212,8 +212,8 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 | VIS-03 | P1: Entrar como Visitante | Execute | Implemented |
 | VIS-04 | P1: Entrar como Visitante | Execute | Implemented |
 | VIS-05 | P1: Entrar como Visitante | Execute | In progress |
-| VIS-06 | P1: Entrar como Visitante | Execute | In progress |
-| VIS-07 | P1: Entrar como Visitante | Specify | Pending |
+| VIS-06 | P1: Entrar como Visitante | Execute | Implemented |
+| VIS-07 | P1: Entrar como Visitante | Execute | In progress |
 | VIS-08 | P1: Mestre aprova e vê Visitantes | Execute | In progress |
 | VIS-09 | P1: Mestre aprova e vê Visitantes | Execute | In progress |
 | VIS-10 | P1: Mestre aprova e vê Visitantes | Execute | In progress |
