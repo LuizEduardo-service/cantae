@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
@@ -480,6 +481,32 @@ void main() {
 
     expect(atMaster.of<AudioRequestMessage>(), isEmpty);
     expect(atMaster.of<AudioRequestCancelledMessage>(), isEmpty);
+  });
+
+  test(
+      '"Pedir áudio" before the first access message: the card and the '
+      'master row agree (VIS-29)', () async {
+    await host.setSong(aveVerum);
+    var tapped = false;
+    // Subscribed before the member, so the tap lands after the connect but
+    // before the member reads the master's first access message.
+    final early = ana.applicationMessages.listen((event) {
+      if (tapped ||
+          RoomApplicationMessage.tryDecode(event.$2) is! RoomAccessMessage) {
+        return;
+      }
+      tapped = true;
+      unawaited(member.requestAudio());
+    });
+    await join();
+    await until(() => tapped, reason: 'no access message');
+    await settle();
+    await early.cancel();
+
+    final row = host.current.people.singleWhere((p) => p.id == anaId).audio;
+    expect(member.current.audio, VisitorAudio.requested);
+    expect(row, AudioAccess.requested);
+    expect(atMaster.of<AudioRequestMessage>(), hasLength(1));
   });
 
   test(

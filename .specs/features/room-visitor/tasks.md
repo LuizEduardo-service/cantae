@@ -684,6 +684,26 @@ T26
 
 ---
 
+### T29: Fix — "Pedir áudio" before the first access message ✅ Done
+
+**What**: Validation Fix 3. A request tapped before the master's access message after a (re)connect waits on the device and goes out with that message, so the card and the master's row agree; a cancel before it sends nothing. A request already sent and dropped on handover still returns to none (VIS-52).
+**Where**: `lib/data/rehearsal_room/rehearsal_member.dart`, `test/data/rehearsal_room/rehearsal_member_visitor_test.dart`
+**Depends on**: None
+**Reuses**: the host's access message on every connect
+**Requirement**: VIS-29, VIS-30, VIS-52
+
+**Tools**: MCP: NONE · Skill: NONE
+
+**Done when**:
+- [x] Regression test red first (card `none`, master row `requested`), green after the fix.
+- [x] Gate: `flutter test test/data/rehearsal_room test/e2e`
+
+**Tests**: integration
+**Gate**: quick
+**Commit**: `fix(room-visitor): hold an early audio request until the access`
+
+---
+
 ## Phase Execution Map
 
 ```
@@ -755,6 +775,7 @@ Batches (~7 tasks, whole phases): A = Phases 1–3 (T1–T9), B = Phases 4–5 (
 | T24–T26 | None | — | ✅ |
 | T27 | None | — | ✅ |
 | T28 | None | — | ✅ |
+| T29 | None | — | ✅ |
 
 ---
 
@@ -785,7 +806,7 @@ Batches (~7 tasks, whole phases): A = Phases 1–3 (T1–T9), B = Phases 4–5 (
 | VIS-13–15 | T7, T15, T16, T1 |
 | VIS-16 | T9, T14, T23 |
 | VIS-17–27 | T19, T18, T7 (VIS-20), T28 |
-| VIS-28–39 | T4, T8, T10, T11, T18, T19, T21, T22, T27 |
+| VIS-28–39 | T4, T8, T10, T11, T18, T19, T21, T22, T27, T29 |
 | VIS-40–46 | T2, T7, T8, T10, T22 |
 | VIS-47–50 | T10, T19 |
-| VIS-51–53 | T5, T6, T9, T11, T23 |
+| VIS-51–53 | T5, T6, T9, T11, T23, T29 |

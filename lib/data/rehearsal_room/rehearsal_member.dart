@@ -334,6 +334,11 @@ class RehearsalMember {
   final MemberRole _askedRole;
   MemberRole _role;
   VisitorAudio _audio = VisitorAudio.none;
+
+  /// Until the master's access message after a (re)connect, a request
+  /// waits here: that message is "none" and would undo it (VIS-29).
+  bool _accessKnown = false;
+  bool _requestHeld = false;
   final _audioRefusals = StreamController<Unit>.broadcast();
 
   bool get _hasAudio =>
@@ -399,6 +404,10 @@ class RehearsalMember {
     if (_role != MemberRole.visitor || _audio != VisitorAudio.none) return;
     _audio = VisitorAudio.requested;
     _emit();
+    if (!_accessKnown) {
+      _requestHeld = true;
+      return;
+    }
     await _send(const AudioRequestMessage());
   }
 
@@ -408,6 +417,10 @@ class RehearsalMember {
     if (_audio != VisitorAudio.requested) return;
     _audio = VisitorAudio.none;
     _emit();
+    if (_requestHeld) {
+      _requestHeld = false;
+      return;
+    }
     await _send(const AudioRequestCancelledMessage());
   }
 
@@ -508,6 +521,9 @@ class RehearsalMember {
   /// song waiting without audio (VIS-32); a refusal or a dropped request
   /// goes back to none (VIS-33/52). A song already here stays playable.
   void _onAccess(RoomAccessMessage m) {
+    _accessKnown = true;
+    final held = _requestHeld;
+    _requestHeld = false;
     _role = m.role;
     final manifest = _manifest;
     switch (m.audio) {
@@ -521,6 +537,10 @@ class RehearsalMember {
         if (m.audio == AudioAccessGrant.refused && !_audioRefusals.isClosed) {
           _audioRefusals.add(const Unit());
         }
+    }
+    if (held && _role == MemberRole.visitor && _audio == VisitorAudio.none) {
+      _audio = VisitorAudio.requested;
+      unawaited(_send(const AudioRequestMessage()));
     }
     _emit();
   }
@@ -569,6 +589,7 @@ class RehearsalMember {
   /// Back in, the master sends the song again and, once ready, the room
   /// state (REH-49).
   Future<void> _returnToRoom(ReconnectPolicy policy) async {
+    _accessKnown = false; // this master, or the new one, tells it again
     while (!_closed && _policy == policy) {
       if (policy.expired(_nowMs())) return _endReturn(policy, null);
       final result = await _controller.rejoin(
