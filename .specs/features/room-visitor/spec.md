@@ -42,7 +42,7 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 | Músicas baixadas com áudio liberado | Ficam na Biblioteca só leitura, como as de um Cantor; sem áudio nada é salvo | Mesma regra das músicas recebidas (rehearsal-room) | y |
 | Pedido e resposta de áudio | Só "Liberar áudio" e "Recusar" do Mestre contam como atividade da sala; o pedido do Visitante não | Só o Mestre mantém a sala aberta (rehearsal-room-controls) | y |
 | Versão do protocolo | Papel no pedido de entrada e as mensagens de áudio sobem `roomProtocolVersion` para 4; versão 3 recebe a recusa de protocolo existente | AD-015 | y |
-| Códigos de falha | `room.visitor-not-allowed` (mensagem de controle, naipe ou pedido de faixa de um Visitante sem liberação), `room.audio-request-pending` (pedido repetido), `room.audio-already-granted` (pedido com áudio já liberado) | A UI os traduz; o domínio não conhece texto | y |
+| Códigos de falha | `room.visitor-not-allowed` (naipe, resposta de troca de Mestre ou pedido de faixa de um Visitante sem liberação; mensagem de controle ou de estado da sala é descartada sem código, REH-15), `room.audio-request-pending` (pedido repetido), `room.audio-already-granted` (pedido com áudio já liberado) | A UI os traduz; o domínio não conhece texto | y |
 
 **Open questions:** none - all resolved or logged above.
 
@@ -151,7 +151,7 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 
 40. WHILE a Visitante has no audio granted the Visitante device SHALL request no track.
 41. IF a Visitante without audio granted sends a track request THEN the master SHALL send no track data and SHALL drop the request with `room.visitor-not-allowed`.
-42. IF a Visitante sends a naipe choice, a playback, loop or metronome command, or a handover answer THEN the master SHALL drop it with `room.visitor-not-allowed` and the room state SHALL not change.
+42. IF a Visitante sends a naipe choice, a playback, loop or metronome command or room state, or a handover answer THEN the master SHALL drop it and the room state SHALL not change. The naipe choice and the handover answer are refused with `room.visitor-not-allowed` by the room access rule; a forged control or room-state message is dropped like any message that only the master may send (REH-15), with no code.
 43. IF a Visitante sends an audio request while one is pending THEN the master SHALL ignore it with `room.audio-request-pending` and show a single request.
 44. IF a Visitante with audio granted sends an audio request THEN the master SHALL ignore it with `room.audio-already-granted`.
 45. WHILE a Visitante has no audio granted the Visitante device SHALL save no song to the Biblioteca.
@@ -248,7 +248,7 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 | VIS-39 | P1: Pedir e liberar áudio | Execute | Implemented |
 | VIS-40 | P1: Visitante não controla nem baixa sem liberação | Execute | Implemented |
 | VIS-41 | P1: Visitante não controla nem baixa sem liberação | Execute | Implemented |
-| VIS-42 | P1: Visitante não controla nem baixa sem liberação | Execute | Implemented |
+| VIS-42 | P1: Visitante não controla nem baixa sem liberação | Execute | Implemented — state unchanged: `test/data/rehearsal_room/rehearsal_host_visitor_test.dart` ("a forged naipe, room state, song data or handover answer from a Visitante changes nothing (VIS-42)"), `test/e2e/visitor_flow_test.dart` (forged naipe and room state); code: `test/domain/rehearsal_room/room_access_rules_test.dart` |
 | VIS-43 | P1: Visitante não controla nem baixa sem liberação | Execute | Implemented |
 | VIS-44 | P1: Visitante não controla nem baixa sem liberação | Execute | Implemented |
 | VIS-45 | P1: Visitante não controla nem baixa sem liberação | Execute | Implemented |
