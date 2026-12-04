@@ -120,7 +120,8 @@ Linha da Biblioteca.
 - `NaipeBadge` (`naipe_labels.dart`) escolhe a variante a partir do naipe da faixa. `naipe_labels.dart` é o único lugar que converte naipe em nome ("Baixo", "Playback", o nome do naipe extra).
 
 ### `JoinRequestRow`
-Pedido de entrada na tela do Mestre (Criar sala e a folha "Pedidos para entrar" da Sala do Mestre): nome em `listTitle`; abaixo, "Recusar" (neutro) e "Aprovar" (positivo), dois `TonalButton` lado a lado. Leitor de tela: "Recusar Marina" / "Aprovar Marina". Com a sala cheia, "Aprovar" fica desativado e a linha mostra "Sala cheia: 8 de 8." como região viva.
+Pedido de entrada na tela do Mestre (Criar sala e a folha "Pedidos para entrar" da Sala do Mestre): nome em `listTitle` e, abaixo, o papel pedido em `bodySmall` `text2` ("quer entrar como Cantor" / "quer entrar como Visitante"); depois "Recusar" (neutro) e "Aprovar" (positivo), dois `TonalButton` lado a lado. Um pedido de Cantor tem, numa linha própria, o `TonalButton` "Aprovar como visitante"; um pedido de Visitante não tem, e "Aprovar" já o admite como Visitante. Todos os botões com 44 dp ou mais. Leitor de tela: "Recusar Marina" / "Aprovar Marina" / "Aprovar Marina como visitante". Com a sala cheia, "Aprovar" e "Aprovar como visitante" ficam desativados e a linha mostra "Sala cheia: 8 de 8." como região viva.
+- Props: `name`, `memberRole`, `onReject`, `onApprove`, `onApproveAsVisitor` (só usado num pedido de Cantor), `roomFull`.
 
 ### `ParticipantRow`
 Sala do Mestre, aba "Pessoas". Altura ≥ 44.
@@ -128,6 +129,7 @@ Sala do Mestre, aba "Pessoas". Altura ≥ 44.
 - Latência à direita em Geist Mono ("38 ms"), `text2`; `warningInline` 600 quando a conexão está fraca.
 - Leitor de tela: um só item "Ana, Tenor, Cantor, pronto, 38 ms" (mais ", conexão fraca" quando fraca).
 - Props: `name`, `role`, `state` (`loading`, `ready`, `failed`, `offline`), `naipe`, `latencyMs`, `weak`.
+- Variante Visitante (`ParticipantRow.visitor`): selo "V" (`VoicePartBadge` visitor) e "Visitante · <estado>", onde o estado é "sem áudio", "pediu áudio", "carregando", "pronto", "falha ao carregar" ou "sem rede" ("pronto" e "sem rede" valem mesmo sem liberação, como para quem já tinha a música). Com "pediu áudio", "Recusar" (neutro) e "Liberar áudio" (positivo) logo abaixo, dois `TonalButton` de 44 dp. Leitor de tela: "Ana, Visitante, pediu áudio" e os botões "Recusar áudio para Ana" / "Liberar áudio para Ana". Props: `name`, `state`, `audio` (`none`, `requested`, `granted`), `latencyMs`, `weak`, `onGrantAudio`, `onRefuseAudio`.
 
 ### `RoomPersonRow`
 Versão mínima do `ParticipantRow`, para quando ainda não há música (Criar sala e Sala do Mestre sem música): nome em `body` (`text`, cortado com reticências) e " · papel" (`text2`), altura ≥ 44. "Você · Mestre" para o próprio Mestre. Leitor de tela: um só item "Marina, Cantor".

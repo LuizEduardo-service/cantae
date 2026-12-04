@@ -605,7 +605,7 @@ T26
 
 ---
 
-### T25: COMPONENTS
+### T25: COMPONENTS ✅ Done
 
 **What**: `JoinRequestRow` (role, "Aprovar como visitante") and `ParticipantRow` (Visitante variant).
 **Where**: `docs/design/COMPONENTS.md`
@@ -616,8 +616,8 @@ T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Props and texts match the widgets.
-- [ ] Gate: build
+- [x] Props and texts match the widgets.
+- [x] Gate: build
 
 **Tests**: none
 **Gate**: build
