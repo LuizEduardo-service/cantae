@@ -164,3 +164,33 @@ Checked and not findings:
 
 Verdict: Ship. Build gate green (1984 passed).
 Not checked: real phones.
+
+---
+
+## Phase 6
+
+**Range:** `f347134..c235216` (T18–T23). Load assumed: one Visitante phone in a room of up to 8; the screen ticks the position every 250 ms; a few audio requests per rehearsal.
+
+**What this change does:** A Visitante now has its own screen. It shows the room's song, state and time (moving even without a loaded song), the loop, the lyrics without the own-naipe highlight, and an audio card that asks for audio, withdraws the request, shows the grant, the loading, the failure and "Silenciar". The `room-member` route picks the Tela do Visitante or the Tela do Cantor from the role the master approved, and the lock screen shows a Visitante's room only while its audio plays, with Pausar/Tocar silencing this phone. Two end-to-end tests run the Visitante flow and a handover with a Visitante.
+
+No Must or Should findings.
+
+Checked and not findings:
+- The card follows `member.current`, not the queued view: a view emitted before "Pedir áudio" can no longer flip the card back to "Você está sem áudio" (caught while writing T18).
+- The lock-screen bridge can build the Visitante notifier before its screen listens; toasts wait for the first listener, so "Marina aprovou você como Visitante." is not lost (caught by the T20 test while writing T21).
+- Leaving the room: `RoomMemberScreen` keeps the last screen once the room is gone, so the open screen sends its own exit notice; it never flips to the Tela do Cantor on the way out.
+- A drop while playing keeps the audio; on the return the Visitante realigns like a Cantor (pause, seek 300 ms ahead, `playAt`), which is REH-49, not a stop.
+- `test/presentation/providers/singer_room_notifier_test.dart` "Sair" (REH-56) failed once in the first phase gate with a socket write error under load and passed 3/3 alone and in the rerun (2029 passed). Not touched.
+
+### Nice to have
+
+1. **"Pedir áudio" in the first moments after joining can be undone by the first access message** (`lib/data/rehearsal_room/rehearsal_member.dart` `requestAudio` / `_onAccess`)
+   - **What this is:** The master sends the role and audio on connect, before the song data.
+   - **Problem:** If Ana taps "Pedir áudio" before that message lands, it arrives after her request and sets her card back to "Você está sem áudio", while Marina sees "pediu áudio". Ana's second tap is ignored as a repeated request until Marina answers.
+   - **Fix:** Ignore `requestAudio` until the first access message of the connection arrives (one flag). Not done: the window is the time between the handshake and the next message, so the screen has barely opened.
+   - **If we skip it:** A rare stuck "pediu áudio" that the Mestre's answer clears.
+2. **The bridge's switch from the Cantor to the Visitante notifier has no test** (`room_now_playing_bridge.dart` `_visitorChanges`). It only runs when the access message lands after the room is active, which loopback cannot order on purpose. Without it the bridge would still work through the shared `RoomListening`, a beat late on the Visitante's card.
+3. **`VisitorRoomState` repeats a few getters of `SingerRoomState`** (`timedLyrics`, the pill switch). Two short copies; merging them would tie the two screens together for no gain now.
+
+Verdict: Ship. Build gate green (analyze, format, 2029 tests, layers).
+Not checked: real phones.
