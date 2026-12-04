@@ -70,6 +70,9 @@ class ProfileAvatar extends StatelessWidget {
                 width: size,
                 height: size,
                 fit: BoxFit.cover,
+                // Decode at the circle's size, not the photo's (up to 10 MB).
+                cacheWidth:
+                    (size * MediaQuery.devicePixelRatioOf(context)).round(),
                 frameBuilder: (_, child, frame, wasSync) =>
                     frame == null && !wasSync ? placeholder : child,
                 errorBuilder: (_, __, ___) => placeholder,

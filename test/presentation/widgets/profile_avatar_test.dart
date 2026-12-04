@@ -66,7 +66,10 @@ void main() {
       );
 
       final image = tester.widget<Image>(find.byType(Image));
-      expect((image.image as FileImage).file.path, photo.path);
+      expect(
+        ((image.image as ResizeImage).imageProvider as FileImage).file.path,
+        photo.path,
+      );
       final context = tester.element(find.byType(Image));
       const loaded = SizedBox(key: ValueKey('loaded'));
       expect(image.frameBuilder!(context, loaded, 0, false), same(loaded));
@@ -94,6 +97,22 @@ void main() {
         ),
       );
       expect(find.text('A'), findsOneWidget);
+    });
+
+    // Regression (phase 3 review): a 10 MB photo was decoded at full size
+    // for a 44 dp circle.
+    testWidgets('decodes the photo at the circle size, not the full image',
+        (tester) async {
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await _pump(
+        tester,
+        ProfileAvatar(name: 'Ana', photoPath: '${dir.path}/photo-1.png'),
+      );
+
+      final provider = tester.widget<Image>(find.byType(Image)).image;
+      expect(provider, isA<ResizeImage>());
+      expect((provider as ResizeImage).width, 44 * 3);
     });
 
     testWidgets('size sets the circle', (tester) async {
