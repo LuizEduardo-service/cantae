@@ -2,12 +2,12 @@
 
 **Date**: 2026-12-04
 **Spec**: `.specs/features/room-visitor/spec.md`
-**Diff range**: `0877b49..dea6cd4` (46 commits, including validation and lessons commits). Iteration 2 re-verifies the fixes in `6b72b96..dea6cd4`.
+**Diff range**: `0877b49..cc36750` (50 commits, including validation and lessons commits). Iteration 2 re-verified `6b72b96..dea6cd4`; iteration 3 re-verifies `14ac675..cc36750` (test-only).
 **Verifier**: independent sub-agent (author ≠ verifier)
-**Iteration**: 2 of 3 (fix → re-verify loop)
-**Verdict**: FAIL ❌
+**Iteration**: 3 of 3 (fix → re-verify loop)
+**Verdict**: PASS ✅
 
-The fixes close every iteration 1 gap: VIS-34, VIS-21, the early-request race, the bridge switch and VIS-42. All 53 ACs now have spec-anchored evidence. The verdict is still FAIL because the fix for the early-request race (`a5e0c0b`) adds two behaviors that no test exercises. Mutants R3 and R4 both survived.
+All 53 ACs have spec-anchored evidence and every mutant is killed. Iteration 2 closed the iteration 1 gaps (VIS-34, VIS-21, the early-request race, the bridge switch, VIS-42). Iteration 3 adds two tests for the race fix: `cafa228` covers a cancel before the first access message, and `cc36750` covers a request made while offline. They kill R3 and R4, the two mutants that survived iteration 2. No `lib` file changed in iteration 3.
 
 ---
 
@@ -17,12 +17,13 @@ The fixes close every iteration 1 gap: VIS-34, VIS-21, the early-request race, t
 | ---- | ------ | ----- |
 | T1–T26 | ✅ Done | No open box in `tasks.md` |
 | Fix tasks (iteration 1) | ✅ Done | `c061f52` VIS-34, `e91b6ab` VIS-21, `a5e0c0b` early request, `e5c9a4b` bridge switch, `dea6cd4` VIS-42 wording (user-approved) |
+| Fix tasks (iteration 2) | ✅ Done | `cafa228` R3 test (VIS-30), `cc36750` R4 test (VIS-29) |
 
 ---
 
 ## Spec-Anchored Acceptance Criteria
 
-Paths are relative to `test/`. Lines are at `dea6cd4`.
+Paths are relative to `test/`. Lines are at `dea6cd4`, except `data/rehearsal_room/rehearsal_member_visitor_test.dart`, which is cited at `cc36750`.
 
 ### P1: Entrar como Visitante
 
@@ -71,8 +72,8 @@ Paths are relative to `test/`. Lines are at `dea6cd4`.
 | AC | Spec-defined outcome | `file:line` + assertion | Result |
 | --- | --- | --- | --- |
 | VIS-28 | "Você está sem áudio" + primary "Pedir áudio" | `presentation/screens/room_visitor/visitor_room_screen_test.dart:331` | ✅ PASS |
-| VIS-29 | One request sent; "Pedido enviado" + "Cancelar pedido" | `data/rehearsal_room/rehearsal_member_visitor_test.dart:443` - one request after two taps; `:508-509` - an early tap: card and master row both `requested`, one request (killed R1, R2); `presentation/screens/room_visitor/visitor_room_screen_test.dart:340` | ✅ PASS (see gap 1, gap 2) |
-| VIS-30 | Cancel: card and master row back to "sem áudio" | `data/rehearsal_room/rehearsal_member_visitor_test.dart:456`; `presentation/providers/visitor_room_notifier_test.dart:278` | ✅ PASS (see gap 1) |
+| VIS-29 | One request sent; "Pedido enviado" + "Cancelar pedido" | `data/rehearsal_room/rehearsal_member_visitor_test.dart:443` - one request after two taps; `:508-509` - an early tap: card and master row both `requested`, one request (killed R1, R2); `:559-561` - a tap while offline goes out on the return: card and row `requested`, one request (killed R4); `presentation/screens/room_visitor/visitor_room_screen_test.dart:340` | ✅ PASS |
+| VIS-30 | Cancel: card and master row back to "sem áudio" | `data/rehearsal_room/rehearsal_member_visitor_test.dart:456`; `:533-536` - a cancel before the first access message: card and row `none`, no request or cancel sent (killed R3); `presentation/providers/visitor_room_notifier_test.dart:278` | ✅ PASS |
 | VIS-31 | Row "pediu áudio" + toast "<nome> pediu áudio." | `presentation/providers/master_room_notifier_visitor_test.dart:136`; `presentation/screens/room_master/master_room_screen_test.dart:1208` | ✅ PASS |
 | VIS-32 | Grant loads; "Áudio liberado" + "Carregando a música…" | `data/rehearsal_room/rehearsal_member_visitor_test.dart:274`; `presentation/screens/room_visitor/visitor_room_screen_test.dart:356`; `e2e/visitor_flow_test.dart:253` | ✅ PASS |
 | VIS-33 | Refusal: "sem áudio" + "<Mestre> não liberou o áudio." | `presentation/providers/visitor_room_notifier_test.dart:295`; `data/rehearsal_room/rehearsal_member_visitor_test.dart:388` | ✅ PASS |
@@ -80,7 +81,7 @@ Paths are relative to `test/`. Lines are at `dea6cd4`.
 | VIS-35 | Toggle + toasts | `presentation/providers/visitor_room_notifier_test.dart:323`; `presentation/screens/room_visitor/visitor_room_screen_test.dart:377` | ✅ PASS |
 | VIS-36 | Next song without a new request | `data/rehearsal_room/rehearsal_member_visitor_test.dart:310`; `e2e/visitor_flow_test.dart:326` | ✅ PASS |
 | VIS-37 | "Não deu para carregar a música." + "Tentar de novo" | `presentation/providers/visitor_room_notifier_test.dart:366`; `presentation/screens/room_visitor/visitor_room_screen_test.dart:412` | ✅ PASS |
-| VIS-38 | Audio plays through a network loss | `data/rehearsal_room/rehearsal_member_visitor_test.dart:531` | ✅ PASS |
+| VIS-38 | Audio plays through a network loss | `data/rehearsal_room/rehearsal_member_visitor_test.dart:583` | ✅ PASS |
 | VIS-39 | Lock screen: song + "Sala de <Mestre>"; Pausar/Tocar this phone only | `presentation/providers/room_now_playing_bridge_test.dart:267`, `:273`; `:309-310` - a Cantor request approved as Visitante: silenced, master still playing (killed B1) | ✅ PASS |
 
 ### P1: Visitante não controla nem baixa sem liberação
@@ -110,13 +111,20 @@ Paths are relative to `test/`. Lines are at `dea6cd4`.
 | --- | --- | --- | --- |
 | VIS-51 | Back to the new Mestre, role and grant kept | `e2e/visitor_handover_flow_test.dart:181-182`; `data/rehearsal_room/rehearsal_member_handover_visitor_test.dart:196` | ✅ PASS |
 | VIS-52 | Pending request dropped, card "sem áudio" | `data/rehearsal_room/rehearsal_host_handover_visitor_test.dart:148`; `data/rehearsal_room/rehearsal_member_handover_visitor_test.dart:212` (M12 killed again at `dea6cd4`) | ✅ PASS |
-| VIS-53 | Return within 2 min: no approval, same role and grant | `e2e/visitor_handover_flow_test.dart:218-219`; `data/rehearsal_room/rehearsal_member_visitor_test.dart:538`; `data/session/room_session_controller_role_test.dart:128` | ✅ PASS |
+| VIS-53 | Return within 2 min: no approval, same role and grant | `e2e/visitor_handover_flow_test.dart:218-219`; `data/rehearsal_room/rehearsal_member_visitor_test.dart:590`; `data/session/room_session_controller_role_test.dart:128` | ✅ PASS |
 
-**Status**: ✅ All 53 ACs are covered by spec-anchored assertions. The two gaps below are untested behavior in the race fix, not uncovered ACs.
+**Status**: ✅ All 53 ACs are covered by spec-anchored assertions.
 
 ---
 
 ## Discrimination Sensor
+
+### Iteration 3 (scratch worktree `D:	mp_cantae_verify` at `cc36750`)
+
+| # | File | Fault | Tests run | Killed? |
+| --- | --- | --- | --- | --- |
+| R3 | `lib/data/rehearsal_room/rehearsal_member.dart` `cancelAudioRequest` | A cancel before the first access message leaves the request held, so it is still sent | member visitor, visitor notifier, member handover | ✅ Killed by `test/data/rehearsal_room/rehearsal_member_visitor_test.dart:533-536` |
+| R4 | `lib/data/rehearsal_room/rehearsal_member.dart:592` `_returnToRoom` | The hold is not re-armed after a drop (`_accessKnown` stays true) | member visitor, member handover, visitor notifier | ✅ Killed by `test/data/rehearsal_room/rehearsal_member_visitor_test.dart:559-561` |
 
 ### Iteration 2 (scratch worktree `D:\tmp_cantae_verify` at `dea6cd4`)
 
@@ -125,8 +133,8 @@ Paths are relative to `test/`. Lines are at `dea6cd4`.
 | M10 | `lib/presentation/providers/visitor_room_notifier.dart` | `setRoomMetronome` removed: no click on the Visitante | visitor notifier, visitor screen, visitor E2E | ✅ Killed (survived in iteration 1) |
 | R1 | `lib/data/rehearsal_room/rehearsal_member.dart` `_onAccess` | The held request is never sent on the first access message | member visitor, visitor notifier, visitor E2E | ✅ Killed |
 | R2 | `lib/data/rehearsal_room/rehearsal_member.dart` `requestAudio` | No hold: an early request is sent at once and the access message's `none` resets the card | member visitor, visitor notifier, visitor E2E | ✅ Killed |
-| R3 | `lib/data/rehearsal_room/rehearsal_member.dart` `cancelAudioRequest` | A cancel before the first access message leaves the request held, so it is still sent | member visitor, visitor notifier, member handover | ❌ Survived |
-| R4 | `lib/data/rehearsal_room/rehearsal_member.dart:592` `_returnToRoom` | The hold is not re-armed after a drop or a handover (`_accessKnown` stays true) | member visitor, member handover, visitor notifier | ❌ Survived |
+| R3 | `lib/data/rehearsal_room/rehearsal_member.dart` `cancelAudioRequest` | A cancel before the first access message leaves the request held, so it is still sent | member visitor, visitor notifier, member handover | ❌ Survived (killed in iteration 3) |
+| R4 | `lib/data/rehearsal_room/rehearsal_member.dart:592` `_returnToRoom` | The hold is not re-armed after a drop or a handover (`_accessKnown` stays true) | member visitor, member handover, visitor notifier | ❌ Survived (killed in iteration 3) |
 | M12 | `lib/data/rehearsal_room/rehearsal_host.dart` `handOver` | A pending request travels through the handover (VIS-52) | host/member handover, handover E2E | ✅ Killed |
 | B1 | `lib/presentation/providers/room_now_playing_bridge.dart` | The bridge does not switch to the Visitante notifier after the role arrives | bridge | ✅ Killed |
 | F1 | `lib/presentation/screens/room_visitor/visitor_room_screen.dart` | The loop caption is plain `Text`, not `MonoNumbersText` | visitor screen | ✅ Killed |
@@ -147,7 +155,7 @@ Paths are relative to `test/`. Lines are at `dea6cd4`.
 | M11 | The device ignores the master's role | ✅ Killed |
 
 **Sensor depth**: P0-full (manual; auth/role boundary)
-**Result**: iteration 2, 6/8 killed; iteration 1, 10/10 still valid on unchanged code. FAIL ❌ (R3, R4).
+**Result**: iteration 3, 2/2 killed; iteration 2, 6/8 (the 2 survivors are the iteration 3 mutants, now killed); iteration 1, 10/10 on code the fixes did not touch. Every mutant is killed. PASS ✅
 
 Isolation: one mutant at a time, each reverted with `git checkout`. The worktree was then removed with `--force` and pruned. The real tree's porcelain matched the baseline (empty).
 
@@ -162,7 +170,7 @@ Isolation: one mutant at a time, each reverted with `git checkout`. The worktree
 | No scope creep | ✅ |
 | Matches patterns | ✅ |
 | Spec-anchored outcome check | ✅ |
-| Per-layer Coverage Expectation met | ⚠️ The race fix's cancel and reconnect branches have no test (R3, R4) |
+| Per-layer Coverage Expectation met | ✅ |
 | Every test maps to a spec requirement | ✅ |
 | Documented guidelines followed: `CLAUDE.md`, `AGENTS.md` §7 | ✅ |
 
@@ -179,25 +187,15 @@ Isolation: one mutant at a time, each reverted with `git checkout`. The worktree
 
 ## Gate Check
 
-- **Gate command**: `flutter analyze && dart format --set-exit-if-changed lib test integration_test && flutter test && python scripts/check_layers.py` at `dea6cd4`, run in the scratch worktree with the gitignored `app_database.g.dart` copied in
-- **Result**: analyze 0 issues; format 0 changed (382 files); `flutter test` 2032 passed, 0 failed, 0 skipped; check_layers OK
-- **Test count**: 2029 (iteration 1) → 2032 (+3; the E2E and the screen test grew in place)
+- **Gate command**: `flutter analyze && dart format --set-exit-if-changed lib test integration_test && flutter test && python scripts/check_layers.py` at `cc36750`, run in the scratch worktree with the gitignored `app_database.g.dart` copied in
+- **Result**: analyze 0 issues; format 0 changed (382 files); `flutter test` 2034 passed, 0 failed, 0 skipped; check_layers OK
+- **Test count**: 2029 (iteration 1) → 2032 (iteration 2; the E2E and the screen test grew in place) → 2034 (iteration 3, +2)
 
 ---
 
 ## Fix Plans
 
-### Fix 1 (Minor): a cancel before the first access message is untested (R3)
-
-- **Root cause**: the regression test from `a5e0c0b` covers only "tap, then access". Dropping the `_requestHeld = false` in `cancelAudioRequest` makes the app send a request the Visitante withdrew, and the card jumps back to "Pedido enviado". No test sees it. The behavior is correct today but unguarded (VIS-30).
-- **Fix task**: in `test/data/rehearsal_room/rehearsal_member_visitor_test.dart`, next to the test at `:486`, tap "Pedir áudio" then "Cancelar pedido" before the first `RoomAccessMessage` is read. Assert `member.current.audio == VisitorAudio.none`, the master row is `AudioAccess.none`, and `atMaster.of<AudioRequestMessage>()` and `atMaster.of<AudioRequestCancelledMessage>()` are both empty.
-- **Done when**: R3 is killed.
-
-### Fix 2 (Minor): a request during a return is untested (R4)
-
-- **Root cause**: `_returnToRoom` re-arms the hold so that a tap while away, or after a handover and before the access message, is sent once the master tells the role again. No test taps during a return. Without the reset, the tap goes out on a dead or fresh connection and the access message's `none` resets the card while the master may show "pediu áudio".
-- **Fix task**: in `test/data/rehearsal_room/rehearsal_member_visitor_test.dart`, block the proxy (as at `:526-528`) and tap "Pedir áudio" while offline. Unblock, wait for `synced`, then assert that the card is `requested`, the master row is `AudioAccess.requested`, and exactly one `AudioRequestMessage` arrived.
-- **Done when**: R4 is killed.
+None open. Iteration 2's Fix 1 (R3) and Fix 2 (R4) are done in `cafa228` and `cc36750`.
 
 ---
 
@@ -206,18 +204,18 @@ Isolation: one mutant at a time, each reverted with `git checkout`. The worktree
 | Requirement | Previous Status | New Status |
 | --- | --- | --- |
 | VIS-01–VIS-53 | Implemented | ✅ Verified (AC evidence complete) |
-| Race fix (VIS-29/30 window) | - | ❌ Needs tests (R3, R4) |
+| Race fix (VIS-29/30 window) | ❌ Needs tests (R3, R4) | ✅ Verified |
 
 ---
 
 ## Summary
 
-**Overall**: ❌ Not Ready. Every AC is covered, but two branches of the race fix have no test.
+**Overall**: ✅ Ready
 
-**Spec-anchored check**: 53/53 ACs matched the spec outcome; no spec-precision gap is left (VIS-42 reworded)
-**Sensor**: iteration 2, 6/8 killed (R3 and R4 survived); iteration 1 mutants on unchanged code, 10/10
-**Gate**: 2032 passed, 0 failed
+**Spec-anchored check**: 53/53 ACs matched the spec outcome; no spec-precision gap
+**Sensor**: every mutant killed (iteration 3, 2/2; iteration 2, 6/8 with both survivors killed in iteration 3; iteration 1, 10/10 on unchanged code)
+**Gate**: 2034 passed, 0 failed
 
-**What works**: everything iteration 1 verified. Also: the Visitante's click, pause and loop; the loop caption font; the early request reaching the master; the lock screen after a Cantor is approved as Visitante; the VIS-52 handover drop.
+**What works**: the role choice and approval; a Visitante request is never approved as Cantor; the audio request, grant and refusal on both sides, including a request or a cancel tapped before the master's first access message or while away; zero track bytes and no saved song without a grant; forged messages leave the room state unchanged; the click, pause and loop on a Visitante with audio; songs the Visitante already has; role and grant survive the handover and a drop; the lock screen after a Cantor is approved as Visitante.
 
-**Next steps**: add the two tests in Fix 1 and Fix 2. Both are test-only unless they expose a bug. Then re-verify (iteration 3 of 3).
+**Next steps**: none for this feature. Interactive UAT on devices follows `docs/device-test-room-visitor.md`.
