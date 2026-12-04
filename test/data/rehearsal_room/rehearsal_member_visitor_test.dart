@@ -537,6 +537,31 @@ void main() {
   });
 
   test(
+      '"Pedir áudio" while offline goes out on the return: the card and the '
+      'master row agree (VIS-29)', () async {
+    await host.setSong(aveVerum);
+    await join();
+    await noAudio();
+    final proxy = loop.proxies['ana']!;
+
+    proxy
+      ..blocked = true
+      ..cut();
+    await until(() => member.current.connection == MemberConnection.offline);
+    await member.requestAudio();
+    expect(member.current.audio, VisitorAudio.requested);
+
+    proxy.blocked = false;
+    await until(() => member.current.connection == MemberConnection.synced);
+    await settle();
+
+    final row = host.current.people.singleWhere((p) => p.id == anaId).audio;
+    expect(member.current.audio, VisitorAudio.requested);
+    expect(row, AudioAccess.requested);
+    expect(atMaster.of<AudioRequestMessage>(), hasLength(1));
+  });
+
+  test(
       'a granted Visitante keeps playing through a drop and comes back with '
       'its grant and song, without approval (VIS-38, VIS-53)', () async {
     await host.setSong(aveVerum);
