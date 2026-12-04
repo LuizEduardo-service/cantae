@@ -305,7 +305,7 @@ T26
 
 ---
 
-### T10: Member — follow the room as a Visitante
+### T10: Member — follow the room as a Visitante ✅ Done
 
 **What**: `_role` (requested, corrected by `RoomAccessMessage`) and `_audio` (`VisitorAudio`); `MemberLoad.noAudio`; `_startPreparing` for a Visitante without grant: all files here → load as `ownSong`, else `noAudio` with no `TrackRequest`; `RoomAccessMessage(granted)` re-prepares; `refused` → `none` + one-shot signal; a Cantor approved as Visitante sets the one-shot signal; a new song resets `ownSong` to `none` and keeps a grant; `RehearsalMemberView.visitor` / `audio`.
 **Where**: `lib/data/rehearsal_room/rehearsal_member.dart`
@@ -316,8 +316,8 @@ T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Loopback: Visitante without files → `noAudio`, 0 track requests, nothing in the library; with all hashes on disk → plays, 0 requests; with some → `noAudio`; grant → loads and stores read-only; next song loads without a request; engine gains all 1 (coro completo); Cantor never reaches `noAudio`.
-- [ ] Gate: `flutter test` (full)
+- [x] Loopback: Visitante without files → `noAudio`, 0 track requests, nothing in the library; with all hashes on disk → plays, 0 requests; with some → `noAudio`; grant → loads and stores read-only; next song loads without a request; engine gains all 1 (coro completo); Cantor never reaches `noAudio`.
+- [x] Gate: `flutter test` (full)
 
 **Tests**: integration
 **Gate**: full

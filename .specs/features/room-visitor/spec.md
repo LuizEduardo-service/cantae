@@ -211,8 +211,8 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 | VIS-02 | P1: Entrar como Visitante | Specify | Pending |
 | VIS-03 | P1: Entrar como Visitante | Execute | In progress |
 | VIS-04 | P1: Entrar como Visitante | Specify | Pending |
-| VIS-05 | P1: Entrar como Visitante | Specify | Pending |
-| VIS-06 | P1: Entrar como Visitante | Specify | Pending |
+| VIS-05 | P1: Entrar como Visitante | Execute | In progress |
+| VIS-06 | P1: Entrar como Visitante | Execute | In progress |
 | VIS-07 | P1: Entrar como Visitante | Specify | Pending |
 | VIS-08 | P1: Mestre aprova e vê Visitantes | Specify | Pending |
 | VIS-09 | P1: Mestre aprova e vê Visitantes | Specify | Pending |
@@ -240,10 +240,10 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 | VIS-31 | P1: Pedir e liberar áudio | Execute | In progress |
 | VIS-32 | P1: Pedir e liberar áudio | Execute | In progress |
 | VIS-33 | P1: Pedir e liberar áudio | Execute | In progress |
-| VIS-34 | P1: Pedir e liberar áudio | Specify | Pending |
+| VIS-34 | P1: Pedir e liberar áudio | Execute | In progress |
 | VIS-35 | P1: Pedir e liberar áudio | Specify | Pending |
-| VIS-36 | P1: Pedir e liberar áudio | Specify | Pending |
-| VIS-37 | P1: Pedir e liberar áudio | Specify | Pending |
+| VIS-36 | P1: Pedir e liberar áudio | Execute | In progress |
+| VIS-37 | P1: Pedir e liberar áudio | Execute | In progress |
 | VIS-38 | P1: Pedir e liberar áudio | Specify | Pending |
 | VIS-39 | P1: Pedir e liberar áudio | Specify | Pending |
 | VIS-40 | P1: Visitante não controla nem baixa sem liberação | Execute | In progress |
@@ -252,11 +252,11 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 | VIS-43 | P1: Visitante não controla nem baixa sem liberação | Execute | In progress |
 | VIS-44 | P1: Visitante não controla nem baixa sem liberação | Execute | In progress |
 | VIS-45 | P1: Visitante não controla nem baixa sem liberação | Execute | In progress |
-| VIS-46 | P1: Visitante não controla nem baixa sem liberação | Specify | Pending |
-| VIS-47 | P2: Música que o Visitante já tem | Specify | Pending |
+| VIS-46 | P1: Visitante não controla nem baixa sem liberação | Execute | In progress |
+| VIS-47 | P2: Música que o Visitante já tem | Execute | In progress |
 | VIS-48 | P2: Música que o Visitante já tem | Specify | Pending |
-| VIS-49 | P2: Música que o Visitante já tem | Specify | Pending |
-| VIS-50 | P2: Música que o Visitante já tem | Specify | Pending |
+| VIS-49 | P2: Música que o Visitante já tem | Execute | In progress |
+| VIS-50 | P2: Música que o Visitante já tem | Execute | In progress |
 | VIS-51 | P2: Visitante na troca de Mestre e na volta | Execute | In progress |
 | VIS-52 | P2: Visitante na troca de Mestre e na volta | Execute | In progress |
 | VIS-53 | P2: Visitante na troca de Mestre e na volta | Execute | In progress |
