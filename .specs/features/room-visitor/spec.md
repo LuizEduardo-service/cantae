@@ -223,27 +223,27 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 | VIS-14 | P1: Mestre aprova e vê Visitantes | Execute | Implemented |
 | VIS-15 | P1: Mestre aprova e vê Visitantes | Execute | Implemented |
 | VIS-16 | P1: Mestre aprova e vê Visitantes | Execute | In progress |
-| VIS-17 | P1: Tela do Visitante | Specify | Pending |
-| VIS-18 | P1: Tela do Visitante | Specify | Pending |
-| VIS-19 | P1: Tela do Visitante | Specify | Pending |
+| VIS-17 | P1: Tela do Visitante | Execute | Implemented |
+| VIS-18 | P1: Tela do Visitante | Execute | Implemented |
+| VIS-19 | P1: Tela do Visitante | Execute | Implemented |
 | VIS-20 | P1: Tela do Visitante | Execute | In progress |
-| VIS-21 | P1: Tela do Visitante | Specify | Pending |
-| VIS-22 | P1: Tela do Visitante | Specify | Pending |
-| VIS-23 | P1: Tela do Visitante | Specify | Pending |
-| VIS-24 | P1: Tela do Visitante | Specify | Pending |
-| VIS-25 | P1: Tela do Visitante | Specify | Pending |
-| VIS-26 | P1: Tela do Visitante | Specify | Pending |
-| VIS-27 | P1: Tela do Visitante | Execute | In progress |
-| VIS-28 | P1: Pedir e liberar áudio | Specify | Pending |
+| VIS-21 | P1: Tela do Visitante | Execute | Implemented |
+| VIS-22 | P1: Tela do Visitante | Execute | Implemented |
+| VIS-23 | P1: Tela do Visitante | Execute | Implemented |
+| VIS-24 | P1: Tela do Visitante | Execute | Implemented |
+| VIS-25 | P1: Tela do Visitante | Execute | Implemented |
+| VIS-26 | P1: Tela do Visitante | Execute | Implemented |
+| VIS-27 | P1: Tela do Visitante | Execute | Implemented |
+| VIS-28 | P1: Pedir e liberar áudio | Execute | Implemented |
 | VIS-29 | P1: Pedir e liberar áudio | Execute | In progress |
-| VIS-30 | P1: Pedir e liberar áudio | Execute | In progress |
+| VIS-30 | P1: Pedir e liberar áudio | Execute | Implemented |
 | VIS-31 | P1: Pedir e liberar áudio | Execute | In progress |
 | VIS-32 | P1: Pedir e liberar áudio | Execute | In progress |
-| VIS-33 | P1: Pedir e liberar áudio | Execute | In progress |
+| VIS-33 | P1: Pedir e liberar áudio | Execute | Implemented |
 | VIS-34 | P1: Pedir e liberar áudio | Execute | In progress |
-| VIS-35 | P1: Pedir e liberar áudio | Execute | In progress |
+| VIS-35 | P1: Pedir e liberar áudio | Execute | Implemented |
 | VIS-36 | P1: Pedir e liberar áudio | Execute | In progress |
-| VIS-37 | P1: Pedir e liberar áudio | Execute | In progress |
+| VIS-37 | P1: Pedir e liberar áudio | Execute | Implemented |
 | VIS-38 | P1: Pedir e liberar áudio | Execute | In progress |
 | VIS-39 | P1: Pedir e liberar áudio | Specify | Pending |
 | VIS-40 | P1: Visitante não controla nem baixa sem liberação | Execute | In progress |
@@ -254,7 +254,7 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 | VIS-45 | P1: Visitante não controla nem baixa sem liberação | Execute | In progress |
 | VIS-46 | P1: Visitante não controla nem baixa sem liberação | Execute | In progress |
 | VIS-47 | P2: Música que o Visitante já tem | Execute | In progress |
-| VIS-48 | P2: Música que o Visitante já tem | Specify | Pending |
+| VIS-48 | P2: Música que o Visitante já tem | Execute | Implemented |
 | VIS-49 | P2: Música que o Visitante já tem | Execute | In progress |
 | VIS-50 | P2: Música que o Visitante já tem | Execute | In progress |
 | VIS-51 | P2: Visitante na troca de Mestre e na volta | Execute | In progress |

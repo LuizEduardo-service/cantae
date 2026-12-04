@@ -485,7 +485,7 @@ T26
 
 ---
 
-### T19: `VisitorRoomScreen`
+### T19: `VisitorRoomScreen` ✅ Done
 
 **What**: Top (Sair, `StatusPill`), header (song, "Sala de <Mestre> · tocando/pausado/parado m:ss", "Aguardando o Mestre escolher a música", "Repetindo trecho"), audio card (sem áudio / pedido enviado / liberado + carregando / já tem / falha + "Tentar de novo" / Silenciar), `LyricView` without own naipe, no-lyrics text, fixed footer sentence, leave `ConfirmSheet`.
 **Where**: `lib/presentation/screens/room_visitor/visitor_room_screen.dart`
@@ -496,8 +496,8 @@ T26
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Screen tests: every state with its exact text; one primary action; no naipe/mix/loop/playback control; both themes; 360 dp at 130 %; ≥ 44 dp; status as live region.
-- [ ] Gate: `flutter test test/presentation/screens/room_visitor`
+- [x] Screen tests: every state with its exact text; one primary action; no naipe/mix/loop/playback control; both themes; 360 dp at 130 %; ≥ 44 dp; status as live region.
+- [x] Gate: `flutter test test/presentation/screens/room_visitor`
 
 **Tests**: widget
 **Gate**: quick
