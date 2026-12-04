@@ -385,7 +385,7 @@ T26
 
 ---
 
-### T14: Master notifiers — approve as Visitante, grant and refuse
+### T14: Master notifiers — approve as Visitante, grant and refuse ✅ Done
 
 **What**: `HostRoomNotifier.approve(id, {asVisitor})`, `MasterRoomNotifier.approve(id, {asVisitor})`, `grantAudio(id)`, `refuseAudio(id)`, toast "<nome> pediu áudio." from `audioRequests`, Passar mestre candidates without Visitantes.
 **Where**: `lib/presentation/providers/master_room_notifier.dart`
@@ -396,8 +396,8 @@ T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Provider tests: each action reaches the host/controller; toast once per request; candidates exclude Visitantes; `HostRoomNotifier` approve as Visitante.
-- [ ] Gate: `flutter test test/presentation/providers`
+- [x] Provider tests: each action reaches the host/controller; toast once per request; candidates exclude Visitantes; `HostRoomNotifier` approve as Visitante.
+- [x] Gate: `flutter test test/presentation/providers`
 
 **Tests**: unit
 **Gate**: quick

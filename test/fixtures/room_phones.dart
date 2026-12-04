@@ -262,12 +262,15 @@ class HandSinger {
   final ReceivedMessages messages;
   StreamSubscription<void>? _probes;
 
-  /// Asks the room [master] hosts as [name] and has it approved.
+  /// Asks the room [master] hosts as [name] in [memberRole] and has it
+  /// approved, by [approve] when given.
   static Future<HandSinger> join(
     RoomBus bus,
     ActiveRoom master,
-    String name,
-  ) async {
+    String name, {
+    MemberRole memberRole = MemberRole.singer,
+    Future<void> Function(ParticipantId id)? approve,
+  }) async {
     final controller = RoomSessionController(
       transport: TcpSessionTransport(),
       discovery: InMemoryRoomDiscovery(bus),
@@ -279,13 +282,13 @@ class HandSinger {
         .discoverRooms()
         .firstWhere((r) => r.available)
         .timeout(const Duration(seconds: 5));
-    final joining =
-        controller.requestJoin(found.id, master.code!, displayName: name);
+    final joining = controller.requestJoin(found.id, master.code!,
+        displayName: name, memberRole: memberRole);
     ParticipantSession? at() => master.controller.currentSnapshot?.participants
         .where((p) => p.id == singer.id)
         .firstOrNull;
     await until(() => at()?.state == ParticipantState.pendingApproval);
-    await master.controller.approve(singer.id);
+    await (approve ?? master.controller.approve)(singer.id);
     expect(
         (await joining.timeout(const Duration(seconds: 5))).isSuccess, isTrue,
         reason: 'join of $name');

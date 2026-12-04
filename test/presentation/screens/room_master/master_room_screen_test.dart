@@ -210,11 +210,23 @@ class _FakeMaster extends StateNotifier<MasterRoomState>
   }
 
   @override
-  Future<void> approve(ParticipantId id) async =>
-      calls.add('approve:${id.value}');
+  Future<void> approve(ParticipantId id, {bool asVisitor = false}) async =>
+      calls.add('${asVisitor ? 'approveVisitor' : 'approve'}:${id.value}');
 
   @override
   void reject(ParticipantId id) => calls.add('reject:${id.value}');
+
+  @override
+  Result<Unit, Failure> grantAudio(ParticipantId id) {
+    calls.add('grant:${id.value}');
+    return const Result.success(Unit());
+  }
+
+  @override
+  Result<Unit, Failure> refuseAudio(ParticipantId id) {
+    calls.add('refuse:${id.value}');
+    return const Result.success(Unit());
+  }
 
   @override
   void selectTab(MasterTab tab) {

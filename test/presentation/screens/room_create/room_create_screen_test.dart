@@ -50,8 +50,8 @@ class _FakeHost extends HostRoomNotifier {
   @override
   Future<void> openSettings() async => calls.add('settings');
   @override
-  Future<void> approve(ParticipantId id) async =>
-      calls.add('approve:${id.value}');
+  Future<void> approve(ParticipantId id, {bool asVisitor = false}) async =>
+      calls.add('${asVisitor ? 'approveVisitor' : 'approve'}:${id.value}');
   @override
   void reject(ParticipantId id) => calls.add('reject:${id.value}');
   @override
