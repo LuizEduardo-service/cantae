@@ -565,7 +565,7 @@ T26
 
 ---
 
-### T23: E2E — handover with a Visitante
+### T23: E2E — handover with a Visitante ✅ Done
 
 **What**: Three phones: Mestre, Cantor, Visitante with audio; Passar mestre to the Cantor; the Visitante keeps playing, returns without a request and shows as Visitante "pronto" on the new Mestre; prints `[visitor-handover-e2e]` lines.
 **Where**: `test/e2e/visitor_handover_flow_test.dart`
@@ -576,8 +576,8 @@ T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] E2E passes and prints the artifact lines.
-- [ ] Gate: `flutter test` (full)
+- [x] E2E passes and prints the artifact lines.
+- [x] Gate: `flutter test` (full)
 
 **Tests**: e2e
 **Gate**: full

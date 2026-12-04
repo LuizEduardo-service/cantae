@@ -222,7 +222,7 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 | VIS-13 | P1: Mestre aprova e vê Visitantes | Execute | Implemented |
 | VIS-14 | P1: Mestre aprova e vê Visitantes | Execute | Implemented |
 | VIS-15 | P1: Mestre aprova e vê Visitantes | Execute | Implemented |
-| VIS-16 | P1: Mestre aprova e vê Visitantes | Execute | In progress |
+| VIS-16 | P1: Mestre aprova e vê Visitantes | Execute | Implemented |
 | VIS-17 | P1: Tela do Visitante | Execute | Implemented |
 | VIS-18 | P1: Tela do Visitante | Execute | Implemented |
 | VIS-19 | P1: Tela do Visitante | Execute | Implemented |
@@ -257,9 +257,9 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 | VIS-48 | P2: Música que o Visitante já tem | Execute | Implemented |
 | VIS-49 | P2: Música que o Visitante já tem | Execute | In progress |
 | VIS-50 | P2: Música que o Visitante já tem | Execute | In progress |
-| VIS-51 | P2: Visitante na troca de Mestre e na volta | Execute | In progress |
+| VIS-51 | P2: Visitante na troca de Mestre e na volta | Execute | Implemented |
 | VIS-52 | P2: Visitante na troca de Mestre e na volta | Execute | In progress |
-| VIS-53 | P2: Visitante na troca de Mestre e na volta | Execute | In progress |
+| VIS-53 | P2: Visitante na troca de Mestre e na volta | Execute | Implemented |
 
 **Coverage:** 53 total, 0 mapped to tasks, 53 unmapped ⚠️ (tasks not written yet)
 
