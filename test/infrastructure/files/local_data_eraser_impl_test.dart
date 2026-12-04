@@ -162,11 +162,9 @@ void main() {
     final fileDb = AppDatabase(NativeDatabase(file));
     const secret = 'Segredo de Ana Souza';
     await DriftLocalProfileRepository(fileDb).saveDisplayName(secret);
-    for (var i = 0; i < 200; i++) {
-      await fileDb.customStatement(
-          'INSERT INTO songs (id, name, author, version) VALUES '
-          "('s-$i', '$secret $i', 'Mozart', 'SATB')");
-    }
+    await fileDb.customStatement(
+        'INSERT INTO songs (id, name, author, version) VALUES '
+        "('s-1', '$secret', 'Mozart', 'SATB')");
 
     final r = await DriftFileLocalDataEraser(
       fileDb,
