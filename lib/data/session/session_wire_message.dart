@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:cantae/domain/session/ids.dart';
+import 'package:cantae/domain/session/participant_session.dart';
 import 'package:cantae/domain/session/room_entry_rules.dart';
 
 abstract class SessionWireMessage {
@@ -96,11 +97,16 @@ class JoinRequestMessage extends SessionWireMessage {
   /// Name typed by the singer; untrusted until sanitized by the master.
   final String displayName;
 
+  /// Appended in AD-020, one byte (0 = Cantor, 1 = Visitante). Missing or
+  /// unknown asks as Cantor: the master decides the role anyway.
+  final MemberRole memberRole;
+
   const JoinRequestMessage({
     required this.deviceId,
     required this.code,
     this.protocolVersion = roomProtocolVersion,
     this.displayName = '',
+    this.memberRole = MemberRole.singer,
   });
 
   @override
@@ -115,6 +121,7 @@ class JoinRequestMessage extends SessionWireMessage {
     final nameBytes = utf8.encode(displayName);
     out.add(_u16Bytes(nameBytes.length));
     out.add(nameBytes);
+    out.addByte(memberRole.index);
     return out.toBytes();
   }
 
@@ -133,14 +140,18 @@ class JoinRequestMessage extends SessionWireMessage {
     }
     final version =
         body.buffer.asByteData(body.offsetInBytes + afterCode).getUint16(0);
-    final (displayName, _) = body.length < afterCode + 4
-        ? ('', 0)
+    final (displayName, afterName) = body.length < afterCode + 4
+        ? ('', body.length)
         : _readU16LenString(body, afterCode + 2);
+    final role = body.length > afterName && body[afterName] == 1
+        ? MemberRole.visitor
+        : MemberRole.singer;
     return JoinRequestMessage(
       deviceId: deviceId,
       code: code,
       protocolVersion: version,
       displayName: displayName,
+      memberRole: role,
     );
   }
 }

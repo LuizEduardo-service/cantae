@@ -209,7 +209,7 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 | --- | --- | --- | --- |
 | VIS-01 | P1: Entrar como Visitante | Specify | Pending |
 | VIS-02 | P1: Entrar como Visitante | Specify | Pending |
-| VIS-03 | P1: Entrar como Visitante | Specify | Pending |
+| VIS-03 | P1: Entrar como Visitante | Execute | In progress |
 | VIS-04 | P1: Entrar como Visitante | Specify | Pending |
 | VIS-05 | P1: Entrar como Visitante | Specify | Pending |
 | VIS-06 | P1: Entrar como Visitante | Specify | Pending |

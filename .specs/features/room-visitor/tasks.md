@@ -164,7 +164,7 @@ T26
 
 ---
 
-### T3: Role in the join request, protocol v4
+### T3: Role in the join request, protocol v4 ✅ Done
 
 **What**: `JoinRequestMessage.memberRole` as 1 byte after the name (0 = Cantor, 1 = Visitante; missing or unknown → Cantor); `roomProtocolVersion` = 4.
 **Where**: `lib/data/session/session_wire_message.dart`
@@ -175,9 +175,9 @@ T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Round-trip both roles; v3 bytes (no role byte) decode as Cantor; unknown byte → Cantor; truncated bytes → no exception.
-- [ ] `room_entry_rules_test.dart` version pin moved 3 → 4 (user-approved).
-- [ ] Gate: `flutter test test/data/session test/domain/session`
+- [x] Round-trip both roles; v3 bytes (no role byte) decode as Cantor; unknown byte → Cantor; truncated bytes → no exception.
+- [x] `room_entry_rules_test.dart` version pin moved 3 → 4 (user-approved).
+- [x] Gate: `flutter test test/data/session test/domain/session`
 
 **Tests**: unit
 **Gate**: quick
