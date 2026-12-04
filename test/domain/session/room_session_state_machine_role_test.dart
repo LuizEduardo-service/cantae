@@ -55,8 +55,7 @@ void main() {
 
   test('a Cantor request approved plain is a Cantor', () {
     final m = newMachine();
-    m.requestJoin(const DeviceId('ana'), '4827', now,
-        memberRole: MemberRole.singer);
+    m.requestJoin(const DeviceId('ana'), '4827', now);
 
     m.approve(ana, now);
 
@@ -65,8 +64,7 @@ void main() {
 
   test('a Cantor request approved as Visitante is a Visitante (VIS-11)', () {
     final m = newMachine();
-    m.requestJoin(const DeviceId('ana'), '4827', now,
-        memberRole: MemberRole.singer);
+    m.requestJoin(const DeviceId('ana'), '4827', now);
 
     m.approve(ana, now, asVisitor: true);
 
@@ -89,6 +87,7 @@ void main() {
     m.requestJoin(const DeviceId('ana'), '4827', now,
         memberRole: MemberRole.visitor);
 
+    // ignore: avoid_redundant_argument_values
     m.approve(ana, now, asVisitor: false);
 
     expect(m.participant(ana)!.memberRole, MemberRole.visitor);
