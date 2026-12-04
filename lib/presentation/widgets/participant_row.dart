@@ -61,12 +61,14 @@ class ParticipantRow extends StatelessWidget {
   bool get _asked =>
       state != ParticipantState.offline && audio == AudioAccess.requested;
 
+  // A Visitante playing a song it already had is ready without a grant
+  // (VIS-47).
   String get _word => switch (state) {
         ParticipantState.offline => 'sem rede',
+        ParticipantState.ready => 'pronto',
         _ when audio == AudioAccess.none => 'sem áudio',
         _ when audio == AudioAccess.requested => 'pediu áudio',
         ParticipantState.loading => 'carregando',
-        ParticipantState.ready => 'pronto',
         ParticipantState.failed => 'falha ao carregar',
       };
 
@@ -86,8 +88,8 @@ class ParticipantRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final stateColor = switch (state) {
-      _ when audio != AudioAccess.granted => colors.text2,
       ParticipantState.ready => colors.accent,
+      _ when audio != AudioAccess.granted => colors.text2,
       ParticipantState.failed => colors.warningInline,
       ParticipantState.loading || ParticipantState.offline => colors.text2,
     };

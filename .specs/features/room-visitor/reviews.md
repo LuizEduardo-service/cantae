@@ -112,3 +112,33 @@ Checked and not findings:
 
 Verdict: Ship (finding 1 applied).
 Not checked: behavior on real phones.
+
+---
+
+## Phase 5
+
+**Range:** `6e49100..2970071` (T13–T17; **T12 not done**, see below). Load assumed: one master screen, up to 8 rows; rows rebuild on each host view.
+
+**What this change does:** The master sees which role each request asks for and can approve a Cantor request as Visitante, both in Criar sala and in the Sala do Mestre. "Pessoas" shows each Visitante with the "V" badge and its audio state, and answers an audio request from the row; a toast says "<nome> pediu áudio.". The header counts only the Mestre and Cantores, so a Visitante without audio is never "ainda carregando".
+
+### Should fix
+
+1. **A Visitante playing its own copy of the song read "sem áudio"** (`lib/presentation/widgets/participant_row.dart` `_word`)
+   - **What this is:** The row word for a Visitante comes from its audio first, then from its load state.
+   - **Problem:** Ana enters as Visitante with every file of the song already on her phone (VIS-47). She plays it and sends "ready", but the master never granted audio, so the row says "Visitante · sem áudio" while she hears the song. The Mestre may grant audio she already has.
+   - **Fix:** "pronto" wins over the audio words, as "sem rede" does. Two lines.
+   - **If we skip it:** The Mestre's list is wrong for everyone who already had the song.
+   - **Applied:** see the `fix(room-visitor)` commit that records this review (regression test "a Visitante playing a song it already had reads pronto", red first).
+
+Checked and not findings:
+- A Visitante request in either screen offers only "Recusar" and "Aprovar"; the state machine approves it as Visitante (VIS-10).
+- "Aprovar Ana" stays an exact screen-reader label next to "Aprovar Ana como visitante", so the existing request tests still find it.
+- The grant/refuse results are ignored by the row: a refused grant (already granted, person gone) has nothing to show, and the row updates from the host view.
+- `MemberRole` is imported with `show` in the screens: `participant_session.dart` also defines a `ParticipantState` that clashes with the row's enum.
+
+**T12 blocked:** `test/presentation/screens/room_join/room_join_screen_test.dart:182` asserts the footer "Você entra como Cantor.", which VIS-01 replaces with the "Entrar como" control. That test encodes superseded behavior and needs the user's OK before it changes.
+
+**Flaky under load:** `test/e2e/rehearsal_room_controls_flow_test.dart` (loop + 25/30 min) failed once in the full suite; it passed twice alone.
+
+Verdict: Ship (finding 1 applied), after T12.
+Not checked: real phones.

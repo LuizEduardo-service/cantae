@@ -250,6 +250,15 @@ void main() {
       });
     }
 
+    testWidgets(
+        'regression: a Visitante playing a song it already had reads '
+        '"pronto", not "sem áudio" (VIS-47)', (tester) async {
+      await pumpVisitor(tester, state: ParticipantState.ready);
+
+      expect(find.textContaining('Visitante · pronto'), findsOneWidget);
+      expect(find.textContaining('sem áudio'), findsNothing);
+    });
+
     testWidgets('"Recusar" and "Liberar áudio" answer the request (VIS-31)',
         (tester) async {
       final calls = await pumpVisitor(tester, audio: AudioAccess.requested);
