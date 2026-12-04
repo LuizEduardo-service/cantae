@@ -365,7 +365,7 @@ T26
 
 ---
 
-### T13: `JoinRequestRow` with the role
+### T13: `JoinRequestRow` with the role ✅ Done
 
 **What**: Prop `memberRole` ("quer entrar como Cantor/Visitante") and `onApproveAsVisitor` ("Aprovar como visitante", only for Cantor requests; three buttons wrap on narrow width, each ≥ 44 dp).
 **Where**: `lib/presentation/widgets/join_request_row.dart`
@@ -376,8 +376,8 @@ T26
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Widget: both roles; Visitante request has no "Aprovar como visitante"; 360 dp at 130 % no overflow; ≥ 44 dp; semantics "Aprovar Marina como visitante"; dark theme.
-- [ ] Gate: `flutter test test/presentation/widgets/join_request_row_test.dart`
+- [x] Widget: both roles; Visitante request has no "Aprovar como visitante"; 360 dp at 130 % no overflow; ≥ 44 dp; semantics "Aprovar Marina como visitante"; dark theme.
+- [x] Gate: `flutter test test/presentation/widgets/join_request_row_test.dart`
 
 **Tests**: widget
 **Gate**: quick
