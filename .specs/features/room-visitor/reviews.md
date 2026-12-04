@@ -27,3 +27,24 @@ Checked and not findings:
 
 Verdict: Ship (finding 1 applied).
 Not checked: nothing runs the rule yet; T7 wires it into the host.
+
+---
+
+## Phase 2
+
+**Range:** `d2ef1b6..1066d6c` (T3–T6 + one lint cleanup, `f346b88`). Load assumed: one room, up to 8 phones; a join request is decoded once per knock, an access message once per change.
+
+**What this change does:** The join request carries the asked role as one byte after the name, and the protocol is version 4, so a v3 app gets the existing "incompatible" refusal. Three new room messages carry the master's access answer (0x1A) and the Visitante's request and cancel (0x1B, 0x1C). Each person in a handover offer carries its role and grant. The controller sends the role, the master stores it, `approve(asVisitor:)` admits a Cantor as Visitante, and the new master seeds the role from the offer.
+
+No Must or Should findings.
+
+Checked and not findings:
+- A v3 request (no role byte) decodes as Cantor, but the master refuses it on the version first, so the default only matters for tests and future versions.
+- An unknown role byte asks as Cantor: the master decides the role on approval, so a forged byte cannot raise rights (VIS-12).
+- A cut join request never throws out of `tryDecode` (every cut tested); a cut person in a handover offer gives `null` because the offer reader calls `end()` and `oneOf`/`flag` refuse bad bytes.
+- `ReturningPerson` carries only the role, not the grant: the grant belongs to the rehearsal host and T9 seeds it through `RehearsalHost.adopt` from the same `HandoverPerson`.
+- `ActiveRoomNotifier._takeOver` now maps `p.memberRole`; without it the new master would seed every Visitante as Cantor. The end-to-end check is T23.
+- `f346b88` was a `prefer_const_constructors` info in the T3 test, caught before the phase gate.
+
+Verdict: Ship.
+Not checked: the role on a real phone pair (T22/T23 run it end to end on loopback).
