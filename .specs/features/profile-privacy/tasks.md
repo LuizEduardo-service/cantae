@@ -138,7 +138,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T4: Profile repository saves
+### T4: Profile repository saves ✅ Done
 
 **What**: Extend the `LocalProfileRepository` port and `DriftLocalProfileRepository` with `saveProfile`, `saveShowNameInRooms`, `saveThemeChoice` and the new fields in `load()`; unknown or `custom` naipe text reads as null.
 **Where**: `lib/data/repositories/drift_local_profile_repository.dart`
@@ -149,8 +149,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Integration tests (memory DB): each save writes only its fields and returns the new profile; values survive a new repository on the same DB; read/save failure codes.
-- [ ] Gate: full (the port is shared with rooms).
+- [x] Integration tests (memory DB): each save writes only its fields and returns the new profile; values survive a new repository on the same DB; read/save failure codes.
+- [x] Gate: full (the port is shared with rooms).
 
 **Tests**: integration
 **Gate**: full

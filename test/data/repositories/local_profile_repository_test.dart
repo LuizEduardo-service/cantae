@@ -4,6 +4,7 @@ import 'package:cantae/data/repositories/drift_local_profile_repository.dart';
 import 'package:cantae/domain/core/failures.dart';
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/entities/local_profile.dart';
+import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/infrastructure/database/app_database.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
@@ -81,5 +82,156 @@ void main() {
 
     expect(code, isNotNull);
     expect(code, isNotEmpty);
+  });
+
+  // Failure modes (PRF-09, PRF-11, PRF-15, PRF-18, PRF-20):
+  // - a save overwrites columns it does not own (the theme resets when the
+  //   name is saved, or the name is lost when the theme changes);
+  // - a save returns the old profile instead of the saved one;
+  // - the preferences are lost when the app opens again;
+  // - a `custom` or unknown naipe text comes back as a default naipe;
+  // - an unknown theme text breaks the load;
+  // - a database error escapes as an exception, or with an unexpected code.
+  group('profile preferences (schema v7)', () {
+    test('a new profile has the defaults', () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+
+      final loaded = profile(await DriftLocalProfileRepository(db).load());
+
+      expect(loaded.photoFile, isNull);
+      expect(loaded.defaultNaipe, isNull);
+      expect(loaded.showNameInRooms, isTrue);
+      expect(loaded.themeChoice, ThemeChoice.system);
+      expect(loaded.onboarded, isFalse);
+    });
+
+    test('saveProfile writes name, naipe and photo only', () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final repo = DriftLocalProfileRepository(db, newId: () => 'dev');
+      profile(await repo.saveThemeChoice(ThemeChoice.dark));
+      profile(await repo.saveShowNameInRooms(false));
+
+      final saved = profile(await repo.saveProfile(
+        displayName: 'Ana Souza',
+        defaultNaipe: Naipe.contralto,
+        photoFile: 'photo-1.png',
+      ));
+
+      expect(saved.deviceId, 'dev');
+      expect(saved.displayName, 'Ana Souza');
+      expect(saved.defaultNaipe, Naipe.contralto);
+      expect(saved.photoFile, 'photo-1.png');
+      expect(saved.onboarded, isTrue);
+      expect(saved.themeChoice, ThemeChoice.dark);
+      expect(saved.showNameInRooms, isFalse);
+    });
+
+    test('saveProfile with no naipe and no photo clears both', () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final repo = DriftLocalProfileRepository(db);
+      profile(await repo.saveProfile(
+        displayName: 'Ana Souza',
+        defaultNaipe: Naipe.tenor,
+        photoFile: 'photo-1.png',
+      ));
+
+      final saved = profile(await repo.saveProfile(displayName: 'Ana'));
+
+      expect(saved.displayName, 'Ana');
+      expect(saved.defaultNaipe, isNull);
+      expect(saved.photoFile, isNull);
+    });
+
+    test('saveShowNameInRooms and saveThemeChoice write only their column',
+        () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final repo = DriftLocalProfileRepository(db);
+      profile(await repo.saveProfile(
+        displayName: 'Ana Souza',
+        defaultNaipe: Naipe.soprano,
+        photoFile: 'photo-1.png',
+      ));
+
+      final hidden = profile(await repo.saveShowNameInRooms(false));
+      expect(hidden.showNameInRooms, isFalse);
+      expect(hidden.themeChoice, ThemeChoice.system);
+      expect(hidden.displayName, 'Ana Souza');
+
+      final light = profile(await repo.saveThemeChoice(ThemeChoice.light));
+      expect(light.themeChoice, ThemeChoice.light);
+      expect(light.showNameInRooms, isFalse);
+      expect(light.displayName, 'Ana Souza');
+      expect(light.defaultNaipe, Naipe.soprano);
+      expect(light.photoFile, 'photo-1.png');
+
+      final shown = profile(await repo.saveShowNameInRooms(true));
+      expect(shown.showNameInRooms, isTrue);
+      expect(shown.themeChoice, ThemeChoice.light);
+    });
+
+    test('the preferences survive a new repository on the same database',
+        () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final first = DriftLocalProfileRepository(db, newId: () => 'dev');
+      profile(await first.saveProfile(
+        displayName: 'Ana Souza',
+        defaultNaipe: Naipe.bass,
+        photoFile: 'photo-2.heic',
+      ));
+      profile(await first.saveShowNameInRooms(false));
+      profile(await first.saveThemeChoice(ThemeChoice.dark));
+
+      final reopened = profile(
+          await DriftLocalProfileRepository(db, newId: () => 'x').load());
+
+      expect(reopened.deviceId, 'dev');
+      expect(reopened.displayName, 'Ana Souza');
+      expect(reopened.defaultNaipe, Naipe.bass);
+      expect(reopened.photoFile, 'photo-2.heic');
+      expect(reopened.showNameInRooms, isFalse);
+      expect(reopened.themeChoice, ThemeChoice.dark);
+    });
+
+    test('a custom or unknown naipe and an unknown theme read as defaults',
+        () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final repo = DriftLocalProfileRepository(db);
+      profile(await repo.load());
+
+      for (final text in ['custom', 'alto']) {
+        await db.customStatement(
+          "UPDATE local_profile SET default_naipe = '$text', "
+          "theme_choice = 'sepia'",
+        );
+        final loaded = profile(await repo.load());
+        expect(loaded.defaultNaipe, isNull, reason: text);
+        expect(loaded.themeChoice, ThemeChoice.system, reason: text);
+      }
+    });
+
+    test('each save on a closed database fails with local_profile_save_failed',
+        () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      final repo = DriftLocalProfileRepository(db);
+      profile(await repo.load());
+      await db.close();
+
+      String? code(Result<LocalProfile, StorageFailure> r) =>
+          r.when(success: (_) => null, failure: (f) => f.code);
+
+      expect(code(await repo.saveProfile(displayName: 'Ana')),
+          'local_profile_save_failed');
+      expect(code(await repo.saveShowNameInRooms(false)),
+          'local_profile_save_failed');
+      expect(code(await repo.saveThemeChoice(ThemeChoice.dark)),
+          'local_profile_save_failed');
+      expect(code(await repo.load()), 'local_profile_read_failed');
+    });
   });
 }

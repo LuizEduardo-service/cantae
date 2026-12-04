@@ -2,6 +2,7 @@ import 'package:cantae/data/ids/uuid_v4.dart';
 import 'package:cantae/domain/core/failures.dart';
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/entities/local_profile.dart';
+import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/repositories/local_profile_repository.dart';
 import 'package:cantae/infrastructure/database/app_database.dart';
 import 'package:drift/drift.dart';
@@ -31,14 +32,42 @@ class DriftLocalProfileRepository implements LocalProfileRepository {
   }
 
   @override
-  Future<Result<LocalProfile, StorageFailure>> saveDisplayName(
-    String name,
+  Future<Result<LocalProfile, StorageFailure>> saveDisplayName(String name) =>
+      _write(LocalProfileTableCompanion(displayName: Value(name)));
+
+  @override
+  Future<Result<LocalProfile, StorageFailure>> saveProfile({
+    required String displayName,
+    Naipe? defaultNaipe,
+    String? photoFile,
+  }) =>
+      _write(LocalProfileTableCompanion(
+        displayName: Value(displayName),
+        defaultNaipe: Value(defaultNaipe?.name),
+        photoFile: Value(photoFile),
+      ));
+
+  @override
+  Future<Result<LocalProfile, StorageFailure>> saveShowNameInRooms(
+    bool show,
+  ) =>
+      _write(LocalProfileTableCompanion(showNameInRooms: Value(show)));
+
+  @override
+  Future<Result<LocalProfile, StorageFailure>> saveThemeChoice(
+    ThemeChoice choice,
+  ) =>
+      _write(LocalProfileTableCompanion(themeChoice: Value(choice.name)));
+
+  /// Writes only the columns present in [changes] and returns the profile.
+  Future<Result<LocalProfile, StorageFailure>> _write(
+    LocalProfileTableCompanion changes,
   ) async {
     try {
       await _row();
       await (_db.update(_db.localProfileTable)
             ..where((r) => r.id.equals(_rowId)))
-          .write(LocalProfileTableCompanion(displayName: Value(name)));
+          .write(changes);
       return Result.success(_toProfile(await _row()));
     } catch (_) {
       return Result.failure(StorageFailure(code: 'local_profile_save_failed'));
@@ -62,6 +91,19 @@ class DriftLocalProfileRepository implements LocalProfileRepository {
     return query.getSingle();
   }
 
-  LocalProfile _toProfile(LocalProfileTableData row) =>
-      LocalProfile(deviceId: row.deviceId, displayName: row.displayName);
+  LocalProfile _toProfile(LocalProfileTableData row) => LocalProfile(
+        deviceId: row.deviceId,
+        displayName: row.displayName,
+        photoFile: row.photoFile,
+        defaultNaipe: _defaultNaipes[row.defaultNaipe],
+        showNameInRooms: row.showNameInRooms,
+        themeChoice: ThemeChoice.values.asNameMap()[row.themeChoice] ??
+            ThemeChoice.system,
+      );
+
+  /// `custom` and unknown text read as no default naipe (design.md).
+  static final _defaultNaipes = {
+    for (final n in Naipe.values)
+      if (n != Naipe.custom) n.name: n,
+  };
 }
