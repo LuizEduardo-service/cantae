@@ -158,7 +158,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T5: `ProfilePhotoFiles`
+### T5: `ProfilePhotoFiles` ✅ Done
 
 **What**: Domain port plus `FilePickerProfilePhotoFiles`: `pick` (image filter, null on cancel, `picker_failed`), `store` (checks `ProfileRules.checkPhoto`, copies to `<docs>/profile/photo-<uuid>.<ext>`), `delete` (never fails), `resolve` (null when the file is missing).
 **Where**: `lib/infrastructure/files/file_picker_profile_photo_files.dart`
@@ -169,8 +169,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Tests with a temp profile folder: store copies with a fresh name; invalid type or 11 MB → `profile.photo-invalid` and nothing copied; delete of a missing file is fine; resolve of a missing file → null. The plugin call sits behind an injectable function.
-- [ ] Gate: `flutter test test/infrastructure/files`
+- [x] Tests with a temp profile folder: store copies with a fresh name; invalid type or 11 MB → `profile.photo-invalid` and nothing copied; delete of a missing file is fine; resolve of a missing file → null. The plugin call sits behind an injectable function.
+- [x] Gate: `flutter test test/infrastructure/files`
 
 **Tests**: integration
 **Gate**: quick
