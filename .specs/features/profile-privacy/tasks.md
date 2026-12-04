@@ -178,7 +178,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T6: `StorageUsageReader`
+### T6: `StorageUsageReader` ✅ Done
 
 **What**: Domain port and `StorageUsage`, plus `FileStorageUsageReader` summing tracks, database (+ `-wal`/`-shm`), profile and temp folders in `Isolate.run`.
 **Where**: `lib/infrastructure/files/file_storage_usage_reader.dart`
@@ -189,8 +189,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Tests with temp folders of known sizes: each category and the total; missing folders count 0; an unreadable root → `storage.usage-failed`.
-- [ ] Gate: `flutter test test/infrastructure/files`
+- [x] Tests with temp folders of known sizes: each category and the total; missing folders count 0; an unreadable root → `storage.usage-failed`.
+- [x] Gate: `flutter test test/infrastructure/files`
 
 **Tests**: integration
 **Gate**: quick

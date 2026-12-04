@@ -1,0 +1,91 @@
+import 'dart:io';
+
+import 'package:cantae/domain/core/failures.dart';
+import 'package:cantae/domain/core/result.dart';
+import 'package:cantae/domain/profile/storage_usage.dart';
+import 'package:cantae/infrastructure/files/file_storage_usage_reader.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+
+// Failure modes (PRF-46, PRF-48, PRF-49):
+// - a category counts another category's files, or misses nested files;
+// - the database figure leaves out the -wal/-shm files;
+// - a folder that does not exist yet (no tracks, no photo) fails the read;
+// - the total differs from the sum of the categories;
+// - an unreadable root escapes as an exception instead of
+//   storage.usage-failed.
+// PRF-49 (off the UI thread) is a design property of the reader (it sums
+// in Isolate.run); no test can observe the thread, so it is reviewed, not
+// asserted.
+void main() {
+  late Directory docs;
+  late Directory temp;
+
+  setUp(() {
+    docs = Directory.systemTemp.createTempSync('cantae_usage_docs');
+    temp = Directory.systemTemp.createTempSync('cantae_usage_temp');
+    addTearDown(() {
+      docs.deleteSync(recursive: true);
+      if (temp.existsSync()) temp.deleteSync(recursive: true);
+    });
+  });
+
+  void write(String path, int bytes) {
+    File(path)
+      ..createSync(recursive: true)
+      ..writeAsBytesSync(List<int>.filled(bytes, 7));
+  }
+
+  StorageUsage usage(Result<StorageUsage, StorageFailure> r) =>
+      r.when(success: (v) => v, failure: (f) => fail(f.code));
+
+  FileStorageUsageReader reader() => FileStorageUsageReader(
+        documents: () async => docs,
+        temporary: () async => temp,
+      );
+
+  test('each category and the total', () async {
+    write(p.join(docs.path, 'library', 'tracks', 'a.mp3'), 1000);
+    write(p.join(docs.path, 'library', 'tracks', 'b.wav'), 2500);
+    write(p.join(docs.path, 'cantae.sqlite'), 300);
+    write(p.join(docs.path, 'cantae.sqlite-wal'), 40);
+    write(p.join(docs.path, 'cantae.sqlite-shm'), 5);
+    write(p.join(docs.path, 'profile', 'photo-1.png'), 700);
+    write(p.join(temp.path, 'metronome_ave.wav'), 60);
+    write(p.join(temp.path, 'file_picker', 'tenor.mp3'), 9);
+    // Not one of the four categories: ignored.
+    write(p.join(docs.path, 'other.txt'), 100000);
+
+    final u = usage(await reader().read());
+
+    expect(u.tracksBytes, 3500);
+    expect(u.databaseBytes, 345);
+    expect(u.photoBytes, 700);
+    expect(u.tempBytes, 69);
+    expect(u.total, 3500 + 345 + 700 + 69);
+  });
+
+  test('missing folders and files count as zero', () async {
+    temp.deleteSync(recursive: true);
+
+    final u = usage(await reader().read());
+
+    expect(u.tracksBytes, 0);
+    expect(u.databaseBytes, 0);
+    expect(u.photoBytes, 0);
+    expect(u.tempBytes, 0);
+    expect(u.total, 0);
+  });
+
+  test('an unreadable root fails with storage.usage-failed', () async {
+    final failing = FileStorageUsageReader(
+      documents: () async => throw const FileSystemException('denied'),
+      temporary: () async => temp,
+    );
+
+    final code = (await failing.read())
+        .when(success: (_) => null, failure: (f) => f.code);
+
+    expect(code, 'storage.usage-failed');
+  });
+}
