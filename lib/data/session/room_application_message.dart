@@ -7,6 +7,7 @@ import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
 import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
 import 'package:cantae/domain/rehearsal_room/room_song_manifest.dart';
 import 'package:cantae/domain/session/handover_secrets.dart';
+import 'package:cantae/domain/session/participant_session.dart';
 import 'package:cantae/domain/session/room_session_state_machine.dart';
 
 /// Tag-prefixed application-level message family carried inside the
@@ -70,6 +71,12 @@ RoomApplicationMessage _decodeRoomMessage(int tag, _Reader r) {
     0x17 => const HandoverAcceptedMessage(),
     0x18 => const HandoverCancelledMessage(),
     0x19 => MasterChangedMessage._read(r),
+    0x1A => RoomAccessMessage(
+        role: r.oneOf(MemberRole.values),
+        audio: r.oneOf(AudioAccessGrant.values),
+      ),
+    0x1B => const AudioRequestMessage(),
+    0x1C => const AudioRequestCancelledMessage(),
     _ => throw ArgumentError('Unknown RoomApplicationMessage tag: $tag'),
   };
   r.end();
@@ -272,7 +279,7 @@ class TransferCompleteMessage extends RoomApplicationMessage {
 }
 
 // ---------------------------------------------------------------------------
-// Rehearsal room messages (0x0C-0x19, AD-016, AD-018).
+// Rehearsal room messages (0x0C-0x1C, AD-016, AD-018, AD-020).
 
 /// Largest whole number every device reads exactly (2^53).
 const int _maxWireNumber = 9007199254740992;
@@ -866,4 +873,36 @@ class MasterChangedMessage extends RoomApplicationMessage {
         generation: r.number(),
         nonce: r.blobOf(HandoverSecrets.handoverNonceLength),
       );
+}
+
+/// A person's audio as the master tells it: `refused` is `none` plus the
+/// "não liberou" toast (VIS-33).
+enum AudioAccessGrant { none, granted, refused }
+
+/// 0x1A, master → person: the approved room role and the audio access, on
+/// connect and on every change (AD-020).
+class RoomAccessMessage extends RoomApplicationMessage {
+  final MemberRole role;
+  final AudioAccessGrant audio;
+
+  const RoomAccessMessage({required this.role, required this.audio});
+
+  @override
+  Uint8List encode() => Uint8List.fromList([0x1A, role.index, audio.index]);
+}
+
+/// 0x1B, Visitante → master: asks for audio (VIS-29).
+class AudioRequestMessage extends RoomApplicationMessage {
+  const AudioRequestMessage();
+
+  @override
+  Uint8List encode() => Uint8List.fromList([0x1B]);
+}
+
+/// 0x1C, Visitante → master: withdraws the audio request (VIS-30).
+class AudioRequestCancelledMessage extends RoomApplicationMessage {
+  const AudioRequestCancelledMessage();
+
+  @override
+  Uint8List encode() => Uint8List.fromList([0x1C]);
 }

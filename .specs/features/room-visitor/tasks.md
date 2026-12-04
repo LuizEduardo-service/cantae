@@ -185,7 +185,7 @@ T26
 
 ---
 
-### T4: Access and audio-request messages
+### T4: Access and audio-request messages ✅ Done
 
 **What**: `0x1A RoomAccessMessage(MemberRole role, AudioAccessGrant audio)` with `enum AudioAccessGrant { none, granted, refused }`, `0x1B AudioRequestMessage`, `0x1C AudioRequestCancelledMessage` in the room message codec.
 **Where**: `lib/data/session/room_application_message.dart`
@@ -196,8 +196,8 @@ T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Round-trip each message; out-of-range enum byte, truncated and trailing bytes → `tryDecode` null.
-- [ ] Gate: `flutter test test/data/session/room_rehearsal_message_test.dart`
+- [x] Round-trip each message; out-of-range enum byte, truncated and trailing bytes → `tryDecode` null.
+- [x] Gate: `flutter test test/data/session/room_rehearsal_message_test.dart`
 
 **Tests**: unit
 **Gate**: quick

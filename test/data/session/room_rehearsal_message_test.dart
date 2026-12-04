@@ -6,6 +6,7 @@ import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
 import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
 import 'package:cantae/domain/rehearsal_room/room_song_manifest.dart';
+import 'package:cantae/domain/session/participant_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Failure modes (REH-01, REH-03, REH-09, REH-15, REH-34; design "Mensagens
@@ -768,6 +769,76 @@ void main() {
         ...messages,
         const HandoverAcceptedMessage(),
         const HandoverCancelledMessage(),
+      ]) {
+        expect(
+            RoomApplicationMessage.tryDecode(
+                Uint8List.fromList([...m.encode(), 0])),
+            isNull,
+            reason: '${m.runtimeType} with a trailing byte');
+      }
+    });
+  });
+  // Failure modes (VIS-29, VIS-30, VIS-32, VIS-33, AD-020):
+  // - the role or the audio answer is lost or changed on the wire (a
+  //   refusal arrives as a grant, a Visitante as a Cantor);
+  // - an out-of-range role or audio byte is read as some valid value;
+  // - truncated or trailing bytes throw out of tryDecode instead of null;
+  // - the request and its cancel share a tag and are read as each other.
+  group('room access messages (protocol v4)', () {
+    test('RoomAccessMessage keeps every role and audio answer', () {
+      for (final role in MemberRole.values) {
+        for (final audio in AudioAccessGrant.values) {
+          final d = roundTrip<RoomAccessMessage>(
+              RoomAccessMessage(role: role, audio: audio));
+          expect(d.role, role);
+          expect(d.audio, audio);
+        }
+      }
+    });
+
+    test('the request and the cancel round-trip as themselves', () {
+      expect(roundTrip<RoomApplicationMessage>(const AudioRequestMessage()),
+          isA<AudioRequestMessage>());
+      expect(
+          roundTrip<RoomApplicationMessage>(
+              const AudioRequestCancelledMessage()),
+          isA<AudioRequestCancelledMessage>());
+    });
+
+    test('the tags are 0x1A–0x1C', () {
+      expect(
+          [
+            const RoomAccessMessage(
+                role: MemberRole.visitor, audio: AudioAccessGrant.granted),
+            const AudioRequestMessage(),
+            const AudioRequestCancelledMessage(),
+          ].map((m) => m.encode()[0]),
+          [0x1A, 0x1B, 0x1C]);
+    });
+
+    test('an out-of-range role or audio byte gives null', () {
+      expect(RoomApplicationMessage.tryDecode(Uint8List.fromList([0x1A, 2, 0])),
+          isNull);
+      expect(RoomApplicationMessage.tryDecode(Uint8List.fromList([0x1A, 0, 3])),
+          isNull);
+    });
+
+    test('truncated and trailing bytes give null', () {
+      final access = const RoomAccessMessage(
+              role: MemberRole.visitor, audio: AudioAccessGrant.refused)
+          .encode();
+      for (var cut = 0; cut < access.length; cut++) {
+        expect(
+            RoomApplicationMessage.tryDecode(
+                Uint8List.sublistView(access, 0, cut)),
+            isNull,
+            reason: 'cut at $cut');
+      }
+      for (final m in const <RoomApplicationMessage>[
+        RoomAccessMessage(
+            role: MemberRole.singer, audio: AudioAccessGrant.none),
+        AudioRequestMessage(),
+        AudioRequestCancelledMessage(),
       ]) {
         expect(
             RoomApplicationMessage.tryDecode(
