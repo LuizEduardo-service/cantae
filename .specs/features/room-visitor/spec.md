@@ -216,12 +216,12 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 | VIS-07 | P1: Entrar como Visitante | Specify | Pending |
 | VIS-08 | P1: Mestre aprova e vê Visitantes | Specify | Pending |
 | VIS-09 | P1: Mestre aprova e vê Visitantes | Specify | Pending |
-| VIS-10 | P1: Mestre aprova e vê Visitantes | Specify | Pending |
-| VIS-11 | P1: Mestre aprova e vê Visitantes | Specify | Pending |
-| VIS-12 | P1: Mestre aprova e vê Visitantes | Specify | Pending |
+| VIS-10 | P1: Mestre aprova e vê Visitantes | Execute | In progress |
+| VIS-11 | P1: Mestre aprova e vê Visitantes | Execute | In progress |
+| VIS-12 | P1: Mestre aprova e vê Visitantes | Execute | In progress |
 | VIS-13 | P1: Mestre aprova e vê Visitantes | Specify | Pending |
 | VIS-14 | P1: Mestre aprova e vê Visitantes | Specify | Pending |
-| VIS-15 | P1: Mestre aprova e vê Visitantes | Specify | Pending |
+| VIS-15 | P1: Mestre aprova e vê Visitantes | Execute | In progress |
 | VIS-16 | P1: Mestre aprova e vê Visitantes | Specify | Pending |
 | VIS-17 | P1: Tela do Visitante | Specify | Pending |
 | VIS-18 | P1: Tela do Visitante | Specify | Pending |

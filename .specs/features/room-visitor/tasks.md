@@ -123,7 +123,7 @@ T26
 
 ## Task Breakdown
 
-### T1: Member role in the session state machine
+### T1: Member role in the session state machine ✅ Done
 
 **What**: `enum MemberRole { singer, visitor }` and `ParticipantSession.memberRole` (default `singer`, kept by `copyWith`); `requestJoin(..., memberRole)` stores the requested role; `approve(id, now, {asVisitor = false})` admits as `visitor` when `asVisitor` or the request was for Visitante (a Visitante request never becomes Cantor); `seedReturning(..., memberRole)`; a one-line comment on `ParticipantRole` that `visitor` there means "not the master".
 **Where**: `lib/domain/session/room_session_state_machine.dart`
@@ -134,8 +134,8 @@ T26
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Failure modes listed in the test header first: Cantor request approved plain → singer; Cantor request approved as Visitante → visitor; Visitante request approved plain → visitor; Visitante request with `asVisitor: false` never singer; role survives `away` and return; `seedReturning` keeps the role; full room counts Visitantes.
-- [ ] Gate: `flutter test test/domain/session`
+- [x] Failure modes listed in the test header first: Cantor request approved plain → singer; Cantor request approved as Visitante → visitor; Visitante request approved plain → visitor; Visitante request with `asVisitor: false` never singer; role survives `away` and return; `seedReturning` keeps the role; full room counts Visitantes.
+- [x] Gate: `flutter test test/domain/session`
 
 **Tests**: unit
 **Gate**: quick
