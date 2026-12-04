@@ -9,6 +9,7 @@ import 'active_room_notifier.dart';
 import 'background_audio_providers.dart';
 import 'master_room_notifier.dart';
 import 'singer_room_notifier.dart';
+import 'visitor_room_notifier.dart';
 
 /// The room on the lock screen and in the notification (REH-59..63).
 ///
@@ -21,30 +22,43 @@ class RoomNowPlayingBridge {
   RoomNowPlayingBridge(this._ref)
       : _remote = _ref.read(playbackRemoteProvider) {
     _ref.listen<ActiveRoom?>(activeRoomProvider, (_, next) {
-      if (next?.role != _role) _follow(next?.role);
+      if (next?.role != _role) _follow(next);
     });
-    _follow(_ref.read(activeRoomProvider)?.role);
+    _follow(_ref.read(activeRoomProvider));
   }
 
   final Ref _ref;
   final PlaybackRemote _remote;
   RoomRole? _role;
+
+  /// A member admitted as Visitante follows the Tela do Visitante (VIS-39).
+  bool _visitor = false;
+  StreamSubscription<bool>? _visitorChanges;
   ProviderSubscription<Object?>? _screen;
   StreamSubscription<RemoteCommand>? _commands;
   Object? _published;
   bool _shown = false;
 
-  void _follow(RoomRole? role) {
-    _role = role;
+  void _follow(ActiveRoom? room) {
+    final role = _role = room?.role;
     _screen?.close();
     _screen = null;
     unawaited(_commands?.cancel());
     _commands = null;
+    unawaited(_visitorChanges?.cancel());
+    _visitorChanges = null;
     switch (role) {
       case RoomRole.host:
         _followMaster();
       case RoomRole.member:
-        _followSinger();
+        final member = room!.member;
+        _visitor = member?.current.visitor ?? false;
+        // A Cantor request approved as Visitante changes screen (VIS-06).
+        _visitorChanges = member?.view
+            .map((v) => v.visitor)
+            .where((visitor) => visitor != _visitor)
+            .listen((_) => _follow(_ref.read(activeRoomProvider)));
+        _visitor ? _followVisitor() : _followSinger();
       case null:
         _clear();
     }
@@ -127,6 +141,47 @@ class RoomNowPlayingBridge {
     });
   }
 
+  void _followVisitor() {
+    final notifier = _ref.read(visitorRoomProvider.notifier);
+    void show(VisitorRoomState s) {
+      final view = s.view;
+      final name = s.songName;
+      // Only a song playing here (granted or already here) is shown.
+      if (!s.inRoom ||
+          view == null ||
+          view.load != MemberLoad.ready ||
+          name == null) {
+        return _clear();
+      }
+      _show(
+        NowPlaying(
+          title: name,
+          subtitle: 'Sala de ${s.masterName}',
+          durationMs: view.durationMs,
+          playing: s.phase == RoomPhase.playing && !s.listening.silenced,
+          positionMs: notifier.position.value,
+        ),
+        key: view.state?.stateRevision,
+      );
+    }
+
+    _screen =
+        _ref.listen<VisitorRoomState>(visitorRoomProvider, (_, s) => show(s));
+    show(_ref.read(visitorRoomProvider));
+    // A Visitante controls nothing: "Pausar / Tocar" silence this phone
+    // only (VIS-39); a seek is ignored.
+    _commands = _remote.commands.listen((command) {
+      switch (command) {
+        case RemotePlay():
+          unawaited(notifier.setSilenced(false));
+        case RemotePause():
+          unawaited(notifier.setSilenced(true));
+        case RemoteSeek() || RemoteStop():
+          return;
+      }
+    });
+  }
+
   /// Published on discrete changes only; the OS runs the position on.
   void _show(NowPlaying info, {required Object? key}) {
     final identity =
@@ -147,11 +202,12 @@ class RoomNowPlayingBridge {
   void dispose() {
     _screen?.close();
     unawaited(_commands?.cancel());
+    unawaited(_visitorChanges?.cancel());
     _clear();
   }
 }
 
-/// Watched by the master and singer room screens.
+/// Watched by the master, singer and Visitante room screens.
 final roomNowPlayingBridgeProvider =
     Provider.autoDispose<RoomNowPlayingBridge>((ref) {
   final bridge = RoomNowPlayingBridge(ref);

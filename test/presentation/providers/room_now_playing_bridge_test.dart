@@ -13,6 +13,8 @@ import 'package:cantae/presentation/providers/background_audio_providers.dart';
 import 'package:cantae/presentation/providers/master_room_notifier.dart';
 import 'package:cantae/presentation/providers/room_now_playing_bridge.dart';
 import 'package:cantae/presentation/providers/singer_room_notifier.dart';
+import 'package:cantae/presentation/providers/visitor_room_notifier.dart';
+import 'package:cantae/domain/session/participant_session.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -30,6 +32,9 @@ import '../../fixtures/room_phones.dart';
 //   anything to the room, instead of silencing this phone only;
 // - a seek from the lock screen moves the room;
 // - the notification stays after leaving or ending the room.
+// - (VIS-39) a Visitante without audio gets a notification; a Visitante
+//   with audio gets none, or its Pausar / Tocar moves the room instead of
+//   silencing this phone;
 // - (CTL-43) after "Passar mestre" the lock screen still names the old
 //   master, or Tocar / Pausar still act for everyone on the old master's
 //   phone (or only on this phone on the new master's).
@@ -222,6 +227,61 @@ void main() {
       await ana.container.read(singerRoomProvider.notifier).leave();
 
       await until(() => anaRemote.clears > 0);
+    });
+  });
+
+  group('on a Visitante', () {
+    Future<void> joinedAsVisitor() async {
+      final room = await marina.host(song: aveVerum);
+      await until(() => room.host!.current.localReady);
+      await ana.joinRoom(marina, 'Ana', memberRole: MemberRole.visitor);
+      await until(() => ana.room!.member!.current.load == MemberLoad.noAudio);
+      ana.container.listen(visitorRoomProvider, (_, __) {});
+      bridge(ana);
+    }
+
+    test('without audio nothing is published (VIS-39)', () async {
+      await joinedAsVisitor();
+      marina.room!.host!.start();
+      await until(
+          () => ana.room!.member!.current.state?.phase == RoomPhase.playing);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(anaRemote.published, isEmpty);
+    });
+
+    test(
+        'with audio: the song and "Sala de Marina"; Pausar / Tocar silence '
+        'and bring back this phone only (VIS-39)', () async {
+      await joinedAsVisitor();
+      final host = marina.room!.host!;
+      expect(host.grantAudio(host.current.people.single.id).isSuccess, isTrue);
+      await until(() => ana.room!.member!.current.load == MemberLoad.ready);
+      await until(
+          () => host.current.people.single.status == PersonStatus.ready);
+      host.start();
+      await until(
+          () => anaRemote.published.isNotEmpty && anaRemote.last.playing,
+          reason: 'nothing published on the Visitante with audio');
+      expect(anaRemote.last.title, 'Ave Verum Corpus');
+      expect(anaRemote.last.subtitle, 'Sala de Marina');
+      ana.engine.clear();
+
+      await anaRemote.send(const RemotePause());
+      // The Tela do Visitante shows "Voltar o áudio" at once.
+      expect(
+          ana.container.read(visitorRoomProvider).listening.silenced, isTrue);
+      expect(ana.engine.volumes.values.every((v) => v == 0), isTrue);
+      expect(ana.engine.calls.every((c) => c.startsWith('volume:')), isTrue);
+      expect(masterPhase(), RoomPhase.playing);
+      await until(() => !anaRemote.last.playing);
+
+      await anaRemote.send(const RemotePlay());
+      expect(
+          ana.container.read(visitorRoomProvider).listening.silenced, isFalse);
+      expect(ana.engine.volumes.values.every((v) => v == 1), isTrue);
+      expect(masterPhase(), RoomPhase.playing);
+      await until(() => anaRemote.last.playing);
     });
   });
 

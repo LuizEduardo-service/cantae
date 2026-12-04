@@ -123,6 +123,10 @@ class _FakeVisitor extends StateNotifier<VisitorRoomState>
   Future<void> toggleSilence() async => calls.add('silence');
 
   @override
+  Future<void> setSilenced(bool silenced) async =>
+      calls.add('silenced:$silenced');
+
+  @override
   Future<void> retryLoad() async => calls.add('retry');
 
   @override

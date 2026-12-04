@@ -525,7 +525,7 @@ T26
 
 ---
 
-### T21: Lock screen for a Visitante with audio
+### T21: Lock screen for a Visitante with audio ✅ Done
 
 **What**: `RoomNowPlayingBridge` follows `visitorRoomProvider` for a Visitante: song + "Sala de <Mestre>" while audio plays; Pausar/Tocar silence or restore here; nothing without audio.
 **Where**: `lib/presentation/providers/room_now_playing_bridge.dart`
@@ -536,8 +536,8 @@ T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Provider tests: Visitante with audio shows the notification and toggles silence; without audio none; Cantor unchanged.
-- [ ] Gate: `flutter test test/presentation/providers/room_now_playing_bridge_test.dart`
+- [x] Provider tests: Visitante with audio shows the notification and toggles silence; without audio none; Cantor unchanged.
+- [x] Gate: `flutter test test/presentation/providers/room_now_playing_bridge_test.dart`
 
 **Tests**: unit
 **Gate**: quick

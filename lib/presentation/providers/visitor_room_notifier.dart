@@ -187,9 +187,7 @@ class VisitorRoomNotifier extends StateNotifier<VisitorRoomState> {
     if (listening != null) {
       _subscriptions.add(listening.toasts.listen(_toast));
     }
-    // The screen listens right after building this notifier: the first
-    // view's toast waits for it.
-    scheduleMicrotask(() => _onView(member.current));
+    _onView(member.current);
     _ref.listen<ActiveRoom?>(activeRoomProvider, (_, next) {
       if (_room != null && next?.controller != _room!.controller) {
         _left(notice: null);
@@ -202,7 +200,12 @@ class VisitorRoomNotifier extends StateNotifier<VisitorRoomState> {
   RoomListening? _listening;
   ActiveRoom? _room;
   final _subscriptions = <StreamSubscription<Object?>>[];
-  final _toasts = StreamController<String>.broadcast();
+  late final _toasts =
+      StreamController<String>.broadcast(onListen: _flushToasts);
+
+  /// Toasts from before the screen listened (the lock screen bridge may
+  /// build this notifier first): the screen shows them when it listens.
+  final _pendingToasts = <String>[];
   final _position = ValueNotifier<int>(0);
   Timer? _ticker;
   (bool, String?, int)? _listeningKey;
@@ -232,9 +235,12 @@ class VisitorRoomNotifier extends StateNotifier<VisitorRoomState> {
   }
 
   /// "Silenciar" / "Voltar o áudio" on this phone only (VIS-35).
-  Future<void> toggleSilence() async {
-    final listening = _listening;
-    await listening?.setSilenced(!listening.state.silenced);
+  Future<void> toggleSilence() =>
+      setSilenced(!(_listening?.state.silenced ?? false));
+
+  /// Also the lock screen's Pausar / Tocar (VIS-39).
+  Future<void> setSilenced(bool silenced) async {
+    await _listening?.setSilenced(silenced);
     if (mounted) state = state.copyWith(listening: _listening?.state);
   }
 
@@ -305,7 +311,18 @@ class VisitorRoomNotifier extends StateNotifier<VisitorRoomState> {
       0;
 
   void _toast(String message) {
-    if (!_toasts.isClosed) _toasts.add(message);
+    if (_toasts.isClosed) return;
+    if (_toasts.hasListener) {
+      _toasts.add(message);
+    } else {
+      _pendingToasts.add(message);
+    }
+  }
+
+  void _flushToasts() {
+    _pendingToasts
+      ..forEach(_toasts.add)
+      ..clear();
   }
 
   void _left({required String? notice}) {

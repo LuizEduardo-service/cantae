@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../data/rehearsal_room/rehearsal_member.dart';
 import '../../providers/room_exit_notice.dart';
+import '../../providers/room_now_playing_bridge.dart';
 import '../../providers/visitor_room_notifier.dart';
 import '../../theme/cantae_colors.dart';
 import '../../theme/cantae_spacing.dart';
@@ -87,6 +88,7 @@ class _VisitorRoomScreenState extends ConsumerState<VisitorRoomScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(roomNowPlayingBridgeProvider);
     ref.listen<VisitorRoomState>(visitorRoomProvider, _onRoomChange);
     final state = ref.watch(visitorRoomProvider);
 
