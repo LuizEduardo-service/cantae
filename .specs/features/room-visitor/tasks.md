@@ -625,7 +625,7 @@ T26
 
 ---
 
-### T26: Device test script
+### T26: Device test script ✅ Done
 
 **What**: Steps for two/three physical phones: join as Visitante, 0 audio, grant, ≤ 100 ms start difference, lock screen, Wi‑Fi drop and return, handover.
 **Where**: `docs/device-test-room-visitor.md`
@@ -636,8 +636,8 @@ T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Script written with expected results per step.
-- [ ] Gate: build
+- [x] Script written with expected results per step.
+- [x] Gate: build
 
 **Tests**: none
 **Gate**: build

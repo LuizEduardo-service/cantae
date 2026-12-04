@@ -237,28 +237,28 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 | VIS-28 | P1: Pedir e liberar áudio | Execute | Implemented |
 | VIS-29 | P1: Pedir e liberar áudio | Execute | Implemented |
 | VIS-30 | P1: Pedir e liberar áudio | Execute | Implemented |
-| VIS-31 | P1: Pedir e liberar áudio | Execute | In progress |
+| VIS-31 | P1: Pedir e liberar áudio | Execute | Implemented |
 | VIS-32 | P1: Pedir e liberar áudio | Execute | Implemented |
 | VIS-33 | P1: Pedir e liberar áudio | Execute | Implemented |
 | VIS-34 | P1: Pedir e liberar áudio | Execute | Implemented |
 | VIS-35 | P1: Pedir e liberar áudio | Execute | Implemented |
 | VIS-36 | P1: Pedir e liberar áudio | Execute | Implemented |
 | VIS-37 | P1: Pedir e liberar áudio | Execute | Implemented |
-| VIS-38 | P1: Pedir e liberar áudio | Execute | In progress |
+| VIS-38 | P1: Pedir e liberar áudio | Execute | Implemented |
 | VIS-39 | P1: Pedir e liberar áudio | Execute | Implemented |
 | VIS-40 | P1: Visitante não controla nem baixa sem liberação | Execute | Implemented |
 | VIS-41 | P1: Visitante não controla nem baixa sem liberação | Execute | Implemented |
 | VIS-42 | P1: Visitante não controla nem baixa sem liberação | Execute | Implemented |
-| VIS-43 | P1: Visitante não controla nem baixa sem liberação | Execute | In progress |
-| VIS-44 | P1: Visitante não controla nem baixa sem liberação | Execute | In progress |
-| VIS-45 | P1: Visitante não controla nem baixa sem liberação | Execute | In progress |
-| VIS-46 | P1: Visitante não controla nem baixa sem liberação | Execute | In progress |
-| VIS-47 | P2: Música que o Visitante já tem | Execute | In progress |
+| VIS-43 | P1: Visitante não controla nem baixa sem liberação | Execute | Implemented |
+| VIS-44 | P1: Visitante não controla nem baixa sem liberação | Execute | Implemented |
+| VIS-45 | P1: Visitante não controla nem baixa sem liberação | Execute | Implemented |
+| VIS-46 | P1: Visitante não controla nem baixa sem liberação | Execute | Implemented |
+| VIS-47 | P2: Música que o Visitante já tem | Execute | Implemented |
 | VIS-48 | P2: Música que o Visitante já tem | Execute | Implemented |
-| VIS-49 | P2: Música que o Visitante já tem | Execute | In progress |
-| VIS-50 | P2: Música que o Visitante já tem | Execute | In progress |
+| VIS-49 | P2: Música que o Visitante já tem | Execute | Implemented |
+| VIS-50 | P2: Música que o Visitante já tem | Execute | Implemented |
 | VIS-51 | P2: Visitante na troca de Mestre e na volta | Execute | Implemented |
-| VIS-52 | P2: Visitante na troca de Mestre e na volta | Execute | In progress |
+| VIS-52 | P2: Visitante na troca de Mestre e na volta | Execute | Implemented |
 | VIS-53 | P2: Visitante na troca de Mestre e na volta | Execute | Implemented |
 
 **Coverage:** 53 total, 0 mapped to tasks, 53 unmapped ⚠️ (tasks not written yet)
