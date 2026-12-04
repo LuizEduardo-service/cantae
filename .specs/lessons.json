@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 41,
+  "next_id": 43,
   "lessons": [
     {
       "id": "L-003",
@@ -688,6 +688,42 @@
       ],
       "created": "2026-12-04T17:30:42Z",
       "last_seen": "2026-12-04T17:30:42Z"
+    },
+    {
+      "id": "L-041",
+      "key": "surviving_mutant::when a fix defers an action until a later message test cancelling it before that message not only its release",
+      "text": "When a fix defers an action until a later message, test cancelling it before that message, not only its release",
+      "signal": "surviving_mutant",
+      "scope": "rehearsal-room",
+      "status": "candidate",
+      "features": [
+        "room-visitor"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md iteration 2 R3, rehearsal_member.dart cancelAudioRequest (rehearsal-room)"
+      ],
+      "created": "2026-12-04T18:08:34Z",
+      "last_seen": "2026-12-04T18:08:34Z"
+    },
+    {
+      "id": "L-042",
+      "key": "surviving_mutant::when a fix adds per connection state test that it resets on reconnect and on master handover",
+      "text": "When a fix adds per-connection state, test that it resets on reconnect and on master handover",
+      "signal": "surviving_mutant",
+      "scope": "rehearsal-room",
+      "status": "candidate",
+      "features": [
+        "room-visitor"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md iteration 2 R4, rehearsal_member.dart:592 _returnToRoom (rehearsal-room)"
+      ],
+      "created": "2026-12-04T18:08:35Z",
+      "last_seen": "2026-12-04T18:08:35Z"
     }
   ]
 }

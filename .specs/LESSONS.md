@@ -242,6 +242,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: VIS-42 room.visitor-not-allowed for master-only messages (rehearsal-room)
 - last seen: 2026-12-04T17:30:42Z
 
+### L-041 - When a fix defers an action until a later message, test cancelling it before that message, not only its release
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `rehearsal-room` · harmful: 0
+- features: room-visitor
+- evidence: validation.md iteration 2 R3, rehearsal_member.dart cancelAudioRequest (rehearsal-room)
+- last seen: 2026-12-04T18:08:34Z
+
+### L-042 - When a fix adds per-connection state, test that it resets on reconnect and on master handover
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `rehearsal-room` · harmful: 0
+- features: room-visitor
+- evidence: validation.md iteration 2 R4, rehearsal_member.dart:592 _returnToRoom (rehearsal-room)
+- last seen: 2026-12-04T18:08:35Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
