@@ -4,14 +4,19 @@ import 'dart:math';
 import 'package:cantae/data/rehearsal_room/rehearsal_host.dart';
 import 'package:cantae/data/session/room_application_message.dart';
 import 'package:cantae/data/session/room_session_controller.dart';
+import 'package:cantae/data/transfer/chunked_file_receiver.dart';
 import 'package:cantae/data/transfer/chunked_file_sender.dart';
+import 'package:cantae/domain/core/result.dart';
+import 'package:cantae/domain/core/unit.dart';
 import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_track.dart';
 import 'package:cantae/domain/rehearsal_room/room_access_rules.dart';
+import 'package:cantae/domain/rehearsal_room/room_failure.dart';
 import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
 import 'package:cantae/domain/session/ids.dart';
 import 'package:cantae/domain/session/participant_session.dart';
+import 'package:cantae/domain/transfer/file_transfer_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fixtures/recording_audio_engine.dart';
@@ -258,5 +263,173 @@ void main() {
     expect(row(anaId).role, MemberRole.visitor);
     expect(row(anaId).audio, AudioAccess.none);
     expect(row(pedroId).role, MemberRole.singer);
+  });
+
+  // Failure modes, the audio request on the master (VIS-30, VIS-31,
+  // VIS-32, VIS-33, VIS-43, VIS-44, Edge Case cancelar × liberar):
+  // - a request does not show on the Visitante's row, or the master is not
+  //   told who asked;
+  // - a repeated request shows twice;
+  // - a cancel leaves the row at "pediu áudio";
+  // - "Liberar áudio" does not reach the Visitante, or its track request
+  //   is still refused;
+  // - "Recusar" leaves the request open, or the Visitante never hears it;
+  // - a cancel arriving after the grant takes the audio away;
+  // - the grant does not count as master activity, or the Visitante's
+  //   request does;
+  // - the master grants a Cantor, or grants twice.
+  group('audio request', () {
+    late List<String> asked;
+
+    setUp(() {
+      asked = [];
+      host.audioRequests.listen(asked.add);
+    });
+
+    Future<void> joinAndAsk() async {
+      await joinAnaAsVisitante();
+      await atAna.next<RoomAccessMessage>();
+      await fromAna(const AudioRequestMessage());
+      await until(() => row(anaId).audio == AudioAccess.requested);
+    }
+
+    test(
+        'a request shows on the row and names who asked, once (VIS-31, '
+        'VIS-43)', () async {
+      await joinAndAsk();
+
+      await fromAna(const AudioRequestMessage());
+      await settle();
+
+      expect(row(anaId).audio, AudioAccess.requested);
+      expect(asked, ['Ana']);
+    });
+
+    test('a cancel puts the row back to no audio (VIS-30)', () async {
+      await joinAndAsk();
+
+      await fromAna(const AudioRequestCancelledMessage());
+
+      await until(() => row(anaId).audio == AudioAccess.none);
+    });
+
+    test(
+        '"Liberar áudio" tells the Visitante and its track request is served '
+        '(VIS-32)', () async {
+      await host.setSong(aveVerum);
+      await joinAndAsk();
+      final m = (await atAna.next<SongManifestMessage>()).manifest;
+
+      expect(host.grantAudio(anaId).isSuccess, isTrue);
+
+      final access = await atAna.next<RoomAccessMessage>(count: 2);
+      expect(access.role, MemberRole.visitor);
+      expect(access.audio, AudioAccessGrant.granted);
+      expect(row(anaId).audio, AudioAccess.granted);
+      final baixo = m.tracks.firstWhere((t) => t.trackId == 't-baixo');
+      final done = ChunkedFileReceiver(
+        controller: ana,
+        storageRoot: Directory('${tmp.path}/ana'),
+        maxWholeTrackRetries: 0,
+      )
+          .receiveTrack(
+            trackId: baixo.trackId,
+            expectedSha256: baixo.sha256,
+            totalSizeBytes: baixo.sizeBytes,
+            extension: baixo.extension,
+          )
+          .last;
+      await fromAna(TrackRequestMessage(
+        songId: m.songId,
+        songRevision: m.songRevision,
+        trackIds: const ['t-baixo'],
+      ));
+
+      final outcome = await done.timeout(const Duration(seconds: 5));
+      expect(outcome.phase, TransferPhase.available);
+      expect(
+          atAna.of<TransferBeginMessage>().map((b) => b.trackId), ['t-baixo']);
+    });
+
+    test('"Recusar" tells the Visitante and the request closes (VIS-33)',
+        () async {
+      await joinAndAsk();
+
+      expect(host.refuseAudio(anaId).isSuccess, isTrue);
+
+      final access = await atAna.next<RoomAccessMessage>(count: 2);
+      expect(access.audio, AudioAccessGrant.refused);
+      expect(row(anaId).audio, AudioAccess.none);
+      // Not final: the Visitante may ask again.
+      await fromAna(const AudioRequestMessage());
+      await until(() => row(anaId).audio == AudioAccess.requested);
+      expect(asked, ['Ana', 'Ana']);
+    });
+
+    test('a cancel arriving after the grant keeps the audio (Edge Case)',
+        () async {
+      await joinAndAsk();
+      host.grantAudio(anaId);
+
+      await fromAna(const AudioRequestCancelledMessage());
+      await fromAna(const AudioRequestMessage());
+      await settle();
+
+      expect(row(anaId).audio, AudioAccess.granted);
+      expect(asked, ['Ana'], reason: 'a request with audio is ignored');
+      expect(
+          atAna.of<RoomAccessMessage>().last.audio, AudioAccessGrant.granted);
+    });
+
+    test('the master grants only a Visitante, and only once', () async {
+      await joinAndAsk();
+      await loop.join(pedro, 'pedro', 'Pedro');
+
+      String? code(Result<Unit, RoomFailure> r) =>
+          r.when(success: (_) => null, failure: (f) => f.code);
+      expect(code(host.grantAudio(pedroId)), 'room.not-a-visitor');
+      expect(code(host.refuseAudio(pedroId)), 'room.not-a-visitor');
+      expect(code(host.grantAudio(anaId)), isNull);
+      expect(code(host.grantAudio(anaId)), 'room.audio-already-granted');
+      expect(code(host.refuseAudio(anaId)), 'room.audio-already-granted');
+      expect(row(anaId).audio, AudioAccess.granted);
+    });
+  });
+
+  group('audio answers and room activity', () {
+    const t0 = 2000000;
+    const minute = 60 * 1000;
+    var clock = t0;
+
+    setUp(() {
+      clock = t0;
+      host.dispose();
+      host = RehearsalHost(
+        controller: loop.master,
+        engine: engine,
+        sender: ChunkedFileSender(controller: loop.master),
+        nowMs: () => clock,
+        probeInterval: const Duration(milliseconds: 20),
+      );
+    });
+
+    for (final answer in ['grant', 'refuse']) {
+      test(
+          'the request does not count as activity; "$answer" does '
+          '(Assumptions, atividade)', () async {
+        await joinAnaAsVisitante();
+        await atAna.next<RoomAccessMessage>();
+        clock = t0 + 25 * minute;
+        await until(() => host.current.closingSoon, reason: 'no warning');
+
+        await fromAna(const AudioRequestMessage());
+        await until(() => row(anaId).audio == AudioAccess.requested);
+        expect(host.current.closingSoon, isTrue);
+
+        answer == 'grant' ? host.grantAudio(anaId) : host.refuseAudio(anaId);
+
+        expect(host.current.closingSoon, isFalse);
+      });
+    }
   });
 }

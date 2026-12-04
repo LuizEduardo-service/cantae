@@ -265,7 +265,7 @@ T26
 
 ---
 
-### T8: Host — grant, refuse and the audio request
+### T8: Host — grant, refuse and the audio request ✅ Done
 
 **What**: Handle `AudioRequestMessage` / `AudioRequestCancelledMessage`; `grantAudio(id)` / `refuseAudio(id)` (`Result`, count as activity, send `RoomAccessMessage`); `audioRequests` stream with the name; a cancel arriving at `granted` is ignored.
 **Where**: `lib/data/rehearsal_room/rehearsal_host.dart`
@@ -276,8 +276,8 @@ T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Loopback: request → `requested` + one stream event; repeat → still one; cancel → `none`; grant → access `granted` and track request served; refuse → access `refused` then `none`; grant then late cancel → `granted`; grant resets the idle clock.
-- [ ] Gate: `flutter test` (full)
+- [x] Loopback: request → `requested` + one stream event; repeat → still one; cancel → `none`; grant → access `granted` and track request served; refuse → access `refused` then `none`; grant then late cancel → `granted`; grant resets the idle clock.
+- [x] Gate: `flutter test` (full)
 
 **Tests**: integration
 **Gate**: full

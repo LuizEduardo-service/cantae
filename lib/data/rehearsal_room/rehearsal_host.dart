@@ -353,6 +353,7 @@ class RehearsalHost {
   final _subscriptions = <StreamSubscription<Object?>>[];
   final _views = StreamController<RehearsalHostView>.broadcast();
   final _departures = StreamController<String>.broadcast();
+  final _audioRequests = StreamController<String>.broadcast();
   final _handovers = StreamController<HostHandover>.broadcast();
 
   _PendingHandover? _handover;
@@ -385,6 +386,10 @@ class RehearsalHost {
   /// The name of each person who left on purpose ("<nome> saiu da sala.",
   /// REH-57).
   Stream<String> get departures => _departures.stream;
+
+  /// The name of each Visitante who asked for audio ("<nome> pediu
+  /// áudio.", VIS-31); a repeated request is not here (VIS-43).
+  Stream<String> get audioRequests => _audioRequests.stream;
 
   /// Fires once when the room went to another master (CTL-34/36).
   Stream<HostHandover> get handovers => _handovers.stream;
@@ -607,6 +612,37 @@ class RehearsalHost {
   void noteActivity() {
     _touch();
     _emit();
+  }
+
+  /// "Liberar áudio" (VIS-32): until the Visitante leaves, for every song.
+  /// Also when its request was just cancelled: the master's answer wins
+  /// (Edge Case). Counts as master activity.
+  Result<Unit, RoomFailure> grantAudio(ParticipantId id) =>
+      _answerAudio(id, AudioAccess.granted, AudioAccessGrant.granted);
+
+  /// "Recusar" an audio request (VIS-33): the Visitante may ask again.
+  Result<Unit, RoomFailure> refuseAudio(ParticipantId id) =>
+      _answerAudio(id, AudioAccess.none, AudioAccessGrant.refused);
+
+  Result<Unit, RoomFailure> _answerAudio(
+    ParticipantId id,
+    AudioAccess audio,
+    AudioAccessGrant told,
+  ) {
+    final person = _people[id];
+    final code = switch (person) {
+      null => 'room.person-not-found',
+      _Person(role: MemberRole.singer) => 'room.not-a-visitor',
+      // The grant is never taken back (D3).
+      _Person(audio: AudioAccess.granted) => 'room.audio-already-granted',
+      _ => null,
+    };
+    if (code != null) return Result.failure(RoomFailure(code: code));
+    person!.audio = audio;
+    _touch();
+    _send(id, RoomAccessMessage(role: person.role, audio: told));
+    _emit();
+    return const Result.success(Unit());
   }
 
   /// Any master action restarts the inactivity time and hides the warning
@@ -1015,6 +1051,14 @@ class RehearsalHost {
         _onHandoverAnswer(sender, true);
       case HandoverCancelledMessage():
         _onHandoverAnswer(sender, false);
+      // Passed the access rule: a request with none, a cancel of a request.
+      case AudioRequestMessage():
+        person.audio = AudioAccess.requested;
+        if (!_audioRequests.isClosed) _audioRequests.add(person.name);
+        _emit();
+      case AudioRequestCancelledMessage():
+        person.audio = AudioAccess.none;
+        _emit();
       default:
         return;
     }
@@ -1105,6 +1149,7 @@ class RehearsalHost {
     _applier.dispose();
     unawaited(_views.close());
     unawaited(_departures.close());
+    unawaited(_audioRequests.close());
     unawaited(_handovers.close());
   }
 }
