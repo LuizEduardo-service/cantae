@@ -510,6 +510,33 @@ void main() {
   });
 
   test(
+      '"Pedir áudio" then "Cancelar pedido" before the first access message: '
+      'none on both sides, nothing sent (VIS-30)', () async {
+    await host.setSong(aveVerum);
+    var tapped = false;
+    // As above: both taps land before the member reads the access message.
+    final early = ana.applicationMessages.listen((event) {
+      if (tapped ||
+          RoomApplicationMessage.tryDecode(event.$2) is! RoomAccessMessage) {
+        return;
+      }
+      tapped = true;
+      unawaited(member.requestAudio());
+      unawaited(member.cancelAudioRequest());
+    });
+    await join();
+    await until(() => tapped, reason: 'no access message');
+    await settle();
+    await early.cancel();
+
+    final row = host.current.people.singleWhere((p) => p.id == anaId).audio;
+    expect(member.current.audio, VisitorAudio.none);
+    expect(row, AudioAccess.none);
+    expect(atMaster.of<AudioRequestMessage>(), isEmpty);
+    expect(atMaster.of<AudioRequestCancelledMessage>(), isEmpty);
+  });
+
+  test(
       'a granted Visitante keeps playing through a drop and comes back with '
       'its grant and song, without approval (VIS-38, VIS-53)', () async {
     await host.setSong(aveVerum);

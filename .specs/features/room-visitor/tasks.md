@@ -742,6 +742,26 @@ T26
 
 ---
 
+### T32: Fix — cancel before the first access message ✅ Done
+
+**What**: Validation iteration 2, R3. "Pedir áudio" then "Cancelar pedido" before the master's first access message: the card and the master's row stay on none, and neither a request nor a cancel reaches the master.
+**Where**: `test/data/rehearsal_room/rehearsal_member_visitor_test.dart`
+**Depends on**: T29
+**Reuses**: the early-tap listener of the T29 test
+**Requirement**: VIS-30
+
+**Tools**: MCP: NONE · Skill: NONE
+
+**Done when**:
+- [x] A mutant that keeps the held request on cancel turns the test red.
+- [x] Gate: `flutter test test/data/rehearsal_room/rehearsal_member_visitor_test.dart`
+
+**Tests**: integration
+**Gate**: quick
+**Commit**: `test(room-visitor): cancel an audio request held before access`
+
+---
+
 ## Phase Execution Map
 
 ```
@@ -816,6 +836,7 @@ Batches (~7 tasks, whole phases): A = Phases 1–3 (T1–T9), B = Phases 4–5 (
 | T29 | None | — | ✅ |
 | T30 | None | — | ✅ |
 | T31 | None | — | ✅ |
+| T32 | T29 | — | ✅ |
 
 ---
 
@@ -846,7 +867,7 @@ Batches (~7 tasks, whole phases): A = Phases 1–3 (T1–T9), B = Phases 4–5 (
 | VIS-13–15 | T7, T15, T16, T1 |
 | VIS-16 | T9, T14, T23 |
 | VIS-17–27 | T19, T18, T7 (VIS-20), T28 |
-| VIS-28–39 | T4, T8, T10, T11, T18, T19, T21, T22, T27, T29, T30 |
+| VIS-28–39 | T4, T8, T10, T11, T18, T19, T21, T22, T27, T29, T30, T32 |
 | VIS-40–46 | T2, T7, T8, T10, T22, T31 |
 | VIS-47–50 | T10, T19 |
 | VIS-51–53 | T5, T6, T9, T11, T23, T29 |
