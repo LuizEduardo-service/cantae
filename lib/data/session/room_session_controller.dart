@@ -155,7 +155,8 @@ class RoomSessionController {
     );
     final machine = _stateMachine = RoomSessionStateMachine(room: room);
     for (final person in returning) {
-      machine.seedReturning(person.id, person.displayName, person.key, _now());
+      machine.seedReturning(person.id, person.displayName, person.key, _now(),
+          memberRole: person.memberRole);
     }
     _emitSnapshot();
     final announcement = RoomAnnouncement(
@@ -218,7 +219,8 @@ class RoomSessionController {
     });
   }
 
-  /// Asks [room] to let this device in, as [displayName]. Completes with
+  /// Asks [room] to let this device in, as [displayName] in [memberRole]
+  /// (VIS-03; the master decides the role). Completes with
   /// success once the secure connection is ready, or with the reason the
   /// request ended: the master's refusal code, `session.connect-failed`,
   /// `session.connection-lost`, `session.request-expired` (no answer in
@@ -228,6 +230,7 @@ class RoomSessionController {
     RoomId room,
     String code, {
     String displayName = '',
+    MemberRole memberRole = MemberRole.singer,
   }) async {
     final discovered = _knownRooms[room];
     if (discovered == null) {
@@ -267,6 +270,7 @@ class RoomSessionController {
         deviceId: _selfDeviceId.value,
         code: code,
         displayName: displayName,
+        memberRole: memberRole,
       ),
     );
 
@@ -593,8 +597,13 @@ class RoomSessionController {
     return _sendMessage(_masterConnection!, message);
   }
 
-  Future<Result<Unit, Failure>> approve(ParticipantId id) {
-    final result = _stateMachine!.approve(id, _now());
+  /// Admits [id]; [asVisitor] admits a Cantor request as Visitante
+  /// (VIS-11). A Visitante request is always admitted as Visitante.
+  Future<Result<Unit, Failure>> approve(
+    ParticipantId id, {
+    bool asVisitor = false,
+  }) {
+    final result = _stateMachine!.approve(id, _now(), asVisitor: asVisitor);
     return result.when(
       success: _sendHandshakeInit,
       failure: (f) => Future.value(Result.failure(f)),
@@ -762,6 +771,7 @@ class RoomSessionController {
         _now(),
         displayName: sanitizeRemoteDisplayName(message.displayName),
         protocolVersion: message.protocolVersion,
+        memberRole: message.memberRole,
       );
       if (result.isFailure) {
         result.when(
@@ -1100,10 +1110,14 @@ class ReturningPerson {
     required this.id,
     required this.displayName,
     required this.key,
+    this.memberRole = MemberRole.singer,
   });
 
   final ParticipantId id;
   final String displayName;
+
+  /// The room role the person had with the old master (VIS-51).
+  final MemberRole memberRole;
 
   /// The one-time key the person proves on return.
   final Uint8List key;

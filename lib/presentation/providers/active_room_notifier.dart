@@ -482,6 +482,7 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
             id: ParticipantId(p.deviceId),
             displayName: p.name,
             key: p.key,
+            memberRole: p.memberRole,
           ),
       ],
     );

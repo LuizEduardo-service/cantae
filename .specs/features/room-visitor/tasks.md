@@ -225,7 +225,7 @@ T26
 
 ---
 
-### T6: Controller — request and approve with a role
+### T6: Controller — request and approve with a role ✅ Done
 
 **What**: `requestJoin(room, code, {displayName, memberRole})` sends the role; the master's join handling passes it to the state machine; `approve(id, {asVisitor})`; `seedReturning` from a handover offer passes `memberRole`.
 **Where**: `lib/data/session/room_session_controller.dart`
@@ -236,8 +236,8 @@ T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Loopback: a Visitante request shows `memberRole: visitor` in the master snapshot; `approve(asVisitor: true)` on a Cantor request → visitor; a return within 2 min keeps the role; a seeded returning person keeps the role.
-- [ ] Gate: `flutter test` (full)
+- [x] Loopback: a Visitante request shows `memberRole: visitor` in the master snapshot; `approve(asVisitor: true)` on a Cantor request → visitor; a return within 2 min keeps the role; a seeded returning person keeps the role.
+- [x] Gate: `flutter test` (full)
 
 **Tests**: integration
 **Gate**: full
