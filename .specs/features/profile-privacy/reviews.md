@@ -28,3 +28,19 @@
 | Nit | A copy that fails halfway (disk full) can leave a partial `photo-<id>` file that no profile points to. "Apagar tudo" removes it. | None. |
 | Nit | `saveProfile` stores `Naipe.custom` as text when given it; `load()` reads it back as none. The UI grid only offers the four voice parts. | None. |
 
+
+## Phase 3: Shared widgets (T8–T11)
+
+**Diff:** `ebea908..2265dac`, fixes in `8f47d8f` and `e96d66e`
+**Build gate:** analyze clean, format clean, `check_layers` OK, full suite green before the fixes (2099 tests). After the fixes the four widget test files pass (36 tests); the full suite runs again in the Phase 4 gate.
+
+**Verdict:** two Should findings, fixed. The rest are nits.
+
+| Severity | Finding | Action |
+| --- | --- | --- |
+| Should (performance) | `ProfileAvatar` decoded the photo at full size. A 10 MB photo is about 12 MP, roughly 48 MB of pixels for a 44 dp circle. | Fixed in `8f47d8f`: `cacheWidth` at the circle's width in device pixels. Regression test was red first. |
+| Should (accessibility, AGENTS.md) | `ChoiceTile` animated its border for 150 ms even with "reduzir movimento" on. `CantaeSwitch` already respected it. | Fixed in `e96d66e`: zero duration when animations are disabled. Regression test was red first. |
+| Nit | `cacheWidth` alone sizes by width. A wide landscape photo decodes shorter than the circle and `BoxFit.cover` scales it up slightly. | None; still sharp enough at 44–72 dp. |
+| Nit | A HEIC photo the platform cannot decode shows the initial (error builder). The spec accepts HEIC; Android decodes it from API 28. | None; the fallback is the PRF-50 behavior. |
+| Note | The real-image test hung the test binding on Windows, so the photo test drives the `Image`'s frame and error builders directly. | None. |
+| Nit | `SegmentedControl` (existing) keeps a literal shadow color and ignores reduce motion. Outside this feature. | None; candidate for a later cleanup. |
