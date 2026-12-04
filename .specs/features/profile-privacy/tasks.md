@@ -218,7 +218,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T8: `ChoiceTile`
+### T8: `ChoiceTile` ✅ Done
 
 **What**: Radio in a card per COMPONENTS (≥ 56 high, 2 px `accent` border when selected, naipe color dot + name), tap toggles off when already selected.
 **Where**: `lib/presentation/widgets/choice_tile.dart`
@@ -229,8 +229,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Widget tests: selected/unselected, both themes, semantics radio + checked, ≥ 44 dp, 130 % font.
-- [ ] Gate: `flutter test test/presentation/widgets/choice_tile_test.dart`
+- [x] Widget tests: selected/unselected, both themes, semantics radio + checked, ≥ 44 dp, 130 % font.
+- [x] Gate: `flutter test test/presentation/widgets/choice_tile_test.dart`
 
 **Tests**: widget
 **Gate**: quick
