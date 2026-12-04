@@ -105,7 +105,7 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
 ## 6.7 Criar sala
 - **Antes de tudo:** sem nome salvo, folha "Como você quer aparecer na sala?" (campo "Seu nome", 1–40 caracteres, [P] Salvar nome). Fechar a folha volta à Biblioteca.
 - **Topo:** Cancelar · StatusPill `synced` "Visível neste Wi‑Fi" (sem o nome da rede: ler o nome do Wi‑Fi exige permissão de localização no Android).
-- **Conteúdo:** `RoomCodeDisplay` (4827, Copiar); seção "Música": nome da música e "Trocar", ou "Nenhuma música escolhida" e "Escolher música" (folha "Música da sala" com a biblioteca e "Sem música"); seção "Pedindo para entrar · N" com `JoinRequestRow` por pessoa; seção "Na sala · N de 8" com "Você · Mestre" e quem já entrou (`RoomPersonRow`).
+- **Conteúdo:** `RoomCodeDisplay` (4827, Copiar); seção "Música": nome da música e "Trocar", ou "Nenhuma música escolhida" e "Escolher música" (folha "Música da sala" com a biblioteca e "Sem música"); seção "Pedindo para entrar · N" com `JoinRequestRow` por pessoa ("quer entrar como Cantor" / "quer entrar como Visitante"; um pedido de Cantor também tem "Aprovar como visitante"); seção "Na sala · N de 8" com "Você · Mestre" e quem já entrou (`RoomPersonRow`).
 - **Rodapé:** [P] Começar a conduzir → Sala do Mestre (§6.9). Desativado até a sala estar pronta.
 - **Limite:** 8 pessoas além do Mestre (RF26; o canvas mostrava 30). Com 8, "Aprovar" fica desativado e cada pedido mostra "Sala cheia: 8 de 8."
 - **Música:** opcional. Vinda do Detalhe ("Ensaiar em grupo"), já escolhida; vinda da Biblioteca, nenhuma.
@@ -121,7 +121,7 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
 - **Topo:** ‹ Biblioteca. Título "Entrar em sala".
 - **Conteúdo:** card com frase "Digite o código que aparece na tela do Mestre." (ou "…na tela de <Mestre>." com uma sala escolhida), `CodeInput` e [P] Entrar (ativo com 4 dígitos); banner de estado; "Salas neste Wi‑Fi" com `RoomTile`s (Mestre e música, **sem código**).
 - **Código:** nunca anunciado no Wi‑Fi (NET-01); o cantor sempre digita o que vê na tela do Mestre. Tocar um `RoomTile` escolhe a sala e põe o foco no campo; "Entrar" pede só a ela. Sem sala escolhida, o app pede às salas encontradas, uma por vez, até uma aceitar o código.
-- **Rodapé:** "Você entra como Cantor." (a troca de papel chega com o Visitante).
+- **Rodapé:** "Entrar como" com o `SegmentedControl` "Cantor" / "Visitante" ("Cantor" ao abrir). Com "Visitante", a frase "Visitantes acompanham a letra e só ouvem o áudio se o Mestre liberar.". Enquanto o pedido espera, o controle fica desativado.
 - **Estados (banner):**
 
 | Estado | Título | Ação |
@@ -138,13 +138,15 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
 | código inválido | Código não encontrado (borda de erro no campo) | Digitar de novo |
 | mestre mudou (o Mestre passou o mestre com o pedido esperando, CTL-41) | A sala mudou de Mestre ("Peça para entrar de novo.") | Pedir para entrar de novo (pede de novo à mesma sala, agora do novo Mestre) |
 
-- Durante "aguardando", o campo e os outros `RoomTile`s ficam desativados e o da sala do pedido tem borda `accent`. Aprovado, abre a Tela do Cantor (§6.10).
+- Durante "aguardando", o campo e os outros `RoomTile`s ficam desativados e o da sala do pedido tem borda `accent`. Aprovado, abre a Tela do Cantor (§6.10); aprovado como Visitante, abre a Tela do Visitante (§6.11).
 
 ## 6.9 Sala do Mestre — Tema
-- **Topo:** "Sala 4827" (código em Geist Mono) · botão "1 pedido para entrar" / "N pedidos para entrar" só com pedidos (abre a folha "Pedidos para entrar" com `JoinRequestRow`; sala cheia: "Sala cheia: 8 de 8.").
+- **Topo:** "Sala 4827" (código em Geist Mono) · botão "1 pedido para entrar" / "N pedidos para entrar" só com pedidos (abre a folha "Pedidos para entrar" com `JoinRequestRow`, cada um com "quer entrar como Cantor" / "quer entrar como Visitante"; um pedido de Cantor tem também "Aprovar como visitante"; sala cheia: "Sala cheia: 8 de 8.").
 - **Cabeçalho:** nome da música (ou "Escolha a música do ensaio" + "Escolher música") + resumo: parado, "N de M prontos" (M = conectados + o Mestre), com "· Pedro ainda carregando" ou, com mais de um, "· Pedro e mais N ainda carregando"; "Tocando · 0:52 de 2:58"; "Pausado · 0:52 de 2:58". Números em Geist Mono. "Trocar música" (`SongChoiceSheet`) só parado ou pausado.
-- **Corpo:** `SegmentedControl` "Pessoas / Letra" (a letra não tinha espaço fixo; PRD §6.9 pede a letra). "Pessoas": "Você · Mestre" e uma `ParticipantRow` por pessoa (naipe, "Cantor · carregando / pronto / falha ao carregar / sem rede", latência em ms). "Letra": `LyricView` com "Próxima é sua" para o naipe do Mestre, ou "Esta música não tem letra sincronizada.". Sem música, a lista mínima "Na sala · N de 8".
-- **Pessoas:** no topo, "Passar mestre" (`TonalButton`, também sem música) → `PassMasterSheet` com quem está conectado e com a música pronta (sem música, todos os conectados), selo do naipe + nome; ninguém: "Ninguém pode receber agora. Só quem já carregou a música." → `ConfirmSheet` (ver Confirmações).
+- **Corpo:** `SegmentedControl` "Pessoas / Letra" (a letra não tinha espaço fixo; PRD §6.9 pede a letra). "Pessoas": "Você · Mestre" e uma `ParticipantRow` por pessoa (naipe, "Cantor · carregando / pronto / falha ao carregar / sem rede", latência em ms). Um Visitante aparece com o selo "V" e "Visitante · sem áudio / pediu áudio / carregando / pronto / falha ao carregar / sem rede". "Letra": `LyricView` com "Próxima é sua" para o naipe do Mestre, ou "Esta música não tem letra sincronizada.". Sem música, a lista mínima "Na sala · N de 8".
+- **Pedido de áudio:** um Visitante que pede áudio fica "Visitante · pediu áudio" com "Recusar" e "Liberar áudio" logo abaixo, e o toast "Ana pediu áudio.". Liberar vale até ele sair, também nas próximas músicas.
+- **Contagem:** "N de M prontos" conta só o Mestre e os Cantores; "Na sala · N de 8" e o limite de 8 contam os Visitantes.
+- **Pessoas:** no topo, "Passar mestre" (`TonalButton`, também sem música) → `PassMasterSheet` com os Cantores conectados e com a música pronta (sem música, todos os Cantores conectados; Visitantes nunca), selo do naipe + nome; ninguém: "Ninguém pode receber agora. Só quem já carregou a música." → `ConfirmSheet` (ver Confirmações).
 - **Loop na barra:** com o loop ligado, um `PlaybackProgress` só leitura sob o resumo mostra a região do trecho e "Repetindo trecho 0:41–1:12" (tempos em Geist Mono). Sem loop não há barra; o resumo já diz "Tocando · 0:52 de 2:58".
 - **Painel do Mestre (ele também canta):** "Seu naipe" (`NaipeSelector`, só os naipes da música; "Escolha seu naipe" até escolher), `MixSlider`, com o metrônomo da sala ligado a linha "Metrônomo" (`MixTrackRow` com volume e M, sem S; só neste aparelho, começa em 100 %), "Silenciar" / "Voltar o áudio".
 - **Banner error "Metrônomo desligado":** "Não foi possível preparar o metrônomo." quando o clique não prepara neste aparelho; as vozes continuam.
@@ -180,14 +182,22 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
 - Painel inferior com o mix e [P] Reconectar agora (uma tentativa na hora).
 
 ## 6.11 Tela do Visitante — Tema
-- **Topo:** Sair · StatusPill "Visitante".
-- **Cabeçalho:** nome da música, "Sala de Marina · tocando 0:52".
-- **Card de áudio (estado):**
-  - *Sem áudio*: "Você está sem áudio" + [P] Pedir áudio.
-  - *Aguardando*: "Pedido enviado" + Cancelar pedido.
-  - *Liberado*: success "Áudio liberado".
-- **Letra:** `LyricView` (sem destaque "sua vez").
-- **Rodapé:** frase fixa explicando por que não há controles.
+- **Topo:** Sair · `StatusPill` neutro "Visitante"; com conexão fraca ou sem rede, "Conexão fraca" / "× Sem rede", como no Cantor.
+- **Cabeçalho:** nome da música e "Sala de Marina · tocando 0:52", "Sala de Marina · pausado 0:52" ou "Sala de Marina · parado" (tempo em Geist Mono, segue a posição da sala). Sem música: "Sala de Marina" e "Aguardando o Mestre escolher a música". Com o loop da sala: "Repetindo trecho 0:41–1:12".
+- **Card de áudio (região viva):**
+  - *Sem áudio*: "Você está sem áudio" + [P] Pedir áudio (a única ação primária da tela).
+  - *Pedido enviado*: "Pedido enviado" + Cancelar pedido (tonal).
+  - *Liberado*: banner success "Áudio liberado", com "Carregando a música…" até carregar, e o botão "Silenciar" / "Voltar o áudio" (toasts "Áudio silenciado" / "Áudio de volta"). Ouve todas as faixas no mesmo volume, sem naipe nem mix, e o clique quando o metrônomo da sala está ligado.
+  - *Já tem a música* (todas as faixas no aparelho, mesmos hashes): "Áudio liberado" e "Você já tem esta música.", com "Silenciar".
+  - *Falha*: banner error "Não deu para carregar a música." + "Tentar de novo".
+- **Toasts:** "Marina aprovou você como Visitante." (pedido de Cantor aprovado como Visitante), "Marina não liberou o áudio." (pedido recusado; volta a "Você está sem áudio"), "Pedro agora é o Mestre.".
+- **Letra:** `LyricView` seguindo a posição da sala, sem o destaque "Próxima é sua"; sem letra marcada, "Esta música não tem letra sincronizada.".
+- **Sem controles:** nada de naipe, mix, metrônomo, loop ou reprodução.
+- **Rodapé:** "Visitantes acompanham a letra. Só o Mestre controla a sala."
+- **Sair:** `ConfirmSheet` "Sair da sala?" / "Você deixa de acompanhar o ensaio." com "Continuar na sala" / "Sair da sala"; confirmado, volta à Biblioteca.
+- **Fim da sala:** o Mestre encerrou, 30 min sem atividade ou a volta falhou: Biblioteca com o mesmo aviso do Cantor.
+- **Tela de bloqueio:** com o áudio tocando, a música e "Sala de Marina"; Pausar/Tocar silenciam ou devolvem o áudio só neste aparelho. Sem áudio, nada.
+- **Estados implementados:** sem música; parado, tocando, pausado; em loop; sem letra; sem áudio; pedido enviado; liberado (carregando, tocando, silenciado); já tem a música; falha ao carregar; conexão fraca; sem rede.
 
 ## 6.12 Modo solo — Tema
 - **Topo:** ‹ Voltar (→ Detalhe da música) · `StatusPill` neutro "Funciona offline". O texto não diz "Sozinha", para não supor o gênero de quem usa.

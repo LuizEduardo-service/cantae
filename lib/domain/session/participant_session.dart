@@ -2,7 +2,11 @@ import 'dart:typed_data';
 
 import 'ids.dart';
 
+/// `visitor` here means "not the master"; the room role is [MemberRole].
 enum ParticipantRole { master, visitor }
+
+/// The room role the master approved (AD-020).
+enum MemberRole { singer, visitor }
 
 enum ParticipantState {
   pendingApproval,
@@ -38,6 +42,9 @@ class ParticipantSession {
   /// controller. Display only; never an identity (ROOM-48).
   final String displayName;
 
+  /// The requested role while pending; the approved one afterwards.
+  final MemberRole memberRole;
+
   const ParticipantSession({
     required this.id,
     required this.role,
@@ -50,6 +57,7 @@ class ParticipantSession {
     this.awaySince,
     this.previousSessionKey,
     this.displayName = '',
+    this.memberRole = MemberRole.singer,
   });
 
   ParticipantSession copyWith({
@@ -61,6 +69,7 @@ class ParticipantSession {
     DateTime? approvedSince,
     DateTime? awaySince,
     Uint8List? previousSessionKey,
+    MemberRole? memberRole,
     bool clearPendingSince = false,
     bool clearSessionKey = false,
     bool clearApprovedSince = false,
@@ -81,6 +90,7 @@ class ParticipantSession {
       previousSessionKey:
           clearAway ? null : (previousSessionKey ?? this.previousSessionKey),
       displayName: displayName,
+      memberRole: memberRole ?? this.memberRole,
     );
   }
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cantae/domain/core/failures.dart';
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/session/ids.dart';
+import 'package:cantae/domain/session/participant_session.dart';
 import 'package:cantae/domain/session/room_discovery.dart';
 import 'package:cantae/domain/session/room_entry_rules.dart';
 import 'package:cantae/domain/session/system_settings.dart';
@@ -53,6 +54,7 @@ class _ScriptedRooms extends ActiveRoomNotifier {
   var closes = 0;
   var cancels = 0;
   final asked = <(RoomId, String, String)>[];
+  final roles = <MemberRole>[];
 
   /// Answer per room; a room missing here never answers until cancelled.
   final answers = <RoomId, JoinOutcome>{};
@@ -70,8 +72,10 @@ class _ScriptedRooms extends ActiveRoomNotifier {
     DiscoveredRoom room,
     String code, {
     required String displayName,
+    MemberRole memberRole = MemberRole.singer,
   }) {
     asked.add((room.id, code, displayName));
+    roles.add(memberRole);
     final answer = answers[room.id];
     if (answer != null) return Future.value(answer);
     return (_waiting = Completer<JoinOutcome>()).future;
@@ -305,6 +309,38 @@ void main() {
     expect(rooms.asked, hasLength(1));
     expect(state().selected, _marina.id);
     expect(state().code, '4827');
+    await n.cancelRequest();
+    await submitting;
+  });
+
+  test(
+      '"Entrar como" starts as Cantor and the request carries the chosen '
+      'role (VIS-01, VIS-03)', () async {
+    final n = await started(found: [_marina]);
+    expect(state().memberRole, MemberRole.singer);
+    rooms.answers[_marina.id] = JoinOutcome.rejected;
+    n.setCode('4827');
+
+    await n.submitCode();
+    n.dismissOutcome();
+    n.setMemberRole(MemberRole.visitor);
+    n.setCode('4827');
+    await n.submitCode();
+
+    expect(rooms.roles, [MemberRole.singer, MemberRole.visitor]);
+  });
+
+  test('while waiting, "Entrar como" does not change (VIS-04)', () async {
+    final n = await started(found: [_marina]);
+    n.setMemberRole(MemberRole.visitor);
+    n.setCode('4827');
+    final submitting = n.submitCode();
+    await settle();
+    expect(state().phase, JoinPhase.awaiting);
+
+    n.setMemberRole(MemberRole.singer);
+
+    expect(state().memberRole, MemberRole.visitor);
     await n.cancelRequest();
     await submitting;
   });

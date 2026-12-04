@@ -221,6 +221,35 @@ void main() {
     expect(ana.engine.calls, contains('load:song-ave-verum'));
   });
 
+  test(
+      'joining as Visitante asks the master for that role and follows the '
+      'room without loading the song (VIS-03, VIS-40)', () async {
+    final marina = device('marina');
+    final ana = device('ana');
+    final master = await host(marina, song: aveVerum);
+    await until(() => master.host!.current.localReady);
+    final room = await firstRoom(ana);
+
+    final outcome = ana.notifier.join(room, master.code!,
+        displayName: 'Ana', memberRole: MemberRole.visitor);
+    final snapshot = await master.controller.snapshots
+        .firstWhere((s) => s.participants
+            .any((p) => p.state == ParticipantState.pendingApproval))
+        .timeout(const Duration(seconds: 5));
+    final asked = snapshot.participants
+        .firstWhere((p) => p.state == ParticipantState.pendingApproval);
+    expect(asked.memberRole, MemberRole.visitor);
+    await master.controller.approve(asked.id);
+    expect(
+        await outcome.timeout(const Duration(seconds: 5)), JoinOutcome.joined);
+
+    final rehearsal = ana.notifier.state!.member!;
+    await until(() => rehearsal.current.load == MemberLoad.noAudio,
+        reason: 'the Visitante never got the song data');
+    expect(rehearsal.current.visitor, isTrue);
+    expect(ana.engine.calls, isNot(contains('load:song-ave-verum')));
+  });
+
   test('a refused join leaves no rehearsal running', () async {
     final marina = device('marina');
     final ana = device('ana');

@@ -12,6 +12,7 @@ import '../../domain/entities/song.dart';
 import '../../domain/rehearsal_room/room_mix_plan.dart';
 import '../../domain/rehearsal_room/room_playback_state.dart';
 import '../../domain/session/ids.dart';
+import '../../domain/session/participant_session.dart';
 import '../../domain/session/room_session_snapshot.dart';
 import '../formatting/rehearsal_format.dart';
 import 'active_room_notifier.dart';
@@ -209,9 +210,13 @@ class MasterRoomState {
         return 'Pausado · $time';
       case RoomPhase.stopped:
         final ready = '${v.readyCount} de ${v.totalCount} prontos';
+        // A Visitante is not counted, so it is never "ainda carregando"
+        // (VIS-14).
         final loading = [
           for (final p in v.people)
-            if (p.status == PersonStatus.loading) p.name,
+            if (p.status == PersonStatus.loading &&
+                p.role != MemberRole.visitor)
+              p.name,
         ];
         if (loading.isEmpty) return ready;
         // SPEC_DEVIATION: the spec names one person; with more loading the
@@ -250,6 +255,7 @@ class MasterRoomNotifier extends StateNotifier<MasterRoomState> {
     _subscriptions
       ..add(host.view.listen(_onView))
       ..add(host.departures.listen((name) => _toast('$name saiu da sala.')))
+      ..add(host.audioRequests.listen((name) => _toast('$name pediu áudio.')))
       ..add(room.controller.snapshots.listen(_onSnapshot));
     _ref.listen<ActiveRoom?>(activeRoomProvider, (_, next) {
       if (_room != null && next?.controller != _room?.controller) _left();
@@ -358,11 +364,22 @@ class MasterRoomNotifier extends StateNotifier<MasterRoomState> {
   }
 
   /// Approving or refusing someone keeps the room open (CTL-25).
-  Future<void> approve(ParticipantId id) async {
+  /// [asVisitor]: "Aprovar como visitante" (VIS-11).
+  Future<void> approve(ParticipantId id, {bool asVisitor = false}) async {
     if (state.roomFull) return;
     _host?.noteActivity();
-    await _room?.controller.approve(id);
+    await _room?.controller.approve(id, asVisitor: asVisitor);
   }
+
+  /// "Liberar áudio" for a Visitante (VIS-32); counts as activity.
+  Result<Unit, Failure> grantAudio(ParticipantId id) =>
+      _host?.grantAudio(id) ??
+      Result.failure(ValidationFailure(code: 'room.none'));
+
+  /// "Recusar" an audio request (VIS-33); counts as activity.
+  Result<Unit, Failure> refuseAudio(ParticipantId id) =>
+      _host?.refuseAudio(id) ??
+      Result.failure(ValidationFailure(code: 'room.none'));
 
   void reject(ParticipantId id) {
     _host?.noteActivity();

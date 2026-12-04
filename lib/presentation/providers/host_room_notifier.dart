@@ -18,7 +18,14 @@ class RoomPersonView {
   final ParticipantId id;
   final String name;
 
-  const RoomPersonView({required this.id, required this.name});
+  /// The role asked for while pending, the approved one once in (VIS-08).
+  final MemberRole memberRole;
+
+  const RoomPersonView({
+    required this.id,
+    required this.name,
+    this.memberRole = MemberRole.singer,
+  });
 }
 
 /// Who is asking and who is in, from a room snapshot.
@@ -46,7 +53,7 @@ class HostPeople {
 /// seat (ROOM-12); refused, expired and gone people disappear.
 HostPeople hostPeopleOf(RoomSessionSnapshot snapshot) {
   RoomPersonView view(ParticipantSession p) =>
-      RoomPersonView(id: p.id, name: p.displayName);
+      RoomPersonView(id: p.id, name: p.displayName, memberRole: p.memberRole);
   final pending = [
     for (final p in snapshot.participants)
       if (p.state == ParticipantState.pendingApproval) view(p),
@@ -149,9 +156,13 @@ class HostRoomNotifier extends StateNotifier<HostRoomState> {
   Future<void> openSettings() =>
       _ref.read(systemSettingsProvider).openAppSettings();
 
-  Future<void> approve(ParticipantId id) async {
+  /// [asVisitor]: "Aprovar como visitante" (VIS-11).
+  Future<void> approve(ParticipantId id, {bool asVisitor = false}) async {
     if (state.people.isFull) return;
-    await _ref.read(activeRoomProvider)?.controller.approve(id);
+    await _ref
+        .read(activeRoomProvider)
+        ?.controller
+        .approve(id, asVisitor: asVisitor);
   }
 
   void reject(ParticipantId id) =>

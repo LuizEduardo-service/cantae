@@ -1,6 +1,7 @@
-import 'dart:ui' show Tristate;
+import 'dart:ui' show SemanticsAction, Tristate;
 
 import 'package:cantae/presentation/theme/app_theme.dart';
+import 'package:cantae/presentation/theme/cantae_colors.dart';
 import 'package:cantae/presentation/widgets/segmented_control.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -126,6 +127,73 @@ void main() {
         expect(decoration.color, const Color(0xFFFFFFFF));
       },
     );
+
+    // Failure modes of the disabled state (VIS-04): a tap still changes the
+    // choice; it looks the same as an enabled control in either theme; the
+    // screen reader still offers the tap or does not say it is disabled.
+    for (final theme in [AppTheme.light, AppTheme.dark]) {
+      testWidgets(
+          'without onChanged it is disabled: no tap action, disabled labels, '
+          'screen reader hears disabled (${theme.brightness.name})', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        await tester.pumpWidget(
+          _wrap(
+            const SegmentedControl<String>(
+              options: _options,
+              selected: 'created',
+              onChanged: null,
+            ),
+            theme: theme,
+          ),
+        );
+
+        await tester.tap(find.text('Todas'));
+        await tester.pump();
+
+        final colors = theme.extension<CantaeColors>()!;
+        for (final label in ['Todas', 'Criadas', 'Recebidas']) {
+          expect(tester.widget<Text>(find.text(label)).style!.color,
+              colors.textDisabled);
+          final data = tester
+              .getSemantics(find.bySemanticsLabel(label))
+              .getSemanticsData();
+          expect(data.flagsCollection.isEnabled, Tristate.isFalse);
+          expect(data.hasAction(SemanticsAction.tap), isFalse);
+        }
+        expect(
+            tester
+                .getSemantics(find.bySemanticsLabel('Criadas'))
+                .flagsCollection
+                .isSelected,
+            Tristate.isTrue);
+        handle.dispose();
+      });
+    }
+
+    testWidgets('an enabled control is announced as enabled with a tap', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _wrap(
+          SegmentedControl<String>(
+            options: _options,
+            selected: 'all',
+            onChanged: (_) {},
+          ),
+          theme: AppTheme.light,
+        ),
+      );
+
+      final data = tester
+          .getSemantics(find.bySemanticsLabel('Todas'))
+          .getSemanticsData();
+      expect(data.flagsCollection.isEnabled, Tristate.isTrue);
+      expect(data.hasAction(SemanticsAction.tap), isTrue);
+      handle.dispose();
+    });
 
     testWidgets('renders under the dark theme without throwing', (
       tester,

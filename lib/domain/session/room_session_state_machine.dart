@@ -44,6 +44,7 @@ class RoomSessionStateMachine {
     DateTime now, {
     String displayName = '',
     int protocolVersion = roomProtocolVersion,
+    MemberRole memberRole = MemberRole.singer,
   }) {
     if (protocolVersion != roomProtocolVersion) {
       return Result.failure(
@@ -80,11 +81,18 @@ class RoomSessionStateMachine {
       lastActivityAt: now,
       pendingSince: now,
       displayName: displayName,
+      memberRole: memberRole,
     );
     return const Result.success(Unit());
   }
 
-  Result<ParticipantId, Failure> approve(ParticipantId id, DateTime now) {
+  /// A Visitante request is always approved as Visitante (VIS-10); a Cantor
+  /// request becomes Visitante with [asVisitor] (VIS-11).
+  Result<ParticipantId, Failure> approve(
+    ParticipantId id,
+    DateTime now, {
+    bool asVisitor = false,
+  }) {
     final session = _participants[id];
     if (session == null) {
       return Result.failure(
@@ -105,6 +113,7 @@ class RoomSessionStateMachine {
       lastActivityAt: now,
       clearPendingSince: true,
       approvedSince: now,
+      memberRole: asVisitor ? MemberRole.visitor : null,
     );
     return Result.success(id);
   }
@@ -281,8 +290,9 @@ class RoomSessionStateMachine {
     ParticipantId id,
     String displayName,
     Uint8List key,
-    DateTime now,
-  ) {
+    DateTime now, {
+    MemberRole memberRole = MemberRole.singer,
+  }) {
     final existing = _participants[id];
     if (existing != null && !_isRejoinable(existing.state)) {
       return Result.failure(ValidationFailure(code: 'session.already-joined'));
@@ -301,6 +311,7 @@ class RoomSessionStateMachine {
       awaySince: now,
       previousSessionKey: key,
       displayName: displayName,
+      memberRole: memberRole,
     );
     return const Result.success(Unit());
   }

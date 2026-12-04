@@ -115,21 +115,28 @@ class RoomPhone {
       (await rooms.host(masterName: 'Marina', song: song))
           .when(success: (r) => r, failure: (f) => fail(f.code));
 
-  /// Finds the room [master] hosts, asks to join as [name] and has the
-  /// master approve it. Returns this phone's room.
-  Future<ActiveRoom> joinRoom(RoomPhone master, String name) async {
+  /// Finds the room [master] hosts, asks to join as [name] in [memberRole]
+  /// and has the master approve it ([asVisitor]: as Visitante). Returns
+  /// this phone's room.
+  Future<ActiveRoom> joinRoom(
+    RoomPhone master,
+    String name, {
+    MemberRole memberRole = MemberRole.singer,
+    bool asVisitor = false,
+  }) async {
     final search = (await rooms.search())
         .when(success: (s) => s, failure: (f) => fail(f.code));
     final found = await search
         .firstWhere((r) => r.available)
         .timeout(const Duration(seconds: 5));
-    final joining = rooms.join(found, master.room!.code!, displayName: name);
+    final joining = rooms.join(found, master.room!.code!,
+        displayName: name, memberRole: memberRole);
     final hosted = master.room!.controller;
     ParticipantSession? pending() => hosted.currentSnapshot?.participants
         .where((p) => p.state == ParticipantState.pendingApproval)
         .firstOrNull;
     await until(() => pending() != null);
-    await hosted.approve(pending()!.id);
+    await hosted.approve(pending()!.id, asVisitor: asVisitor);
     expect(
         await joining.timeout(const Duration(seconds: 5)), JoinOutcome.joined);
     await until(() =>
@@ -235,9 +242,13 @@ class _ClockedRehearsals extends RoomRehearsals {
       );
 
   @override
-  Future<RehearsalMember> member(RoomSessionController controller) async =>
+  Future<RehearsalMember> member(
+    RoomSessionController controller, {
+    MemberRole memberRole = MemberRole.singer,
+  }) async =>
       RehearsalMember(
         controller: controller,
+        memberRole: memberRole,
         engine: engine,
         receiver: ChunkedFileReceiver(
           controller: controller,
@@ -262,12 +273,15 @@ class HandSinger {
   final ReceivedMessages messages;
   StreamSubscription<void>? _probes;
 
-  /// Asks the room [master] hosts as [name] and has it approved.
+  /// Asks the room [master] hosts as [name] in [memberRole] and has it
+  /// approved, by [approve] when given.
   static Future<HandSinger> join(
     RoomBus bus,
     ActiveRoom master,
-    String name,
-  ) async {
+    String name, {
+    MemberRole memberRole = MemberRole.singer,
+    Future<void> Function(ParticipantId id)? approve,
+  }) async {
     final controller = RoomSessionController(
       transport: TcpSessionTransport(),
       discovery: InMemoryRoomDiscovery(bus),
@@ -279,13 +293,13 @@ class HandSinger {
         .discoverRooms()
         .firstWhere((r) => r.available)
         .timeout(const Duration(seconds: 5));
-    final joining =
-        controller.requestJoin(found.id, master.code!, displayName: name);
+    final joining = controller.requestJoin(found.id, master.code!,
+        displayName: name, memberRole: memberRole);
     ParticipantSession? at() => master.controller.currentSnapshot?.participants
         .where((p) => p.id == singer.id)
         .firstOrNull;
     await until(() => at()?.state == ParticipantState.pendingApproval);
-    await master.controller.approve(singer.id);
+    await (approve ?? master.controller.approve)(singer.id);
     expect(
         (await joining.timeout(const Duration(seconds: 5))).isSuccess, isTrue,
         reason: 'join of $name');

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cantae/data/session/session_wire_message.dart';
 import 'package:cantae/domain/session/ids.dart';
+import 'package:cantae/domain/session/participant_session.dart';
 import 'package:cantae/domain/session/room_entry_rules.dart';
 
 void main() {
@@ -122,6 +123,77 @@ void main() {
       expect(decoded.code, '4827');
       expect(decoded.protocolVersion, 0);
       expect(decoded.displayName, '');
+    });
+  });
+
+  // Failure modes (VIS-03): the requested role is lost on the wire; a v3 app
+  // (no role byte) breaks the decoder instead of asking as Cantor; an
+  // unknown role byte becomes Visitante or throws; a cut request throws out
+  // of tryDecode and kills the listener.
+  group('JoinRequestMessage v4 role', () {
+    JoinRequestMessage roundTrip(JoinRequestMessage m) =>
+        SessionWireMessage.decode(m.encode()) as JoinRequestMessage;
+
+    test('carries Cantor and Visitante (VIS-03)', () {
+      for (final role in MemberRole.values) {
+        final decoded = roundTrip(JoinRequestMessage(
+          deviceId: 'device-1',
+          code: '4827',
+          displayName: 'Marina',
+          memberRole: role,
+        ));
+
+        expect(decoded.memberRole, role);
+        expect(decoded.displayName, 'Marina');
+        expect(decoded.protocolVersion, roomProtocolVersion);
+      }
+    });
+
+    test('a request without the role byte asks as Cantor', () {
+      final v3 = Uint8List.fromList([
+        0x01,
+        0, 1, 0x64, // "d"
+        0, 4, 0x34, 0x38, 0x32, 0x37, // "4827"
+        0, 3, // version 3
+        0, 2, 0x41, 0x6E, // "An"
+      ]);
+
+      final decoded = SessionWireMessage.decode(v3) as JoinRequestMessage;
+
+      expect(decoded.protocolVersion, 3);
+      expect(decoded.displayName, 'An');
+      expect(decoded.memberRole, MemberRole.singer);
+    });
+
+    test('an unknown role byte asks as Cantor', () {
+      final bytes = const JoinRequestMessage(
+        deviceId: 'd',
+        code: '4827',
+        displayName: 'Ana',
+        memberRole: MemberRole.visitor,
+      ).encode();
+      bytes[bytes.length - 1] = 9;
+
+      final decoded = SessionWireMessage.decode(bytes) as JoinRequestMessage;
+
+      expect(decoded.memberRole, MemberRole.singer);
+    });
+
+    test('a cut request never throws out of tryDecode', () {
+      final bytes = const JoinRequestMessage(
+        deviceId: 'd',
+        code: '4827',
+        displayName: 'Ana',
+        memberRole: MemberRole.visitor,
+      ).encode();
+      for (var cut = 0; cut < bytes.length; cut++) {
+        expect(
+          () => SessionWireMessage.tryDecode(
+              Uint8List.sublistView(bytes, 0, cut)),
+          returnsNormally,
+          reason: 'cut at $cut',
+        );
+      }
     });
   });
 

@@ -10,6 +10,7 @@ import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
 import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
 import 'package:cantae/domain/session/ids.dart';
+import 'package:cantae/domain/session/participant_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fixtures/room_loopback.dart';
@@ -65,9 +66,27 @@ void main() {
       toName: 'Pedro',
       people: people ??
           const [
-            (id: pedroId, name: 'Pedro', naipe: null),
-            (id: anaId, name: 'Ana', naipe: NaipeKey(Naipe.soprano)),
-            (id: biaId, name: 'Bia', naipe: null),
+            (
+              id: pedroId,
+              name: 'Pedro',
+              naipe: null,
+              role: MemberRole.singer,
+              audioGranted: false,
+            ),
+            (
+              id: anaId,
+              name: 'Ana',
+              naipe: NaipeKey(Naipe.soprano),
+              role: MemberRole.singer,
+              audioGranted: false,
+            ),
+            (
+              id: biaId,
+              name: 'Bia',
+              naipe: null,
+              role: MemberRole.singer,
+              audioGranted: false,
+            ),
           ],
       state: state,
       formerMasterName: 'Marina',

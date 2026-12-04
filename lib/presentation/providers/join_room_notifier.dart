@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/core/failures.dart';
 import '../../domain/session/ids.dart';
+import '../../domain/session/participant_session.dart' show MemberRole;
 import '../../domain/session/room_discovery.dart';
 import '../../domain/session/room_entry_rules.dart';
 import '../../domain/session/system_settings.dart';
@@ -53,6 +54,9 @@ class JoinRoomState {
   final JoinOutcome? outcome;
   final String code;
 
+  /// "Entrar como": the role the request asks for (VIS-01, VIS-03).
+  final MemberRole memberRole;
+
   const JoinRoomState({
     this.phase = JoinPhase.searching,
     this.rooms = const [],
@@ -60,6 +64,7 @@ class JoinRoomState {
     this.target,
     this.outcome,
     this.code = '',
+    this.memberRole = MemberRole.singer,
   });
 
   RoomTileView? get selectedRoom {
@@ -81,6 +86,7 @@ class JoinRoomState {
     JoinOutcome? outcome,
     bool clearOutcome = false,
     String? code,
+    MemberRole? memberRole,
   }) =>
       JoinRoomState(
         phase: phase ?? this.phase,
@@ -89,6 +95,7 @@ class JoinRoomState {
         target: clearTarget ? null : (target ?? this.target),
         outcome: clearOutcome ? null : (outcome ?? this.outcome),
         code: code ?? this.code,
+        memberRole: memberRole ?? this.memberRole,
       );
 }
 
@@ -137,6 +144,12 @@ class JoinRoomNotifier extends StateNotifier<JoinRoomState> {
     );
   }
 
+  /// "Entrar como" (VIS-01); fixed while a request waits (VIS-04).
+  void setMemberRole(MemberRole role) {
+    if (state.phase == JoinPhase.awaiting) return;
+    state = state.copyWith(memberRole: role);
+  }
+
   /// "Entrar": asks the chosen room, or each found room in order until one
   /// takes the code (ROOM-25, ROOM-26, ROOM-58).
   Future<void> submitCode() async {
@@ -151,7 +164,12 @@ class JoinRoomNotifier extends StateNotifier<JoinRoomState> {
         target: _tileOf(room),
         clearOutcome: true,
       );
-      final outcome = await _rooms.join(room, code, displayName: _displayName);
+      final outcome = await _rooms.join(
+        room,
+        code,
+        displayName: _displayName,
+        memberRole: state.memberRole,
+      );
       if (!mounted) return;
       if (outcome == JoinOutcome.invalidCode) continue;
       _finish(outcome);
@@ -208,7 +226,7 @@ class JoinRoomNotifier extends StateNotifier<JoinRoomState> {
   Future<void> _restartSearch() async {
     _stopSearch();
     _found.clear();
-    state = JoinRoomState(code: state.code);
+    state = JoinRoomState(code: state.code, memberRole: state.memberRole);
     final search = await _rooms.search();
     if (!mounted) return;
     search.when(

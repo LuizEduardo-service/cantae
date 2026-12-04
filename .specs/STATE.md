@@ -117,6 +117,12 @@
 
 ---
 
+### AD-020 — Room role (Cantor / Visitante) is approved by the master and sent in a signed access message
+**Decision:** The join request carries the requested room role (1 byte at the end, missing = Cantor). The master's state machine stores the approved role in `ParticipantSession.memberRole`; a Visitante request is never approved as Cantor, and a Cantor request may be approved as Visitante. After the handshake the master sends `RoomAccessMessage(role, audio)` (0x1A) on connect and on every access change; the Visitante asks with `AudioRequestMessage` (0x1B) and withdraws with `AudioRequestCancelledMessage` (0x1C). What the master accepts from each person is decided by the pure domain rule `RoomAccessRules.check(role, audio, kind)`. `HandoverPerson` carries role and grant. `roomProtocolVersion` becomes 4. `ParticipantRole.visitor` keeps its old meaning ("not the master").
+**Rationale:** User choice in room-visitor Design (2026-12-04): one source of truth for role and audio access, authenticated like every other room message, and a testable gate for RF34.
+
+---
+
 ## Handoff
 
 Phase 5 (UI): **theme-tokens**, **library-screen**, **song-detail-screen**, **track-align-screen**, **lyrics-editor**, **solo-player**, **solo-metronome**, **background-audio**, **stabilize-flaky-tests**, **rehearsal-history** and **track-upload** are merged to `develop` and pushed (`7e76f21`). **fix/phase-5-state-debts** (streamed transfer hash, Detalhe upload button semantics, orphan library files) is merged to `develop` locally (`03d0e64`), **not pushed**. **room-entry** (Criar sala + Entrar em sala, RF01/RF02/RF26/RF27/RF29) is complete and verified on branch `feature/phase-5-room-entry` (not merged). **rehearsal-room** (RF03–RF07, RF22, RF24, RF29) is implemented on `feature/phase-5-rehearsal-room`, waiting for its Verifier.

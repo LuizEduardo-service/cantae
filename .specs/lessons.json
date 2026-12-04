@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 37,
+  "next_id": 43,
   "lessons": [
     {
       "id": "L-003",
@@ -616,6 +616,114 @@
       ],
       "created": "2026-12-03T01:59:33Z",
       "last_seen": "2026-12-03T01:59:33Z"
+    },
+    {
+      "id": "L-037",
+      "key": "surviving_mutant::when a role reuses a shared playback path assert every side effect the spec lists for that role including metronome click not only track volumes",
+      "text": "When a role reuses a shared playback path, assert every side effect the spec lists for that role, including metronome click, not only track volumes",
+      "signal": "surviving_mutant",
+      "scope": "rehearsal-room",
+      "status": "candidate",
+      "features": [
+        "room-visitor"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md M10, visitor_room_notifier.dart:283 (VIS-34) (rehearsal-room)"
+      ],
+      "created": "2026-12-04T17:30:40Z",
+      "last_seen": "2026-12-04T17:30:40Z"
+    },
+    {
+      "id": "L-038",
+      "key": "ac_gap::map each clause of a compound acceptance criterion to its own assertion before marking it covered",
+      "text": "Map each clause of a compound acceptance criterion to its own assertion before marking it covered",
+      "signal": "ac_gap",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "room-visitor"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "VIS-34 click, no file:line evidence (tests)"
+      ],
+      "created": "2026-12-04T17:30:40Z",
+      "last_seen": "2026-12-04T17:30:40Z"
+    },
+    {
+      "id": "L-039",
+      "key": "spec_precision_gap::assert the typography token when the spec names a font for a value not only the text",
+      "text": "Assert the typography token when the spec names a font for a value, not only the text",
+      "signal": "spec_precision_gap",
+      "scope": "presentation",
+      "status": "candidate",
+      "features": [
+        "room-visitor"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "VIS-21 Geist Mono loop times, visitor_room_screen_test.dart:255 (presentation)"
+      ],
+      "created": "2026-12-04T17:30:41Z",
+      "last_seen": "2026-12-04T17:30:41Z"
+    },
+    {
+      "id": "L-040",
+      "key": "spec_precision_gap::spec a refusal code only where a test can observe it otherwise specify the unchanged state",
+      "text": "Spec a refusal code only where a test can observe it; otherwise specify the unchanged state",
+      "signal": "spec_precision_gap",
+      "scope": "rehearsal-room",
+      "status": "candidate",
+      "features": [
+        "room-visitor"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "VIS-42 room.visitor-not-allowed for master-only messages (rehearsal-room)"
+      ],
+      "created": "2026-12-04T17:30:42Z",
+      "last_seen": "2026-12-04T17:30:42Z"
+    },
+    {
+      "id": "L-041",
+      "key": "surviving_mutant::when a fix defers an action until a later message test cancelling it before that message not only its release",
+      "text": "When a fix defers an action until a later message, test cancelling it before that message, not only its release",
+      "signal": "surviving_mutant",
+      "scope": "rehearsal-room",
+      "status": "candidate",
+      "features": [
+        "room-visitor"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md iteration 2 R3, rehearsal_member.dart cancelAudioRequest (rehearsal-room)"
+      ],
+      "created": "2026-12-04T18:08:34Z",
+      "last_seen": "2026-12-04T18:08:34Z"
+    },
+    {
+      "id": "L-042",
+      "key": "surviving_mutant::when a fix adds per connection state test that it resets on reconnect and on master handover",
+      "text": "When a fix adds per-connection state, test that it resets on reconnect and on master handover",
+      "signal": "surviving_mutant",
+      "scope": "rehearsal-room",
+      "status": "candidate",
+      "features": [
+        "room-visitor"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md iteration 2 R4, rehearsal_member.dart:592 _returnToRoom (rehearsal-room)"
+      ],
+      "created": "2026-12-04T18:08:35Z",
+      "last_seen": "2026-12-04T18:08:35Z"
     }
   ]
 }

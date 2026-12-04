@@ -20,6 +20,7 @@ import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
 import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
 import 'package:cantae/domain/rehearsal_room/room_song_manifest.dart';
 import 'package:cantae/domain/session/ids.dart';
+import 'package:cantae/domain/session/participant_session.dart';
 import 'package:cantae/domain/transfer/file_transfer_state.dart';
 
 /// Where the room's song stands on this device.
@@ -31,6 +32,23 @@ enum MemberLoad {
 
   /// "Não deu para carregar a música." (REH-09).
   failed,
+
+  /// A Visitante has the song data but neither the files nor the audio
+  /// grant: nothing is requested or loaded (VIS-40/50).
+  noAudio,
+}
+
+/// A Visitante's audio on this device (the audio card, VIS-28..35/48).
+enum VisitorAudio {
+  none,
+  requested,
+
+  /// The master granted audio until the Visitante leaves (D2/D3).
+  granted,
+
+  /// Every file of this song was already here: it plays without a grant,
+  /// for this song only (VIS-47/49).
+  ownSong,
 }
 
 /// The singer's link to the master (`StatusPill`).
@@ -88,6 +106,14 @@ final class RehearsalMemberView {
   /// the master is the one this device joined.
   final String? masterName;
 
+  /// The master admitted this device as Visitante (VIS-05).
+  final bool visitor;
+  final VisitorAudio audio;
+
+  /// A Cantor request the master approved as Visitante, for the toast
+  /// "<Mestre> aprovou você como Visitante." (VIS-06).
+  final bool approvedAsVisitorFromSinger;
+
   const RehearsalMemberView({
     required this.manifest,
     required this.song,
@@ -100,6 +126,9 @@ final class RehearsalMemberView {
     this.clickFailed = false,
     this.endReason,
     this.masterName,
+    this.visitor = false,
+    this.audio = VisitorAudio.none,
+    this.approvedAsVisitorFromSinger = false,
   });
 
   /// The room loop the master set, if any (CTL-08).
@@ -141,6 +170,7 @@ class RehearsalMember {
     Duration watchdogInterval = const Duration(seconds: 1),
     Duration? retryDelay,
     Duration? attemptTimeout,
+    MemberRole memberRole = MemberRole.singer,
   })  : assert(receiver.maxWholeTrackRetries == 0),
         _controller = controller,
         _engine = engine,
@@ -150,7 +180,9 @@ class RehearsalMember {
         _clickBuilder = clickBuilder,
         _nowMs = nowMs ?? _systemNowMs,
         _retryDelay = retryDelay,
-        _attemptTimeout = attemptTimeout {
+        _attemptTimeout = attemptTimeout,
+        _askedRole = memberRole,
+        _role = memberRole {
     _applier = PlaybackApplier(engine: engine, nowMs: _nowMs);
     _lastHeardMs = _nowMs();
     _subscriptions
@@ -297,6 +329,21 @@ class RehearsalMember {
   RoomEndReason? _endReason;
   String? _masterName;
 
+  /// The role this device asked for, and the one the master approved
+  /// (`RoomAccessMessage`, VIS-12).
+  final MemberRole _askedRole;
+  MemberRole _role;
+  VisitorAudio _audio = VisitorAudio.none;
+
+  /// Until the master's access message after a (re)connect, a request
+  /// waits here: that message is "none" and would undo it (VIS-29).
+  bool _accessKnown = false;
+  bool _requestHeld = false;
+  final _audioRefusals = StreamController<Unit>.broadcast();
+
+  bool get _hasAudio =>
+      _role == MemberRole.singer || _audio == VisitorAudio.granted;
+
   /// Returning to a new master after "Passar mestre" (CTL-35): the audio
   /// and the status stay as they are, and a refusal is tried again.
   bool _changingMaster = false;
@@ -322,6 +369,12 @@ class RehearsalMember {
   /// The name of each new master, for "Pedro agora é o Mestre." (CTL-37).
   Stream<String> get masterChanges => _masterChanges.stream;
 
+  // SPEC_DEVIATION: design lists `audioRefused` as a one-shot view field.
+  // Reason: a view field cannot fire once; a stream like [masterChanges] can.
+  /// The master refused the audio request, for "<Mestre> não liberou o
+  /// áudio." (VIS-33).
+  Stream<Unit> get audioRefusals => _audioRefusals.stream;
+
   RehearsalMemberView get current => RehearsalMemberView(
         manifest: _manifest,
         song: _song,
@@ -334,12 +387,42 @@ class RehearsalMember {
         clickFailed: _clickFailed,
         endReason: _endReason,
         masterName: _masterName,
+        visitor: _role == MemberRole.visitor,
+        audio: _audio,
+        approvedAsVisitorFromSinger:
+            _askedRole == MemberRole.singer && _role == MemberRole.visitor,
       );
 
   /// Tells the master whether this device took the room it offered.
   Future<void> answerHandover({required bool accepted}) => _send(accepted
       ? const HandoverAcceptedMessage()
       : const HandoverCancelledMessage());
+
+  /// "Pedir áudio" (VIS-29): one request, shown as sent at once. Nothing
+  /// for a Cantor, a request already sent or audio already here.
+  Future<void> requestAudio() async {
+    if (_role != MemberRole.visitor || _audio != VisitorAudio.none) return;
+    _audio = VisitorAudio.requested;
+    _emit();
+    if (!_accessKnown) {
+      _requestHeld = true;
+      return;
+    }
+    await _send(const AudioRequestMessage());
+  }
+
+  /// "Cancelar pedido" (VIS-30). A grant crossing it wins: the master drops
+  /// the cancel and its access message sets the audio (Edge Case).
+  Future<void> cancelAudioRequest() async {
+    if (_audio != VisitorAudio.requested) return;
+    _audio = VisitorAudio.none;
+    _emit();
+    if (_requestHeld) {
+      _requestHeld = false;
+      return;
+    }
+    await _send(const AudioRequestCancelledMessage());
+  }
 
   /// "Tentar de novo" (REH-10): asks again only for what is missing.
   Future<void> retryLoad() async {
@@ -399,6 +482,8 @@ class RehearsalMember {
         if (!_offerCancels.isClosed) _offerCancels.add(const Unit());
       case final MasterChangedMessage m:
         _onMasterChanged(m);
+      case final RoomAccessMessage m:
+        _onAccess(m);
       default:
         return;
     }
@@ -417,6 +502,8 @@ class RehearsalMember {
       return;
     }
     final durationMs = _engine.durationMs ?? 0;
+    // Without audio the engine may still hold an older song (VIS-49).
+    final followsEngine = _load != MemberLoad.noAudio;
     if (_load == MemberLoad.ready &&
         state.hasLoop &&
         state.loopEndMs! > durationMs) {
@@ -427,7 +514,35 @@ class RehearsalMember {
       _state = state;
       _emit();
     }
-    unawaited(_applier.apply(state));
+    if (followsEngine) unawaited(_applier.apply(state));
+  }
+
+  /// The role and audio the master decided (AD-020). A grant prepares the
+  /// song waiting without audio (VIS-32); a refusal or a dropped request
+  /// goes back to none (VIS-33/52). A song already here stays playable.
+  void _onAccess(RoomAccessMessage m) {
+    _accessKnown = true;
+    final held = _requestHeld;
+    _requestHeld = false;
+    _role = m.role;
+    final manifest = _manifest;
+    switch (m.audio) {
+      case AudioAccessGrant.granted:
+        _audio = VisitorAudio.granted;
+        if (manifest != null && _load == MemberLoad.noAudio) {
+          unawaited(_startPreparing(manifest));
+        }
+      case AudioAccessGrant.none || AudioAccessGrant.refused:
+        if (_audio != VisitorAudio.ownSong) _audio = VisitorAudio.none;
+        if (m.audio == AudioAccessGrant.refused && !_audioRefusals.isClosed) {
+          _audioRefusals.add(const Unit());
+        }
+    }
+    if (held && _role == MemberRole.visitor && _audio == VisitorAudio.none) {
+      _audio = VisitorAudio.requested;
+      unawaited(_send(const AudioRequestMessage()));
+    }
+    _emit();
   }
 
   void _heard() {
@@ -474,6 +589,7 @@ class RehearsalMember {
   /// Back in, the master sends the song again and, once ready, the room
   /// state (REH-49).
   Future<void> _returnToRoom(ReconnectPolicy policy) async {
+    _accessKnown = false; // this master, or the new one, tells it again
     while (!_closed && _policy == policy) {
       if (policy.expired(_nowMs())) return _endReturn(policy, null);
       final result = await _controller.rejoin(
@@ -589,6 +705,7 @@ class RehearsalMember {
     await _cancelReceptions();
     _manifest = manifest;
     if (replaced) _song = null;
+    if (replaced && _audio == VisitorAudio.ownSong) _audio = VisitorAudio.none;
     _load = MemberLoad.loading;
     _failureCode = null;
     _clickFailed = false;
@@ -598,6 +715,18 @@ class RehearsalMember {
       return _fail(manifest, preparation, 'room.manifest-invalid');
     }
     final paths = _pathsOf(manifest);
+    if (!_hasAudio) {
+      final here = await _hasEveryFile(manifest, paths);
+      if (preparation != _preparation) return;
+      // A grant may have come during the check: then it loads as granted.
+      if (!_hasAudio) {
+        if (!here) {
+          _load = MemberLoad.noAudio;
+          return _emit();
+        }
+        _audio = VisitorAudio.ownSong;
+      }
+    }
     final failure = await _receiveMissing(manifest, paths, preparation);
     if (preparation != _preparation) return;
     if (failure != null) return _fail(manifest, preparation, failure);
@@ -614,6 +743,17 @@ class RehearsalMember {
             extension: t.extension,
           ),
       };
+
+  /// Every track's file is already here (VIS-47); some is not all (VIS-50).
+  Future<bool> _hasEveryFile(
+    RoomSongManifest manifest,
+    Map<String, String> paths,
+  ) async {
+    for (final t in manifest.tracks) {
+      if (!await File(paths[t.trackId]!).exists()) return false;
+    }
+    return true;
+  }
 
   /// Requests the tracks not on this device yet, again after a wrong hash.
   /// Returns the failure code, or `null` when every file is here.
@@ -791,5 +931,6 @@ class RehearsalMember {
     unawaited(_offers.close());
     unawaited(_offerCancels.close());
     unawaited(_masterChanges.close());
+    unawaited(_audioRefusals.close());
   }
 }

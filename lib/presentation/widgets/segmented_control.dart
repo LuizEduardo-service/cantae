@@ -23,7 +23,8 @@ class SegmentedOption<T> {
 /// Generic 2+ option segmented control. Track `fillField`, active segment
 /// `segmentSelected` + shadow; inactive transparent `text2`. Exposes
 /// radio-like ("mutually exclusive group") tab semantics per
-/// `docs/design/COMPONENTS.md`'s `SegmentedControl`.
+/// `docs/design/COMPONENTS.md`'s `SegmentedControl`. Without [onChanged]
+/// it is disabled: no tap, labels in `textDisabled`, read as disabled.
 class SegmentedControl<T> extends StatelessWidget {
   const SegmentedControl({
     super.key,
@@ -39,11 +40,12 @@ class SegmentedControl<T> extends StatelessWidget {
 
   final List<SegmentedOption<T>> options;
   final T selected;
-  final ValueChanged<T> onChanged;
+  final ValueChanged<T>? onChanged;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
+    final onChanged = this.onChanged;
 
     return Container(
       height: _height,
@@ -58,15 +60,16 @@ class SegmentedControl<T> extends StatelessWidget {
           return Expanded(
             child: Semantics(
               button: true,
+              enabled: onChanged != null,
               selected: isSelected,
               inMutuallyExclusiveGroup: true,
               label: option.semanticLabel ?? option.label,
               // The label is read once: the visible Text does not merge
               // into it.
               excludeSemantics: true,
-              onTap: () => onChanged(option.value),
+              onTap: onChanged == null ? null : () => onChanged(option.value),
               child: GestureDetector(
-                onTap: () => onChanged(option.value),
+                onTap: onChanged == null ? null : () => onChanged(option.value),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 150),
                   curve: Curves.easeOut,
@@ -91,7 +94,11 @@ class SegmentedControl<T> extends StatelessWidget {
                   child: Text(
                     option.label,
                     style: CantaeTypography.label.copyWith(
-                      color: isSelected ? colors.text : colors.text2,
+                      color: onChanged == null
+                          ? colors.textDisabled
+                          : isSelected
+                              ? colors.text
+                              : colors.text2,
                     ),
                   ),
                 ),

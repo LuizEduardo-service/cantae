@@ -21,6 +21,7 @@ import '../../domain/entities/song.dart';
 import '../../domain/repositories/local_profile_repository.dart';
 import '../../domain/rehearsal_room/room_playback_state.dart';
 import '../../domain/session/ids.dart';
+import '../../domain/session/participant_session.dart' show MemberRole;
 import '../../domain/session/room.dart';
 import '../../domain/session/room_discovery.dart';
 import '../../domain/session/room_entry_rules.dart';
@@ -216,10 +217,14 @@ class RoomRehearsals {
 
   /// The receiver never retries a whole track itself: the member asks the
   /// master again.
-  Future<RehearsalMember> member(RoomSessionController controller) async {
+  Future<RehearsalMember> member(
+    RoomSessionController controller, {
+    MemberRole memberRole = MemberRole.singer,
+  }) async {
     final root = await storageRoot();
     return RehearsalMember(
       controller: controller,
+      memberRole: memberRole,
       engine: engine,
       receiver: ChunkedFileReceiver(
         controller: controller,
@@ -353,23 +358,29 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
     return Result.success(controller.discoverRooms());
   }
 
-  /// Asks [room] to let this device in with [code]. On success the room
-  /// becomes the active one.
+  /// Asks [room] to let this device in with [code], as [memberRole]
+  /// (VIS-03). On success the room becomes the active one.
   Future<JoinOutcome> join(
     DiscoveredRoom room,
     String code, {
     required String displayName,
+    MemberRole memberRole = MemberRole.singer,
   }) async {
     final controller = _searching;
     if (controller == null) return JoinOutcome.connectionLost;
     _joining?.dispose();
-    final member = _joining = await _rehearsals?.member(controller);
+    final member = _joining =
+        await _rehearsals?.member(controller, memberRole: memberRole);
     if (!identical(_searching, controller)) {
       member?.dispose();
       return JoinOutcome.cancelled;
     }
-    final result =
-        await controller.requestJoin(room.id, code, displayName: displayName);
+    final result = await controller.requestJoin(
+      room.id,
+      code,
+      displayName: displayName,
+      memberRole: memberRole,
+    );
     if (identical(_joining, member)) _joining = null;
     return result.when(
       success: (_) {
@@ -482,6 +493,7 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
             id: ParticipantId(p.deviceId),
             displayName: p.name,
             key: p.key,
+            memberRole: p.memberRole,
           ),
       ],
     );

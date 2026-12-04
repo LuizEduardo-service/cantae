@@ -1,4 +1,7 @@
+import 'dart:ui' show Tristate;
+
 import 'package:cantae/domain/session/ids.dart';
+import 'package:cantae/domain/session/participant_session.dart' show MemberRole;
 import 'package:cantae/domain/session/room_entry_rules.dart';
 import 'package:cantae/presentation/providers/active_room_notifier.dart';
 import 'package:cantae/presentation/providers/join_room_notifier.dart';
@@ -7,6 +10,7 @@ import 'package:cantae/presentation/screens/room_join/room_join_screen.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/widgets/code_input.dart';
 import 'package:cantae/presentation/widgets/room_tile.dart';
+import 'package:cantae/presentation/widgets/segmented_control.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,6 +65,12 @@ class _FakeJoin extends JoinRoomNotifier {
   }
 
   @override
+  void setMemberRole(MemberRole role) {
+    calls.add('role:${role.name}');
+    super.setMemberRole(role);
+  }
+
+  @override
   Future<void> submitCode() async => calls.add('submit');
   @override
   Future<void> cancelRequest() async => calls.add('cancel');
@@ -82,6 +92,7 @@ JoinRoomState _phase(
   List<RoomTileView> rooms = const [_marina, _bruno],
   RoomTileView? target,
   String code = '',
+  MemberRole memberRole = MemberRole.singer,
 }) =>
     JoinRoomState(
       phase: phase,
@@ -89,7 +100,11 @@ JoinRoomState _phase(
       rooms: rooms,
       target: target,
       code: code,
+      memberRole: memberRole,
     );
+
+const _visitorSentence =
+    'Visitantes acompanham a letra e só ouvem o áudio se o Mestre liberar.';
 
 void main() {
   late InMemoryLocalProfiles profiles;
@@ -179,7 +194,81 @@ void main() {
     expect(join.calls.first, 'start:Ana');
     expect(find.text('Procurando salas…'), findsOneWidget);
     expect(find.text('Salas neste Wi‑Fi'), findsOneWidget);
-    expect(find.text('Você entra como Cantor.'), findsOneWidget);
+    final role = tester.widget<SegmentedControl<MemberRole>>(
+        find.byType(SegmentedControl<MemberRole>));
+    expect(role.selected, MemberRole.singer);
+  });
+
+  testWidgets(
+      '"Entrar como" opens on Cantor, announced as a selected tab, '
+      'without the Visitante sentence (VIS-01)', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester, _phase(JoinPhase.searching));
+
+    expect(find.text('Entrar como'), findsOneWidget);
+    expect(find.text('Você entra como Cantor.'), findsNothing);
+    expect(find.text(_visitorSentence), findsNothing);
+    final cantor = tester.getSemantics(find.bySemanticsLabel('Cantor'));
+    final visitante = tester.getSemantics(find.bySemanticsLabel('Visitante'));
+    expect(cantor.flagsCollection.isSelected, Tristate.isTrue);
+    expect(cantor.flagsCollection.isInMutuallyExclusiveGroup, isTrue);
+    expect(visitante.flagsCollection.isSelected, Tristate.isFalse);
+    expect(visitante.flagsCollection.isEnabled, Tristate.isTrue);
+    semantics.dispose();
+  });
+
+  testWidgets(
+      'choosing "Visitante" reaches the state and shows the sentence '
+      '(VIS-02, VIS-03)', (tester) async {
+    await pump(tester, _phase(JoinPhase.searching));
+
+    await tapText(tester, 'Visitante');
+
+    expect(join.calls.last, 'role:visitor');
+    expect(join.state.memberRole, MemberRole.visitor);
+    expect(find.text(_visitorSentence), findsOneWidget);
+    await tapText(tester, 'Cantor');
+    expect(find.text(_visitorSentence), findsNothing);
+  });
+
+  testWidgets(
+      'while waiting, "Entrar como" is disabled: a tap does nothing and the '
+      'screen reader hears it disabled (VIS-04)', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pump(
+      tester,
+      _phase(JoinPhase.awaiting,
+          target: _marina, code: '4827', memberRole: MemberRole.visitor),
+    );
+
+    await tapText(tester, 'Cantor');
+
+    expect(join.calls, isNot(contains('role:singer')));
+    expect(join.state.memberRole, MemberRole.visitor);
+    final cantor = tester.getSemantics(find.bySemanticsLabel('Cantor'));
+    expect(cantor.flagsCollection.isEnabled, Tristate.isFalse);
+    expect(find.text(_visitorSentence), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets(
+      '"Entrar como" with "Visitante" fits 360 dp at 130 % in both themes '
+      '(VIS-01, VIS-02)', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    for (final theme in [AppTheme.light, AppTheme.dark]) {
+      await pump(
+        tester,
+        _phase(JoinPhase.awaiting,
+            target: _marina, memberRole: MemberRole.visitor),
+        theme: theme,
+        textScale: 1.3,
+      );
+      expect(find.text(_visitorSentence), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
   });
 
   testWidgets('found rooms are tiles with master and song (ROOM-23)',

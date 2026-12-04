@@ -35,6 +35,8 @@ import '../../fixtures/room_fakes.dart';
 // - a denied permission looks like a generic failure, and "Tentar de
 //   novo" does not try again;
 // - coming back to Criar sala opens a second room with a new code.
+// - (VIS-08, VIS-11) a request does not say its role; "Aprovar como
+//   visitante" admits the person as Cantor.
 const _ave = Song(id: 'ave', name: 'Ave Verum Corpus', author: 'Mozart');
 const _cantate = Song(id: 'cantate', name: 'Cantate Domino', author: '');
 
@@ -109,8 +111,9 @@ void main() {
 
   /// A singer device that found the room and sent a request as [name].
   Future<(RoomSessionController, Future<Result<Unit, Failure>>)> ask(
-    String name,
-  ) async {
+    String name, {
+    MemberRole memberRole = MemberRole.singer,
+  }) async {
     final joiner = controllerFor(DeviceId(name), InMemoryRoomDiscovery(bus));
     joiners.add(joiner);
     final room = await joiner
@@ -119,7 +122,8 @@ void main() {
         .timeout(const Duration(seconds: 5));
     return (
       joiner,
-      joiner.requestJoin(room.id, state().code!, displayName: name)
+      joiner.requestJoin(room.id, state().code!,
+          displayName: name, memberRole: memberRole)
     );
   }
 
@@ -185,6 +189,26 @@ void main() {
     await until((s) => s.people.pending.length == 2);
     expect(state().people.pending.map((p) => p.name), ['Ana', 'Bruno']);
     expect(state().people.hasPeople, isTrue);
+  });
+
+  test(
+      'requests carry their role; approving as Visitante admits a Cantor '
+      'request as Visitante (VIS-08, VIS-11)', () async {
+    final n = notifier();
+    await n.start(masterName: 'Marina');
+    final (_, join) = await ask('Ana');
+    await ask('Bia', memberRole: MemberRole.visitor);
+    await until((s) => s.people.pending.length == 2);
+
+    expect(state().people.pending.map((p) => (p.name, p.memberRole)), [
+      ('Ana', MemberRole.singer),
+      ('Bia', MemberRole.visitor),
+    ]);
+    await n.approve(state().people.pending.first.id, asVisitor: true);
+
+    expect((await join.timeout(const Duration(seconds: 5))).isSuccess, isTrue);
+    await until((s) => s.people.members.length == 1);
+    expect(state().people.members.single.memberRole, MemberRole.visitor);
   });
 
   test('an approved person moves to "Na sala" once connected (ROOM-12)',

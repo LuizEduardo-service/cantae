@@ -1,4 +1,5 @@
 import 'package:cantae/domain/entities/naipe.dart';
+import 'package:cantae/domain/rehearsal_room/room_access_rules.dart';
 import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/theme/cantae_colors.dart';
@@ -19,6 +20,12 @@ import 'package:flutter_test/flutter_test.dart';
 //   never says the connection is weak;
 // - the row is under 44 dp, overflows at 360 dp with 130 % text, or breaks
 //   in the dark theme.
+//
+// Failure modes, a Visitante (VIS-13, VIS-31): the row shows a naipe
+// badge instead of "V", or the wrong state words; "Recusar" / "Liberar
+// áudio" show without a request, call the wrong callback, are under 44 dp
+// or do not say whose request they answer; the screen reader does not
+// say "Visitante".
 Future<void> _pump(
   WidgetTester tester, {
   String name = 'Pedro',
@@ -188,5 +195,110 @@ void main() {
     expect(tester.getSize(find.byType(ParticipantRow)).height,
         greaterThanOrEqualTo(CantaeSpacing.minTouchTarget));
     expect(find.text('1250 ms'), findsOneWidget);
+  });
+
+  group('Visitante', () {
+    Future<List<String>> pumpVisitor(
+      WidgetTester tester, {
+      ParticipantState state = ParticipantState.loading,
+      AudioAccess audio = AudioAccess.none,
+      ThemeData? theme,
+      double textScale = 1,
+    }) async {
+      final calls = <String>[];
+      await tester.pumpWidget(MaterialApp(
+        theme: theme ?? AppTheme.light,
+        home: MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+          child: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.all(16),
+              child: ParticipantRow.visitor(
+                name: 'Ana',
+                state: state,
+                audio: audio,
+                onGrantAudio: () => calls.add('grant'),
+                onRefuseAudio: () => calls.add('refuse'),
+              ),
+            ),
+          ),
+        ),
+      ));
+      return calls;
+    }
+
+    const words = {
+      (ParticipantState.loading, AudioAccess.none): 'sem áudio',
+      (ParticipantState.loading, AudioAccess.requested): 'pediu áudio',
+      (ParticipantState.loading, AudioAccess.granted): 'carregando',
+      (ParticipantState.ready, AudioAccess.granted): 'pronto',
+      (ParticipantState.failed, AudioAccess.granted): 'falha ao carregar',
+      (ParticipantState.offline, AudioAccess.none): 'sem rede',
+    };
+    for (final MapEntry(key: (state, audio), value: word) in words.entries) {
+      testWidgets('${state.name} with ${audio.name} reads "Visitante · $word"',
+          (tester) async {
+        await pumpVisitor(tester, state: state, audio: audio);
+
+        expect(find.textContaining('Visitante · $word'), findsOneWidget);
+        final badge =
+            tester.widget<VoicePartBadge>(find.byType(VoicePartBadge));
+        expect(badge.variant, VoicePartBadgeVariant.visitor);
+        expect(find.text('V'), findsOneWidget);
+        expect(find.text('Liberar áudio'),
+            word == 'pediu áudio' ? findsOneWidget : findsNothing);
+      });
+    }
+
+    testWidgets(
+        'regression: a Visitante playing a song it already had reads '
+        '"pronto", not "sem áudio" (VIS-47)', (tester) async {
+      await pumpVisitor(tester, state: ParticipantState.ready);
+
+      expect(find.textContaining('Visitante · pronto'), findsOneWidget);
+      expect(find.textContaining('sem áudio'), findsNothing);
+    });
+
+    testWidgets('"Recusar" and "Liberar áudio" answer the request (VIS-31)',
+        (tester) async {
+      final calls = await pumpVisitor(tester, audio: AudioAccess.requested);
+
+      await tester.tap(find.text('Recusar'));
+      await tester.tap(find.text('Liberar áudio'));
+
+      expect(calls, ['refuse', 'grant']);
+    });
+
+    testWidgets('the screen reader reads "Ana, Visitante, pediu áudio"',
+        (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpVisitor(tester, audio: AudioAccess.requested);
+
+      expect(
+          find.bySemanticsLabel('Ana, Visitante, pediu áudio'), findsOneWidget);
+      final grant =
+          tester.getSemantics(find.bySemanticsLabel('Liberar áudio para Ana'));
+      expect(grant.getSemanticsData().flagsCollection.isButton, isTrue);
+      expect(find.bySemanticsLabel('Recusar áudio para Ana'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('buttons are 44 dp; fits 360 dp at 130 % in the dark theme',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await pumpVisitor(tester,
+          audio: AudioAccess.requested, theme: AppTheme.dark, textScale: 1.3);
+
+      expect(tester.takeException(), isNull);
+      for (final label in ['Recusar', 'Liberar áudio']) {
+        final button =
+            find.ancestor(of: find.text(label), matching: find.byType(InkWell));
+        expect(tester.getSize(button).height,
+            greaterThanOrEqualTo(CantaeSpacing.minTouchTarget));
+      }
+    });
   });
 }

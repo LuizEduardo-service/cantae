@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -17,6 +18,7 @@ import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_track.dart';
 import 'package:cantae/domain/rehearsal_room/clock_offset_estimator.dart';
 import 'package:cantae/domain/rehearsal_room/connection_quality_tracker.dart';
+import 'package:cantae/domain/rehearsal_room/room_access_rules.dart';
 import 'package:cantae/domain/rehearsal_room/room_idle_clock.dart';
 import 'package:cantae/domain/rehearsal_room/room_failure.dart';
 import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
@@ -47,6 +49,10 @@ final class RehearsalPerson {
   /// Latency over 150 ms or 3 probes unanswered in a row (REH-43/44).
   final bool weak;
 
+  /// The approved room role and, for a Visitante, its audio (VIS-13).
+  final MemberRole role;
+  final AudioAccess audio;
+
   const RehearsalPerson({
     required this.id,
     required this.name,
@@ -54,6 +60,8 @@ final class RehearsalPerson {
     this.naipe,
     this.latencyMs,
     this.weak = false,
+    this.role = MemberRole.singer,
+    this.audio = AudioAccess.none,
   });
 }
 
@@ -109,14 +117,19 @@ final class RehearsalHostView {
     this.handingOverTo,
   });
 
-  /// "N de M prontos": the master counts when its own device is ready.
+  /// "N de M prontos": the master counts when its own device is ready;
+  /// Visitantes are not counted (VIS-14).
   int get readyCount =>
       (localReady ? 1 : 0) +
-      people.where((p) => p.status == PersonStatus.ready).length;
+      _singers.where((p) => p.status == PersonStatus.ready).length;
 
-  /// People connected plus the master (REH-07).
+  /// Cantores connected plus the master (REH-07, VIS-14). "Na sala" counts
+  /// everyone in [people] (VIS-15).
   int get totalCount =>
-      1 + people.where((p) => p.status != PersonStatus.offline).length;
+      1 + _singers.where((p) => p.status != PersonStatus.offline).length;
+
+  Iterable<RehearsalPerson> get _singers =>
+      people.where((p) => p.role == MemberRole.singer);
 }
 
 /// A finished "Passar mestre" (CTL-34/36): what the old master needs to
@@ -176,6 +189,14 @@ class _Person {
   final String name;
   PersonStatus status = PersonStatus.loading;
   NaipeKey? naipe;
+  MemberRole role = MemberRole.singer;
+  AudioAccess audio = AudioAccess.none;
+
+  /// A Visitante without audio sends no "ready" yet follows the room
+  /// (VIS-20): it gets the state like a ready person.
+  bool get getsState =>
+      status == PersonStatus.ready ||
+      (role == MemberRole.visitor && audio != AudioAccess.granted);
   final clock = ClockOffsetEstimator();
   final quality = ConnectionQualityTracker();
 
@@ -308,7 +329,10 @@ class RehearsalHost {
     for (final person in room.people) {
       _people[ParticipantId(person.deviceId)] = _Person(person.name)
         ..naipe = person.naipe
-        ..status = PersonStatus.offline;
+        ..status = PersonStatus.offline
+        ..role = person.memberRole
+        // A pending request does not travel (VIS-52).
+        ..audio = person.audioGranted ? AudioAccess.granted : AudioAccess.none;
     }
     unawaited(_applier.adopt(room.state));
   }
@@ -332,6 +356,7 @@ class RehearsalHost {
   final _subscriptions = <StreamSubscription<Object?>>[];
   final _views = StreamController<RehearsalHostView>.broadcast();
   final _departures = StreamController<String>.broadcast();
+  final _audioRequests = StreamController<String>.broadcast();
   final _handovers = StreamController<HostHandover>.broadcast();
 
   _PendingHandover? _handover;
@@ -365,6 +390,10 @@ class RehearsalHost {
   /// REH-57).
   Stream<String> get departures => _departures.stream;
 
+  /// The name of each Visitante who asked for audio ("<nome> pediu
+  /// áudio.", VIS-31); a repeated request is not here (VIS-43).
+  Stream<String> get audioRequests => _audioRequests.stream;
+
   /// Fires once when the room went to another master (CTL-34/36).
   Stream<HostHandover> get handovers => _handovers.stream;
 
@@ -383,6 +412,8 @@ class RehearsalHost {
               naipe: entry.value.naipe,
               latencyMs: entry.value.clock.latencyMs,
               weak: entry.value.quality.weak,
+              role: entry.value.role,
+              audio: entry.value.audio,
             ),
         ],
         pendingLoopStartMs: _pendingLoopStartMs,
@@ -424,7 +455,10 @@ class RehearsalHost {
     _emit();
     unawaited(_controller.updateAnnouncement(songName: song?.name));
     unawaited(_applier.apply(_authority.state));
-    if (song == null) return const Result.success(Unit());
+    if (song == null) {
+      _sendStateToFollowers();
+      return const Result.success(Unit());
+    }
 
     final manifest = await _prepareHere(song, revision);
     if (revision != _authority.state.songRevision) {
@@ -441,6 +475,7 @@ class RehearsalHost {
     for (final id in _connected) {
       _sendManifestTo(id);
     }
+    _sendStateToFollowers();
     return const Result.success(Unit());
   }
 
@@ -582,6 +617,40 @@ class RehearsalHost {
     _emit();
   }
 
+  /// "Liberar áudio" (VIS-32): until the Visitante leaves, for every song.
+  /// Also when its request was just cancelled: the master's answer wins
+  /// (Edge Case). Counts as master activity.
+  Result<Unit, RoomFailure> grantAudio(ParticipantId id) =>
+      _answerAudio(id, AudioAccess.granted, AudioAccessGrant.granted);
+
+  /// "Recusar" an open audio request (VIS-33): the Visitante may ask again.
+  Result<Unit, RoomFailure> refuseAudio(ParticipantId id) =>
+      _answerAudio(id, AudioAccess.none, AudioAccessGrant.refused);
+
+  Result<Unit, RoomFailure> _answerAudio(
+    ParticipantId id,
+    AudioAccess audio,
+    AudioAccessGrant told,
+  ) {
+    final person = _people[id];
+    final code = switch (person) {
+      null => 'room.person-not-found',
+      _Person(role: MemberRole.singer) => 'room.not-a-visitor',
+      // The grant is never taken back (D3).
+      _Person(audio: AudioAccess.granted) => 'room.audio-already-granted',
+      // A refusal answers an open request only, never a withdrawn one.
+      _Person(audio: AudioAccess.none) when told == AudioAccessGrant.refused =>
+        'room.no-audio-request',
+      _ => null,
+    };
+    if (code != null) return Result.failure(RoomFailure(code: code));
+    person!.audio = audio;
+    _touch();
+    _send(id, RoomAccessMessage(role: person.role, audio: told));
+    _emit();
+    return const Result.success(Unit());
+  }
+
   /// Any master action restarts the inactivity time and hides the warning
   /// (CTL-25, CTL-30).
   void _touch() {
@@ -623,7 +692,7 @@ class RehearsalHost {
         success: (state) {
           unawaited(_applier.apply(state));
           for (final id in _connected) {
-            if (_people[id]?.status == PersonStatus.ready) _sendStateOnTime(id);
+            if (_people[id]?.getsState ?? false) _sendStateOnTime(id);
           }
           _emit();
           return const Result.success(Unit());
@@ -650,7 +719,15 @@ class RehearsalHost {
   void _sendDueState(ParticipantId id, _Person person) {
     if (!person.stateDue) return;
     person.stateDue = false;
-    if (person.status == PersonStatus.ready) _sendStateTo(id);
+    if (person.getsState) _sendStateTo(id);
+  }
+
+  /// After a song change everyone is loading: only each Visitante without
+  /// audio, who sends no "ready", gets the new state now.
+  void _sendStateToFollowers() {
+    for (final id in _connected) {
+      if (_people[id]?.getsState ?? false) _sendStateOnTime(id);
+    }
   }
 
   /// The current state in [id]'s clock (AD-016); 0 before any probe answer.
@@ -693,10 +770,12 @@ class RehearsalHost {
   static Result<Unit, RoomFailure> _lockedFailure() =>
       Result.failure(RoomFailure(code: 'room.handing-over'));
 
-  /// [id] can take the room: connected and with the song ready, or any
-  /// connected person while the room has no song (CTL-31).
+  /// [id] can take the room: a Cantor connected and with the song ready,
+  /// or any connected Cantor while the room has no song (CTL-31). Never a
+  /// Visitante (VIS-16).
   bool canReceiveMaster(ParticipantId id) =>
       _connected.contains(id) &&
+      _people[id]?.role == MemberRole.singer &&
       (_song == null || _people[id]?.status == PersonStatus.ready);
 
   /// "Passar mestre" (CTL-34): offers the room to [to] and waits up to
@@ -718,6 +797,7 @@ class RehearsalHost {
     }
     _touch();
     final pending = _handover = _PendingHandover(to, person.name);
+    _dropAudioRequests();
     _emit();
     final state = _authority.state;
     final built = await RoomHandover.build(
@@ -727,7 +807,13 @@ class RehearsalHost {
       people: [
         for (final id in _connected)
           if (id != to && _people[id] != null)
-            (id: id, name: _people[id]!.name, naipe: _people[id]!.naipe),
+            (
+              id: id,
+              name: _people[id]!.name,
+              naipe: _people[id]!.naipe,
+              role: _people[id]!.role,
+              audioGranted: _people[id]!.audio == AudioAccess.granted,
+            ),
       ],
       state: state.phase == RoomPhase.playing
           ? state.shiftedBy(person.clock.offsetMs ?? 0)
@@ -746,6 +832,16 @@ class RehearsalHost {
     if (!accepted) return _cancelHandover(to);
     await _completeHandover(pending, plan);
     return const Result.success(Unit());
+  }
+
+  /// A pending audio request does not travel to the new master: the
+  /// Visitante hears it is back to no audio before the offer (VIS-52).
+  void _dropAudioRequests() {
+    for (final MapEntry(key: id, value: person) in _people.entries) {
+      if (person.audio != AudioAccess.requested) continue;
+      person.audio = AudioAccess.none;
+      if (_connected.contains(id)) _sendAccessTo(id, person);
+    }
   }
 
   /// Everyone stays here; [to], if it opened a host, closes it (CTL-39).
@@ -887,10 +983,20 @@ class RehearsalHost {
           () => _Person(session.displayName),
         );
         _connected.add(id);
-        person.status = PersonStatus.loading;
+        person
+          ..status = PersonStatus.loading
+          ..role = session.memberRole;
+        // The access message cannot say "requested", so a request open
+        // across a drop closes here, as the device shows it.
+        if (person.audio == AudioAccess.requested) {
+          person.audio = AudioAccess.none;
+        }
+        // The role first, so the device never starts loading as a Cantor.
+        _sendAccessTo(id, person);
         _sendManifestTo(id);
         // The first clock sample must not wait for the periodic probe.
         _probe(id);
+        if (person.getsState) _sendStateOnTime(id);
         return true;
       case ParticipantState.away || ParticipantState.approved:
         final person = _people[id];
@@ -920,6 +1026,16 @@ class RehearsalHost {
     _send(id, SongManifestMessage(manifest));
   }
 
+  void _sendAccessTo(ParticipantId id, _Person person) => _send(
+        id,
+        RoomAccessMessage(
+          role: person.role,
+          audio: person.audio == AudioAccess.granted
+              ? AudioAccessGrant.granted
+              : AudioAccessGrant.none,
+        ),
+      );
+
   void _send(ParticipantId id, RoomApplicationMessage message) =>
       unawaited(_controller.sendEnvelopeTo(id, message.encode()));
 
@@ -927,11 +1043,21 @@ class RehearsalHost {
 
   /// Only what a singer may send is handled; master-only messages from a
   /// singer (song data, room state, probe, ended) are ignored (REH-15).
+  /// The rest goes through [RoomAccessRules] first (VIS-41–44): a refusal
+  /// is logged by code only.
   void _onMessage((ParticipantId, Uint8List) event) {
     final (sender, payload) = event;
     final person = _people[sender];
     if (person == null || _handedOver) return;
     final message = RoomApplicationMessage.tryDecode(payload);
+    final kind = _kindOf(message);
+    if (kind == null) return;
+    final refused = RoomAccessRules.check(person.role, person.audio, kind)
+        .when<String?>(success: (_) => null, failure: (f) => f.code);
+    if (refused != null) {
+      developer.log(refused, name: 'cantae.room');
+      return;
+    }
     switch (message) {
       case final TrackRequestMessage m:
         _onTrackRequest(sender, person, m);
@@ -955,10 +1081,35 @@ class RehearsalHost {
         _onHandoverAnswer(sender, true);
       case HandoverCancelledMessage():
         _onHandoverAnswer(sender, false);
+      // Passed the access rule: a request with none, a cancel of a request.
+      case AudioRequestMessage():
+        person.audio = AudioAccess.requested;
+        if (!_audioRequests.isClosed) _audioRequests.add(person.name);
+        _emit();
+      case AudioRequestCancelledMessage():
+        person.audio = AudioAccess.none;
+        _emit();
       default:
         return;
     }
   }
+
+  static RoomRequestKind? _kindOf(RoomApplicationMessage? message) =>
+      switch (message) {
+        TrackRequestMessage() => RoomRequestKind.trackRequest,
+        ReadyMessage() => RoomRequestKind.ready,
+        LoadFailedMessage() => RoomRequestKind.loadFailed,
+        NaipeChoiceMessage() => RoomRequestKind.naipeChoice,
+        ClockProbeReplyMessage() => RoomRequestKind.probeReply,
+        LeaveRoomMessage() => RoomRequestKind.leave,
+        HandoverAcceptedMessage() ||
+        HandoverCancelledMessage() =>
+          RoomRequestKind.handoverAnswer,
+        AudioRequestMessage() => RoomRequestKind.audioRequest,
+        AudioRequestCancelledMessage() => RoomRequestKind.audioRequestCancel,
+        // Master-only messages, from anyone (REH-15).
+        _ => null,
+      };
 
   bool _isCurrent(String songId, int songRevision) {
     final manifest = _manifest;
@@ -1028,6 +1179,7 @@ class RehearsalHost {
     _applier.dispose();
     unawaited(_views.close());
     unawaited(_departures.close());
+    unawaited(_audioRequests.close());
     unawaited(_handovers.close());
   }
 }
