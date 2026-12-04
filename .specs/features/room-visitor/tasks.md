@@ -8,7 +8,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 
 **Ponytail review (same as rehearsal-room-controls):** at the end of each phase, review the phase's diff with the `ponytail-review` method (correct → safe → load → tested → fast → lean; every finding needs a concrete case). "Must fix" and "Should fix" findings are applied before the next phase: a bug gets a red-first regression test in the same commit as its fix (`fix(room-visitor): ...`); a cleanup gets `refactor(room-visitor): ...`. The report goes into `.specs/features/room-visitor/reviews.md`, one section per phase.
 
-**Superseded tests:** a test that encodes behavior this feature changes is changed only after asking the user (memory rule). Known one: `test/domain/session/room_entry_rules_test.dart` pins `roomProtocolVersion` 3; T3 moves it to 4 (approved by the user 2026-12-04). Any other superseded test still needs asking.
+**Superseded tests:** a test that encodes behavior this feature changes is changed only after asking the user (memory rule). Known one: `test/domain/session/room_entry_rules_test.dart` pins `roomProtocolVersion` 3; T3 moves it to 4 (approved by the user 2026-12-04). Approved 2026-12-04 for T12: `test/presentation/screens/room_join/room_join_screen_test.dart:182` replaces the footer "Você entra como Cantor." check with the "Entrar como" control check (VIS-01); `SegmentedControl` may gain a disabled state for VIS-04, documented in `COMPONENTS.md`. Any other superseded test still needs asking.
 
 ---
 
