@@ -47,7 +47,9 @@ class ChoiceTile extends StatelessWidget {
         onTap: toggle,
         behavior: HitTestBehavior.opaque,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 150),
           curve: Curves.easeOut,
           constraints: const BoxConstraints(minHeight: _minHeight),
           padding: const EdgeInsets.symmetric(

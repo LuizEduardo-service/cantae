@@ -156,6 +156,35 @@ void main() {
       expect(size.width, greaterThanOrEqualTo(44));
     });
 
+    // Regression (phase 3 review): the selection border animated even when
+    // the system asks to reduce motion (AGENTS.md).
+    testWidgets('selection changes without animation under reduce motion',
+        (tester) async {
+      Widget app(bool selected) => MaterialApp(
+            theme: AppTheme.light,
+            home: MediaQuery(
+              data: const MediaQueryData(disableAnimations: true),
+              child: Scaffold(
+                body: ChoiceTile(
+                  label: 'Tenor',
+                  selected: selected,
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+          );
+      await tester.pumpWidget(app(false));
+
+      await tester.pumpWidget(app(true));
+
+      expect(
+        tester
+            .widget<AnimatedContainer>(find.byType(AnimatedContainer))
+            .duration,
+        Duration.zero,
+      );
+    });
+
     testWidgets('renders under the dark theme with its tokens', (tester) async {
       await _pump(
         tester,
