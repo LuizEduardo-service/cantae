@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/naipe.dart';
+import '../../domain/rehearsal_room/room_access_rules.dart';
 import '../../domain/rehearsal_room/room_mix_plan.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
+import 'buttons.dart';
 import 'naipe_labels.dart';
 import 'voice_part_badge.dart';
 
@@ -24,7 +26,26 @@ class ParticipantRow extends StatelessWidget {
     this.naipe,
     this.latencyMs,
     this.weak = false,
-  });
+  })  : visitor = false,
+        audio = AudioAccess.granted,
+        onGrantAudio = null,
+        onRefuseAudio = null;
+
+  /// A Visitante (VIS-13, VIS-31): the "V" badge and "Visitante · sem
+  /// áudio / pediu áudio" while it has no audio, the load state once it
+  /// has. With "pediu áudio", "Recusar" and "Liberar áudio" below.
+  const ParticipantRow.visitor({
+    super.key,
+    required this.name,
+    required this.state,
+    required this.audio,
+    this.latencyMs,
+    this.weak = false,
+    this.onGrantAudio,
+    this.onRefuseAudio,
+  })  : role = 'Visitante',
+        visitor = true,
+        naipe = null;
 
   final String name;
   final String role;
@@ -32,12 +53,21 @@ class ParticipantRow extends StatelessWidget {
   final NaipeKey? naipe;
   final int? latencyMs;
   final bool weak;
+  final bool visitor;
+  final AudioAccess audio;
+  final VoidCallback? onGrantAudio;
+  final VoidCallback? onRefuseAudio;
 
-  static String _word(ParticipantState state) => switch (state) {
+  bool get _asked =>
+      state != ParticipantState.offline && audio == AudioAccess.requested;
+
+  String get _word => switch (state) {
+        ParticipantState.offline => 'sem rede',
+        _ when audio == AudioAccess.none => 'sem áudio',
+        _ when audio == AudioAccess.requested => 'pediu áudio',
         ParticipantState.loading => 'carregando',
         ParticipantState.ready => 'pronto',
         ParticipantState.failed => 'falha ao carregar',
-        ParticipantState.offline => 'sem rede',
       };
 
   String get _semanticsLabel {
@@ -46,7 +76,7 @@ class ParticipantRow extends StatelessWidget {
       name,
       if (key != null) key.customName ?? naipeDisplayName(key.naipe),
       role,
-      _word(state),
+      _word,
       if (latencyMs != null) '$latencyMs ms',
       if (weak) 'conexão fraca',
     ].join(', ');
@@ -56,13 +86,14 @@ class ParticipantRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final stateColor = switch (state) {
+      _ when audio != AudioAccess.granted => colors.text2,
       ParticipantState.ready => colors.accent,
       ParticipantState.failed => colors.warningInline,
       ParticipantState.loading || ParticipantState.offline => colors.text2,
     };
     final latency = latencyMs;
 
-    return Semantics(
+    final row = Semantics(
       container: true,
       label: _semanticsLabel,
       excludeSemantics: true,
@@ -71,7 +102,9 @@ class ParticipantRow extends StatelessWidget {
             const BoxConstraints(minHeight: CantaeSpacing.minTouchTarget),
         child: Row(
           children: [
-            PersonNaipeBadge(naipe: naipe),
+            visitor
+                ? const VoicePartBadge(variant: VoicePartBadgeVariant.visitor)
+                : PersonNaipeBadge(naipe: naipe),
             const SizedBox(width: CantaeSpacing.space3),
             Expanded(
               child: Column(
@@ -92,7 +125,7 @@ class ParticipantRow extends StatelessWidget {
                       children: [
                         TextSpan(text: '$role · '),
                         TextSpan(
-                          text: _word(state),
+                          text: _word,
                           style: TextStyle(color: stateColor),
                         ),
                       ],
@@ -116,6 +149,40 @@ class ParticipantRow extends StatelessWidget {
           ],
         ),
       ),
+    );
+    if (!_asked) return row;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        row,
+        const SizedBox(height: CantaeSpacing.space2),
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                container: true,
+                child: TonalButton(
+                  label: 'Recusar',
+                  semanticLabel: 'Recusar áudio para $name',
+                  onPressed: onRefuseAudio,
+                ),
+              ),
+            ),
+            const SizedBox(width: CantaeSpacing.space2),
+            Expanded(
+              child: Semantics(
+                container: true,
+                child: TonalButton(
+                  label: 'Liberar áudio',
+                  semanticLabel: 'Liberar áudio para $name',
+                  positive: true,
+                  onPressed: onGrantAudio,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

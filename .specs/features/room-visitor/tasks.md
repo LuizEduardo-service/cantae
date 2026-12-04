@@ -405,7 +405,7 @@ T26
 
 ---
 
-### T15: `ParticipantRow` — Visitante variant
+### T15: `ParticipantRow` — Visitante variant ✅ Done
 
 **What**: `role` visitor: `VoicePartBadge.visitor`, "Visitante · sem áudio / pediu áudio / carregando / pronto / falha ao carregar / sem rede"; with "pediu áudio", "Recusar" and "Liberar áudio" below; semantics "Ana, Visitante, pediu áudio".
 **Where**: `lib/presentation/widgets/participant_row.dart`
@@ -416,8 +416,8 @@ T26
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Widget: every Visitante state text; buttons only with "pediu áudio"; ≥ 44 dp; dark theme; 130 % font; Cantor rows unchanged.
-- [ ] Gate: `flutter test test/presentation/widgets/participant_row_test.dart`
+- [x] Widget: every Visitante state text; buttons only with "pediu áudio"; ≥ 44 dp; dark theme; 130 % font; Cantor rows unchanged.
+- [x] Gate: `flutter test test/presentation/widgets/participant_row_test.dart`
 
 **Tests**: widget
 **Gate**: quick
