@@ -545,7 +545,7 @@ T26
 
 ---
 
-### T22: E2E — Visitante flow
+### T22: E2E — Visitante flow ✅ Done
 
 **What**: Two phones on loopback: join as Visitante, approve; song + start → Visitante header/lyrics follow, 0 track bytes; forged track request / naipe / command ignored; "Pedir áudio" → "Liberar áudio" → same `playAt` on both engines; next song loads without request; prints `[visitor-e2e]` lines.
 **Where**: `test/e2e/visitor_flow_test.dart`
@@ -556,8 +556,8 @@ T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] E2E passes and prints the artifact lines.
-- [ ] Gate: `flutter test` (full)
+- [x] E2E passes and prints the artifact lines.
+- [x] Gate: `flutter test` (full)
 
 **Tests**: e2e
 **Gate**: full
