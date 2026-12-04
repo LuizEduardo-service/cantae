@@ -585,7 +585,7 @@ T26
 
 ---
 
-### T24: UI_SPEC
+### T24: UI_SPEC ✅ Done
 
 **What**: §6.8 "Entrar como"; §6.9 Visitante rows, audio request and "Aprovar como visitante"; §6.11 rewritten with every state and text.
 **Where**: `docs/design/UI_SPEC.md`
@@ -596,8 +596,8 @@ T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Texts match the spec and the screens verbatim.
-- [ ] Gate: build
+- [x] Texts match the spec and the screens verbatim.
+- [x] Gate: build
 
 **Tests**: none
 **Gate**: build
