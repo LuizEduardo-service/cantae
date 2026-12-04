@@ -142,3 +142,25 @@ Checked and not findings:
 
 Verdict: Ship (finding 1 applied), after T12.
 Not checked: real phones.
+
+---
+
+## Phase 5 (T12)
+
+**Range:** `09b99c9..44f9a23` (T12). Load assumed: one join screen; the role changes a few times before "Entrar".
+
+**What this change does:** Entrar em sala replaces the footer "Você entra como Cantor." with "Entrar como" (Cantor / Visitante), shows the Visitante sentence, and fixes the choice while the request waits. The chosen role goes to the master's join request and to the rehearsal member built for the join, so a Visitante never asks for a track before the master's access message arrives. `SegmentedControl` gets a disabled state (no `onChanged`).
+
+No Must or Should findings.
+
+Checked and not findings:
+- "Procurar de novo" rebuilds the state but keeps the role; "Tentar de novo" and "Pedir para entrar de novo" reuse it, so a retry never flips a Visitante to Cantor.
+- A Cantor request approved as Visitante starts the member as Cantor; it asks for tracks only after the manifest, and the master's `RoomAccessMessage` arrives before the manifest (T7), so the member is already a Visitante by then.
+- `SegmentedControl` callers all pass a non-null `onChanged`; the nullable type changes nothing for them.
+
+### Nice to have
+
+1. **Segments are 36 dp tall** (`lib/presentation/widgets/segmented_control.dart`, height 42 − 2 × 3 padding). Below the 44 dp rule for every use of the shared control, not only "Entrar como". Pre-existing and documented as 38–42 in `COMPONENTS.md`; changing it is a design-system decision, not this feature's.
+
+Verdict: Ship. Build gate green (1984 passed).
+Not checked: real phones.
