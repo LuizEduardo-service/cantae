@@ -161,12 +161,15 @@ class RoomLoopback {
       _buses[_singers.indexOf(singer) + 1];
 
   /// [singer] (as [deviceId]) finds the room through a new proxy, asks to
-  /// join as [name] and is approved.
+  /// join as [name] in [memberRole] and is approved ([asVisitor]: as
+  /// Visitante).
   Future<void> join(
     RoomSessionController singer,
     String deviceId,
-    String name,
-  ) async {
+    String name, {
+    MemberRole memberRole = MemberRole.singer,
+    bool asVisitor = false,
+  }) async {
     final proxy = proxies[deviceId] = await CuttingProxy.to(room.port);
     final bus = _buses[_singers.indexOf(singer) + 1];
     bus.announce(DiscoveredRoom(
@@ -176,12 +179,12 @@ class RoomLoopback {
       masterName: 'Marina',
     ));
     final found = await singer.discoverRooms().firstWhere((r) => r.available);
-    final joining =
-        singer.requestJoin(found.id, master.roomCode!, displayName: name);
+    final joining = singer.requestJoin(found.id, master.roomCode!,
+        displayName: name, memberRole: memberRole);
     await until(
       () => atMaster(deviceId)?.state == ParticipantState.pendingApproval,
     );
-    await master.approve(ParticipantId(deviceId));
+    await master.approve(ParticipantId(deviceId), asVisitor: asVisitor);
     final result = await joining.timeout(const Duration(seconds: 5));
     expect(result.isSuccess, isTrue, reason: 'join of $name');
     await until(() => atMaster(deviceId)?.state == ParticipantState.connected);

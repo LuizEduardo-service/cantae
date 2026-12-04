@@ -245,7 +245,7 @@ T26
 
 ---
 
-### T7: Host — role, access and the access gate
+### T7: Host — role, access and the access gate ✅ Done
 
 **What**: `_Person.role` / `audio`; on connect send `RoomAccessMessage` then the manifest; a Visitante without audio gets the room state without `Ready`; every incoming message goes through `RoomAccessRules.check` (drops logged with the code, no content); `RehearsalPerson.role` / `audio`; "N de M prontos" counts only Mestre and Cantores.
 **Where**: `lib/data/rehearsal_room/rehearsal_host.dart`
@@ -256,8 +256,8 @@ T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Loopback: Visitante gets access + manifest + state with no Ready; forged track request from a Visitante without grant → 0 track bytes sent; forged naipe, start/pause/loop/metronome and handover answer → state unchanged; ready count ignores Visitantes; "Na sala" counts them.
-- [ ] Gate: `flutter test` (full)
+- [x] Loopback: Visitante gets access + manifest + state with no Ready; forged track request from a Visitante without grant → 0 track bytes sent; forged naipe, start/pause/loop/metronome and handover answer → state unchanged; ready count ignores Visitantes; "Na sala" counts them.
+- [x] Gate: `flutter test` (full)
 
 **Tests**: integration
 **Gate**: full
