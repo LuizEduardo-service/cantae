@@ -278,7 +278,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T11: `ProfileAvatar`
+### T11: `ProfileAvatar` ✅ Done
 
 **What**: Circle with the photo (from a resolved path) or the name's initial (or a person glyph without a name); falls back to the initial when the image fails to load.
 **Where**: `lib/presentation/widgets/profile_avatar.dart`
@@ -289,8 +289,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Widget tests: initial, photo, missing file → initial, both themes, semantics label.
-- [ ] Gate: `flutter test test/presentation/widgets/profile_avatar_test.dart`
+- [x] Widget tests: initial, photo, missing file → initial, both themes, semantics label.
+- [x] Gate: `flutter test test/presentation/widgets/profile_avatar_test.dart`
 
 **Tests**: widget
 **Gate**: quick
