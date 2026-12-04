@@ -118,7 +118,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T3: `local_profile` schema v7
+### T3: `local_profile` schema v7 ✅ Done
 
 **What**: Add `photo_file`, `default_naipe`, `show_name_in_rooms` (default true) and `theme_choice` (default 'system') to the table, `schemaVersion` 7 and the `from < 7` `addColumn` step in `app_database.dart`; regenerate drift code.
 **Where**: `lib/infrastructure/database/tables/local_profile_table.dart`
@@ -129,8 +129,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Migration test: a v6 database with a profile row opens as v7 with the same device id and name, `show_name_in_rooms` = true and `theme_choice` = 'system'.
-- [ ] Gate: `flutter test test/infrastructure/database`
+- [x] Migration test: a v6 database with a profile row opens as v7 with the same device id and name, `show_name_in_rooms` = true and `theme_choice` = 'system'.
+- [x] Gate: `flutter test test/infrastructure/database`
 
 **Tests**: integration
 **Gate**: quick
