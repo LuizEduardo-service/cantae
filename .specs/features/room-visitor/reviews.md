@@ -194,3 +194,22 @@ Checked and not findings:
 
 Verdict: Ship. Build gate green (analyze, format, 2029 tests, layers).
 Not checked: real phones.
+
+---
+
+## Phase 7
+
+**Range:** `e050dec..506f410` (T24–T26), docs only.
+
+**What this change does:** UI_SPEC describes "Entrar como" on Entrar em sala, the Visitante rows, audio requests and "Aprovar como visitante" on the Sala do Mestre, and rewrites the Tela do Visitante with every state and text. COMPONENTS documents the role line and "Aprovar como visitante" of `JoinRequestRow` and the `ParticipantRow.visitor` variant. A new device script walks three phones through entry, no audio, the grant, the ≤ 100 ms start, the lock screen, a Wi‑Fi drop and the handover.
+
+Checked: every quoted text in the UI_SPEC and COMPONENTS changes is in `lib/` (the join sentence is split across two string literals); the documented props match `JoinRequestRow` and `ParticipantRow.visitor`.
+
+### Should fix (fixed in `c811e75`)
+
+1. **The device script asked for things the app does not promise** (`docs/device-test-room-visitor.md`, steps 4 and 12)
+   - **Problem:** Step 4 held the Visitante's clock to "no máximo 1 s", a bound the spec never sets, so a tester would fail a correct build. Step 12 had Marina refuse audio she had already granted; the row only offers "Recusar" while the request is pending.
+   - **Fix:** Step 4 records the difference; step 12 has Ana leave and come back without asking for audio.
+
+Verdict: Ship. Build gate green (analyze, format, 2029 tests, layers).
+Not checked: the script on real phones.
