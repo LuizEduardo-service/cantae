@@ -238,7 +238,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T9: `CantaeSwitch`
+### T9: `CantaeSwitch` ✅ Done
 
 **What**: 52×32 switch in a ≥ 44 dp hit area, `accent` on / `switchOff` off, white thumb, label row.
 **Where**: `lib/presentation/widgets/cantae_switch.dart`
@@ -249,8 +249,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Widget tests: on/off, tap calls back with the new value, semantics toggled, both themes, 130 % font.
-- [ ] Gate: `flutter test test/presentation/widgets/cantae_switch_test.dart`
+- [x] Widget tests: on/off, tap calls back with the new value, semantics toggled, both themes, 130 % font.
+- [x] Gate: `flutter test test/presentation/widgets/cantae_switch_test.dart`
 
 **Tests**: widget
 **Gate**: quick
