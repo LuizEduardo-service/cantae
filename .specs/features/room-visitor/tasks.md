@@ -285,7 +285,7 @@ T26
 
 ---
 
-### T9: Host — handover with Visitantes
+### T9: Host — handover with Visitantes ✅ Done
 
 **What**: Passar mestre lists only Cantores; `RoomHandover` copies `role` and `audio == granted` into `HandoverPerson`; before the offer the old master sends `RoomAccessMessage(none)` to a Visitante with a pending request; `RehearsalHost.adopt` seeds `_Person.role` / `audio` (pending → none).
 **Where**: `lib/data/rehearsal_room/room_handover.dart`
@@ -296,8 +296,8 @@ T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Loopback (three devices): a Visitante is not eligible; after the handover the Visitante with grant is `granted` on the new host and its track request is served; a pending request ends as `none` on both sides.
-- [ ] Gate: `flutter test` (full)
+- [x] Loopback (three devices): a Visitante is not eligible; after the handover the Visitante with grant is `granted` on the new host and its track request is served; a pending request ends as `none` on both sides.
+- [x] Gate: `flutter test` (full)
 
 **Tests**: integration
 **Gate**: full

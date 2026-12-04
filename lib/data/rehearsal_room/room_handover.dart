@@ -9,9 +9,17 @@ import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
 import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
 import 'package:cantae/domain/session/handover_secrets.dart';
 import 'package:cantae/domain/session/ids.dart';
+import 'package:cantae/domain/session/participant_session.dart';
 
-/// One person the old master passes on to the new master.
-typedef HandoverMember = ({ParticipantId id, String name, NaipeKey? naipe});
+/// One person the old master passes on to the new master, with its room
+/// role and Visitante audio grant (VIS-51).
+typedef HandoverMember = ({
+  ParticipantId id,
+  String name,
+  NaipeKey? naipe,
+  MemberRole role,
+  bool audioGranted,
+});
 
 /// What the old master keeps after building the offer (AD-018).
 final class HandoverPlan {
@@ -74,6 +82,8 @@ abstract final class RoomHandover {
         name: person.name,
         naipe: person.naipe,
         key: key,
+        memberRole: person.role,
+        audioGranted: person.audioGranted,
       ));
     }
     final formerMasterKey = _bytes(rng, HandoverSecrets.oneTimeKeyLength);

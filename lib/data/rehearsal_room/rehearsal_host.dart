@@ -329,7 +329,10 @@ class RehearsalHost {
     for (final person in room.people) {
       _people[ParticipantId(person.deviceId)] = _Person(person.name)
         ..naipe = person.naipe
-        ..status = PersonStatus.offline;
+        ..status = PersonStatus.offline
+        ..role = person.memberRole
+        // A pending request does not travel (VIS-52).
+        ..audio = person.audioGranted ? AudioAccess.granted : AudioAccess.none;
     }
     unawaited(_applier.adopt(room.state));
   }
@@ -764,10 +767,12 @@ class RehearsalHost {
   static Result<Unit, RoomFailure> _lockedFailure() =>
       Result.failure(RoomFailure(code: 'room.handing-over'));
 
-  /// [id] can take the room: connected and with the song ready, or any
-  /// connected person while the room has no song (CTL-31).
+  /// [id] can take the room: a Cantor connected and with the song ready,
+  /// or any connected Cantor while the room has no song (CTL-31). Never a
+  /// Visitante (VIS-16).
   bool canReceiveMaster(ParticipantId id) =>
       _connected.contains(id) &&
+      _people[id]?.role == MemberRole.singer &&
       (_song == null || _people[id]?.status == PersonStatus.ready);
 
   /// "Passar mestre" (CTL-34): offers the room to [to] and waits up to
@@ -789,6 +794,7 @@ class RehearsalHost {
     }
     _touch();
     final pending = _handover = _PendingHandover(to, person.name);
+    _dropAudioRequests();
     _emit();
     final state = _authority.state;
     final built = await RoomHandover.build(
@@ -798,7 +804,13 @@ class RehearsalHost {
       people: [
         for (final id in _connected)
           if (id != to && _people[id] != null)
-            (id: id, name: _people[id]!.name, naipe: _people[id]!.naipe),
+            (
+              id: id,
+              name: _people[id]!.name,
+              naipe: _people[id]!.naipe,
+              role: _people[id]!.role,
+              audioGranted: _people[id]!.audio == AudioAccess.granted,
+            ),
       ],
       state: state.phase == RoomPhase.playing
           ? state.shiftedBy(person.clock.offsetMs ?? 0)
@@ -817,6 +829,16 @@ class RehearsalHost {
     if (!accepted) return _cancelHandover(to);
     await _completeHandover(pending, plan);
     return const Result.success(Unit());
+  }
+
+  /// A pending audio request does not travel to the new master: the
+  /// Visitante hears it is back to no audio before the offer (VIS-52).
+  void _dropAudioRequests() {
+    for (final MapEntry(key: id, value: person) in _people.entries) {
+      if (person.audio != AudioAccess.requested) continue;
+      person.audio = AudioAccess.none;
+      if (_connected.contains(id)) _sendAccessTo(id, person);
+    }
   }
 
   /// Everyone stays here; [to], if it opened a host, closes it (CTL-39).
