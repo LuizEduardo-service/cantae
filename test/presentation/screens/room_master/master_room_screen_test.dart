@@ -12,7 +12,9 @@ import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_track.dart';
 import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
 import 'package:cantae/domain/rehearsal_room/room_playback_state.dart';
+import 'package:cantae/domain/rehearsal_room/room_access_rules.dart';
 import 'package:cantae/domain/session/ids.dart';
+import 'package:cantae/domain/session/participant_session.dart' show MemberRole;
 import 'package:cantae/presentation/providers/active_room_notifier.dart';
 import 'package:cantae/presentation/providers/background_audio_providers.dart';
 import 'package:cantae/presentation/providers/host_room_notifier.dart';
@@ -68,6 +70,14 @@ import '../../../fixtures/room_fakes.dart';
 // - every position tick rebuilds the whole screen instead of the header,
 //   the progress and the lyrics;
 // - the lock screen bridge is not running while the screen is open.
+// Visitantes (VIS-08, VIS-09, VIS-11, VIS-13, VIS-14, VIS-31):
+// - a request does not say its role, or "Aprovar como visitante" approves
+//   as Cantor or shows on a Visitante request;
+// - a Visitante reads as "Cantor", has no "V", or its audio request
+//   cannot be answered from its row;
+// - "<nome> pediu áudio." is not shown;
+// - the header counts a Visitante or names it "ainda carregando";
+// - the list without a song calls a Visitante "Cantor".
 const _ave = Song(
   id: 'ave-verum',
   name: 'Ave Verum Corpus',
@@ -1148,5 +1158,124 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  group('Visitantes', () {
+    const anaVisitor = RehearsalPerson(
+      id: _ana,
+      name: 'Ana',
+      status: PersonStatus.loading,
+      role: MemberRole.visitor,
+      audio: AudioAccess.requested,
+    );
+
+    testWidgets(
+        'the requests say each role; "Aprovar como visitante" only for a '
+        'Cantor request (VIS-08, VIS-09, VIS-11)', (tester) async {
+      await pump(
+        tester,
+        _state(requests: const [
+          RoomPersonView(id: _pedro, name: 'Pedro'),
+          RoomPersonView(id: _ana, name: 'Ana', memberRole: MemberRole.visitor),
+        ]),
+      );
+
+      await tester.tap(find.text('2 pedidos para entrar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('quer entrar como Cantor'), findsOneWidget);
+      expect(find.text('quer entrar como Visitante'), findsOneWidget);
+      expect(find.text('Aprovar como visitante'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Aprovar Pedro como visitante'));
+      await tester.tap(find.bySemanticsLabel('Aprovar Ana'));
+
+      expect(master.calls, ['approveVisitor:pedro', 'approve:ana']);
+    });
+
+    testWidgets(
+        'a Visitante row answers its audio request from "Pessoas" '
+        '(VIS-13, VIS-31)', (tester) async {
+      await pump(
+        tester,
+        _state(view: _view(people: const [_pedroReady, anaVisitor])),
+      );
+
+      expect(find.textContaining('Visitante · pediu áudio'), findsOneWidget);
+      expect(find.textContaining('Cantor · pronto'), findsOneWidget);
+      await tester.tap(find.text('Liberar áudio'));
+      await tester.tap(find.text('Recusar'));
+
+      expect(master.calls, ['grant:ana', 'refuse:ana']);
+    });
+
+    testWidgets('"Ana pediu áudio." shows as a toast (VIS-31)', (tester) async {
+      await pump(tester, _state());
+
+      master.toastController.add('Ana pediu áudio.');
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Ana pediu áudio.'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+    });
+
+    testWidgets(
+        'the header counts only Mestre and Cantores: no Visitante "ainda '
+        'carregando" (VIS-14)', (tester) async {
+      await pump(
+        tester,
+        _state(
+          view: _view(people: const [
+            _pedroReady,
+            RehearsalPerson(
+              id: _ana,
+              name: 'Ana',
+              status: PersonStatus.loading,
+              role: MemberRole.visitor,
+            ),
+          ]),
+        ),
+      );
+
+      expect(find.text('2 de 2 prontos'), findsOneWidget);
+      expect(find.textContaining('ainda carregando'), findsNothing);
+      expect(find.textContaining('Visitante · sem áudio'), findsOneWidget);
+    });
+
+    testWidgets('without a song the list says "Ana · Visitante" (VIS-15)',
+        (tester) async {
+      await pump(
+        tester,
+        _state(
+          view: _view(
+            song: null,
+            localReady: false,
+            people: const [_pedroReady, anaVisitor],
+          ),
+        ),
+      );
+
+      expect(find.text('Na sala · 2 de 8'), findsOneWidget);
+      expect(find.bySemanticsLabel('Ana, Visitante'), findsOneWidget);
+      expect(find.bySemanticsLabel('Pedro, Cantor'), findsOneWidget);
+    });
+
+    testWidgets('a Visitante request fits 360 dp at 130 % in the dark theme',
+        (tester) async {
+      await pump(
+        tester,
+        _state(view: _view(people: const [_pedroReady, anaVisitor])),
+        theme: AppTheme.dark,
+        textScale: 1.3,
+        size: const Size(360, 800),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(PrimaryButton), findsOneWidget);
+      final grant = find.ancestor(
+          of: find.text('Liberar áudio'), matching: find.byType(TonalButton));
+      expect(tester.getSize(grant).height,
+          greaterThanOrEqualTo(CantaeSpacing.minTouchTarget));
+    });
   });
 }

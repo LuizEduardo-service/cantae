@@ -10,6 +10,7 @@ import '../../../domain/audio/lyric_cursor.dart';
 import '../../../domain/entities/lyric_line.dart';
 import '../../../domain/entities/naipe.dart';
 import '../../../domain/rehearsal_room/room_mix_plan.dart';
+import '../../../domain/session/participant_session.dart' show MemberRole;
 import '../../providers/active_room_notifier.dart';
 import '../../providers/master_room_notifier.dart';
 import '../../providers/room_exit_notice.dart';
@@ -288,7 +289,7 @@ class _Body extends StatelessWidget {
         ],
         const SizedBox(height: CantaeSpacing.space5),
         if (song == null)
-          _People(state: state, onPassMaster: onPassMaster)
+          _People(state: state, notifier: notifier, onPassMaster: onPassMaster)
         else ...[
           SegmentedControl<MasterTab>(
             options: const [
@@ -300,7 +301,8 @@ class _Body extends StatelessWidget {
           ),
           const SizedBox(height: CantaeSpacing.space4),
           if (state.tab == MasterTab.people)
-            _People(state: state, onPassMaster: onPassMaster)
+            _People(
+                state: state, notifier: notifier, onPassMaster: onPassMaster)
           else
             RoomLyrics(
               lines: [
@@ -381,12 +383,20 @@ ParticipantState _participantState(PersonStatus status) => switch (status) {
       PersonStatus.offline => ParticipantState.offline,
     };
 
+String _roleName(MemberRole role) =>
+    role == MemberRole.visitor ? 'Visitante' : 'Cantor';
+
 /// "Pessoas": the master and every person, with naipe, state and latency
 /// (REH-07/08/09/34/42/51). Without a song there is no state to show yet.
 class _People extends StatelessWidget {
-  const _People({required this.state, required this.onPassMaster});
+  const _People({
+    required this.state,
+    required this.notifier,
+    required this.onPassMaster,
+  });
 
   final MasterRoomState state;
+  final MasterRoomNotifier notifier;
   final VoidCallback onPassMaster;
 
   @override
@@ -410,7 +420,7 @@ class _People extends StatelessWidget {
           HostSectionLabel('Na sala · ${view.people.length} de 8'),
           const RoomPersonRow(name: 'Você', role: 'Mestre'),
           for (final person in view.people)
-            RoomPersonRow(name: person.name, role: 'Cantor'),
+            RoomPersonRow(name: person.name, role: _roleName(person.role)),
         ],
       );
     }
@@ -430,15 +440,27 @@ class _People extends StatelessWidget {
           naipe: state.listening.naipe,
         ),
         for (final person in view.people)
-          ParticipantRow(
-            key: ValueKey(person.id.value),
-            name: person.name,
-            role: 'Cantor',
-            state: _participantState(person.status),
-            naipe: person.naipe,
-            latencyMs: person.latencyMs,
-            weak: person.weak,
-          ),
+          if (person.role == MemberRole.visitor)
+            ParticipantRow.visitor(
+              key: ValueKey(person.id.value),
+              name: person.name,
+              state: _participantState(person.status),
+              audio: person.audio,
+              latencyMs: person.latencyMs,
+              weak: person.weak,
+              onGrantAudio: () => notifier.grantAudio(person.id),
+              onRefuseAudio: () => notifier.refuseAudio(person.id),
+            )
+          else
+            ParticipantRow(
+              key: ValueKey(person.id.value),
+              name: person.name,
+              role: 'Cantor',
+              state: _participantState(person.status),
+              naipe: person.naipe,
+              latencyMs: person.latencyMs,
+              weak: person.weak,
+            ),
         if (view.people.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: CantaeSpacing.space3),
@@ -746,8 +768,11 @@ class _RequestsSheet extends ConsumerWidget {
               JoinRequestRow(
                 key: ValueKey(person.id.value),
                 name: person.name,
+                memberRole: person.memberRole,
                 roomFull: state.roomFull,
                 onApprove: () => notifier.approve(person.id),
+                onApproveAsVisitor: () =>
+                    notifier.approve(person.id, asVisitor: true),
                 onReject: () => notifier.reject(person.id),
               ),
           ],

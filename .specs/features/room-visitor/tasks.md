@@ -425,7 +425,7 @@ T26
 
 ---
 
-### T16: Sala do Mestre — Visitantes and audio requests
+### T16: Sala do Mestre — Visitantes and audio requests ✅ Done
 
 **What**: "Pedidos para entrar" sheet uses the role and "Aprovar como visitante"; "Pessoas" shows Visitante rows with grant/refuse; the toast; summary counts only singers.
 **Where**: `lib/presentation/screens/room_master/master_room_screen.dart`
@@ -436,8 +436,8 @@ T26
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Screen tests: approve as Visitante from the sheet; Visitante row grant/refuse; toast; "N de M prontos" without Visitantes; dark theme.
-- [ ] Gate: `flutter test test/presentation/screens/room_master`
+- [x] Screen tests: approve as Visitante from the sheet; Visitante row grant/refuse; toast; "N de M prontos" without Visitantes; dark theme.
+- [x] Gate: `flutter test test/presentation/screens/room_master`
 
 **Tests**: widget
 **Gate**: quick
