@@ -325,7 +325,7 @@ T26
 
 ---
 
-### T11: Member — ask for audio, return and handover
+### T11: Member — ask for audio, return and handover ✅ Done
 
 **What**: `requestAudio()` / `cancelAudioRequest()` (send 0x1B/0x1C, state changes at once); after a return within 2 min or a master change the access message from the (new) master restores role and grant.
 **Where**: `lib/data/rehearsal_room/rehearsal_member.dart`
@@ -336,8 +336,8 @@ T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Loopback: request → `requested`; cancel → `none`; drop + return keeps `granted` and keeps playing while offline; handover keeps `granted`, pending → `none`.
-- [ ] Gate: `flutter test` (full)
+- [x] Loopback: request → `requested`; cancel → `none`; drop + return keeps `granted` and keeps playing while offline; handover keeps `granted`, pending → `none`.
+- [x] Gate: `flutter test` (full)
 
 **Tests**: integration
 **Gate**: full

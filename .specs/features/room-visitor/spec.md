@@ -244,7 +244,7 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 | VIS-35 | P1: Pedir e liberar áudio | Specify | Pending |
 | VIS-36 | P1: Pedir e liberar áudio | Execute | In progress |
 | VIS-37 | P1: Pedir e liberar áudio | Execute | In progress |
-| VIS-38 | P1: Pedir e liberar áudio | Specify | Pending |
+| VIS-38 | P1: Pedir e liberar áudio | Execute | In progress |
 | VIS-39 | P1: Pedir e liberar áudio | Specify | Pending |
 | VIS-40 | P1: Visitante não controla nem baixa sem liberação | Execute | In progress |
 | VIS-41 | P1: Visitante não controla nem baixa sem liberação | Execute | In progress |

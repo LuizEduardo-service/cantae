@@ -393,6 +393,24 @@ class RehearsalMember {
       ? const HandoverAcceptedMessage()
       : const HandoverCancelledMessage());
 
+  /// "Pedir áudio" (VIS-29): one request, shown as sent at once. Nothing
+  /// for a Cantor, a request already sent or audio already here.
+  Future<void> requestAudio() async {
+    if (_role != MemberRole.visitor || _audio != VisitorAudio.none) return;
+    _audio = VisitorAudio.requested;
+    _emit();
+    await _send(const AudioRequestMessage());
+  }
+
+  /// "Cancelar pedido" (VIS-30). A grant crossing it wins: the master drops
+  /// the cancel and its access message sets the audio (Edge Case).
+  Future<void> cancelAudioRequest() async {
+    if (_audio != VisitorAudio.requested) return;
+    _audio = VisitorAudio.none;
+    _emit();
+    await _send(const AudioRequestCancelledMessage());
+  }
+
   /// "Tentar de novo" (REH-10): asks again only for what is missing.
   Future<void> retryLoad() async {
     final manifest = _manifest;

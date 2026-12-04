@@ -43,6 +43,15 @@ import '../../fixtures/room_loopback.dart';
 // - a refusal is not told, so no toast can show;
 // - the device cannot tell a Cantor request approved as Visitante;
 // - a Cantor ends without audio.
+//
+// Failure modes, asking for audio and coming back (VIS-29, VIS-30, VIS-38,
+// VIS-53):
+// - "Pedir áudio" shows nothing until the master answers, or sends more
+//   than one request;
+// - "Cancelar pedido" leaves the master's row on "pediu áudio";
+// - a Cantor, or a Visitante with audio, can send a request;
+// - a drop stops the audio of a granted Visitante, or the return loses
+//   the grant and the song.
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
@@ -410,5 +419,102 @@ void main() {
       expect(
           requested(), unorderedEquals(['t-soprano', 't-baixo', 't-playback']));
     });
+  });
+
+  group('asking for audio (VIS-29, VIS-30)', () {
+    AudioAccess? anaRow() =>
+        host.current.people.where((p) => p.id == anaId).firstOrNull?.audio;
+
+    setUp(() async {
+      await host.setSong(aveVerum);
+      await join();
+      await noAudio();
+    });
+
+    test('"Pedir áudio" shows the request at once and sends one', () async {
+      final asking = member.requestAudio();
+      expect(member.current.audio, VisitorAudio.requested);
+      await asking;
+      await member.requestAudio();
+
+      await until(() => anaRow() == AudioAccess.requested);
+      await settle();
+      expect(atMaster.of<AudioRequestMessage>(), hasLength(1));
+      expect(member.current.audio, VisitorAudio.requested);
+    });
+
+    test('"Cancelar pedido" withdraws it on both sides', () async {
+      await member.requestAudio();
+      await until(() => anaRow() == AudioAccess.requested);
+
+      final cancelling = member.cancelAudioRequest();
+      expect(member.current.audio, VisitorAudio.none);
+      await cancelling;
+
+      await until(() => anaRow() == AudioAccess.none,
+          reason: 'the row stayed on "pediu áudio"');
+      expect(atMaster.of<AudioRequestCancelledMessage>(), hasLength(1));
+      expect(member.current.load, MemberLoad.noAudio);
+    });
+
+    test('a granted Visitante sends no request', () async {
+      expect(host.grantAudio(anaId).isSuccess, isTrue);
+      await ready();
+
+      await member.requestAudio();
+      await settle();
+
+      expect(atMaster.of<AudioRequestMessage>(), isEmpty);
+      expect(member.current.audio, VisitorAudio.granted);
+    });
+  });
+
+  test('a Cantor sends no audio request', () async {
+    await host.setSong(aveVerum);
+    await join(asked: MemberRole.singer);
+    await ready();
+
+    await member.requestAudio();
+    await member.cancelAudioRequest();
+    await settle();
+
+    expect(atMaster.of<AudioRequestMessage>(), isEmpty);
+    expect(atMaster.of<AudioRequestCancelledMessage>(), isEmpty);
+  });
+
+  test(
+      'a granted Visitante keeps playing through a drop and comes back with '
+      'its grant and song, without approval (VIS-38, VIS-53)', () async {
+    await host.setSong(aveVerum);
+    await join();
+    await noAudio();
+    expect(host.grantAudio(anaId).isSuccess, isTrue);
+    await ready();
+    expect(host.start().isSuccess, isTrue);
+    await until(() => anaEngine.calls.any((c) => c.startsWith('playAt:')));
+    final proxy = loop.proxies['ana']!;
+    anaEngine.clear();
+    final requestsBefore = requested().length;
+
+    proxy
+      ..blocked = true
+      ..cut();
+    await until(() => member.current.connection == MemberConnection.offline);
+    await until(() => member.current.attempt >= 2);
+    expect(anaEngine.calls, isEmpty, reason: 'the audio keeps playing');
+
+    proxy.blocked = false;
+    await until(() => member.current.connection == MemberConnection.synced);
+    await until(() => host.current.people
+        .any((p) => p.id == anaId && p.status == PersonStatus.ready));
+
+    expect(loop.atMaster('ana')!.memberRole, MemberRole.visitor);
+    expect(host.current.people.firstWhere((p) => p.id == anaId).audio,
+        AudioAccess.granted);
+    expect(member.current.visitor, isTrue);
+    expect(member.current.audio, VisitorAudio.granted);
+    expect(member.current.load, MemberLoad.ready);
+    expect(requested().length, requestsBefore, reason: 'nothing downloaded');
+    expect(anaEngine.calls.where((c) => c.startsWith('load:')), isEmpty);
   });
 }
