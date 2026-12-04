@@ -166,7 +166,7 @@ void main() {
     });
 
     test('an unknown role byte asks as Cantor', () {
-      final bytes = JoinRequestMessage(
+      final bytes = const JoinRequestMessage(
         deviceId: 'd',
         code: '4827',
         displayName: 'Ana',
