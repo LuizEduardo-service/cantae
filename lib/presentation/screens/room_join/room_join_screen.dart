@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../domain/session/participant_session.dart' show MemberRole;
 import '../../../domain/session/room_entry_rules.dart';
 import '../../providers/join_room_notifier.dart';
 import '../../theme/cantae_colors.dart';
@@ -14,6 +15,7 @@ import '../../widgets/code_input.dart';
 import '../../widgets/inline_banner.dart';
 import '../../widgets/nav_pill.dart';
 import '../../widgets/room_tile.dart';
+import '../../widgets/segmented_control.dart';
 import '../room/display_name_sheet.dart';
 
 /// Entrar em sala (UI_SPEC §6.8, ROOM-01, ROOM-22..38, ROOM-55..58).
@@ -148,11 +150,52 @@ class _RoomJoinScreenState extends ConsumerState<RoomJoinScreen> {
                   ),
               ],
             ),
-      footer: Text(
-        'Você entra como Cantor.',
-        textAlign: TextAlign.center,
-        style: CantaeTypography.bodySmall.copyWith(color: colors.text2),
-      ),
+      footer: !_named
+          ? null
+          : _RoleChoice(
+              role: state.memberRole,
+              onChanged: awaiting ? null : _notifier.setMemberRole,
+            ),
+    );
+  }
+}
+
+/// "Entrar como" (VIS-01, VIS-02, VIS-04): fixed while a request waits.
+class _RoleChoice extends StatelessWidget {
+  const _RoleChoice({required this.role, required this.onChanged});
+
+  final MemberRole role;
+  final ValueChanged<MemberRole>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<CantaeColors>()!;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Entrar como',
+          style: CantaeTypography.caption.copyWith(color: colors.text2),
+        ),
+        const SizedBox(height: CantaeSpacing.space2),
+        SegmentedControl<MemberRole>(
+          options: const [
+            SegmentedOption(label: 'Cantor', value: MemberRole.singer),
+            SegmentedOption(label: 'Visitante', value: MemberRole.visitor),
+          ],
+          selected: role,
+          onChanged: onChanged,
+        ),
+        if (role == MemberRole.visitor) ...[
+          const SizedBox(height: CantaeSpacing.space2),
+          Text(
+            'Visitantes acompanham a letra e só ouvem o áudio se o Mestre '
+            'liberar.',
+            style: CantaeTypography.bodySmall.copyWith(color: colors.text2),
+          ),
+        ],
+      ],
     );
   }
 }

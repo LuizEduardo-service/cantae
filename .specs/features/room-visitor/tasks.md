@@ -345,7 +345,7 @@ T26
 
 ---
 
-### T12: Entrar em sala — "Entrar como"
+### T12: Entrar em sala — "Entrar como" ✅ Done
 
 **What**: `JoinRoomNotifier.memberRole` (default Cantor, passed to `requestJoin`); `RoomJoinScreen` replaces "Você entra como Cantor." with the `SegmentedControl` "Entrar como" (Cantor / Visitante), the Visitante sentence, disabled while waiting.
 **Where**: `lib/presentation/screens/room_join/room_join_screen.dart`
@@ -356,8 +356,8 @@ T26
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Widget: default Cantor; Visitante shows the sentence; the request carries the role; disabled while waiting; both themes; 130 % font; semantics as radio/tab.
-- [ ] Gate: `flutter test test/presentation`
+- [x] Widget: default Cantor; Visitante shows the sentence; the request carries the role; disabled while waiting; both themes; 130 % font; semantics as radio/tab.
+- [x] Gate: `flutter test test/presentation`
 
 **Tests**: widget
 **Gate**: quick

@@ -69,8 +69,9 @@ Linha de controles da Sala do Mestre (CTL-01/04/14/17): loop e metrônomo, dois 
 ### `SegmentedControl`
 - Trilho `fillField`, raio 12, padding 3. Segmento ativo `segmentSelected` + sombra leve; inativo transparente `text2`.
 - Altura do segmento 38–42. Expõe semântica de tab ou radio.
-- Usos: filtros da Biblioteca, tema, naipe do Cantor (com ponto de cor + nome).
+- Usos: filtros da Biblioteca, tema, naipe do Cantor (com ponto de cor + nome), "Entrar como" (Cantor / Visitante) em Entrar em sala.
 - Opção com rótulo curto visível (ex.: letra do naipe "S") pode ter um `semanticLabel` com o nome completo ("Soprano"): o leitor de tela anuncia o nome completo, não a letra.
+- Desativado (sem `onChanged`): tocar não faz nada, os rótulos ficam em `textDisabled` (o segmento escolhido continua marcado) e o leitor de tela diz que está desativado. Uso: "Entrar como" em Entrar em sala enquanto o pedido espera o Mestre.
 
 ### `SearchField`
 Fundo `fillField`, raio 12, altura 44, ícone de lupa `text2`, placeholder "Buscar música ou autor".

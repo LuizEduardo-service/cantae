@@ -207,10 +207,10 @@ Hoje todo mundo que entra numa sala vira Cantor: baixa as faixas, escolhe naipe 
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| VIS-01 | P1: Entrar como Visitante | Specify | Pending |
-| VIS-02 | P1: Entrar como Visitante | Specify | Pending |
-| VIS-03 | P1: Entrar como Visitante | Execute | In progress |
-| VIS-04 | P1: Entrar como Visitante | Specify | Pending |
+| VIS-01 | P1: Entrar como Visitante | Execute | Implemented |
+| VIS-02 | P1: Entrar como Visitante | Execute | Implemented |
+| VIS-03 | P1: Entrar como Visitante | Execute | Implemented |
+| VIS-04 | P1: Entrar como Visitante | Execute | Implemented |
 | VIS-05 | P1: Entrar como Visitante | Execute | In progress |
 | VIS-06 | P1: Entrar como Visitante | Execute | In progress |
 | VIS-07 | P1: Entrar como Visitante | Specify | Pending |

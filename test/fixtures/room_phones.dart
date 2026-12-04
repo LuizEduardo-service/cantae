@@ -235,9 +235,13 @@ class _ClockedRehearsals extends RoomRehearsals {
       );
 
   @override
-  Future<RehearsalMember> member(RoomSessionController controller) async =>
+  Future<RehearsalMember> member(
+    RoomSessionController controller, {
+    MemberRole memberRole = MemberRole.singer,
+  }) async =>
       RehearsalMember(
         controller: controller,
+        memberRole: memberRole,
         engine: engine,
         receiver: ChunkedFileReceiver(
           controller: controller,
