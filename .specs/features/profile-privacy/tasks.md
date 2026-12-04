@@ -258,7 +258,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T10: `StorageBar`
+### T10: `StorageBar` ✅ Done
 
 **What**: Segmented bar by category in tints of `accent`, legend with each category in MB (one decimal, Geist Mono); zero categories still listed.
 **Where**: `lib/presentation/widgets/storage_bar.dart`
@@ -269,8 +269,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Widget tests: legend values ("12,4 MB"), Geist Mono numbers, all-zero bar, both themes, 360 dp at 130 %, semantics summary.
-- [ ] Gate: `flutter test test/presentation/widgets/storage_bar_test.dart`
+- [x] Widget tests: legend values ("12,4 MB"), Geist Mono numbers, all-zero bar, both themes, 360 dp at 130 %, semantics summary.
+- [x] Gate: `flutter test test/presentation/widgets/storage_bar_test.dart`
 
 **Tests**: widget
 **Gate**: quick
