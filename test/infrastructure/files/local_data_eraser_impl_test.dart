@@ -154,6 +154,32 @@ void main() {
     expect(await rowCount(), 0);
   });
 
+  // Regression (phase 2 review): deleted rows stayed readable in the
+  // database file's free pages, so the erased name and lyrics could be
+  // recovered from the file.
+  test('erased text does not stay readable in the database file', () async {
+    final file = File(p.join(docs.path, 'cantae.sqlite'));
+    final fileDb = AppDatabase(NativeDatabase(file));
+    const secret = 'Segredo de Ana Souza';
+    await DriftLocalProfileRepository(fileDb).saveDisplayName(secret);
+    for (var i = 0; i < 200; i++) {
+      await fileDb.customStatement(
+          'INSERT INTO songs (id, name, author, version) VALUES '
+          "('s-$i', '$secret $i', 'Mozart', 'SATB')");
+    }
+
+    final r = await DriftFileLocalDataEraser(
+      fileDb,
+      documents: () async => Directory(p.join(docs.path, 'none')),
+      temporary: () async => temp,
+    ).eraseAll();
+    await fileDb.close();
+
+    expect(code(r), isNull);
+    final bytes = String.fromCharCodes(file.readAsBytesSync());
+    expect(bytes.contains(secret), isFalse);
+  });
+
   test('a database error fails with erase.database-failed', () async {
     await seed();
     await db.close();

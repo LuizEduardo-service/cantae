@@ -53,6 +53,8 @@ class DriftFileLocalDataEraser implements LocalDataEraser {
     } finally {
       await _db.customStatement('PRAGMA foreign_keys = ON;');
     }
+    // Deleted rows stay readable in free pages until the file is rebuilt.
+    await _db.customStatement('VACUUM;');
   }
 
   /// Tries every target, so one failure does not keep the rest; true when
