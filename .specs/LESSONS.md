@@ -218,6 +218,30 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: validation.md G-C/G-D CTL-39 25 s window, 10 s default (timeouts)
 - last seen: 2026-12-03T01:59:33Z
 
+### L-037 - When a role reuses a shared playback path, assert every side effect the spec lists for that role, including metronome click, not only track volumes
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `rehearsal-room` · harmful: 0
+- features: room-visitor
+- evidence: validation.md M10, visitor_room_notifier.dart:283 (VIS-34) (rehearsal-room)
+- last seen: 2026-12-04T17:30:40Z
+
+### L-038 - Map each clause of a compound acceptance criterion to its own assertion before marking it covered
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: room-visitor
+- evidence: VIS-34 click, no file:line evidence (tests)
+- last seen: 2026-12-04T17:30:40Z
+
+### L-039 - Assert the typography token when the spec names a font for a value, not only the text
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `presentation` · harmful: 0
+- features: room-visitor
+- evidence: VIS-21 Geist Mono loop times, visitor_room_screen_test.dart:255 (presentation)
+- last seen: 2026-12-04T17:30:41Z
+
+### L-040 - Spec a refusal code only where a test can observe it; otherwise specify the unchanged state
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `rehearsal-room` · harmful: 0
+- features: room-visitor
+- evidence: VIS-42 room.visitor-not-allowed for master-only messages (rehearsal-room)
+- last seen: 2026-12-04T17:30:42Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
