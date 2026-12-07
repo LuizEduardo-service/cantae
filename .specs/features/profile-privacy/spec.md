@@ -198,59 +198,59 @@ Hoje o Cantaê pede o nome só na hora de entrar ou criar uma sala, o tema segue
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| PRF-01 | P1: Primeiro uso | Design | Pending |
-| PRF-02 | P1: Primeiro uso | Design | Pending |
-| PRF-03 | P1: Primeiro uso | Design | Pending |
-| PRF-04 | P1: Primeiro uso | Design | Pending |
-| PRF-05 | P1: Primeiro uso | Design | Pending |
-| PRF-06 | P1: Primeiro uso | Design | Pending |
-| PRF-07 | P1: Primeiro uso | Design | Pending |
-| PRF-08 | P1: Primeiro uso | Design | Pending |
-| PRF-09 | P1: Primeiro uso | Design | Pending |
-| PRF-10 | P1: Primeiro uso | Design | Pending |
-| PRF-11 | P1: Primeiro uso | Design | Pending |
-| PRF-12 | P1: Perfil e Preferências | Design | Pending |
-| PRF-13 | P1: Perfil e Preferências | Design | Pending |
-| PRF-14 | P1: Perfil e Preferências | Design | Pending |
-| PRF-15 | P1: Perfil e Preferências | Design | Pending |
-| PRF-16 | P1: Perfil e Preferências | Design | Pending |
-| PRF-17 | P1: Perfil e Preferências | Design | Pending |
-| PRF-18 | P1: Perfil e Preferências | Design | Pending |
-| PRF-19 | P1: Perfil e Preferências | Design | Pending |
-| PRF-20 | P1: Perfil e Preferências | Design | Pending |
-| PRF-21 | P1: Perfil e Preferências | Design | Pending |
-| PRF-22 | P1: Perfil e Preferências | Design | Pending |
-| PRF-23 | P1: Nome nas salas | Design | Pending |
-| PRF-24 | P1: Nome nas salas | Design | Pending |
-| PRF-25 | P1: Nome nas salas | Design | Pending |
-| PRF-26 | P1: Nome nas salas | Design | Pending |
-| PRF-27 | P1: Apagar tudo | Design | Pending |
-| PRF-28 | P1: Apagar tudo | Design | Pending |
-| PRF-29 | P1: Apagar tudo | Design | Pending |
-| PRF-30 | P1: Apagar tudo | Design | Pending |
-| PRF-31 | P1: Apagar tudo | Design | Pending |
-| PRF-32 | P1: Apagar tudo | Design | Pending |
-| PRF-33 | P1: Apagar tudo | Design | Pending |
-| PRF-34 | P1: Apagar tudo | Design | Pending |
-| PRF-35 | P1: Apagar tudo | Design | Pending |
-| PRF-36 | P1: Apagar tudo | Design | Pending |
-| PRF-37 | P1: Apagar tudo | Design | Pending |
-| PRF-38 | P1: Apagar tudo | Design | Pending |
-| PRF-39 | P2: Foto de perfil | Design | Pending |
-| PRF-40 | P2: Foto de perfil | Design | Pending |
-| PRF-41 | P2: Foto de perfil | Design | Pending |
-| PRF-42 | P2: Foto de perfil | Design | Pending |
-| PRF-43 | P2: Foto de perfil | Design | Pending |
-| PRF-44 | P2: Naipe padrão | Design | Pending |
-| PRF-45 | P2: Naipe padrão | Design | Pending |
-| PRF-46 | P2: Espaço usado | Design | Pending |
-| PRF-47 | P2: Espaço usado | Design | Pending |
-| PRF-48 | P2: Espaço usado | Design | Pending |
-| PRF-49 | P2: Espaço usado | Design | Pending |
-| PRF-50 | Edge cases | Design | Pending |
-| PRF-51 | Edge cases | Design | Pending |
+| PRF-01 | P1: Primeiro uso | Execute | Implemented |
+| PRF-02 | P1: Primeiro uso | Execute | Implemented |
+| PRF-03 | P1: Primeiro uso | Execute | Implemented |
+| PRF-04 | P1: Primeiro uso | Execute | Implemented |
+| PRF-05 | P1: Primeiro uso | Execute | Implemented |
+| PRF-06 | P1: Primeiro uso | Execute | Implemented |
+| PRF-07 | P1: Primeiro uso | Execute | Implemented |
+| PRF-08 | P1: Primeiro uso | Execute | Implemented |
+| PRF-09 | P1: Primeiro uso | Execute | Implemented |
+| PRF-10 | P1: Primeiro uso | Execute | Implemented |
+| PRF-11 | P1: Primeiro uso | Execute | Implemented |
+| PRF-12 | P1: Perfil e Preferências | Execute | Implemented |
+| PRF-13 | P1: Perfil e Preferências | Execute | Implemented |
+| PRF-14 | P1: Perfil e Preferências | Execute | Implemented |
+| PRF-15 | P1: Perfil e Preferências | Execute | Implemented |
+| PRF-16 | P1: Perfil e Preferências | Execute | Implemented |
+| PRF-17 | P1: Perfil e Preferências | Execute | Implemented |
+| PRF-18 | P1: Perfil e Preferências | Execute | Implemented |
+| PRF-19 | P1: Perfil e Preferências | Execute | Implemented |
+| PRF-20 | P1: Perfil e Preferências | Execute | Implemented |
+| PRF-21 | P1: Perfil e Preferências | Execute | Implemented |
+| PRF-22 | P1: Perfil e Preferências | Execute | Implemented |
+| PRF-23 | P1: Nome nas salas | Execute | Implemented |
+| PRF-24 | P1: Nome nas salas | Execute | Implemented |
+| PRF-25 | P1: Nome nas salas | Execute | Implemented |
+| PRF-26 | P1: Nome nas salas | Execute | Implemented |
+| PRF-27 | P1: Apagar tudo | Execute | Implemented |
+| PRF-28 | P1: Apagar tudo | Execute | Implemented |
+| PRF-29 | P1: Apagar tudo | Execute | Implemented |
+| PRF-30 | P1: Apagar tudo | Execute | Implemented |
+| PRF-31 | P1: Apagar tudo | Execute | Implemented |
+| PRF-32 | P1: Apagar tudo | Execute | Implemented |
+| PRF-33 | P1: Apagar tudo | Execute | Implemented |
+| PRF-34 | P1: Apagar tudo | Execute | Implemented |
+| PRF-35 | P1: Apagar tudo | Execute | Implemented |
+| PRF-36 | P1: Apagar tudo | Execute | Implemented |
+| PRF-37 | P1: Apagar tudo | Execute | Implemented |
+| PRF-38 | P1: Apagar tudo | Execute | Implemented |
+| PRF-39 | P2: Foto de perfil | Execute | Implemented |
+| PRF-40 | P2: Foto de perfil | Execute | Implemented |
+| PRF-41 | P2: Foto de perfil | Execute | Implemented |
+| PRF-42 | P2: Foto de perfil | Execute | Implemented |
+| PRF-43 | P2: Foto de perfil | Execute | Implemented |
+| PRF-44 | P2: Naipe padrão | Execute | Implemented |
+| PRF-45 | P2: Naipe padrão | Execute | Implemented |
+| PRF-46 | P2: Espaço usado | Execute | Implemented |
+| PRF-47 | P2: Espaço usado | Execute | Implemented |
+| PRF-48 | P2: Espaço usado | Execute | Implemented |
+| PRF-49 | P2: Espaço usado | Execute | Implemented |
+| PRF-50 | Edge cases | Execute | Implemented |
+| PRF-51 | Edge cases | Execute | Implemented |
 
-**Coverage:** 51 total, 0 mapped to tasks, 51 unmapped ⚠️
+**Coverage:** 51 total, 51 mapped to tasks, 0 unmapped
 
 ---
 

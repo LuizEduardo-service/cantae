@@ -500,7 +500,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T22: E2E — onboarding, profile and restart
+### T22: E2E — onboarding, profile and restart ✅ Done
 
 **What**: Real `CantaeApp` on an empty in-memory DB: onboarding with "Ana Souza" + Contralto + name off → Biblioteca → Perfil → Escuro → rebuild the app on the same DB → Biblioteca, dark, switch off.
 **Where**: `test/e2e/profile_flow_test.dart`
@@ -511,8 +511,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] `[profile-e2e]` lines printed; assertions on route, theme and saved values.
-- [ ] Gate: full.
+- [x] `[profile-e2e]` lines printed; assertions on route, theme and saved values.
+- [x] Gate: full.
 
 **Tests**: e2e
 **Gate**: full
