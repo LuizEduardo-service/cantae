@@ -520,7 +520,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T23: E2E — erase everything
+### T23: E2E — erase everything ✅ Done
 
 **What**: With a song, tracks, lyrics, history and a photo: Perfil → Seus dados → both confirmations → onboarding step 1 → finish → empty Biblioteca, new device id, folders gone; also a run with an active room that is closed first.
 **Where**: `test/e2e/erase_flow_test.dart`
@@ -531,8 +531,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] `[erase-e2e]` lines printed; no back navigation to old screens.
-- [ ] Gate: full.
+- [x] `[erase-e2e]` lines printed; no back navigation to old screens. The active-room run uses the real loopback phones (`room_phones.dart`): Ana is a member and leaves before the eraser runs.
+- [x] Gate: full.
 
 **Tests**: e2e
 **Gate**: full
