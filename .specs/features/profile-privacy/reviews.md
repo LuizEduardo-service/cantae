@@ -62,3 +62,21 @@
 | Note | `room_phones.dart` seeds each phone's device id as its saved name. Rooms receive names passed in, so it never appears on screen. | None. |
 | Note | `rehearsal_member_visitor_test` (VIS-36) failed once in a full run and passed 3 times alone. It doesn't use the profile or the router: a timing flake under load. | None in this feature. |
 | Note | The router re-runs its redirect from a counter that `profileProvider` bumps, rather than a `Listenable` on the notifier (design said "exposes Listenable"). Same effect, no new type. | None. |
+
+## Phase 5: Screens (T15–T21)
+
+**Diff:** `f3a748e..c9db6b0` (T15 `228519e`, T16 `9aa7005`, T17 `5bf4cdf`, T18 `271eb37`, T19 `5997241`, T20 `c88f4e3`, T21 `c9db6b0`), fix in `e334a9d`
+**Build gate:** analyze clean, format clean, `check_layers` OK, full suite green before the fix (2211 tests). After the fix the onboarding tests pass (12); the full suite runs again in the Phase 6 gate.
+**Blocker:** the `onboarding`, `profile`, `profile-edit` and `your-data` routes still show their placeholders. Wiring the real screens changes assertions in `test/presentation/routing/app_router_test.dart` (`find.text('Primeiro uso')` ×5, the `ComingSoonScreen` checks for `profile`, `profile-edit` and `your-data`). That needs the user's OK.
+
+**Verdict:** one Should finding, fixed. The rest are nits.
+
+| Severity | Finding | Action |
+| --- | --- | --- |
+| Should (platform pattern, UI_GUIDELINES §1) | On onboarding steps 2 and 3 the Android back gesture closed the app and lost the typed name. | Fixed in `e334a9d`: back steps back like "Voltar"; only step 1 leaves. Regression test was red first. |
+| Nit | A photo picked in Editar perfil and then left without saving stays on disk; no profile points to it. "Apagar tudo" removes it. | None. |
+| Nit | The fallback name sheet sends the typed name even with "Meu nome" off. The sheet itself says the Mestre sees that name, and after the onboarding it never opens. | None. |
+| Nit | The four naipe tiles break "Contralto" mid-word at 360 dp with 130 % font. Nothing is cut or overflows. | None. |
+| Nit | Editar perfil shows "Carregando seu perfil…" forever if the profile is in an error state. It is only reached from Perfil's loaded state. | None. |
+| Note | `ConfirmSheet` gained `caseSensitive` (default off) so PRF-30's exact "APAGAR" does not change the existing case-insensitive test; it also scrolls and clears the keyboard. COMPONENTS.md updated. | None. |
+| Note | Screens never decode a real image in tests: the fake photo port resolves to a missing path. | None. |
