@@ -634,7 +634,7 @@ On failure, discard the created files → `save-failed`. Always clean the stagin
 
 ---
 
-### T19: `PackageConflictSheet`
+### T19: `PackageConflictSheet` ✅ Done
 
 **What**: The conflict sheet as specified in the design:
 - file name (mono);
@@ -653,7 +653,7 @@ On failure, discard the created files → `save-failed`. Always clean the stagin
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Widget tests cover:
+- [x] Widget tests cover:
   - every exact text;
   - the confirm button disabled with no choice;
   - each choice's button text, with replace using `DestructiveButton` and showing the warning;
@@ -661,7 +661,7 @@ On failure, discard the created files → `save-failed`. Always clean the stagin
   - light and dark themes;
   - 360 dp at 130 % with no overflow;
   - every target ≥ 44 dp.
-- [ ] Gate: `flutter test test/presentation/screens/package_import`
+- [x] Gate: `flutter test test/presentation/screens/package_import`
 
 **Tests**: widget
 **Gate**: quick

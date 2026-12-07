@@ -9,7 +9,8 @@ import '../theme/voice_part_colors.dart';
 /// high, 2 px `accent` border and a filled ring when selected. With a
 /// [voicePart] it shows the naipe's color dot before the name, never the
 /// color alone. Tapping the selected tile clears it (PRF-44): [onChanged]
-/// gets the new selected state.
+/// gets the new selected state. A [destructive] option ("Substituir a
+/// minha") has its label in `onDanger` and its selection in `dangerSolid`.
 class ChoiceTile extends StatelessWidget {
   const ChoiceTile({
     super.key,
@@ -17,6 +18,7 @@ class ChoiceTile extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.voicePart,
+    this.destructive = false,
   });
 
   static const double _minHeight = 56;
@@ -29,12 +31,14 @@ class ChoiceTile extends StatelessWidget {
   final bool selected;
   final ValueChanged<bool> onChanged;
   final VoicePart? voicePart;
+  final bool destructive;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.extension<CantaeColors>()!;
     final part = voicePart;
+    final mark = destructive ? colors.dangerSolid : colors.accent;
     void toggle() => onChanged(!selected);
 
     return Semantics(
@@ -60,7 +64,7 @@ class ChoiceTile extends StatelessWidget {
             color: colors.surface,
             borderRadius: BorderRadius.circular(CantaeRadii.radiusLg),
             border: Border.all(
-              color: selected ? colors.accent : colors.surface,
+              color: selected ? mark : colors.surface,
               width: _border,
             ),
           ),
@@ -82,7 +86,8 @@ class ChoiceTile extends StatelessWidget {
                 child: Text(
                   label,
                   style: CantaeTypography.body.copyWith(
-                    color: colors.text,
+                    // onDanger, not dangerSolid: AA on surface in both themes.
+                    color: destructive ? colors.onDanger : colors.text,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -94,7 +99,7 @@ class ChoiceTile extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: selected ? colors.accent : colors.textDisabled,
+                    color: selected ? mark : colors.textDisabled,
                     width: selected ? _ringOn : _border,
                   ),
                 ),
