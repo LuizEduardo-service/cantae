@@ -831,7 +831,7 @@ Also import an identical pack → "Você já tem esta música.". Print `[conflic
 
 ---
 
-### T26: Docs — UI_SPEC and the device script
+### T26: Docs — UI_SPEC and the device script ✅ Done
 
 **What**: Update UI_SPEC as follows:
 - §6.15: verifying, error and "newer version" states, the toasts, and the import screen;
@@ -847,9 +847,9 @@ Add `docs/device-test-cantae-package.md`, covering the real share sheet, the rea
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] The UI_SPEC states match the screens' texts.
-- [ ] The device script has numbered steps with expected results.
-- [ ] Gate: build.
+- [x] The UI_SPEC states match the screens' texts.
+- [x] The device script has numbered steps with expected results.
+- [x] Gate: build.
 
 **Tests**: none
 **Gate**: build

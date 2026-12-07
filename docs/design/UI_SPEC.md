@@ -10,6 +10,7 @@
 Onboarding (sem nome salvo; passos 1 → 2 → 3)
   → Biblioteca (hub)
        → Nova música → Detalhe da música
+       → Importar pacote (.cantae) → Detalhe da música importada
        → Detalhe da música
             → Faixas (Enviar faixa)
             → Studio · Alinhamento · Editor de letra · Histórico
@@ -25,7 +26,7 @@ Sala do Mestre ⇄ Tela do Cantor (Passar mestre: quem passa vai para o Cantor, 
 Encerrar/Sair de sala → Biblioteca
 ```
 
-Sem nome salvo, qualquer rota abre o Onboarding; com nome, o Onboarding abre a Biblioteca. Backup local e Importar/Exportar entram no Perfil quando as telas 6.14 e 6.15 existirem.
+Sem nome salvo, qualquer rota abre o Onboarding; com nome, o Onboarding abre a Biblioteca. Backup local entra no Perfil quando a tela 6.14 existir. Importar `.cantae` (§6.15) abre pela Biblioteca; Exportar, pelo Detalhe da música (§6.3).
 
 Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva · **Tema** = tem versão escura projetada.
 
@@ -60,6 +61,7 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
 
 ## 6.3 Detalhe da música
 - **Topo:** ‹ Biblioteca · Exportar.
+- **Exportar:** cria o pacote `<nome>.cantae` e abre o menu Compartilhar do sistema. Enquanto prepara, a pílula mostra "Preparando pacote…", desativada, como região viva, e ignora toques. Música sem faixa: toast "Adicione uma faixa antes de exportar.". Falha: toast "Não deu para criar o pacote. Tente de novo." e o menu não abre. Fechar o menu sem escolher não mostra toast.
 - **Cabeçalho:** título, "Autor · duração · origem".
 - **Banner warning (condicional):** rascunho do Studio pendente → "Retomar corte" / "Descartar" (Descartar pede confirmação).
 - **Naipes:** grupo com 4 linhas; faltante com selo tracejado e "Enviar faixa" (abre "Faixas" já no seletor daquele naipe, §6.4). Naipes extras aparecem abaixo, com selo neutro e a inicial.
@@ -267,14 +269,30 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
 
 - **Grupo:** destino (nome + IP em mono + Revogar com confirmação) · switch Backup automático.
 
-## 6.15 Importar `.cantae` — conflito
-- **Folha inferior** sobre scrim.
-- Nome do arquivo (mono) + selo "✓ Pacote íntegro".
-- Título "Você já tem esta música" + comparação lado a lado (Sua versão / Do pacote).
-- `ChoiceTile`s: Manter as duas · Ignorar o pacote · **Substituir a minha** (vermelho).
-- Aviso de perda aparece ao escolher Substituir.
-- Rodapé: [S] Cancelar · botão de confirmação que muda de texto e cor conforme a opção.
-- **Outros estados:** exportando (progresso), pacote inválido (error, bloqueia importação: "Este pacote está corrompido ou foi alterado").
+## 6.15 Importar `.cantae`
+- **Entrada:** "Importar" na Biblioteca ou "Abrir pacote .cantae" na Biblioteca vazia. A tela abre o seletor de arquivos do sistema logo ao entrar.
+- **Topo:** ‹ Biblioteca.
+- **Estados:**
+  - escolhendo: só o topo, enquanto o seletor está aberto;
+  - verificando: indicador + "Verificando pacote…", como região viva (também enquanto a música é guardada);
+  - pacote inválido: `EmptyState` "Não deu para importar" + "Este pacote está corrompido ou foi alterado." · [P] Escolher outro pacote · [S] Voltar à Biblioteca. Nada muda na Biblioteca;
+  - versão mais nova: o mesmo `EmptyState` com "Este pacote é de uma versão mais nova do Cantaê.";
+  - conflito: a folha abaixo.
+- **Folha de conflito** (inferior, sobre scrim):
+  - nome do arquivo (mono) + selo "✓ Pacote íntegro" (`InlineBanner` success);
+  - título "Você já tem esta música" + comparação lado a lado "Sua versão" / "Do pacote": "Versão N" (ou "Sem versão"), "N faixas", "N linhas" (números em mono);
+  - `ChoiceTile`s em grupo de rádio, nenhum marcado: Manter as duas · Ignorar o pacote · **Substituir a minha** (vermelho);
+  - ao escolher Substituir: aviso "Suas faixas, alinhamento e letra desta música serão trocados pelos do pacote.";
+  - rodapé: botão de confirmação + [S] Cancelar. Sem escolha, o botão diz "Escolha uma opção", desativado; depois diz "Importar como cópia", "Ignorar pacote" ou "Substituir minha música" (`DestructiveButton` sólido);
+  - Cancelar ou tocar no scrim fecha sem mudar nada.
+- **Saídas:**
+  - seletor cancelado: volta à Biblioteca, sem toast;
+  - seletor não abriu: Biblioteca + toast "Não deu para abrir o seletor de arquivos.";
+  - música nova ou "Manter as duas": abre o Detalhe da música importada (a cópia se chama "<nome> (cópia)") + toast "Música importada.";
+  - "Substituir a minha": abre o Detalhe + toast "Música substituída."; o histórico de ensaios fica;
+  - "Ignorar o pacote": Biblioteca + toast "Pacote ignorado.";
+  - conteúdo idêntico: sem folha; Biblioteca + toast "Você já tem esta música.";
+  - falha ao guardar: Biblioteca + toast "Não deu para importar a música. Tente de novo.".
 
 ## 6.16 Histórico de ensaios
 - **Entrada:** linha "Ensaios anteriores (N)" do Detalhe da música (sem número quando não há ensaios).
@@ -296,7 +314,8 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
   - calculando: "Calculando…" no lugar dos números;
   - erro: "Não deu para calcular o espaço.";
   - nos dois casos a ação de apagar continua disponível.
-- **Ação:** [D tonal] Apagar perfil e tudo deste aparelho. "Exportar meus dados" entra com o pacote `.cantae`.
+- **Ações:** [D tonal] Apagar perfil e tudo deste aparelho; abaixo dela, [S tonal] Exportar meus dados.
+- **Exportar meus dados:** gera `cantae-meus-dados-AAAA-MM-DD.json` (nome, naipe padrão, "Meu nome nas salas", tema e o histórico de ensaios; sem id do aparelho, foto, caminhos ou áudio) e abre o menu Compartilhar. Enquanto gera, o botão mostra "Exportando…", desativado, como região viva. Falha: toast "Não deu para exportar seus dados. Tente de novo.".
 - **ConfirmSheet em 2 etapas:**
   1. "Apagar tudo deste aparelho?" — "Seu perfil, suas músicas e tudo que o Cantaê guardou neste aparelho vão sumir. Não dá para desfazer." → [S] Cancelar · [D] Continuar.
   2. "Última confirmação" — lista do que some (Perfil e foto, Preferências, Músicas e faixas, Letras, Histórico de ensaios, Temporários), campo "Digite APAGAR" → [S] Cancelar · [D] Apagar definitivamente (habilita só com "APAGAR" exato, maiúsculas). A nota "Backups no NAS ficam intactos" entra quando o backup existir.
