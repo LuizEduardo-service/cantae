@@ -376,7 +376,7 @@ Both run in `Isolate.run`. Any failure deletes the staging directory.
 
 ---
 
-### T10: `SharePlusFileSharer`
+### T10: `SharePlusFileSharer` ✅ Done
 
 **What**: Implement `FileSharer` over `SharePlus.instance.share`, with the share call injectable. The design's status mapping applies; an exception → `package.share-failed`.
 **Where**: `lib/infrastructure/files/share_plus_file_sharer.dart`
@@ -387,12 +387,12 @@ Both run in `Isolate.run`. Any failure deletes the staging directory.
 **Tools**: MCP: `context7` · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] The tests cover:
+- [x] The tests cover:
   - `dismissed` → `dismissed`;
   - `success` and `unavailable` → `shared`;
   - a throw → `share-failed`;
   - the shared `XFile` path and MIME type are passed through.
-- [ ] Gate: `flutter test test/infrastructure/files`
+- [x] Gate: `flutter test test/infrastructure/files`
 
 **Tests**: unit
 **Gate**: quick
