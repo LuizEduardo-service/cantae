@@ -281,6 +281,78 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets(
+      'a folder that will not go fails the first erase; Ana stays on Seus '
+      'dados, tries again and lands on step 1 (PRF-35, PRF-36)',
+      (tester) async {
+    _bigScreen(tester);
+    final root = Directory.systemTemp.createTempSync('erase_retry_e2e_');
+    addTearDown(() => root.deleteSync(recursive: true));
+    final docs = Directory(p.join(root.path, 'docs'))..createSync();
+    final temp = Directory(p.join(root.path, 'tmp'))..createSync();
+    final library = Directory(p.join(docs.path, 'library'));
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final song = aveVerumIn(docs);
+    final before = (await tester.runAsync(() async {
+      await DriftSongRepository(db).save(song);
+      return DriftLocalProfileRepository(db).saveDisplayName('Ana Souza');
+    }))!
+        .when(success: (p) => p, failure: (f) => fail(f.code));
+
+    // The library folder is busy once (a file still open), then goes.
+    var refusals = 1;
+    final container = ProviderContainer(overrides: [
+      appDatabaseProvider.overrideWithValue(db),
+      profilePhotoFilesProvider.overrideWithValue(FakeProfilePhotoFiles()),
+      storageUsageReaderProvider.overrideWithValue(FakeStorageUsageReader()),
+      localDataEraserProvider.overrideWithValue(DriftFileLocalDataEraser(
+        db,
+        documents: () async => docs,
+        temporary: () async => temp,
+        deleteFolder: (dir) async {
+          if (refusals > 0) {
+            refusals--;
+            throw FileSystemException('busy', dir.path);
+          }
+          await dir.delete(recursive: true);
+        },
+      )),
+      initialProfileProvider.overrideWithValue(before),
+    ]);
+    addTearDown(container.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const CantaeApp(),
+    ));
+    await _settle(tester, () => find.byType(LibraryScreen));
+    await _openYourData(tester);
+
+    await _eraseWithBothConfirmations(tester);
+    await _settle(
+        tester, () => find.text('Não deu para apagar tudo. Tente de novo.'));
+    expect(find.byType(YourDataScreen), findsOneWidget);
+    expect(find.byType(OnboardingScreen), findsNothing);
+    expect(find.text('Apagar perfil e tudo deste aparelho'), findsOneWidget);
+    expect(library.existsSync(), isTrue);
+    _step('first erase: library folder refused → toast "Não deu para '
+        'apagar tudo. Tente de novo.", still on Seus dados, library/ left');
+
+    await tester.pump(const Duration(seconds: 3)); // the toast leaves
+    await _eraseWithBothConfirmations(tester);
+    await _settle(tester, () => find.text('Passo 1 de 3'));
+    expect(find.byType(YourDataScreen), findsNothing);
+    expect(container.read(routerProvider).canPop(), isFalse);
+    expect(library.existsSync(), isFalse);
+    expect((await _rows(tester, db))['songs'], 0);
+    _step('retry → onboarding "Passo 1 de 3"; canPop='
+        '${container.read(routerProvider).canPop()}; library/ exists='
+        '${library.existsSync()}');
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpWidget(const SizedBox());
+  });
 }
 
 void _bigScreen(WidgetTester tester) {

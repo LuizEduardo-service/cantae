@@ -649,6 +649,23 @@ T22, T23, T24, T25, T26
 
 ---
 
+### T30: E2E — a failed erase, then a retry that reaches step 1 ✅ Done
+
+**What**: Fix loop 1, gap 3 (PRF-36 partial). In the erase E2E the library folder refuses to go once: the toast shows and the person stays on Seus dados; the retry through both confirmations reaches step 1.
+**Where**: `test/e2e/erase_flow_test.dart`
+**Requirement**: PRF-35, PRF-36
+
+**Done when**:
+- [x] First erase: toast "Não deu para apagar tudo. Tente de novo.", still `YourDataScreen` with the action, `library/` still there.
+- [x] Retry: "Passo 1 de 3", `canPop()` false, `library/` gone, no songs left. Prints `[erase-e2e]` lines.
+- [x] Gate: the erase E2E file (3 tests); the full suite runs after T32.
+
+**Tests**: e2e
+**Gate**: full
+**Commit**: `test(profile-privacy): retry a failed erase in the erase E2E`
+
+---
+
 ## Phase Execution Map
 
 ```
