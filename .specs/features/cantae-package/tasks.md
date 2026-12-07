@@ -424,7 +424,7 @@ Both run in `Isolate.run`. Any failure deletes the staging directory.
 
 ---
 
-### T12: `SongPackageExporter`
+### T12: `SongPackageExporter` ✅ Done
 
 **What**: Export a song:
 1. `no-tracks` check;
@@ -442,13 +442,13 @@ It returns the package path. A missing file or a write error → `build-failed`,
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Tests in temp dirs with the real ZIP check:
+- [x] Tests in temp dirs with the real ZIP check:
   - the ZIP holds exactly the manifest and the 4 hash-named entries, with the right hashes;
   - the manifest has no `origin`, `lastRehearsedAt` or path;
   - a second export deletes the first file;
   - a deleted track file → `build-failed` and no file left;
   - "Ave/Verum: 2" → `Ave-Verum- 2.cantae`.
-- [ ] Gate: `flutter test test/data/package`
+- [x] Gate: `flutter test test/data/package`
 
 **Tests**: integration
 **Gate**: quick
