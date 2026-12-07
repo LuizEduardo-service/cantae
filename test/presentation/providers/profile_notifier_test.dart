@@ -100,6 +100,13 @@ class _LoggingRoom extends FakeActiveRoomNotifier {
   Future<void> close() async => log.add('close-room');
 }
 
+class _BrokenRoom extends FakeActiveRoomNotifier {
+  _BrokenRoom() : super(inRoom: false);
+
+  @override
+  Future<void> close() async => throw const SocketException('gone');
+}
+
 class _Harness {
   _Harness({
     LocalProfileRepository? repo,
@@ -383,6 +390,21 @@ void main() {
 
       expect(failure, isNull);
       expect(h.eraser.calls, 2);
+    });
+
+    // Regression (phase 4 review): an error while leaving the room made
+    // the erase fail with an exception instead of erasing.
+    test('a room that fails to close does not block the erase (PRF-37)',
+        () async {
+      final h = _Harness(overrides: [
+        activeRoomProvider.overrideWith((ref) => _BrokenRoom()),
+      ]);
+      await h.loaded();
+
+      final failure = await h.notifier.eraseEverything();
+
+      expect(failure, isNull);
+      expect(h.eraser.calls, 1);
     });
 
     test('a second call while erasing does not erase twice (PRF-38)', () async {

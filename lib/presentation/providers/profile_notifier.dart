@@ -133,7 +133,11 @@ class ProfileNotifier extends StateNotifier<AsyncValue<LocalProfile>> {
       _erasing ??= _erase().whenComplete(() => _erasing = null);
 
   Future<StorageFailure?> _erase() async {
-    await _closeRoom();
+    try {
+      await _closeRoom();
+    } catch (_) {
+      // A room that cannot say goodbye must not keep the data (PRF-37).
+    }
     final failed = _failed(await _eraser().eraseAll());
     if (failed != null) return failed;
     _onErased();
