@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/session/room_entry_rules.dart';
+import '../../providers/profile_notifier.dart';
 import '../../providers/room_providers.dart';
 import '../../theme/cantae_colors.dart';
 import '../../theme/cantae_spacing.dart';
@@ -76,7 +79,7 @@ class _DisplayNameBodyState extends ConsumerState<_DisplayNameBody> {
     if (!mounted) return;
     saved.when(
       success: (_) {
-        ref.invalidate(localProfileProvider);
+        unawaited(ref.read(profileProvider.notifier).reload());
         Navigator.of(context).pop(name);
       },
       failure: (_) => setState(() {

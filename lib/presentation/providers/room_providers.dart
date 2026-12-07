@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/repositories/drift_local_profile_repository.dart';
 import '../../data/session/room_session_controller.dart';
-import '../../domain/entities/local_profile.dart';
 import '../../domain/repositories/local_profile_repository.dart';
 import '../../domain/session/handshake_service.dart';
 import '../../domain/session/ids.dart';
@@ -46,9 +45,3 @@ final systemSettingsProvider =
 final localProfileRepositoryProvider = Provider<LocalProfileRepository>(
   (ref) => DriftLocalProfileRepository(ref.watch(appDatabaseProvider)),
 );
-
-/// The device profile; refreshed after the name is saved.
-final localProfileProvider = FutureProvider<LocalProfile>((ref) async {
-  final result = await ref.watch(localProfileRepositoryProvider).load();
-  return result.when(success: (p) => p, failure: (f) => throw f);
-});

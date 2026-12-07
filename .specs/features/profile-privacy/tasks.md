@@ -298,7 +298,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T12: `ProfileNotifier`
+### T12: `ProfileNotifier` ✅ Done
 
 **What**: App-wide notifier replacing `localProfileProvider`: load, `completeOnboarding`, `saveEdit` (deletes the replaced photo), `setShowName`, `setTheme` (rolls back on failure), `eraseEverything` (closes the active room, erases, invalidates library providers, reloads), and a `Listenable` for the router; move existing readers to it.
 **Where**: `lib/presentation/providers/profile_notifier.dart`
@@ -309,8 +309,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Unit tests with the in-memory repo and fake ports: every action success/failure; rollback of theme and switch; erase calls close before erase; a second erase while one runs is ignored; after erase the profile has no name and a new device id.
-- [ ] Gate: full.
+- [x] Unit tests with the in-memory repo and fake ports: every action success/failure; rollback of theme and switch; erase calls close before erase; a second erase while one runs is ignored; after erase the profile has no name and a new device id.
+- [x] Gate: full.
 
 **Tests**: unit
 **Gate**: full
