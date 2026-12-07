@@ -540,7 +540,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T24: E2E — hidden name in a room
+### T24: E2E — hidden name in a room ✅ Done
 
 **What**: Two phones on loopback: the singer with "Meu nome" off asks to join; the master sees "Cantor sem nome"; a master with the name off is listed as "Sala de Mestre sem nome"; no photo bytes on the wire.
 **Where**: `test/e2e/hidden_name_flow_test.dart`
@@ -551,8 +551,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] `[hidden-name-e2e]` lines printed.
-- [ ] Gate: full.
+- [x] `[hidden-name-e2e]` lines printed. Every byte each phone sends is recorded: Ana's request carries "Cantor sem nome", never "Ana Souza", "photo", a PNG header or the photo's bytes; Bruno's never carry "Bruno".
+- [x] Gate: full (2216 tests).
 
 **Tests**: e2e
 **Gate**: full
