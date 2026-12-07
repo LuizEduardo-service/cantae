@@ -456,7 +456,7 @@ It returns the package path. A missing file or a write error → `build-failed`,
 
 ---
 
-### T13: `SongPackageImporter.open` and `cancel`
+### T13: `SongPackageImporter.open` and `cancel` ✅ Done
 
 **What**: Open a package:
 1. empty the `<temp>/cantae-import/` staging;
@@ -474,13 +474,13 @@ It returns the package path. A missing file or a write error → `build-failed`,
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Tests with the in-memory DB and real ZIPs from T12's exporter cover:
+- [x] Tests with the in-memory DB and real ZIPs from T12's exporter cover:
   - an empty library → `isNew`, staging present, no song row;
   - the same song → `identical`, staging gone;
   - an extra track → `conflict`;
   - a corrupt pack → `corrupt`, staging gone;
   - `cancel` → staging gone and the library unchanged.
-- [ ] Gate: `flutter test test/data/package`
+- [x] Gate: `flutter test test/data/package`
 
 **Tests**: integration
 **Gate**: quick
