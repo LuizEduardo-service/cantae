@@ -480,7 +480,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T21: Biblioteca avatar
+### T21: Biblioteca avatar ✅ Done
 
 **What**: The Biblioteca's profile button shows `ProfileAvatar` with the photo or initial.
 **Where**: `lib/presentation/screens/library/library_screen.dart`
@@ -491,8 +491,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Library screen test: initial shown; tap opens Perfil.
-- [ ] Gate: `flutter test test/presentation/screens/library`
+- [x] Library screen test: initial shown; tap opens Perfil.
+- [x] Gate: `flutter test test/presentation/screens/library`
 
 **Tests**: widget
 **Gate**: quick
