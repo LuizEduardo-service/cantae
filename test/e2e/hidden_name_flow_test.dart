@@ -171,11 +171,11 @@ void main() {
     await _show(tester, bruno);
     await _tap(tester, find.text('Criar sala'));
     await _until(tester, () => host().code != null);
-    final announced = (bruno.container.read(roomDiscoveryProvider)
-            as InMemoryRoomDiscovery)
-        .announcements
-        .map((a) => a.masterName)
-        .toSet();
+    final announced =
+        (bruno.container.read(roomDiscoveryProvider) as InMemoryRoomDiscovery)
+            .announcements
+            .map((a) => a.masterName)
+            .toSet();
     expect(announced, {'Mestre sem nome'});
     _step('Bruno created room ${host().code} through Criar sala; announced '
         'master names $announced');
@@ -190,7 +190,8 @@ void main() {
     await tester.enterText(find.byType(TextField), host().code!);
     await tester.pump();
     await _tap(tester, find.text('Entrar'));
-    await _settle(tester, () => find.text('Aguardando Mestre sem nome aprovar'));
+    await _settle(
+        tester, () => find.text('Aguardando Mestre sem nome aprovar'));
     expect(find.text('Como você quer aparecer na sala?'), findsNothing,
         reason: 'the saved choice is used, no name sheet');
     await _until(tester, () => host().people.pending.isNotEmpty);
