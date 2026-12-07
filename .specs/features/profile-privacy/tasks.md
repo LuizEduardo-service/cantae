@@ -633,6 +633,22 @@ T22, T23, T24, T25, T26
 
 ---
 
+### T29: Space measured through an off-isolate runner ✅ Done
+
+**What**: Fix loop 1, gap 2 (PRF-49 had no evidence). `FileStorageUsageReader` takes a `run` function, default `Isolate.run`, and walks the folders only through it.
+**Where**: `lib/infrastructure/files/file_storage_usage_reader.dart`, `test/infrastructure/files/file_storage_usage_reader_test.dart`
+**Requirement**: PRF-49
+
+**Done when**:
+- [x] "the walk goes through the off-isolate runner, once per read": a runner that answers without walking is called once per `read()` and its figures are the result. A reader that walks on the calling isolate fails it.
+- [x] Gate: quick (4 tests in the file).
+
+**Tests**: integration
+**Gate**: quick
+**Commit**: `test(profile-privacy): prove the space is measured off the UI isolate`
+
+---
+
 ## Phase Execution Map
 
 ```

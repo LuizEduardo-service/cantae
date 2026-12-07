@@ -14,9 +14,8 @@ import 'package:path/path.dart' as p;
 // - the total differs from the sum of the categories;
 // - an unreadable root escapes as an exception instead of
 //   storage.usage-failed.
-// PRF-49 (off the UI thread) is a design property of the reader (it sums
-// in Isolate.run); no test can observe the thread, so it is reviewed, not
-// asserted.
+// - the folders are walked on the calling (UI) isolate instead of through
+//   the off-isolate runner, which defaults to Isolate.run (PRF-49).
 void main() {
   late Directory docs;
   late Directory temp;
@@ -87,5 +86,31 @@ void main() {
         .when(success: (_) => null, failure: (f) => f.code);
 
     expect(code, 'storage.usage-failed');
+  });
+
+  test(
+      'the walk goes through the off-isolate runner, once per read '
+      '(PRF-49)', () async {
+    write(p.join(docs.path, 'library', 'tracks', 'a.mp3'), 1000);
+    var runs = 0;
+    final r = FileStorageUsageReader(
+      documents: () async => docs,
+      temporary: () async => temp,
+      // Answers without walking: the figures can only come from here.
+      run: (work) async {
+        runs++;
+        return [11, 22, 33, 44];
+      },
+    );
+
+    final u = usage(await r.read());
+    expect(runs, 1);
+    expect(
+      [u.tracksBytes, u.databaseBytes, u.photoBytes, u.tempBytes],
+      [11, 22, 33, 44],
+    );
+
+    await r.read();
+    expect(runs, 2);
   });
 }

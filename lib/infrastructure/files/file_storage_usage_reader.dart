@@ -14,18 +14,23 @@ class FileStorageUsageReader implements StorageUsageReader {
   FileStorageUsageReader({
     Future<Directory> Function() documents = getApplicationDocumentsDirectory,
     Future<Directory> Function() temporary = getTemporaryDirectory,
+    Future<List<int>> Function(List<int> Function() work)? run,
   })  : _documents = documents,
-        _temporary = temporary;
+        _temporary = temporary,
+        _run = run ?? Isolate.run;
 
   final Future<Directory> Function() _documents;
   final Future<Directory> Function() _temporary;
+
+  /// Runs the folder walk off the calling isolate (PRF-49).
+  final Future<List<int>> Function(List<int> Function() work) _run;
 
   @override
   Future<Result<StorageUsage, StorageFailure>> read() async {
     try {
       final docs = (await _documents()).path;
       final temp = (await _temporary()).path;
-      final sizes = await Isolate.run(() => _measure(docs, temp));
+      final sizes = await _run(() => _measure(docs, temp));
       return Result.success(StorageUsage(
         tracksBytes: sizes[0],
         databaseBytes: sizes[1],
