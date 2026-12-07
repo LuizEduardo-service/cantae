@@ -32,7 +32,7 @@
 ## Phase 3: Shared widgets (T8–T11)
 
 **Diff:** `ebea908..2265dac`, fixes in `8f47d8f` and `e96d66e`
-**Build gate:** analyze clean, format clean, `check_layers` OK, full suite green before the fixes (2099 tests). After the fixes the four widget test files pass (36 tests); the full suite runs again in the Phase 4 gate.
+**Build gate:** analyze clean, format clean, `check_layers` OK, full suite green before the fixes (2099 tests). After the fixes the four widget test files pass (34 tests); the full suite runs again in the Phase 4 gate.
 
 **Verdict:** two Should findings, fixed. The rest are nits.
 
