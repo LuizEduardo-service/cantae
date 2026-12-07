@@ -36,6 +36,12 @@ final profileProvider =
   ),
 );
 
+/// Full path of a stored profile photo, null when the file is gone (PRF-50).
+final profilePhotoPathProvider =
+    FutureProvider.autoDispose.family<String?, String>(
+  (ref, fileName) => ref.watch(profilePhotoFilesProvider).resolve(fileName),
+);
+
 /// Holds the loaded [LocalProfile]. Every save returns its failure, or null
 /// when it worked, so the screen can show the toast; a failed save leaves
 /// the shown profile as it was saved.

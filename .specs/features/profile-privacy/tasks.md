@@ -360,7 +360,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T15: `ProfileForm`
+### T15: `ProfileForm` ✅ Done
 
 **What**: Shared form: `ProfileAvatar`, "Escolher foto (opcional)" / "Remover foto", "Nome de exibição" (40 max, trimmed, hint "Digite seu nome para continuar."), 2×2 `ChoiceTile` naipe grid; photo toasts.
 **Where**: `lib/presentation/screens/profile/profile_form.dart`
@@ -371,8 +371,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Widget tests: empty/space-only name invalid with the hint; 41st character ignored; photo chosen / invalid toast / cancelled; remove photo; naipe select and deselect; both themes; 130 %.
-- [ ] Gate: `flutter test test/presentation/screens/profile`
+- [x] Widget tests: empty/space-only name invalid with the hint; 41st character ignored; photo chosen / invalid toast / cancelled; remove photo; naipe select and deselect; both themes; 130 %.
+- [x] Gate: `flutter test test/presentation/screens/profile`
 
 **Tests**: widget
 **Gate**: quick

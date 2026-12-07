@@ -18,6 +18,9 @@ class ProfileAvatar extends StatelessWidget {
     this.size = CantaeSpacing.minTouchTarget,
   });
 
+  /// The size in the profile form and the Perfil card.
+  static const double large = 72;
+
   /// Initial size as a share of the circle.
   static const double _initialScale = 0.42;
 
