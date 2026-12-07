@@ -380,7 +380,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T16: Onboarding screen
+### T16: Onboarding screen ✅ Done
 
 **What**: Steps 1–3 with progress bars and "Passo N de 3", Voltar keeps input, step 3 switch, "Começar" saves and opens the Biblioteca, save error toast.
 **Where**: `lib/presentation/screens/onboarding/onboarding_screen.dart`
@@ -391,8 +391,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Screen tests: each step's exact texts; Continuar disabled while the name is empty; Voltar keeps the name; Começar saves all three choices; failure toast keeps step 3; one primary per step; both themes; 360 dp at 130 %.
-- [ ] Gate: `flutter test test/presentation/screens/onboarding`
+- [x] Screen tests: each step's exact texts; Continuar disabled while the name is empty; Voltar keeps the name; Começar saves all three choices; failure toast keeps step 3; one primary per step; both themes; 360 dp at 130 %.
+- [x] Gate: `flutter test test/presentation/screens/onboarding`
 
 **Tests**: widget
 **Gate**: quick
