@@ -336,7 +336,7 @@ T26
 
 ---
 
-### T9: `ZipSongPackageArchive`
+### T9: `ZipSongPackageArchive` ✅ Done
 
 **What**: Implement `SongPackageArchive` with `archive`:
 - `write` streams STORE entries with `manifest.json` first;
@@ -352,8 +352,8 @@ Both run in `Isolate.run`. Any failure deletes the staging directory.
 **Tools**: MCP: `context7` · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Failure modes are listed in the test header first.
-- [ ] Crafted ZIPs in temp dirs cover:
+- [x] Failure modes are listed in the test header first.
+- [x] Crafted ZIPs in temp dirs cover:
   - a valid round trip;
   - not a ZIP;
   - no manifest;
@@ -366,9 +366,9 @@ Both run in `Isolate.run`. Any failure deletes the staging directory.
   - a WAV labelled `mp3`;
   - 33 tracks;
   - version 2.
-- [ ] Each failure leaves no staging directory.
-- [ ] A test proves the work runs off the calling isolate, as T33 of profile-privacy did.
-- [ ] Gate: `flutter test test/infrastructure/files`
+- [x] Each failure leaves no staging directory.
+- [x] A test proves the work runs off the calling isolate, as T33 of profile-privacy did.
+- [x] Gate: `flutter test test/infrastructure/files`
 
 **Tests**: integration
 **Gate**: quick
