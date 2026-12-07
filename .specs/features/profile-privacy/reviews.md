@@ -80,3 +80,18 @@
 | Nit | Editar perfil shows "Carregando seu perfil…" forever if the profile is in an error state. It is only reached from Perfil's loaded state. | None. |
 | Note | `ConfirmSheet` gained `caseSensitive` (default off) so PRF-30's exact "APAGAR" does not change the existing case-insensitive test; it also scrolls and clears the keyboard. COMPONENTS.md updated. | None. |
 | Note | Screens never decode a real image in tests: the fake photo port resolves to a missing path. | None. |
+
+## Phase 6: Flows and docs (T22–T26)
+
+**Diff:** `1c436d3..e453399` (T22 `62d226a`, T23 `99bfb92`, T24 `f57ca35`, T25 `f43600c`, T26 `e453399`), format fix in `7470f08`
+**Build gate:** analyze clean, format clean, `check_layers` OK, full suite green (2216 tests). The E2Es exposed no product bug.
+
+**Verdict:** no Must or Should findings.
+
+| Severity | Finding | Action |
+| --- | --- | --- |
+| Nit | T24's "no photo bytes on the wire" can only fail if a photo goes out by name or header: the fake photo port never reads the file, because decoding a real image hangs the test binding on Windows. The protocol has no photo field; the check guards the name, the PNG header and the request text. | None. |
+| Nit | T23's active-room run covers a member leaving. The master case (end the room) is covered only by the notifier unit test (`closeRoom` before `eraseAll`). | None. |
+| Note | T24 drives Bruno's room from his screen, so its futures live in the test zone: `approve` and `end` are fired without `runAsync` and pumped. Awaiting them inside `runAsync` deadlocks. | None. |
+| Note | `T24` was committed unformatted; `7470f08` formats it. | Fixed. |
+| Note | The T25 gate reused the 2216-test run: only docs changed after it. Analyze, format and layers ran again. | None. |
