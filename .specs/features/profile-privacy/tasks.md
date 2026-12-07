@@ -400,7 +400,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T17: Perfil screen
+### T17: Perfil screen ✅ Done
 
 **What**: "‹ Biblioteca", profile card (avatar, name, naipe or "Sem naipe padrão", Editar), Aparência segments with help text and toasts, "Nas salas, mostrar" with "Meu nome" and toasts, "Seus dados" row with MB; loading and error states.
 **Where**: `lib/presentation/screens/profile/profile_screen.dart`
@@ -411,8 +411,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Screen tests: every text; each theme option applies and toasts; switch toasts both ways; error + Tentar de novo; no primary action besides none required; both themes; 360 dp at 130 %.
-- [ ] Gate: `flutter test test/presentation/screens/profile`
+- [x] Screen tests: every text; each theme option applies and toasts; switch toasts both ways; error + Tentar de novo; no primary action besides none required; both themes; 360 dp at 130 %.
+- [x] Gate: `flutter test test/presentation/screens/profile`
 
 **Tests**: widget
 **Gate**: quick

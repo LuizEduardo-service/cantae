@@ -20,6 +20,9 @@ class FakeProfilePhotoFiles implements ProfilePhotoFiles {
   final stored = <String>[];
   final deleted = <String>[];
 
+  /// Stored files that went missing from the folder (PRF-50).
+  final missing = <String>{};
+
   @override
   Future<Result<PickedPhoto?, StorageFailure>> pick() async => nextPick;
 
@@ -36,7 +39,8 @@ class FakeProfilePhotoFiles implements ProfilePhotoFiles {
   Future<void> delete(String fileName) async => deleted.add(fileName);
 
   @override
-  Future<String?> resolve(String fileName) async => pathOf(fileName);
+  Future<String?> resolve(String fileName) async =>
+      missing.contains(fileName) ? null : pathOf(fileName);
 
   static String pathOf(String fileName) => '/missing/profile/$fileName';
 }

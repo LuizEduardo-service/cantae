@@ -6,6 +6,7 @@ import '../../domain/entities/local_profile.dart';
 import '../../domain/entities/naipe.dart';
 import '../../domain/profile/local_data_eraser.dart';
 import '../../domain/profile/profile_photo_files.dart';
+import '../../domain/profile/storage_usage.dart';
 import '../../domain/repositories/local_profile_repository.dart';
 import 'active_room_notifier.dart';
 import 'library_providers.dart';
@@ -40,6 +41,15 @@ final profileProvider =
 final profilePhotoPathProvider =
     FutureProvider.autoDispose.family<String?, String>(
   (ref, fileName) => ref.watch(profilePhotoFilesProvider).resolve(fileName),
+);
+
+/// Space the app uses (PRF-46): read again on each screen that shows it;
+/// an error when it cannot be measured (PRF-48).
+final storageUsageProvider = FutureProvider.autoDispose<StorageUsage>(
+  (ref) async => (await ref.watch(storageUsageReaderProvider).read()).when(
+    success: (usage) => usage,
+    failure: (f) => throw f,
+  ),
 );
 
 /// Holds the loaded [LocalProfile]. Every save returns its failure, or null
