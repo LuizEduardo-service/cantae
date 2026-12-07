@@ -262,7 +262,7 @@ T26
 
 ---
 
-### T6: Add `archive` and `share_plus`; record AD-022
+### T6: Add `archive` and `share_plus`; record AD-022 ✅ Done
 
 **What**: Two parts:
 - Add `archive` and `share_plus` to `pubspec.yaml`. First read the pub.dev docs of the version you pin for the streaming ZIP API, since the design marks it uncertain.
@@ -276,8 +276,8 @@ T26
 **Tools**: MCP: `context7` · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] `flutter pub get` succeeds; Android and iOS builds are not required here.
-- [ ] Gate: build.
+- [x] `flutter pub get` succeeds; Android and iOS builds are not required here.
+- [x] Gate: build.
 
 **Tests**: none
 **Gate**: build

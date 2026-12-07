@@ -129,6 +129,12 @@
 
 ---
 
+### AD-022 — `archive` and `share_plus` added for `.cantae` packages, behind domain ports
+**Decision:** The project adds `archive` (`^4.7.1`, pure Dart) and `share_plus` (`^13.3.1`) as runtime dependencies. `archive` is used only in `lib/infrastructure/files/`, inside `Isolate.run`; `share_plus` only in `lib/infrastructure/`, behind the domain port `FileSharer`. A `.cantae` file is a ZIP holding `manifest.json` (format version 1, the `RoomSongManifest` fields) and `tracks/<sha256>.<ext>` stored uncompressed. On import the whole pack is validated in a staging folder before any library write. The reader uses `ZipDecoder().decodeStream(InputFileStream)`, which reads only the central directory, and extracts each entry with `ArchiveFile.writeContent` into a file sink capped at the manifest size plus one byte; the writer adds `ArchiveFile.stream(InputFileStream)` entries with `CompressionType.none` through `ZipEncoder.startEncode`.
+**Rationale:** Amends AD-004 as AD-011 and AD-013 did. RF41, RF42 and RF60 need a ZIP format and the system share sheet, which the Phase 0 list did not foresee. The user chose the share sheet (cantae-package D1). The archive 4.7.1 docs (`doc/streaming.md`, `doc/security.md`) confirm the streaming read and write, so a pack is never held whole in memory.
+
+---
+
 ## Handoff
 
 Phase 5 (UI): **theme-tokens**, **library-screen**, **song-detail-screen**, **track-align-screen**, **lyrics-editor**, **solo-player**, **solo-metronome**, **background-audio**, **stabilize-flaky-tests**, **rehearsal-history** and **track-upload** are merged to `develop` and pushed (`7e76f21`). **fix/phase-5-state-debts** (streamed transfer hash, Detalhe upload button semantics, orphan library files) is merged to `develop` locally (`03d0e64`), **not pushed**. **room-entry** (Criar sala + Entrar em sala, RF01/RF02/RF26/RF27/RF29) is complete and verified on branch `feature/phase-5-room-entry` (not merged). **rehearsal-room** (RF03–RF07, RF22, RF24, RF29) is implemented on `feature/phase-5-rehearsal-room`, waiting for its Verifier.
