@@ -669,7 +669,7 @@ On failure, discard the created files → `save-failed`. Always clean the stagin
 
 ---
 
-### T20: `PackageImportScreen` and the `package-import` route
+### T20: `PackageImportScreen` and the `package-import` route ✅ Done
 
 **What**: Add the screen and point the route at it:
 - The screen starts the notifier and shows:
@@ -688,7 +688,7 @@ On failure, discard the created files → `save-failed`. Always clean the stagin
 **Tools**: MCP: NONE · Skill: `flutter-routing`, `flutter-ui-ux`
 
 **Done when**:
-- [ ] Widget tests with a fake notifier or ports cover each state's exact text and these endings:
+- [x] Widget tests with a fake notifier or ports cover each state's exact text and these endings:
   - cancel pops, no toast;
   - imported → song-detail route + "Música importada.";
   - identical → pop + "Você já tem esta música.";
@@ -696,8 +696,8 @@ On failure, discard the created files → `save-failed`. Always clean the stagin
   - replace → "Música substituída.";
   - pick failure → "Não deu para abrir o seletor de arquivos.";
   - save failure → "Não deu para importar a música. Tente de novo.".
-- [ ] Both themes; 130 %.
-- [ ] Gate: `flutter test`
+- [x] Both themes; 130 %.
+- [x] Gate: `flutter test`
 
 **Tests**: widget
 **Gate**: full
