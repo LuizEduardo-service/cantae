@@ -89,6 +89,8 @@ Hoje uma música só sai de um celular por uma sala ao vivo. O botão "Exportar"
 9. IF a verificação falhar no meio THEN o sistema SHALL apagar os arquivos temporários da importação. (PKG-17)
 10. The sistema SHALL descompactar e conferir os hashes fora da thread de interface. (PKG-18)
 11. WHEN a faixa do pacote já existe na biblioteca com o mesmo hash THEN o sistema SHALL reaproveitar o arquivo existente em vez de guardar outra cópia. (PKG-19)
+12. IF o seletor de arquivos não abrir THEN o sistema SHALL mostrar o toast "Não deu para abrir o seletor de arquivos." e voltar à Biblioteca. (PKG-39)
+13. IF guardar a música importada falhar THEN o sistema SHALL apagar os arquivos que a importação criou, não mudar a Biblioteca e mostrar o toast "Não deu para importar a música. Tente de novo.". (PKG-40)
 
 **Independent Test**: Importar o pacote de "Ave Verum" num aparelho vazio e ver a música com 4 faixas; alterar um byte de uma faixa no ZIP, importar e ver o erro com a Biblioteca igual.
 
@@ -188,8 +190,10 @@ Hoje uma música só sai de um celular por uma sala ao vivo. O botão "Exportar"
 | PKG-36 | Edge cases | Design | Pending |
 | PKG-37 | Edge cases | Design | Pending |
 | PKG-38 | Edge cases | Design | Pending |
+| PKG-39 | P1: Importar | Design | Pending |
+| PKG-40 | P1: Importar | Design | Pending |
 
-**Coverage:** 38 total, 0 mapped to tasks, 38 unmapped ⚠️
+**Coverage:** 40 total, 0 mapped to tasks, 40 unmapped ⚠️
 
 ---
 
