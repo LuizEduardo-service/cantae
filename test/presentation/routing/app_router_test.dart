@@ -7,7 +7,10 @@ import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/repositories/custom_naipe_repository.dart';
 import 'package:cantae/domain/repositories/song_repository.dart';
 import 'package:cantae/data/rehearsal_room/received_song_store.dart';
+import 'package:cantae/domain/profile/local_data_eraser.dart';
 import 'package:cantae/presentation/providers/active_room_notifier.dart';
+import 'package:cantae/presentation/providers/profile_notifier.dart';
+import 'package:cantae/presentation/providers/room_providers.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
 import 'package:cantae/presentation/providers/track_upload_providers.dart';
 import 'package:cantae/presentation/routing/app_router.dart';
@@ -63,9 +66,18 @@ class _NoCustomNaipes implements CustomNaipeRepository {
       const Result.success(<CustomNaipe>[]);
 }
 
-Future<GoRouter> _pumpRouter(WidgetTester tester) async {
+/// Without [profiles] the profile read fails as before this feature (no
+/// path_provider in tests), which never redirects.
+Future<GoRouter> _pumpRouter(
+  WidgetTester tester, {
+  InMemoryLocalProfiles? profiles,
+  List<Override> overrides = const [],
+}) async {
   final container = ProviderContainer(
     overrides: [
+      if (profiles != null)
+        localProfileRepositoryProvider.overrideWithValue(profiles),
+      ...overrides,
       songRepositoryProvider.overrideWithValue(_EmptySongRepository()),
       customNaipeRepositoryProvider.overrideWithValue(_NoCustomNaipes()),
       activeRoomProvider.overrideWith(
@@ -82,6 +94,7 @@ Future<GoRouter> _pumpRouter(WidgetTester tester) async {
     ],
   );
   addTearDown(container.dispose);
+  _container = container;
 
   final router = container.read(routerProvider);
   await tester.pumpWidget(
@@ -94,7 +107,95 @@ Future<GoRouter> _pumpRouter(WidgetTester tester) async {
   return router;
 }
 
+late ProviderContainer _container;
+
+/// Erases by forgetting the name, as the real eraser empties the row.
+class _NameEraser implements LocalDataEraser {
+  _NameEraser(this.profiles);
+
+  final InMemoryLocalProfiles profiles;
+
+  @override
+  Future<Result<Unit, StorageFailure>> eraseAll() async {
+    profiles.displayName = null;
+    return const Result.success(Unit());
+  }
+}
+
 void main() {
+  group('onboarding redirect (PRF-01/02/33)', () {
+    testWidgets('no saved name: opens the onboarding, not the Biblioteca',
+        (tester) async {
+      await _pumpRouter(tester, profiles: InMemoryLocalProfiles('ana-phone'));
+
+      expect(find.byType(LibraryScreen), findsNothing);
+      expect(find.text('Primeiro uso'), findsOneWidget);
+    });
+
+    testWidgets('no saved name: any route goes back to the onboarding',
+        (tester) async {
+      final router = await _pumpRouter(
+        tester,
+        profiles: InMemoryLocalProfiles('ana-phone'),
+      );
+
+      router.goNamed('room-join');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RoomJoinScreen), findsNothing);
+      expect(find.text('Primeiro uso'), findsOneWidget);
+    });
+
+    testWidgets('finishing the onboarding opens the Biblioteca',
+        (tester) async {
+      await _pumpRouter(tester, profiles: InMemoryLocalProfiles('ana-phone'));
+
+      await _container.read(profileProvider.notifier).completeOnboarding(
+            name: 'Ana Souza',
+            naipe: null,
+            photoFile: null,
+            showName: true,
+          );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LibraryScreen), findsOneWidget);
+    });
+
+    testWidgets('with a saved name the onboarding sends to the Biblioteca',
+        (tester) async {
+      final router = await _pumpRouter(
+        tester,
+        profiles: InMemoryLocalProfiles('ana-phone', displayName: 'Ana'),
+      );
+
+      router.goNamed('onboarding');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LibraryScreen), findsOneWidget);
+      expect(find.text('Primeiro uso'), findsNothing);
+    });
+
+    testWidgets('after the erase: step 1, with nothing to go back to',
+        (tester) async {
+      final profiles = InMemoryLocalProfiles('ana-phone', displayName: 'Ana');
+      final router = await _pumpRouter(
+        tester,
+        profiles: profiles,
+        overrides: [
+          localDataEraserProvider.overrideWithValue(_NameEraser(profiles)),
+        ],
+      );
+      router.goNamed('your-data');
+      await tester.pumpAndSettle();
+
+      await _container.read(profileProvider.notifier).eraseEverything();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Primeiro uso'), findsOneWidget);
+      expect(router.canPop(), isFalse);
+    });
+  });
+
   group('AppRouter', () {
     testWidgets('"/" (library) renders LibraryScreen', (tester) async {
       await _pumpRouter(tester);
@@ -174,6 +275,19 @@ void main() {
 
       expect(find.byType(ComingSoonScreen), findsOneWidget);
       expect(find.text('Perfil'), findsOneWidget);
+    });
+
+    testWidgets('profile-edit and your-data render their placeholders',
+        (tester) async {
+      final router = await _pumpRouter(tester);
+
+      router.goNamed('profile-edit');
+      await tester.pumpAndSettle();
+      expect(find.text('Editar perfil'), findsOneWidget);
+
+      router.goNamed('your-data');
+      await tester.pumpAndSettle();
+      expect(find.text('Seus dados'), findsOneWidget);
     });
 
     testWidgets('package-import renders ComingSoonScreen', (tester) async {

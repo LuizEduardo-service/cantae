@@ -1,5 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../domain/entities/local_profile.dart';
+import '../providers/profile_notifier.dart';
 
 import '../screens/coming_soon/coming_soon_screen.dart';
 import '../screens/room_create/room_create_screen.dart';
@@ -20,9 +24,23 @@ import '../screens/track_align/track_align_screen.dart';
 /// profile and package screens still render the shared [ComingSoonScreen]
 /// placeholder.
 final routerProvider = Provider<GoRouter>((ref) {
+  // The router is built once; profile changes re-run the redirect.
+  final profileChanged = ValueNotifier(0);
+  ref.listen(profileProvider, (_, __) => profileChanged.value++);
+  ref.onDispose(profileChanged.dispose);
+
   return GoRouter(
     initialLocation: '/',
+    refreshListenable: profileChanged,
+    redirect: (context, state) =>
+        redirectFor(ref.read(profileProvider), state.matchedLocation),
     routes: [
+      GoRoute(
+        path: _onboarding,
+        name: 'onboarding',
+        builder: (context, state) =>
+            const ComingSoonScreen(title: 'Primeiro uso'),
+      ),
       GoRoute(
         path: '/',
         name: 'library',
@@ -59,6 +77,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/profile',
         name: 'profile',
         builder: (context, state) => const ComingSoonScreen(title: 'Perfil'),
+      ),
+      GoRoute(
+        path: '/profile/edit',
+        name: 'profile-edit',
+        builder: (context, state) =>
+            const ComingSoonScreen(title: 'Editar perfil'),
+      ),
+      GoRoute(
+        path: '/profile/data',
+        name: 'your-data',
+        builder: (context, state) =>
+            const ComingSoonScreen(title: 'Seus dados'),
       ),
       GoRoute(
         path: '/import',
@@ -115,3 +145,17 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+const _onboarding = '/onboarding';
+
+/// Where [location] goes for this [profile] (PRF-01/02/33): without a name
+/// every route opens the onboarding, and with one the onboarding opens the
+/// Biblioteca. While the profile loads, or when it cannot be read, nothing
+/// redirects: a read error must not look like a new device.
+String? redirectFor(AsyncValue<LocalProfile> profile, String location) {
+  final p = profile.valueOrNull;
+  if (p == null) return null;
+  final atOnboarding = location == _onboarding;
+  if (!p.onboarded) return atOnboarding ? null : _onboarding;
+  return atOnboarding ? '/' : null;
+}

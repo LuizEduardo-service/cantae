@@ -318,7 +318,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T13: Routes and onboarding redirect
+### T13: Routes and onboarding redirect ✅ Done
 
 **What**: Pure `redirectFor(profileState, location)`; routes `onboarding`, `profile`, `profile-edit`, `your-data` (screens as placeholders until Phase 5); `redirect` + `refreshListenable`; app-level test fixtures seed a named profile by default.
 **Where**: `lib/presentation/routing/app_router.dart`
@@ -329,8 +329,10 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: `flutter-routing`
 
 **Done when**:
-- [ ] Router tests: no name → `/onboarding` from any route; named → `/onboarding` sends to `/`; read error → no redirect loop; existing app/E2E tests stay green with fixture-only changes (list them; any assertion change needs the user's OK).
-- [ ] Gate: full.
+- [x] Router tests: no name → `/onboarding` from any route; named → `/onboarding` sends to `/`; read error → no redirect loop; existing app/E2E tests stay green with fixture-only changes (list them; any assertion change needs the user's OK).
+- [x] Gate: full.
+
+**Superseded test (approved by the user 2026-12-07):** `test/e2e/room_entry_flow_test.dart` seeds "Ana" as the saved name in Ana's profile database and no longer expects the "Como você quer aparecer na sala?" sheet (old lines 104–105: the sheet, typing "Ana" and "Salvar nome"). Every other assertion is unchanged. Fixture-only changes: `test/fixtures/room_phones.dart` and `test/e2e/track_upload_flow_test.dart` seed a named profile; `test/presentation/routing/app_router_test.dart` takes an optional profile in its harness.
 
 **Tests**: unit
 **Gate**: full

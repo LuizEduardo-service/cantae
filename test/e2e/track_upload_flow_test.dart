@@ -16,6 +16,7 @@ import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/library/track_file_picker.dart';
 import 'package:cantae/infrastructure/database/app_database.dart';
+import 'package:cantae/presentation/providers/room_providers.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
 import 'package:cantae/presentation/providers/track_upload_providers.dart';
 import 'package:cantae/presentation/routing/app_router.dart';
@@ -27,6 +28,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+
+import '../fixtures/room_fakes.dart';
 
 /// Hands out files from [dir] in order, like a person picking them.
 class _QueuedPicker implements TrackFilePicker {
@@ -87,6 +90,10 @@ void main() {
     final picker = _QueuedPicker(picked);
     final container = ProviderContainer(overrides: [
       appDatabaseProvider.overrideWithValue(db),
+      // Already onboarded (profile-privacy T13).
+      localProfileRepositoryProvider.overrideWithValue(
+        InMemoryLocalProfiles('ana-phone', displayName: 'Ana'),
+      ),
       trackFilePickerProvider.overrideWithValue(picker),
       trackFileImporterProvider.overrideWithValue(
         TrackFileImporter(resolveRoot: () async => library),
