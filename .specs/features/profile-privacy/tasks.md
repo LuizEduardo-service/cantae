@@ -682,6 +682,22 @@ T22, T23, T24, T25, T26
 
 ---
 
+### T32: Spec pins the step 1 and first-confirmation texts ✅ Done
+
+**What**: Fix loop 1, gap 5 (spec-precision gaps PRF-03, PRF-28). spec.md now states the exact step 1 body and the first-confirmation consequence, which the screens already show, and the traceability rows point at the tests that assert them.
+**Where**: `.specs/features/profile-privacy/spec.md`
+**Requirement**: PRF-03, PRF-28
+
+**Done when**:
+- [x] PRF-03 and PRF-28 quote the texts; traceability cites `onboarding_screen_test.dart:134-139` and `your_data_screen_test.dart:171-176`.
+- [x] Gate: build (after T28–T32).
+
+**Tests**: none
+**Gate**: build
+**Commit**: `docs(profile-privacy): pin the step 1 and confirmation texts in the spec`
+
+---
+
 ## Phase Execution Map
 
 ```

@@ -55,7 +55,7 @@ Hoje o Cantaê pede o nome só na hora de entrar ou criar uma sala, o tema segue
 
 1. WHEN o app abre sem nome salvo THEN o sistema SHALL mostrar o passo 1 do onboarding, com progresso em 3 barras e "Passo 1 de 3", em vez da Biblioteca. (PRF-01)
 2. WHEN o app abre com nome salvo THEN o sistema SHALL abrir a Biblioteca sem mostrar o onboarding. (PRF-02)
-3. The passo 1 SHALL mostrar o título "Tudo fica neste aparelho" e o texto de que não há conta nem nuvem e de que a foto não sai do aparelho, com a ação primária "Continuar". (PRF-03)
+3. The passo 1 SHALL mostrar o título "Tudo fica neste aparelho", o texto "Você não precisa de conta nem de nuvem. Suas músicas e seu perfil ficam só neste celular, e a sua foto não sai dele." e a ação primária "Continuar". (PRF-03)
 4. The passo 2 SHALL mostrar "Passo 2 de 3", o título "Como o grupo vai te chamar?", o avatar com a inicial do nome, "Escolher foto (opcional)", o campo "Nome de exibição", a grade 2×2 de naipe padrão (Soprano, Contralto, Tenor, Baixo, nenhum escolhido) e as ações "Voltar" e "Continuar". (PRF-04)
 5. WHILE o nome, sem espaços nas pontas, estiver vazio, o sistema SHALL manter "Continuar" desabilitado e mostrar a dica "Digite seu nome para continuar.". (PRF-05)
 6. The campo "Nome de exibição" SHALL aceitar no máximo 40 caracteres. (PRF-06)
@@ -119,7 +119,7 @@ Hoje o Cantaê pede o nome só na hora de entrar ou criar uma sala, o tema segue
 **Acceptance Criteria**:
 
 1. The tela Seus dados SHALL ter "‹ Perfil" no topo, o título "Seus dados", a ação "Apagar perfil e tudo deste aparelho" (destrutiva tonal) e nenhuma ação primária verde. (PRF-27)
-2. WHEN a pessoa toca "Apagar perfil e tudo deste aparelho" THEN o sistema SHALL abrir a 1ª confirmação "Apagar tudo deste aparelho?", com o texto da consequência e as ações "Cancelar" e "Continuar". (PRF-28)
+2. WHEN a pessoa toca "Apagar perfil e tudo deste aparelho" THEN o sistema SHALL abrir a 1ª confirmação "Apagar tudo deste aparelho?", com o texto "Seu perfil, suas músicas e tudo que o Cantaê guardou neste aparelho vão sumir. Não dá para desfazer." e as ações "Cancelar" e "Continuar". (PRF-28)
 3. WHEN a pessoa toca "Continuar" THEN o sistema SHALL abrir a 2ª confirmação "Última confirmação", com a lista do que some (perfil e foto, preferências, músicas e faixas, letras, histórico de ensaios, temporários), o campo "Digite APAGAR" e a ação "Apagar definitivamente". (PRF-29)
 4. WHILE o campo não contiver exatamente "APAGAR", o sistema SHALL manter "Apagar definitivamente" desabilitado. (PRF-30)
 5. WHEN a pessoa toca "Cancelar" ou fecha qualquer das confirmações THEN o sistema SHALL não apagar nada. (PRF-31)
@@ -200,7 +200,7 @@ Hoje o Cantaê pede o nome só na hora de entrar ou criar uma sala, o tema segue
 | --- | --- | --- | --- |
 | PRF-01 | P1: Primeiro uso | Execute | Implemented |
 | PRF-02 | P1: Primeiro uso | Execute | Implemented |
-| PRF-03 | P1: Primeiro uso | Execute | Implemented |
+| PRF-03 | P1: Primeiro uso | Execute | Implemented (exact text: `test/presentation/screens/onboarding/onboarding_screen_test.dart:134-139`) |
 | PRF-04 | P1: Primeiro uso | Execute | Implemented |
 | PRF-05 | P1: Primeiro uso | Execute | Implemented |
 | PRF-06 | P1: Primeiro uso | Execute | Implemented |
@@ -225,7 +225,7 @@ Hoje o Cantaê pede o nome só na hora de entrar ou criar uma sala, o tema segue
 | PRF-25 | P1: Nome nas salas | Execute | Implemented |
 | PRF-26 | P1: Nome nas salas | Execute | Implemented |
 | PRF-27 | P1: Apagar tudo | Execute | Implemented |
-| PRF-28 | P1: Apagar tudo | Execute | Implemented |
+| PRF-28 | P1: Apagar tudo | Execute | Implemented (exact text: `test/presentation/screens/privacy/your_data_screen_test.dart:171-176`) |
 | PRF-29 | P1: Apagar tudo | Execute | Implemented |
 | PRF-30 | P1: Apagar tudo | Execute | Implemented |
 | PRF-31 | P1: Apagar tudo | Execute | Implemented |
