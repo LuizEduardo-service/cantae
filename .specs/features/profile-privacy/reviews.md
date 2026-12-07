@@ -44,3 +44,21 @@
 | Nit | A HEIC photo the platform cannot decode shows the initial (error builder). The spec accepts HEIC; Android decodes it from API 28. | None; the fallback is the PRF-50 behavior. |
 | Note | The real-image test hung the test binding on Windows, so the photo test drives the `Image`'s frame and error builders directly. | None. |
 | Nit | `SegmentedControl` (existing) keeps a literal shadow color and ignores reduce motion. Outside this feature. | None; candidate for a later cleanup. |
+
+## Phase 4: State and routing (T12–T14)
+
+**Diff:** `439dcfe..e84dcb0` (T12 `d559076`, T13 `7674c95`, T14 `e84dcb0`), fix in `dc71e11`
+**Build gate:** analyze clean, format clean, `check_layers` OK, full suite green before the fix (2136 tests) and after it (2137).
+**Approved test change:** `room_entry_flow_test.dart` seeds "Ana" in the database and no longer expects the name sheet (user, 2026-12-07; noted under T13).
+
+**Verdict:** one Should finding, fixed. The rest are nits.
+
+| Severity | Finding | Action |
+| --- | --- | --- |
+| Should (data lifecycle, PRF-37) | `eraseEverything` awaited the room close unguarded. An error while leaving (a dropped socket) made the erase throw before erasing anything, and the screen would get an exception instead of a result. | Fixed in `dc71e11`: a close error is ignored and the erase runs. Regression test was red first (`SocketException: gone`). |
+| Nit | If the reload after a successful erase fails to read, the state becomes an error, nothing redirects and the person stays on Seus dados. A second erase is idempotent and reloads again. | None; a read failure right after an erase is unlikely. |
+| Nit | Two quick theme taps where the first save fails roll the state back to the snapshot the first tap took, until the second save lands and sets the saved value. | None; saves are local and failures rare. |
+| Nit | A photo stored during the onboarding stays on disk if "Começar" then fails to save; "Apagar tudo" removes it. | None. |
+| Note | `room_phones.dart` seeds each phone's device id as its saved name. Rooms receive names passed in, so it never appears on screen. | None. |
+| Note | `rehearsal_member_visitor_test` (VIS-36) failed once in a full run and passed 3 times alone. It doesn't use the profile or the router: a timing flake under load. | None in this feature. |
+| Note | The router re-runs its redirect from a counter that `profileProvider` bumps, rather than a `Listenable` on the notifier (design said "exposes Listenable"). Same effect, no new type. | None. |
