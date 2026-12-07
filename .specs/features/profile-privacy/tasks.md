@@ -616,6 +616,23 @@ T22, T23, T24, T25, T26
 
 ---
 
+### T28: Startup seeds the profile through a tested function ✅ Done
+
+**What**: Fix loop 1, gap 1 (sensor M4a survived). `main()` builds its container through `bootstrapContainer(overrides)`, which reads the profile before the first frame and seeds `initialProfileProvider`. A test runs that same function over an in-memory database.
+**Where**: `lib/main.dart`, `test/main_test.dart`
+**Requirement**: PRF-18, PRF-02
+
+**Done when**:
+- [x] `test/main_test.dart` "bootstrapContainer seeds the saved profile…": a named, dark profile gives a dark Biblioteca on the first frame on a light phone, with no onboarding.
+- [x] M4a killed: removing the seed line turns that test red (`Expected: Brightness.dark, Actual: Brightness.light`).
+- [x] Gate: quick (`flutter test test/main_test.dart`, 5 tests).
+
+**Tests**: widget
+**Gate**: quick
+**Commit**: `fix(profile-privacy): seed the startup profile through a tested function`
+
+---
+
 ## Phase Execution Map
 
 ```

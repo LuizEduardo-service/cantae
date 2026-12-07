@@ -13,21 +13,29 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Before any screen plays (BGA-01/02); never throws (BGA-18).
   final audio = await bootstrapBackgroundAudio();
-  // The profile is read before the first frame, through the app's one
-  // database, so the saved theme and route show at once (PRF-18). The
-  // override reads [saved] lazily: it is set before anything watches it.
-  LocalProfile? saved;
-  final container = ProviderContainer(overrides: [
+  final container = await bootstrapContainer([
     playbackRemoteProvider.overrideWithValue(audio.remote),
     audioInterruptionsProvider.overrideWithValue(audio.interruptions),
-    initialProfileProvider.overrideWith((ref) => saved),
   ]);
-  saved = (await container.read(localProfileRepositoryProvider).load())
-      .when(success: (p) => p, failure: (_) => null);
   runApp(UncontrolledProviderScope(
     container: container,
     child: const CantaeApp(),
   ));
+}
+
+/// The app's container with the profile already read, through the app's
+/// one database, so the saved theme and route show on the first frame
+/// (PRF-18). The override reads [saved] lazily: it is set before anything
+/// watches it. Tests pass their database in [overrides].
+Future<ProviderContainer> bootstrapContainer(List<Override> overrides) async {
+  LocalProfile? saved;
+  final container = ProviderContainer(overrides: [
+    ...overrides,
+    initialProfileProvider.overrideWith((ref) => saved),
+  ]);
+  saved = (await container.read(localProfileRepositoryProvider).load())
+      .when(success: (p) => p, failure: (_) => null);
+  return container;
 }
 
 class CantaeApp extends ConsumerWidget {
