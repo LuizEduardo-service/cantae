@@ -549,7 +549,7 @@ On failure, discard the created files → `save-failed`. Always clean the stagin
 
 ---
 
-### T16: `SongExportNotifier`
+### T16: `SongExportNotifier` ✅ Done
 
 **What**: Add the following:
 - a family notifier per song id with the states `idle | preparing`;
@@ -564,14 +564,14 @@ On failure, discard the created files → `save-failed`. Always clean the stagin
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Tests with fake ports cover:
+- [x] Tests with fake ports cover:
   - a second `export` while preparing does not call the exporter again;
   - no tracks → `noTracks`, and the sharer is not called;
   - exporter failure → `failed`, and the sharer is not called;
   - a sharer failure → `failed`;
   - dismissed → `dismissed`;
   - the state returns to `idle` in every case.
-- [ ] Gate: `flutter test test/presentation/providers`
+- [x] Gate: `flutter test test/presentation/providers`
 
 **Tests**: unit
 **Gate**: quick
