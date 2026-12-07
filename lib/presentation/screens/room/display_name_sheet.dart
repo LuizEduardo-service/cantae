@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../domain/entities/local_profile.dart';
 import '../../../domain/session/room_entry_rules.dart';
 import '../../providers/profile_notifier.dart';
 import '../../providers/room_providers.dart';
@@ -10,6 +11,7 @@ import '../../theme/cantae_colors.dart';
 import '../../theme/cantae_spacing.dart';
 import '../../theme/cantae_typography.dart';
 import '../../widgets/buttons.dart';
+import 'room_display_name.dart';
 
 /// "Como você quer aparecer na sala?" (ROOM-01..04).
 abstract final class DisplayNameSheet {
@@ -25,15 +27,21 @@ abstract final class DisplayNameSheet {
     );
   }
 
-  /// The saved name, asking for it first when there is none (ROOM-01).
-  /// Null means the person closed the sheet, or the profile cannot be read.
-  static Future<String?> ensure(BuildContext context, WidgetRef ref) async {
-    final profile = await ref.read(localProfileRepositoryProvider).load();
-    final saved = profile.when(
-      success: (p) => p.displayName,
-      failure: (_) => null,
-    );
-    if (saved != null && saved.isNotEmpty) return saved;
+  /// The name for the room: [roomDisplayName] of the saved profile, which
+  /// hides it when "Meu nome" is off (PRF-23..25). Without a saved name the
+  /// sheet asks first (ROOM-01) and its name is sent as typed. Null means
+  /// the person closed the sheet.
+  static Future<String?> ensure(
+    BuildContext context,
+    WidgetRef ref, {
+    bool asMaster = false,
+  }) async {
+    final loaded = await ref.read(localProfileRepositoryProvider).load();
+    final profile =
+        loaded.when<LocalProfile?>(success: (p) => p, failure: (_) => null);
+    if (profile != null && profile.onboarded) {
+      return roomDisplayName(profile, asMaster: asMaster);
+    }
     if (!context.mounted) return null;
     return show(context);
   }

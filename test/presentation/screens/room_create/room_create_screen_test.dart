@@ -169,6 +169,24 @@ void main() {
     expect(host.calls.where((c) => c.startsWith('start')), isEmpty);
   });
 
+  testWidgets('"Meu nome" on: the saved name, without the sheet (PRF-23)',
+      (tester) async {
+    await pump(tester, _ready());
+
+    expect(find.text('Como você quer aparecer na sala?'), findsNothing);
+    expect(host.calls.first, 'start:Marina:-');
+  });
+
+  testWidgets(
+      '"Meu nome" off: the master is "Mestre sem nome", so the room reads '
+      '"Sala de Mestre sem nome" (PRF-25)', (tester) async {
+    profiles.showNameInRooms = false;
+    await pump(tester, _ready());
+
+    expect(find.text('Como você quer aparecer na sala?'), findsNothing);
+    expect(host.calls.first, 'start:Mestre sem nome:-');
+  });
+
   testWidgets(
       'starts the room with the saved name and the song from the '
       'Detalhe (ROOM-07)', (tester) async {

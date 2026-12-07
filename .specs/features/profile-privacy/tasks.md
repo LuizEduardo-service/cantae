@@ -460,7 +460,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T20: Rooms send the chosen name
+### T20: Rooms send the chosen name ✅ Done
 
 **What**: `roomDisplayName(profile, asMaster:)` ("Cantor sem nome" / "Mestre sem nome") used by `room_create_screen`, `room_join_screen` and `DisplayNameSheet.ensure`.
 **Where**: `lib/presentation/screens/room/room_display_name.dart`
@@ -471,8 +471,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Screen tests on create and join: name on → the saved name is used and the sheet does not open; name off → the hidden labels.
-- [ ] Gate: full.
+- [x] Screen tests on create and join: name on → the saved name is used and the sheet does not open; name off → the hidden labels.
+- [x] Gate: full.
 
 **Tests**: widget
 **Gate**: full
