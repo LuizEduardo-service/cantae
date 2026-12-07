@@ -7,7 +7,7 @@
 ## Mapa de navegação
 
 ```
-Onboarding (1ª vez)
+Onboarding (sem nome salvo; passos 1 → 2 → 3)
   → Biblioteca (hub)
        → Nova música → Detalhe da música
        → Detalhe da música
@@ -17,21 +17,30 @@ Onboarding (1ª vez)
             → Criar sala (a partir da música)
        → Criar sala → Sala do Mestre
        → Entrar em sala → Tela do Cantor | Tela do Visitante
+       → Perfil (avatar no topo)
+            → Editar perfil
+            → Seus dados (Privacidade e exclusão)
+                 → Apagar tudo → Onboarding passo 1, sem voltar
 Sala do Mestre ⇄ Tela do Cantor (Passar mestre: quem passa vai para o Cantor, quem recebe para o Mestre)
-       → Perfil → Backup · Importar/Exportar · Privacidade
 Encerrar/Sair de sala → Biblioteca
 ```
+
+Sem nome salvo, qualquer rota abre o Onboarding; com nome, o Onboarding abre a Biblioteca. Backup local e Importar/Exportar entram no Perfil quando as telas 6.14 e 6.15 existirem.
 
 Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva · **Tema** = tem versão escura projetada.
 
 ---
 
-## 6.1 Onboarding — perfil (passo 2 de 3)
-- **Topo:** progresso em 3 barras + "Passo 2 de 3".
-- **Conteúdo:** título "Como o grupo vai te chamar?"; card com avatar (inicial), "Escolher foto" (opcional), campo "Nome de exibição"; grade 2×2 de `ChoiceTile` para naipe padrão (opcional); frase "Tudo fica neste aparelho…".
-- **Rodapé:** [S] Voltar · [P] Continuar.
-- **Validação:** nome obrigatório (1–40 caracteres); Continuar desabilitado com dica se vazio.
-- **Estados:** único fluxo local, sem erro de rede.
+## 6.1 Onboarding (passos 1 a 3)
+- **Quando:** ao abrir o app sem nome salvo (primeira vez ou depois de apagar tudo). Com nome salvo, abre a Biblioteca.
+- **Topo, em todos os passos:** progresso em 3 barras (as feitas em `accent`) + "Passo N de 3" (mono).
+- **Passo 1:** título "Tudo fica neste aparelho"; texto "Você não precisa de conta nem de nuvem. Suas músicas e seu perfil ficam só neste celular, e a sua foto não sai dele." Rodapé: [P] Continuar.
+- **Passo 2:** título "Como o grupo vai te chamar?"; card com avatar (inicial ou foto), [T] "Escolher foto (opcional)" (e "Remover foto" quando há foto), campo "Nome de exibição"; "Naipe padrão (opcional)" com grade 2×2 de `ChoiceTile` (Soprano, Contralto, Tenor, Baixo; nenhum escolhido; tocar o escolhido desmarca). Rodapé: [S] Voltar · [P] Continuar.
+- **Passo 3:** título "Nas salas"; `CantaeSwitch` "Mostrar meu nome nas salas" (ligado); nota "Desligado, o Mestre vê "Cantor sem nome" quando você pede para entrar. Dá para mudar depois no Perfil." Rodapé: [S] Voltar · [P] Começar.
+- **Validação:** nome de 1 a 40 caracteres, sem contar espaços nas pontas; com o nome vazio, Continuar fica desabilitado com a dica "Digite seu nome para continuar.".
+- **Voltar:** Voltar e o voltar do sistema recuam um passo mantendo o que foi digitado; só o passo 1 sai do app.
+- **Foto:** JPG, PNG ou HEIC até 10 MB; outra escolha mostra o toast "Escolha uma foto JPG, PNG ou HEIC de até 10 MB."; cancelar não muda nada.
+- **Estados:** salvando (Começar com carregamento, Voltar desabilitado); falha ao salvar: fica no passo 3 com o toast "Não deu para salvar. Tente de novo.". Sem estados de rede.
 
 ## 6.2 Biblioteca — Tema
 - **Topo:** título "Biblioteca"; "Importar" (NavPill) e avatar → Perfil.
@@ -231,11 +240,18 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
   - Ao voltar para a tela depois de uma pausa assim: botão "Tocar" e o toast "Música pausada: outro áudio começou" ou "Música pausada: fone desconectado" (uma vez).
 
 ## 6.13 Perfil e Preferências — Tema
-- **Topo:** ‹ Biblioteca.
-- **Card de perfil:** avatar, nome, naipe padrão, Editar.
-- **Aparência:** `SegmentedControl` Claro / Escuro / Sistema, com aplicação imediata + toast; frase de ajuda por opção.
-- **Nas salas, mostrar:** switches Meu nome / Minha foto (toast ao mudar).
-- **Seus dados:** Backup local (último backup), Importar e exportar, Privacidade e exclusão (uso em MB).
+- **Topo:** ‹ Biblioteca. Título "Perfil". Sem ação primária: cada mudança salva sozinha, com toast.
+- **Card de perfil:** avatar (foto ou inicial), nome, naipe padrão em cor + nome ("Sem naipe padrão" quando nenhum), [T] Editar.
+- **Aparência:** `SegmentedControl` Claro / Escuro / Sistema (Sistema quando nunca escolhido), aplicado ao app inteiro na hora, com o toast "Tema claro aplicado.", "Tema escuro aplicado." ou "Tema do sistema aplicado.". Frase de ajuda da opção: "Fundo claro sempre." / "Fundo escuro, bom para ensaiar com pouca luz." / "Segue o tema do celular.".
+- **Nas salas, mostrar:** `CantaeSwitch` "Meu nome"; toast "Meu nome visível nas salas." ou "Meu nome oculto nas salas.". Desligado, o pedido de entrada aparece como "Cantor sem nome" e a sala criada como "Sala de Mestre sem nome". A foto nunca sai do aparelho, por isso não há switch de foto.
+- **Seus dados:** linha "Privacidade e exclusão" com o espaço usado em MB (mono) e ›, que abre a 6.17. Backup local e Importar e exportar entram aqui com as telas 6.14 e 6.15.
+- **Estados:** carregando ("Carregando seu perfil…"); erro de leitura: banner "Não deu para abrir seu perfil." + "Tentar de novo"; falha ao salvar tema ou switch: volta ao valor salvo com o toast "Não deu para salvar. Tente de novo.".
+
+### 6.13b Editar perfil
+- **Topo:** ‹ Perfil. Título "Editar perfil".
+- **Conteúdo:** o mesmo formulário do passo 2 do Onboarding, preenchido com nome, foto e naipe padrão.
+- **Rodapé:** [P] Salvar perfil (desabilitado com o nome vazio). Sucesso: volta ao Perfil com o toast "Perfil salvo.". Falha: fica na tela com "Não deu para salvar. Tente de novo.".
+- **Foto:** trocar ou remover apaga o arquivo antigo depois de salvar. Se o arquivo sumir, o avatar mostra a inicial.
 
 ## 6.14 Backup local
 - **Topo:** ‹ Perfil. Título + frase "Nada sai para a internet".
@@ -275,9 +291,16 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
   - falha ao apagar: banner "Ensaios não apagados" / "Não foi possível apagar os ensaios." e a lista continua.
 
 ## 6.17 Privacidade e exclusão
-- **Topo:** ‹ Perfil. Título "Seus dados".
-- **Card:** espaço usado (mono) + `StorageBar` + legenda por categoria.
-- **Ações:** [S] Exportar meus dados · [D tonal] Apagar perfil e tudo deste aparelho.
+- **Topo:** ‹ Perfil. Título "Seus dados". Sem ação primária verde.
+- **Card:** "Espaço usado" com o total em MB, uma casa decimal (mono) + `StorageBar` + legenda: Faixas de áudio, Letras e histórico, Foto, Temporários, cada uma em MB.
+  - calculando: "Calculando…" no lugar dos números;
+  - erro: "Não deu para calcular o espaço.";
+  - nos dois casos a ação de apagar continua disponível.
+- **Ação:** [D tonal] Apagar perfil e tudo deste aparelho. "Exportar meus dados" entra com o pacote `.cantae`.
 - **ConfirmSheet em 2 etapas:**
-  1. "Apagar tudo deste aparelho?" — consequência + sugestão de exportar → Continuar.
-  2. "Última confirmação" — lista do que some, nota "Backups no NAS ficam intactos", campo "Digite APAGAR" → Apagar definitivamente (habilita só com a palavra).
+  1. "Apagar tudo deste aparelho?" — "Seu perfil, suas músicas e tudo que o Cantaê guardou neste aparelho vão sumir. Não dá para desfazer." → [S] Cancelar · [D] Continuar.
+  2. "Última confirmação" — lista do que some (Perfil e foto, Preferências, Músicas e faixas, Letras, Histórico de ensaios, Temporários), campo "Digite APAGAR" → [S] Cancelar · [D] Apagar definitivamente (habilita só com "APAGAR" exato, maiúsculas). A nota "Backups no NAS ficam intactos" entra quando o backup existir.
+- **Cancelar ou fechar** qualquer etapa não apaga nada.
+- **Apagando:** o botão mostra "Apagando…" e ignora toques. Se houver sala ativa, o app sai dela (ou a encerra, se for o Mestre) antes de apagar.
+- **Depois de apagar:** abre o passo 1 do Onboarding, sem voltar para telas anteriores; o aparelho ganha um id novo.
+- **Falha:** toast "Não deu para apagar tudo. Tente de novo."; a ação continua e repetir apaga o que sobrou.

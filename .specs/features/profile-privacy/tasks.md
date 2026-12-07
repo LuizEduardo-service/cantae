@@ -560,7 +560,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T25: UI_SPEC
+### T25: UI_SPEC ✅ Done
 
 **What**: Update §6.1 (steps 1–3), §6.13 (no Backup/Import rows yet, no "Minha foto"), §6.17 (no NAS note yet, Calculando/erro states) and the navigation map.
 **Where**: `docs/design/UI_SPEC.md`
@@ -571,7 +571,7 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Texts match the screens; build gate.
+- [x] Texts match the screens; build gate (analyze, format, layers; no code changed since the 2216-test run).
 
 **Tests**: none
 **Gate**: build
