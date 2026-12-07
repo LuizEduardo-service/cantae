@@ -119,7 +119,7 @@ T26
 
 ## Task Breakdown
 
-### T1: Package failure and ports
+### T1: Package failure and ports ✅ Done
 
 **What**: In one file, add the following:
 - `PackageFailure`, with the design's codes;
@@ -136,8 +136,8 @@ T26
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] No Flutter, plugin or `dart:io` import; `check_layers.py` passes.
-- [ ] Gate: build.
+- [x] No Flutter, plugin or `dart:io` import; `check_layers.py` passes.
+- [x] Gate: build.
 
 **Tests**: none
 **Gate**: build
