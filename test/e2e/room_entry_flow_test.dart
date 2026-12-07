@@ -72,12 +72,15 @@ void main() {
     addTearDown(anaDb.close);
     final anaRoot = Directory.systemTemp.createTempSync('room_entry_ana_');
     addTearDown(() => anaRoot.deleteSync(recursive: true));
+    // Ana went through the onboarding: her name is in her database
+    // (profile-privacy T13, approved by the user 2026-12-07).
+    final anaProfiles =
+        DriftLocalProfileRepository(anaDb, newId: () => 'ana-phone');
+    await tester.runAsync(() => anaProfiles.saveDisplayName('Ana'));
     final ana = ProviderContainer(overrides: [
       appDatabaseProvider.overrideWithValue(anaDb),
       roomDiscoveryProvider.overrideWithValue(InMemoryRoomDiscovery(bus)),
-      localProfileRepositoryProvider.overrideWithValue(
-        DriftLocalProfileRepository(anaDb, newId: () => 'ana-phone'),
-      ),
+      localProfileRepositoryProvider.overrideWithValue(anaProfiles),
       systemSettingsProvider.overrideWithValue(_NoSettings()),
       // The room's rehearsal keeps received tracks here (no path_provider
       // in tests).
@@ -99,15 +102,12 @@ void main() {
     ));
     await _settle(tester, () => find.text('Entrar em sala'));
 
-    // Biblioteca → Entrar em sala → name sheet (ROOM-01).
+    // Biblioteca → Entrar em sala; the name saved in the onboarding is used,
+    // so no name sheet.
     await _tap(tester, find.text('Entrar em sala').last);
-    await _settle(tester, () => find.text('Como você quer aparecer na sala?'));
-    await tester.enterText(find.byType(TextField), 'Ana');
-    await tester.pump();
-    await _tap(tester, find.text('Salvar nome'));
     await _settle(tester, () => find.text('Sala de Marina'));
-    _step('Ana saved her name and sees "Sala de Marina" (no code on the '
-        'tile: ${find.text(code).evaluate().isEmpty})');
+    _step('Ana (name saved in the onboarding) sees "Sala de Marina" (no code '
+        'on the tile: ${find.text(code).evaluate().isEmpty})');
     expect(find.text(code), findsNothing, reason: 'NET-01');
 
     // A wrong code on the chosen room (ROOM-26).

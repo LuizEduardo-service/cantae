@@ -303,6 +303,26 @@ void main() {
       expect(await _columnsOf(db, 'local_profile'), _localProfileColumns);
     });
   });
+
+  // Failure modes (PRF-11, PRF-18, schema v7): upgrading a v6 database
+  // loses the device id or the saved name; the new preference columns are
+  // missing, or come up with "Meu nome" off or a theme other than system.
+  group('AppDatabase migration v6 -> v7 (profile preferences)', () {
+    test('a v6 profile keeps its id and name, with the new defaults', () async {
+      final db = AppDatabase(NativeDatabase(File(_seedV6Database())));
+      addTearDown(db.close);
+
+      final row = await db.select(db.localProfileTable).getSingle();
+      expect(row.deviceId, 'device-v6');
+      expect(row.displayName, 'Marina');
+      expect(row.photoFile, isNull);
+      expect(row.defaultNaipe, isNull);
+      expect(row.showNameInRooms, isTrue);
+      expect(row.themeChoice, 'system');
+      expect((await db.select(db.songsTable).getSingle()).id, 'ave-1');
+      expect(await _columnsOf(db, 'local_profile'), _localProfileColumns);
+    });
+  });
 }
 
 /// A schema-v2 database file: `onset_ms` is still NOT NULL, with one song
@@ -493,4 +513,33 @@ String _seedV5Database() {
   return dbPath;
 }
 
-const _localProfileColumns = {'id', 'device_id', 'display_name', 'created_at'};
+/// A schema-v6 database file: the v5 library plus a named profile row.
+/// Deleted after the test.
+String _seedV6Database() {
+  final dbPath = _seedV5Database();
+  final raw = raw_sqlite3.sqlite3.open(dbPath);
+  raw.execute('''
+    CREATE TABLE local_profile (
+      id INTEGER NOT NULL PRIMARY KEY,
+      device_id TEXT NOT NULL,
+      display_name TEXT NULL,
+      created_at INTEGER NOT NULL
+    );
+  ''');
+  raw.execute('INSERT INTO local_profile (id, device_id, display_name, '
+      "created_at) VALUES (1, 'device-v6', 'Marina', 1764100800)");
+  raw.execute('PRAGMA user_version = 6;');
+  raw.close();
+  return dbPath;
+}
+
+const _localProfileColumns = {
+  'id',
+  'device_id',
+  'display_name',
+  'created_at',
+  'photo_file',
+  'default_naipe',
+  'show_name_in_rooms',
+  'theme_choice',
+};

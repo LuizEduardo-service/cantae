@@ -187,6 +187,24 @@ void main() {
   });
 
   testWidgets(
+      '"Meu nome" on: sends the saved name, without the sheet '
+      '(PRF-23)', (tester) async {
+    await pump(tester, _phase(JoinPhase.searching));
+
+    expect(find.text('Como você quer aparecer na sala?'), findsNothing);
+    expect(join.calls.first, 'start:Ana');
+  });
+
+  testWidgets('"Meu nome" off: asks to join as "Cantor sem nome" (PRF-24)',
+      (tester) async {
+    profiles.showNameInRooms = false;
+    await pump(tester, _phase(JoinPhase.searching));
+
+    expect(find.text('Como você quer aparecer na sala?'), findsNothing);
+    expect(join.calls.first, 'start:Cantor sem nome');
+  });
+
+  testWidgets(
       'searching: "Procurando salas…" and the footer (ROOM-22, '
       'ROOM-38)', (tester) async {
     await pump(tester, _phase(JoinPhase.searching, rooms: const []));

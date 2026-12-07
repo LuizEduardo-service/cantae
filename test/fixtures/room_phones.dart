@@ -77,8 +77,10 @@ class RoomPhone {
       // The phone's library is its in-memory database.
       appDatabaseProvider.overrideWithValue(db),
       roomDiscoveryProvider.overrideWithValue(InMemoryRoomDiscovery(bus)),
-      localProfileRepositoryProvider
-          .overrideWithValue(InMemoryLocalProfiles(deviceId)),
+      // Already onboarded (profile-privacy T13); rooms get names passed in.
+      localProfileRepositoryProvider.overrideWithValue(
+        InMemoryLocalProfiles(deviceId, displayName: deviceId),
+      ),
       roomRehearsalsProvider.overrideWithValue(rehearsalClock
           ? _ClockedRehearsals(
               engine: recording,

@@ -43,7 +43,7 @@ class _RoomCreateScreenState extends ConsumerState<RoomCreateScreen> {
   }
 
   Future<void> _askName() async {
-    final name = await DisplayNameSheet.ensure(context, ref);
+    final name = await DisplayNameSheet.ensure(context, ref, asMaster: true);
     if (!mounted) return;
     if (name == null) {
       context.goNamed('library');

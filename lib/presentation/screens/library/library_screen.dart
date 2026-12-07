@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../domain/entities/song.dart';
 import '../../../domain/entities/song_origin.dart';
 import '../../providers/library_providers.dart';
+import '../../providers/profile_notifier.dart';
 import '../../providers/room_exit_notice.dart';
 import '../../theme/cantae_colors.dart';
 import '../../theme/cantae_spacing.dart';
@@ -18,6 +19,7 @@ import '../../widgets/search_field.dart';
 import '../../widgets/segmented_control.dart';
 import '../../widgets/song_row.dart';
 import '../../widgets/toast.dart';
+import '../profile/profile_photo_avatar.dart';
 
 /// The Biblioteca (library) screen — the app's home screen. Covers all 5
 /// states from `spec.md`'s P1 story: loading, populated, empty,
@@ -128,27 +130,28 @@ class _RoomExitNoticeToastState extends ConsumerState<_RoomExitNoticeToast> {
   }
 }
 
-class _AvatarButton extends StatelessWidget {
+/// The profile's photo or initial (PRF-12); opens Perfil.
+class _AvatarButton extends ConsumerWidget {
   const _AvatarButton({required this.onTap});
 
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<CantaeColors>()!;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(profileProvider).valueOrNull;
     return Semantics(
       button: true,
       label: 'Perfil',
+      excludeSemantics: true,
       child: Material(
-        color: colors.fillMuted,
+        type: MaterialType.transparency,
         shape: const CircleBorder(),
         child: InkWell(
           onTap: onTap,
           customBorder: const CircleBorder(),
-          child: SizedBox(
-            width: 44,
-            height: 44,
-            child: Icon(Icons.person_outline, color: colors.text),
+          child: ProfilePhotoAvatar(
+            name: profile?.displayName,
+            photoFile: profile?.photoFile,
           ),
         ),
       ),

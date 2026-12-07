@@ -123,6 +123,12 @@
 
 ---
 
+### AD-021 — Profile preferences live on the `local_profile` row; "Apagar tudo" empties tables and folders
+**Decision:** Schema v7 adds `photo_file`, `default_naipe`, `show_name_in_rooms` (default true) and `theme_choice` (default `system`) to the one-row `local_profile` table (AD-014); there is no second preferences store. The app counts as onboarded exactly when `display_name` is set. "Apagar perfil e tudo deste aparelho" leaves any active room, deletes every row of every table in one transaction and deletes `<docs>/library`, `<docs>/profile` and the temp directory's contents; the database file stays open, and a retry finishes a partial erase. The photo never leaves the device.
+**Rationale:** User approval in profile-privacy Design (2026-12-04): one store is one thing to read at startup and one thing to erase, with no new dependency (RF55–RF62, RNF-SEC-09).
+
+---
+
 ## Handoff
 
 Phase 5 (UI): **theme-tokens**, **library-screen**, **song-detail-screen**, **track-align-screen**, **lyrics-editor**, **solo-player**, **solo-metronome**, **background-audio**, **stabilize-flaky-tests**, **rehearsal-history** and **track-upload** are merged to `develop` and pushed (`7e76f21`). **fix/phase-5-state-debts** (streamed transfer hash, Detalhe upload button semantics, orphan library files) is merged to `develop` locally (`03d0e64`), **not pushed**. **room-entry** (Criar sala + Entrar em sala, RF01/RF02/RF26/RF27/RF29) is complete and verified on branch `feature/phase-5-room-entry` (not merged). **rehearsal-room** (RF03–RF07, RF22, RF24, RF29) is implemented on `feature/phase-5-rehearsal-room`, waiting for its Verifier.

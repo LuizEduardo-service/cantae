@@ -5,6 +5,7 @@ import 'package:cantae/domain/core/failures.dart';
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/core/unit.dart';
 import 'package:cantae/domain/entities/local_profile.dart';
+import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/repositories/local_profile_repository.dart';
 import 'package:cantae/domain/session/handshake_service.dart';
 import 'package:cantae/domain/session/ids.dart';
@@ -111,6 +112,10 @@ class InMemoryLocalProfiles implements LocalProfileRepository {
 
   final String deviceId;
   String? displayName;
+  String? photoFile;
+  Naipe? defaultNaipe;
+  bool showNameInRooms = true;
+  ThemeChoice themeChoice = ThemeChoice.system;
   StorageFailure? failure;
 
   @override
@@ -124,11 +129,48 @@ class InMemoryLocalProfiles implements LocalProfileRepository {
     return _result();
   }
 
+  @override
+  Future<Result<LocalProfile, StorageFailure>> saveProfile({
+    required String displayName,
+    Naipe? defaultNaipe,
+    String? photoFile,
+  }) async {
+    if (failure == null) {
+      this.displayName = displayName;
+      this.defaultNaipe = defaultNaipe;
+      this.photoFile = photoFile;
+    }
+    return _result();
+  }
+
+  @override
+  Future<Result<LocalProfile, StorageFailure>> saveShowNameInRooms(
+    bool show,
+  ) async {
+    if (failure == null) showNameInRooms = show;
+    return _result();
+  }
+
+  @override
+  Future<Result<LocalProfile, StorageFailure>> saveThemeChoice(
+    ThemeChoice choice,
+  ) async {
+    if (failure == null) themeChoice = choice;
+    return _result();
+  }
+
   Result<LocalProfile, StorageFailure> _result() {
     final f = failure;
     if (f != null) return Result.failure(f);
     return Result.success(
-      LocalProfile(deviceId: deviceId, displayName: displayName),
+      LocalProfile(
+        deviceId: deviceId,
+        displayName: displayName,
+        photoFile: photoFile,
+        defaultNaipe: defaultNaipe,
+        showNameInRooms: showNameInRooms,
+        themeChoice: themeChoice,
+      ),
     );
   }
 }

@@ -22,7 +22,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   // SPEC_DEVIATION: AD-009/design.md's original sketch named drift's
   // `stepByStep(from1To2: ...)` helper. That helper now only exists as
@@ -61,6 +61,16 @@ class AppDatabase extends _$AppDatabase {
           if (from < 6) {
             // room-entry: device id and room name (AD-014).
             await m.createTable(localProfileTable);
+          }
+          if (from == 6) {
+            // profile-privacy: the profile preferences (AD-021). A database
+            // older than v6 got them from createTable above.
+            await m.addColumn(localProfileTable, localProfileTable.photoFile);
+            await m.addColumn(
+                localProfileTable, localProfileTable.defaultNaipe);
+            await m.addColumn(
+                localProfileTable, localProfileTable.showNameInRooms);
+            await m.addColumn(localProfileTable, localProfileTable.themeChoice);
           }
         },
         beforeOpen: (details) async {

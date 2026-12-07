@@ -11,6 +11,13 @@ class LocalProfileTable extends Table {
   TextColumn get displayName => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
 
+  // Schema v7 (AD-021): the profile preferences.
+  TextColumn get photoFile => text().nullable()();
+  TextColumn get defaultNaipe => text().nullable()();
+  BoolColumn get showNameInRooms =>
+      boolean().withDefault(const Constant(true))();
+  TextColumn get themeChoice => text().withDefault(const Constant('system'))();
+
   @override
   Set<Column> get primaryKey => {id};
 }

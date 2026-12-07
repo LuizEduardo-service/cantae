@@ -7,13 +7,18 @@ import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_origin.dart';
 import 'package:cantae/domain/repositories/song_repository.dart';
 import 'package:cantae/presentation/providers/room_exit_notice.dart';
+import 'package:cantae/presentation/providers/room_providers.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
 import 'package:cantae/presentation/screens/library/library_screen.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
+import 'package:cantae/presentation/widgets/profile_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../../fixtures/profile_fakes.dart';
+import '../../../fixtures/room_fakes.dart';
 
 class _FakeSongRepository implements SongRepository {
   _FakeSongRepository(List<Song> songs) : _results = [Result.success(songs)];
@@ -129,14 +134,20 @@ GoRouter _buildRouter() {
   );
 }
 
+/// [profiles] defaults to a device with no saved name, as before the
+/// profile feature: the avatar then shows the person glyph.
 Widget _wrap(
   SongRepository repository, {
   ThemeData? theme,
   String? roomNotice,
+  InMemoryLocalProfiles? profiles,
 }) {
   return ProviderScope(
     overrides: [
       songRepositoryProvider.overrideWithValue(repository),
+      localProfileRepositoryProvider
+          .overrideWithValue(profiles ?? InMemoryLocalProfiles('ana')),
+      profilePhotoFilesProvider.overrideWithValue(FakeProfilePhotoFiles()),
       if (roomNotice != null)
         roomExitNoticeProvider.overrideWith((ref) => roomNotice),
     ],
@@ -342,6 +353,44 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('route:profile'), findsOneWidget);
+    });
+
+    testWidgets(
+        'the avatar shows the initial of the saved name and opens Perfil '
+        '(PRF-12)', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final repo = _FakeSongRepository([]);
+      await tester.pumpWidget(_wrap(
+        repo,
+        profiles: InMemoryLocalProfiles('ana', displayName: 'Ana Souza'),
+      ));
+      await tester.pumpAndSettle();
+
+      final avatar = tester.widget<ProfileAvatar>(find.byType(ProfileAvatar));
+      expect(avatar.name, 'Ana Souza');
+      expect(avatar.photoPath, isNull);
+      expect(find.text('A'), findsOneWidget);
+      expect(find.bySemanticsLabel('Perfil'), findsOneWidget);
+      expect(tester.getSize(find.byType(ProfileAvatar)).height,
+          greaterThanOrEqualTo(44));
+
+      await tester.tap(find.byType(ProfileAvatar));
+      await tester.pumpAndSettle();
+      expect(find.text('route:profile'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('the avatar shows the saved photo (PRF-12)', (tester) async {
+      final profiles = InMemoryLocalProfiles('ana', displayName: 'Ana Souza')
+        ..photoFile = 'photo-1.png';
+      await tester
+          .pumpWidget(_wrap(_FakeSongRepository([]), profiles: profiles));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<ProfileAvatar>(find.byType(ProfileAvatar)).photoPath,
+        FakeProfilePhotoFiles.pathOf('photo-1.png'),
+      );
     });
 
     testWidgets(
