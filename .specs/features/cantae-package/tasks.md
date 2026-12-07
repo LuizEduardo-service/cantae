@@ -183,7 +183,7 @@ T26
 
 ---
 
-### T3: `PackageManifestFactory.fromSong`
+### T3: `PackageManifestFactory.fromSong` ✅ Done
 
 **What**: Build a `RoomSongManifest` from a `Song` and the per-track `(sha256, size)`. It carries only the design's fields, with `songRevision: 0`, and fails `package.no-tracks` when the song has no track and no playback.
 **Where**: `lib/domain/package/package_manifest_factory.dart`
@@ -194,13 +194,13 @@ T26
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] The tests cover:
+- [x] The tests cover:
   - 4 tracks + playback + custom naipe + lyrics + tempo, mapped field by field;
   - no tempo;
   - extension lower-cased from the path;
   - no tracks → `no-tracks`;
   - a song with `origin: received` and `lastRehearsedAt` set gives a manifest with neither, and no path.
-- [ ] Gate: `flutter test test/domain/package`
+- [x] Gate: `flutter test test/domain/package`
 
 **Tests**: unit
 **Gate**: quick
