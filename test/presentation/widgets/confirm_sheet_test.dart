@@ -127,6 +127,54 @@ void main() {
       },
     );
 
+    testWidgets(
+      'caseSensitive: one step with the "Digite APAGAR" field, enabled only '
+      'by the exact word (PRF-30)',
+      (tester) async {
+        bool? result;
+        await tester.pumpWidget(
+          _wrap(
+            AppTheme.light,
+            (context) => ElevatedButton(
+              onPressed: () async {
+                result = await ConfirmSheet.show(
+                  context,
+                  title: 'Última confirmação',
+                  message: 'Isto some deste aparelho.',
+                  safeLabel: 'Cancelar',
+                  destructiveLabel: 'Apagar definitivamente',
+                  typedConfirmation: 'APAGAR',
+                  caseSensitive: true,
+                );
+              },
+              child: const Text('abrir'),
+            ),
+          ),
+        );
+        await tester.tap(find.text('abrir'));
+        await tester.pumpAndSettle();
+
+        expect(find.widgetWithText(TextField, 'Digite APAGAR'), findsOneWidget);
+        Tristate enabled() => tester
+            .getSemantics(find.text('Apagar definitivamente'))
+            .flagsCollection
+            .isEnabled;
+        expect(enabled(), Tristate.isFalse);
+        for (final wrong in ['apagar', ' APAGAR', 'APAGAR ', 'Apagar']) {
+          await tester.enterText(find.byType(TextField), wrong);
+          await tester.pump();
+          expect(enabled(), Tristate.isFalse, reason: wrong);
+        }
+        await tester.enterText(find.byType(TextField), 'APAGAR');
+        await tester.pump();
+        expect(enabled(), Tristate.isTrue);
+
+        await tester.tap(find.text('Apagar definitivamente'));
+        await tester.pumpAndSettle();
+        expect(result, isTrue);
+      },
+    );
+
     testWidgets('renders under the dark theme without throwing', (
       tester,
     ) async {

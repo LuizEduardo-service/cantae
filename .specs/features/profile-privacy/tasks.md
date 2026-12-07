@@ -440,7 +440,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T19: Seus dados screen
+### T19: Seus dados screen ✅ Done
 
 **What**: "‹ Perfil", "Seus dados", usage card (Calculando… / error / total + `StorageBar`), tonal destructive action, two-step `ConfirmSheet` with the APAGAR field, "Apagando…", error toast.
 **Where**: `lib/presentation/screens/privacy/your_data_screen.dart`
@@ -451,8 +451,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Screen tests: every text; button enabled only with exactly "APAGAR" ("apagar", " APAGAR" stay disabled); cancel at either step erases nothing; erasing state ignores taps; failure toast keeps the action; no green primary; both themes; 360 dp at 130 %.
-- [ ] Gate: `flutter test test/presentation/screens/privacy`
+- [x] Screen tests: every text; button enabled only with exactly "APAGAR" ("apagar", " APAGAR" stay disabled); cancel at either step erases nothing; erasing state ignores taps; failure toast keeps the action; no green primary; both themes; 360 dp at 130 %.
+- [x] Gate: `flutter test test/presentation/screens/privacy`
 
 **Tests**: widget
 **Gate**: quick

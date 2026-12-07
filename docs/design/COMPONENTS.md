@@ -208,8 +208,10 @@ Fundo `toastBg`, texto `onToast`, raio 14, check à esquerda. Posição: abaixo 
 
 ### `ConfirmSheet`
 Folha inferior com scrim.
-- Props: `title`, `message`, `safeLabel`, `destructiveLabel`, `steps` (1 ou 2), `typedConfirmation` (ex.: `"APAGAR"`).
-- Na etapa 2, botão final desabilitado até a confirmação digitada coincidir (sem diferenciar maiúsculas).
+- Props: `title`, `message`, `safeLabel`, `destructiveLabel`, `steps` (1 ou 2), `typedConfirmation` (ex.: `"APAGAR"`), `caseSensitive`.
+- Na etapa final, botão final desabilitado até a confirmação digitada coincidir (sem diferenciar maiúsculas; com `caseSensitive`, só a palavra exata). O campo se chama "Digite APAGAR". Uma folha de uma etapa também pode pedir a palavra.
+- A folha rola quando o conteúdo não cabe e sobe com o teclado.
+- Seus dados usa duas folhas seguidas: "Apagar tudo deste aparelho?" (Continuar) e "Última confirmação" (APAGAR exato).
 
 ### `PassMasterSheet`
 Folha inferior "Passar mestre" da Sala do Mestre (CTL-31/32), com o mesmo scrim e raio da `ConfirmSheet`.

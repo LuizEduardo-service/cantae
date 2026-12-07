@@ -8,7 +8,10 @@ import 'buttons.dart';
 /// Bottom sheet for irreversible/destructive confirmations, per
 /// `docs/design/COMPONENTS.md`'s `ConfirmSheet`. `steps: 2` requires
 /// [ConfirmSheet.show]'s `typedConfirmation` and gates the final action
-/// behind a case-insensitive match (`UI_GUIDELINES.md` §11).
+/// behind a case-insensitive match (`UI_GUIDELINES.md` §11), or an exact
+/// one with `caseSensitive`. A one-step sheet may also ask for the word.
+/// The field is labelled "Digite <palavra>"; the sheet scrolls and stays
+/// above the keyboard.
 class ConfirmSheet {
   const ConfirmSheet._();
 
@@ -22,6 +25,7 @@ class ConfirmSheet {
     required String destructiveLabel,
     int steps = 1,
     String? typedConfirmation,
+    bool caseSensitive = false,
   }) async {
     assert(steps == 1 || steps == 2, 'ConfirmSheet supports 1 or 2 steps');
     assert(
@@ -32,6 +36,7 @@ class ConfirmSheet {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final result = await showModalBottomSheet<bool>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.transparent,
       barrierColor: colors.scrim,
       builder: (context) => _ConfirmSheetBody(
@@ -41,6 +46,7 @@ class ConfirmSheet {
         destructiveLabel: destructiveLabel,
         steps: steps,
         typedConfirmation: typedConfirmation,
+        caseSensitive: caseSensitive,
       ),
     );
     return result ?? false;
@@ -55,6 +61,7 @@ class _ConfirmSheetBody extends StatefulWidget {
     required this.destructiveLabel,
     required this.steps,
     required this.typedConfirmation,
+    required this.caseSensitive,
   });
 
   final String title;
@@ -63,6 +70,7 @@ class _ConfirmSheetBody extends StatefulWidget {
   final String destructiveLabel;
   final int steps;
   final String? typedConfirmation;
+  final bool caseSensitive;
 
   @override
   State<_ConfirmSheetBody> createState() => _ConfirmSheetBodyState();
@@ -78,6 +86,7 @@ class _ConfirmSheetBodyState extends State<_ConfirmSheetBody> {
     if (!_onFinalStep) return true;
     final expected = widget.typedConfirmation;
     if (expected == null) return true;
+    if (widget.caseSensitive) return _typedText == expected;
     return _typedText.toLowerCase() == expected.toLowerCase();
   }
 
@@ -93,61 +102,67 @@ class _ConfirmSheetBodyState extends State<_ConfirmSheetBody> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(CantaeRadii.radiusSheet),
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(CantaeRadii.radiusSheet),
+          ),
         ),
-      ),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(CantaeSpacing.space5),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                widget.title,
-                style: CantaeTypography.titleSheet.copyWith(
-                  color: colors.text,
-                ),
-              ),
-              const SizedBox(height: CantaeSpacing.space2),
-              Text(
-                widget.message,
-                style: CantaeTypography.body.copyWith(color: colors.textBody),
-              ),
-              if (_onFinalStep && widget.typedConfirmation != null) ...[
-                const SizedBox(height: CantaeSpacing.space4),
-                TextField(
-                  autofocus: true,
-                  onChanged: (value) => setState(() => _typedText = value),
-                  style: CantaeTypography.body.copyWith(color: colors.text),
-                  decoration: InputDecoration(
-                    filled: true,
-                    fillColor: colors.fillField,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(
-                        CantaeRadii.radiusMd,
-                      ),
-                      borderSide: BorderSide.none,
-                    ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(CantaeSpacing.space5),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.title,
+                  style: CantaeTypography.titleSheet.copyWith(
+                    color: colors.text,
                   ),
                 ),
+                const SizedBox(height: CantaeSpacing.space2),
+                Text(
+                  widget.message,
+                  style: CantaeTypography.body.copyWith(color: colors.textBody),
+                ),
+                if (_onFinalStep && widget.typedConfirmation != null) ...[
+                  const SizedBox(height: CantaeSpacing.space4),
+                  TextField(
+                    autofocus: true,
+                    onChanged: (value) => setState(() => _typedText = value),
+                    style: CantaeTypography.body.copyWith(color: colors.text),
+                    decoration: InputDecoration(
+                      labelText: 'Digite ${widget.typedConfirmation}',
+                      labelStyle:
+                          CantaeTypography.body.copyWith(color: colors.text2),
+                      filled: true,
+                      fillColor: colors.fillField,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(
+                          CantaeRadii.radiusMd,
+                        ),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: CantaeSpacing.space5),
+                DestructiveButton(
+                  label: widget.destructiveLabel,
+                  variant: DestructiveButtonVariant.solid,
+                  onPressed: _finalActionEnabled ? _onDestructiveTap : null,
+                ),
+                const SizedBox(height: CantaeSpacing.space2),
+                SecondaryButton(
+                  label: widget.safeLabel,
+                  onPressed: () => Navigator.of(context).pop(false),
+                ),
               ],
-              const SizedBox(height: CantaeSpacing.space5),
-              DestructiveButton(
-                label: widget.destructiveLabel,
-                variant: DestructiveButtonVariant.solid,
-                onPressed: _finalActionEnabled ? _onDestructiveTap : null,
-              ),
-              const SizedBox(height: CantaeSpacing.space2),
-              SecondaryButton(
-                label: widget.safeLabel,
-                onPressed: () => Navigator.of(context).pop(false),
-              ),
-            ],
+            ),
           ),
         ),
       ),
