@@ -759,7 +759,7 @@ The `song_detail_screen_test.dart:524` test ("navigates to package-import") is r
 
 ---
 
-### T23: E2E — export on one device, import on another
+### T23: E2E — export on one device, import on another ✅ Done
 
 **What**: Run two `CantaeApp`s, each with its own in-memory DB and docs dir, with a fake sharer that captures the file and a fake picker that returns it:
 1. Export "Ave Verum" (4 tracks + lyrics) on A.
@@ -775,9 +775,9 @@ Print `[package-e2e]` lines with the hashes, entry list and outcomes.
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] The artifact lines are printed.
-- [ ] The imported song opens in the editor (PKG-15).
-- [ ] Gate: `flutter test test/e2e`
+- [x] The artifact lines are printed.
+- [x] The imported song opens in the editor (PKG-15).
+- [x] Gate: `flutter test test/e2e`
 
 **Tests**: e2e
 **Gate**: full
