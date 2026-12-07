@@ -666,6 +666,22 @@ T22, T23, T24, T25, T26
 
 ---
 
+### T31: E2E — erase while hosting a room ✅ Done
+
+**What**: Fix loop 1, gap 4 (PRF-37 Mestre branch only through a fake). Ana hosts a loopback room, Marina joins, Ana erases from Seus dados.
+**Where**: `test/e2e/erase_flow_test.dart`
+**Requirement**: PRF-37
+
+**Done when**:
+- [x] The eraser runs with no room open, Ana's room is gone, and Marina's `singerRoomProvider` ends with "O Mestre encerrou a sala.". Prints `[erase-e2e]` lines.
+- [x] Gate: the erase E2E file (4 tests); the full suite runs after T32.
+
+**Tests**: e2e
+**Gate**: full
+**Commit**: `test(profile-privacy): erase while hosting a room in the erase E2E`
+
+---
+
 ## Phase Execution Map
 
 ```

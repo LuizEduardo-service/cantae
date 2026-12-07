@@ -31,8 +31,10 @@ import 'package:cantae/infrastructure/database/app_database.dart';
 import 'package:cantae/infrastructure/files/file_storage_usage_reader.dart';
 import 'package:cantae/infrastructure/files/local_data_eraser_impl.dart';
 import 'package:cantae/main.dart';
+import 'package:cantae/presentation/providers/active_room_notifier.dart';
 import 'package:cantae/presentation/providers/profile_notifier.dart';
 import 'package:cantae/presentation/providers/room_providers.dart';
+import 'package:cantae/presentation/providers/singer_room_notifier.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
 import 'package:cantae/presentation/routing/app_router.dart';
 import 'package:cantae/presentation/screens/library/library_screen.dart';
@@ -349,6 +351,81 @@ void main() {
     _step('retry → onboarding "Passo 1 de 3"; canPop='
         '${container.read(routerProvider).canPop()}; library/ exists='
         '${library.existsSync()}');
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets(
+      'Ana erases while she hosts a room with Marina in it: the room ends '
+      'first and Marina is told the Mestre ended it (PRF-37)', (tester) async {
+    _bigScreen(tester);
+    final bus = RoomBus();
+    final tmp = Directory.systemTemp.createTempSync('erase_host_e2e_');
+    final docs = Directory(p.join(tmp.path, 'ana-docs'))..createSync();
+    final temp = Directory(p.join(tmp.path, 'ana-tmp'))..createSync();
+
+    late RoomPhone marina;
+    late RoomPhone ana;
+    late _WatchedEraser eraser;
+    late LocalProfile before;
+    await tester.runAsync(() async {
+      marina = await RoomPhone.start(bus, 'marina', tmp);
+      ana = await RoomPhone.start(bus, 'ana', tmp, overrides: [
+        // Ana's own profile lives in her database, so the erase clears it.
+        localProfileRepositoryProvider.overrideWith(
+          (ref) => DriftLocalProfileRepository(ref.watch(appDatabaseProvider)),
+        ),
+        profilePhotoFilesProvider.overrideWithValue(FakeProfilePhotoFiles()),
+        storageUsageReaderProvider.overrideWithValue(FakeStorageUsageReader()),
+        localDataEraserProvider.overrideWith((ref) => eraser = _WatchedEraser(
+              DriftFileLocalDataEraser(
+                ref.watch(appDatabaseProvider),
+                documents: () async => docs,
+                temporary: () async => temp,
+              ),
+              () => ana.room != null,
+            )),
+        initialProfileProvider.overrideWith((ref) => before),
+      ]);
+      before = (await ana.container
+              .read(localProfileRepositoryProvider)
+              .saveDisplayName('Ana'))
+          .when(success: (p) => p, failure: (f) => fail(f.code));
+      (await ana.rooms.host(masterName: 'Ana'))
+          .when(success: (_) {}, failure: (f) => fail(f.code));
+      await marina.joinRoom(ana, 'Marina');
+    });
+    addTearDown(() async {
+      await tester.runAsync(() async {
+        await ana.dispose();
+        await marina.dispose();
+        await bus.close();
+        await deleteSoon(tmp);
+      });
+    });
+    marina.container.listen(singerRoomProvider, (_, __) {});
+    SingerRoomState atMarina() => marina.container.read(singerRoomProvider);
+    expect(ana.room?.role, RoomRole.host);
+    expect(atMarina().inRoom, isTrue);
+    _step('Ana hosts; Marina is in her room (inRoom=${atMarina().inRoom})');
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: ana.container,
+      child: const CantaeApp(),
+    ));
+    await _settle(tester, () => find.byType(LibraryScreen));
+    await _openYourData(tester);
+    await _eraseWithBothConfirmations(tester);
+    await _settle(tester, () => find.text('Passo 1 de 3'));
+
+    expect(eraser.roomOpenAtErase, isFalse);
+    expect(ana.room, isNull);
+    await _until(tester, () => atMarina().ended);
+    expect(atMarina().endedText, 'O Mestre encerrou a sala.');
+    _step('erase → room open when the eraser ran: ${eraser.roomOpenAtErase}; '
+        'Ana\'s room ${ana.room}; Marina: ended=${atMarina().ended}, '
+        '"${atMarina().endedText}"');
 
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpWidget(const SizedBox());
