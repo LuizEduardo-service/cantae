@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 43,
+  "next_id": 47,
   "lessons": [
     {
       "id": "L-003",
@@ -724,6 +724,78 @@
       ],
       "created": "2026-12-04T18:08:35Z",
       "last_seen": "2026-12-04T18:08:35Z"
+    },
+    {
+      "id": "L-043",
+      "key": "surviving_mutant::test the production startup function that seeds providers not a test copy of its container setup",
+      "text": "Test the production startup function that seeds providers, not a test copy of its container setup.",
+      "signal": "surviving_mutant",
+      "scope": "presentation/startup",
+      "status": "candidate",
+      "features": [
+        "profile-privacy"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md M4a lib/main.dart:23 (presentation/startup)"
+      ],
+      "created": "2026-12-07T14:01:49Z",
+      "last_seen": "2026-12-07T14:01:49Z"
+    },
+    {
+      "id": "L-044",
+      "key": "ac_gap::for a structural ac such as removing or replacing a class name the check that proves it in the spec",
+      "text": "For a structural AC such as removing or replacing a class, name the check that proves it in the spec.",
+      "signal": "ac_gap",
+      "scope": "infrastructure/audio",
+      "status": "candidate",
+      "features": [
+        "profile-privacy"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "PRF-49 test/infrastructure/files/file_storage_usage_reader_test.dart:17 (infrastructure/audio)"
+      ],
+      "created": "2026-12-07T14:01:49Z",
+      "last_seen": "2026-12-07T14:01:49Z"
+    },
+    {
+      "id": "L-045",
+      "key": "ac_gap::when an ac says a retry ends like another ac assert that end state after the retry not only that the retry ran",
+      "text": "When an AC says a retry ends like another AC, assert that end state after the retry, not only that the retry ran.",
+      "signal": "ac_gap",
+      "scope": "presentation",
+      "status": "candidate",
+      "features": [
+        "profile-privacy"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "PRF-36 test/presentation/providers/profile_notifier_test.dart:391 (presentation)"
+      ],
+      "created": "2026-12-07T14:01:50Z",
+      "last_seen": "2026-12-07T14:01:50Z"
+    },
+    {
+      "id": "L-046",
+      "key": "spec_precision_gap::when an ac paraphrases user facing copy write the exact string in the spec so tests assert spec text",
+      "text": "When an AC paraphrases user-facing copy, write the exact string in the spec so tests assert spec text.",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "profile-privacy"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "PRF-03 PRF-28 test/presentation/screens/privacy/your_data_screen_test.dart:171 (spec)"
+      ],
+      "created": "2026-12-07T14:01:51Z",
+      "last_seen": "2026-12-07T14:01:51Z"
     }
   ]
 }

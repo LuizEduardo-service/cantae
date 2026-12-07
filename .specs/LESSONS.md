@@ -254,6 +254,30 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: validation.md iteration 2 R4, rehearsal_member.dart:592 _returnToRoom (rehearsal-room)
 - last seen: 2026-12-04T18:08:35Z
 
+### L-043 - Test the production startup function that seeds providers, not a test copy of its container setup.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `presentation/startup` · harmful: 0
+- features: profile-privacy
+- evidence: validation.md M4a lib/main.dart:23 (presentation/startup)
+- last seen: 2026-12-07T14:01:49Z
+
+### L-044 - For a structural AC such as removing or replacing a class, name the check that proves it in the spec.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `infrastructure/audio` · harmful: 0
+- features: profile-privacy
+- evidence: PRF-49 test/infrastructure/files/file_storage_usage_reader_test.dart:17 (infrastructure/audio)
+- last seen: 2026-12-07T14:01:49Z
+
+### L-045 - When an AC says a retry ends like another AC, assert that end state after the retry, not only that the retry ran.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `presentation` · harmful: 0
+- features: profile-privacy
+- evidence: PRF-36 test/presentation/providers/profile_notifier_test.dart:391 (presentation)
+- last seen: 2026-12-07T14:01:50Z
+
+### L-046 - When an AC paraphrases user-facing copy, write the exact string in the spec so tests assert spec text.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: profile-privacy
+- evidence: PRF-03 PRF-28 test/presentation/screens/privacy/your_data_screen_test.dart:171 (spec)
+- last seen: 2026-12-07T14:01:51Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
