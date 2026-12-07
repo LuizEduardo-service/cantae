@@ -614,7 +614,7 @@ On failure, discard the created files → `save-failed`. Always clean the stagin
 
 ---
 
-### T18: `PersonalDataExportNotifier`
+### T18: `PersonalDataExportNotifier` ✅ Done
 
 **What**: Add the states `idle | exporting`, a double-tap guard, exporter then sharer, the one-shot `failed` event, and the exporter provider.
 **Where**: `lib/presentation/providers/personal_data_export_notifier.dart`
@@ -625,8 +625,8 @@ On failure, discard the created files → `save-failed`. Always clean the stagin
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] The tests cover the double-tap guard, exporter failure, sharer failure, dismissed with no event, and success.
-- [ ] Gate: `flutter test test/presentation/providers`
+- [x] The tests cover the double-tap guard, exporter failure, sharer failure, dismissed with no event, and success.
+- [x] Gate: `flutter test test/presentation/providers`
 
 **Tests**: unit
 **Gate**: quick
