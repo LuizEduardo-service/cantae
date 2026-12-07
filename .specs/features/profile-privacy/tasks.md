@@ -340,7 +340,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T14: Theme from the profile at startup
+### T14: Theme from the profile at startup ✅ Done
 
 **What**: `main.dart` loads the profile before `runApp` and seeds `ProfileNotifier`; `CantaeApp` sets `themeMode` from `themeChoice`.
 **Where**: `lib/main.dart`
@@ -351,8 +351,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] `test/main_test.dart`: a saved dark choice paints the first frame dark; changing the choice repaints without restart.
-- [ ] Gate: full.
+- [x] `test/main_test.dart`: a saved dark choice paints the first frame dark; changing the choice repaints without restart.
+- [x] Gate: full.
 
 **Tests**: widget
 **Gate**: full
