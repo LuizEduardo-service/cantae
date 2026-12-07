@@ -208,7 +208,7 @@ T26
 
 ---
 
-### T4: `PackageConflictRule`
+### T4: `PackageConflictRule` ✅ Done
 
 **What**: Add the following:
 - `classify(Song? existing, RoomSongManifest incoming)` → `isNew | identical | conflict`, using the design's identity rule;
@@ -223,14 +223,14 @@ T26
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] The tests cover:
+- [x] The tests cover:
   - no existing song → `isNew`;
   - identical content with tracks in a different order → `identical`;
   - a different name, author, version, tempo, lyric text, lyric onset, track delay, naipe or hash → `conflict`;
   - an existing file name that is not a hash → `conflict`;
   - a custom naipe whose name differs only in case → `identical`;
   - `asCopy` changes every id and keeps everything else.
-- [ ] Gate: `flutter test test/domain/package`
+- [x] Gate: `flutter test test/domain/package`
 
 **Tests**: unit
 **Gate**: quick
