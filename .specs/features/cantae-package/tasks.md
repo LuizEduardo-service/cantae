@@ -285,7 +285,7 @@ T26
 
 ---
 
-### T7: `PackageManifestJson`
+### T7: `PackageManifestJson` ✅ Done
 
 **What**: `encode(RoomSongManifest)` and `decode(bytes)` → `(version, manifest)`, using the design's JSON shape. The parser is strict on types; the version is read before the body.
 **Where**: `lib/data/package/package_manifest_json.dart`
@@ -296,8 +296,8 @@ T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Failure modes are listed in the test header first.
-- [ ] The tests cover:
+- [x] Failure modes are listed in the test header first.
+- [x] The tests cover:
   - a round trip of a full manifest;
   - non-UTF-8 bytes;
   - non-JSON;
@@ -307,7 +307,7 @@ T26
   - `sizeBytes` given as a string;
   - lyrics not a list;
   - an unknown extra key, which is ignored.
-- [ ] Gate: `flutter test test/data/package`
+- [x] Gate: `flutter test test/data/package`
 
 **Tests**: integration
 **Gate**: quick
