@@ -732,7 +732,7 @@ The `song_detail_screen_test.dart:524` test ("navigates to package-import") is r
 
 ---
 
-### T22: Seus dados "Exportar meus dados"
+### T22: Seus dados "Exportar meus dados" ✅ Done
 
 **What**: Add the secondary `TonalButton` "Exportar meus dados". It shows "Exportando…", disabled, in a live region, and the failure toast. UI_SPEC §6.17 does not move the erase action.
 **Where**: `lib/presentation/screens/privacy/your_data_screen.dart`
@@ -743,15 +743,15 @@ The `song_detail_screen_test.dart:524` test ("navigates to package-import") is r
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Widget tests cover:
+- [x] Widget tests cover:
   - the action is present and not green;
   - a tap → the sharer gets `cantae-meus-dados-<today>.json`;
   - exporting → the label and a guard against a second tap;
   - a failure → toast;
   - both themes;
   - 130 %.
-- [ ] The existing Seus dados tests pass unchanged.
-- [ ] Gate: `flutter test`
+- [x] The existing Seus dados tests pass unchanged.
+- [x] Gate: `flutter test`
 
 **Tests**: widget
 **Gate**: full
