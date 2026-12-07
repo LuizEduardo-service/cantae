@@ -152,48 +152,48 @@ Hoje uma música só sai de um celular por uma sala ao vivo. O botão "Exportar"
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| PKG-01 | P1: Exportar | Design | Pending |
-| PKG-02 | P1: Exportar | Design | Pending |
-| PKG-03 | P1: Exportar | Design | Pending |
-| PKG-04 | P1: Exportar | Design | Pending |
-| PKG-05 | P1: Exportar | Design | Pending |
-| PKG-06 | P1: Exportar | Design | Pending |
-| PKG-07 | P1: Exportar | Design | Pending |
-| PKG-08 | P1: Exportar | Design | Pending |
-| PKG-09 | P1: Importar | Design | Pending |
-| PKG-10 | P1: Importar | Design | Pending |
-| PKG-11 | P1: Importar | Design | Pending |
-| PKG-12 | P1: Importar | Design | Pending |
-| PKG-13 | P1: Importar | Design | Pending |
-| PKG-14 | P1: Importar | Design | Pending |
-| PKG-15 | P1: Importar | Design | Pending |
-| PKG-16 | P1: Importar | Design | Pending |
-| PKG-17 | P1: Importar | Design | Pending |
-| PKG-18 | P1: Importar | Design | Pending |
-| PKG-19 | P1: Importar | Design | Pending |
-| PKG-20 | P1: Conflito | Design | Pending |
-| PKG-21 | P1: Conflito | Design | Pending |
-| PKG-22 | P1: Conflito | Design | Pending |
-| PKG-23 | P1: Conflito | Design | Pending |
-| PKG-24 | P1: Conflito | Design | Pending |
-| PKG-25 | P1: Conflito | Design | Pending |
-| PKG-26 | P1: Conflito | Design | Pending |
-| PKG-27 | P1: Conflito | Design | Pending |
-| PKG-28 | P1: Conflito | Design | Pending |
-| PKG-29 | P1: Conflito | Design | Pending |
-| PKG-30 | P2: Meus dados | Design | Pending |
-| PKG-31 | P2: Meus dados | Design | Pending |
-| PKG-32 | P2: Meus dados | Design | Pending |
-| PKG-33 | P2: Meus dados | Design | Pending |
-| PKG-34 | P2: Meus dados | Design | Pending |
-| PKG-35 | P2: Meus dados | Design | Pending |
-| PKG-36 | Edge cases | Design | Pending |
-| PKG-37 | Edge cases | Design | Pending |
-| PKG-38 | Edge cases | Design | Pending |
-| PKG-39 | P1: Importar | Design | Pending |
-| PKG-40 | P1: Importar | Design | Pending |
+| PKG-01 | P1: Exportar | T2, T6, T10, T12, T16, T21, T23 | Pending |
+| PKG-02 | P1: Exportar | T16, T21 | Pending |
+| PKG-03 | P1: Exportar | T3, T12, T16, T21 | Pending |
+| PKG-04 | P1: Exportar | T1, T12, T16, T21 | Pending |
+| PKG-05 | P1: Exportar | T2, T3, T7, T9, T12, T23 | Pending |
+| PKG-06 | P1: Exportar | T3, T12, T23 | Pending |
+| PKG-07 | P1: Exportar | T6, T9, T12 | Pending |
+| PKG-08 | P1: Exportar | T10, T16, T21 | Pending |
+| PKG-09 | P1: Importar | T11, T17, T20 | Pending |
+| PKG-10 | P1: Importar | T11, T17, T20 | Pending |
+| PKG-11 | P1: Importar | T17, T20 | Pending |
+| PKG-12 | P1: Importar | T1, T2, T7, T9, T13, T17, T20, T23 | Pending |
+| PKG-13 | P1: Importar | T1, T2, T7, T9, T13, T17, T20 | Pending |
+| PKG-14 | P1: Importar | T14, T17, T20, T23 | Pending |
+| PKG-15 | P1: Importar | T14, T23 | Pending |
+| PKG-16 | P1: Importar | T13, T14, T23 | Pending |
+| PKG-17 | P1: Importar | T9, T13 | Pending |
+| PKG-18 | P1: Importar | T6, T9 | Pending |
+| PKG-19 | P1: Importar | T14, T23 | Pending |
+| PKG-20 | P1: Conflito | T4, T19, T24 | Pending |
+| PKG-21 | P1: Conflito | T19 | Pending |
+| PKG-22 | P1: Conflito | T17, T19 | Pending |
+| PKG-23 | P1: Conflito | T19 | Pending |
+| PKG-24 | P1: Conflito | T19 | Pending |
+| PKG-25 | P1: Conflito | T4, T14, T17, T20, T24 | Pending |
+| PKG-26 | P1: Conflito | T14, T17, T20, T24 | Pending |
+| PKG-27 | P1: Conflito | T14, T17, T20, T24 | Pending |
+| PKG-28 | P1: Conflito | T13, T17, T20, T24 | Pending |
+| PKG-29 | P1: Conflito | T4, T13, T17, T20, T24 | Pending |
+| PKG-30 | P2: Meus dados | T22, T25 | Pending |
+| PKG-31 | P2: Meus dados | T5, T15, T18, T22, T25 | Pending |
+| PKG-32 | P2: Meus dados | T5, T15, T25 | Pending |
+| PKG-33 | P2: Meus dados | T5, T15, T25 | Pending |
+| PKG-34 | P2: Meus dados | T15, T18, T22 | Pending |
+| PKG-35 | P2: Meus dados | T18, T22 | Pending |
+| PKG-36 | Edge cases | T8, T14 | Pending |
+| PKG-37 | Edge cases | T12, T15 | Pending |
+| PKG-38 | Edge cases | T19, T20, T21, T22, T26 | Pending |
+| PKG-39 | P1: Importar | T11, T17, T20 | Pending |
+| PKG-40 | P1: Importar | T14, T17, T20 | Pending |
 
-**Coverage:** 40 total, 0 mapped to tasks, 40 unmapped ⚠️
+**Coverage:** 40 total, 40 mapped to tasks, 0 unmapped
 
 ---
 

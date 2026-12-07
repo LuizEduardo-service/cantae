@@ -342,7 +342,7 @@ The picker and save-failure toasts were approved by the user in Design and added
 | Each track hashed twice on import (staging plus `TrackFileImporter`) | `track_file_importer.dart:56` | A large pack takes longer | Accepted: it reuses the proven content-addressed path. `shortcut:` noted for a move-instead-of-copy if import time is a problem on devices. |
 | Share sheet results differ per platform (Android often returns `unavailable`) | `share_plus` | A false "dismissed" or false "done" | Only `dismissed` suppresses nothing, and no success toast exists, so a wrong status changes no visible behavior. |
 | Real system picker and share sheet are not exercised in `flutter test` | infrastructure | Plugin wiring could break unseen | Fakes behind the ports in widget and E2E tests. A device-script section is added to the existing device test doc. |
-| UI_SPEC has no "verificando" or export progress states | `docs/design/UI_SPEC.md` §6.15/§6.17 | Docs and code drift | Update UI_SPEC §6.15, §6.17 and §6.5 in the same branch (AGENTS.md §6). |
+| UI_SPEC has no "verificando" or export progress states | `docs/design/UI_SPEC.md` §6.15/§6.17 | Docs and code drift | Update UI_SPEC §6.15, §6.17 and §6.3 in the same branch (AGENTS.md §6). |
 
 ---
 
