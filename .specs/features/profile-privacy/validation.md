@@ -2,10 +2,16 @@
 
 **Date**: 2026-12-07
 **Spec**: `.specs/features/profile-privacy/spec.md`
-**Diff range**: `7b4d26f..c780bbf` (branch `feature/phase-5-profile-privacy`; `7b4d26f` is the spec commit). Iteration 2 reviewed the fixes `917d609` (T28), `40edd67` (T29), `d6b45e4` (T30), `6d3ea67` (T31), `c780bbf` (T32).
+**Diff range**: `7b4d26f..11b819d` (branch `feature/phase-5-profile-privacy`; `7b4d26f` is the spec commit). Iteration 2 reviewed the fixes `917d609` (T28), `40edd67` (T29), `d6b45e4` (T30), `6d3ea67` (T31), `c780bbf` (T32); iteration 3 reviewed `11b819d` (T33, test only).
 **Verifier**: independent sub-agent (author ≠ verifier). Read-only on the real tree; the gate and the sensor ran in a scratch worktree (`D:\tmp_cantae_verify_pp`, removed and pruned afterwards; real-tree porcelain matched the empty baseline both times).
 
-**Verdict**: FAIL ❌ (iteration 2 of 3). Iteration 1's gaps are closed. One new mutant survives: if the usage reader's default runner walks the folders on the calling isolate (N4), every test still passes. PRF-49 is asserted only through an injected spy runner.
+**Verdict**: PASS ✅ (iteration 3 of 3). Every gap from iterations 1 and 2 is closed: 51/51 ACs covered, every injected mutant killed, the gate green at `11b819d`.
+
+### Iteration 3 summary
+
+| Iteration 2 gap | Fix | Re-check | Result |
+| --- | --- | --- | --- |
+| N4: the default runner is never shown to leave the calling isolate (PRF-49) | T33 `test/infrastructure/files/file_storage_usage_reader_test.dart:116-141`: the reader with its default runner, `read()` inside `IOOverrides.runWithIOOverrides`; asserts the four figures `[1000, 300, 700, 60]` (`:138`) and `counter.lookups` empty (`:140`) | N4 again at `11b819d` | ✅ Killed, only by the T33 test |
 
 ### Iteration 2 summary
 
@@ -25,6 +31,7 @@
 | --- | --- | --- |
 | T1–T27 | ✅ Done | All 27 marked done in `tasks.md`; Phase 1–6 reviews in `reviews.md`. |
 | T28–T32 | ✅ Done | Iteration 1 fix tasks (`917d609`, `40edd67`, `d6b45e4`, `6d3ea67`, `c780bbf`). They only add test lines; the one removal is the old PRF-49 "reviewed, not asserted" comment. |
+| T33 | ✅ Done | Iteration 2 fix task (`11b819d`), test only; no `lib/` change. |
 
 ---
 
@@ -115,7 +122,7 @@ These files only gain lines; no line is removed: `library_screen_test`, `room_cr
 | PRF-46 | Total MB with 1 decimal (Mono), StorageBar, 4-category legend in MB | `test/presentation/screens/privacy/your_data_screen_test.dart:135-146` ("12,7 MB", Mono, 4 segments); `test/presentation/widgets/storage_bar_test.dart:49-61`; `test/infrastructure/files/file_storage_usage_reader_test.dart:61-65` | ✅ |
 | PRF-47 | "Calculando…", erase available | `test/presentation/screens/privacy/your_data_screen_test.dart:122-124` | ✅ |
 | PRF-48 | "Não deu para calcular o espaço.", erase available | `test/presentation/screens/privacy/your_data_screen_test.dart:157-159`; `test/infrastructure/files/file_storage_usage_reader_test.dart:89` | ✅ |
-| PRF-49 | Measured off the UI thread | `test/infrastructure/files/file_storage_usage_reader_test.dart:107-114` – an injected spy runner is called once per read and supplies the figures | ⚠️ Partial: the test proves the walk goes through *a* runner, not that the production default (`Isolate.run`, `lib/infrastructure/files/file_storage_usage_reader.dart:20`) leaves the calling isolate. Mutant N4 survives |
+| PRF-49 | Measured off the UI thread | `test/infrastructure/files/file_storage_usage_reader_test.dart:138-140` – with the production default runner, no `File`/`Directory` lookup under `docs` reaches the calling isolate's `IOOverrides` and the figures are right; `:107-114` – the walk goes through the runner once per read | ✅ |
 
 ### Edge cases
 
@@ -126,7 +133,7 @@ These files only gain lines; no line is removed: `library_screen_test`, `room_cr
 
 Space-only name (PRF-05), a pasted name over 40 characters (PRF-06) and a missing photo (PRF-50) are each covered above.
 
-**Status**: ❌ 50/51 fully covered. PRF-49 is partial (N4). No spec-precision gaps remain.
+**Status**: ✅ 51/51 ACs covered. No spec-precision gaps.
 
 ---
 
@@ -166,7 +173,7 @@ Iteration 1 table above, at `62a1155`. Iteration 2, at `c780bbf`, one mutant at 
 
 No killed mutant came from a compile error. Isolation: the real tree's `git status --porcelain` was empty before and after each iteration; the worktree was removed with `--force` and pruned.
 
-**Result**: iteration 2 5/6 killed – FAIL ❌ (N4 survived). Cumulative 20/22.
+**Result**: iteration 2 5/6 killed (N4 survived); iteration 3: N4 killed – cumulative 21/22 injections killed, every distinct fault now killed. PASS ✅
 
 ---
 
@@ -177,7 +184,7 @@ No killed mutant came from a compile error. Isolation: the real tree's `git stat
 | Minimum code / surgical / no scope creep | ✅ Matches design (AD-021); `ConfirmSheet.caseSensitive` is the only shared-widget extension, and COMPONENTS.md documents it |
 | Matches patterns | ✅ Ports in domain, implementations in infrastructure; `check_layers` OK |
 | Spec-anchored outcome check | ✅ PRF-03 and PRF-28 now assert texts written in the spec |
-| Per-layer coverage (domain 1:1; E2E happy + edge + error) | ⚠️ PRF-49's production default runner is unasserted (N4) |
+| Per-layer coverage (domain 1:1; E2E happy + edge + error) | ✅ The production default runner is asserted (T33) |
 | Fix commits stay minimal | ✅ `bootstrapContainer` and the `run` parameter are the only production changes; `main()` keeps its behavior |
 | Every test maps to a spec requirement | ✅ Test headers list failure modes keyed to PRF ids |
 | Documented guidelines | CLAUDE.md (testing rules, failure-first headers present), AGENTS.md §7 |
@@ -187,6 +194,7 @@ No killed mutant came from a compile error. Isolation: the real tree's `git stat
 ## Gate Check
 
 - **Gate command**: `flutter analyze && dart format --set-exit-if-changed lib test integration_test && flutter test && python scripts/check_layers.py`, run once per iteration in the scratch.
+- **Iteration 3 (HEAD `11b819d`)**: analyze "No issues found!"; format 420 files, 0 changed; `flutter test`: **2221 passed, 0 failed, 0 skipped**; `check_layers`: OK. All exits were 0.
 - **Iteration 2 (HEAD `c780bbf`)**: analyze "No issues found!"; format 420 files, 0 changed; `flutter test`: **2220 passed, 0 failed, 0 skipped**; `check_layers`: OK. All exits were 0.
 - **Iteration 1 (HEAD `62a1155`)**: 2216 passed, same clean analyze, format and layers.
 - **Test count before feature**: not re-measured. `reviews.md` records 2067 after Phase 2 and 2216 at Phase 6. The count did not fall: no test file was deleted in the range.
@@ -196,16 +204,14 @@ No killed mutant came from a compile error. Isolation: the real tree's `git stat
 
 ## Ranked gaps → fix tasks
 
-Iteration 1 gaps 1–5 (the `main()` seed, PRF-49 evidence, PRF-36 retry, PRF-37 Mestre, PRF-03/28 text) are closed; see the iteration 2 summary at the top. One gap is left:
+None open. Closed across the loop:
 
-1. **Surviving mutant N4: the production runner is not shown to leave the UI isolate** (PRF-49).
-   - **What happens:** `lib/infrastructure/files/file_storage_usage_reader.dart:20` sets `_run = run ?? Isolate.run`. Replacing the default with `(w) async => w()` keeps every test green, because the T29 test always injects a spy runner. The verifier's own iteration 1 suggestion offered that spy as an acceptable alternative; it proves delegation, not the AC outcome.
-   - **Test to add** in `test/infrastructure/files/file_storage_usage_reader_test.dart`:
-     1. Build the reader with no `run`.
-     2. Call `read()` inside `IOOverrides.runZoned(...)`, with an override that counts `File`/`Directory` creations under `docs`. A new isolate does not inherit the zone; the calling isolate does.
-     3. Assert the figures are right and the override counted zero walks.
-   - **Fix task:** none in `lib/`; test only.
-   - Priority: Minor.
+- **Iteration 1:** the `main()` seed (T28), PRF-49 evidence (T29), the PRF-36 retry (T30), the PRF-37 Mestre case (T31), and the PRF-03/28 texts (T32).
+- **Iteration 2:** the production default runner (N4, T33).
+
+Non-blocking notes from iteration 1 still stand:
+- PRF-26: the fake photo port never reads the file. The wire check guards the name, the PNG header and the photo bytes, and the protocol has no photo field.
+- M7 (VACUUM) and M15 (the `showNameInRooms` default) are each killed by a single test.
 
 ---
 
@@ -213,18 +219,17 @@ Iteration 1 gaps 1–5 (the `main()` seed, PRF-49 evidence, PRF-36 retry, PRF-37
 
 | Requirement | Previous Status | New Status |
 | --- | --- | --- |
-| PRF-01..PRF-48, PRF-50, PRF-51 | Implemented | ✅ Verified |
-| PRF-49 | Implemented | ❌ Needs Fix (test of the default runner) |
+| PRF-01..PRF-51 | Implemented | ✅ Verified |
 
 ---
 
 ## Summary
 
-**Overall**: ❌ Not Ready (iteration 2 of 3)
+**Overall**: ✅ Ready (iteration 3 of 3)
 
-- **Spec-anchored check**: 50/51 ACs matched the spec outcome. PRF-49 is partial. No spec-precision gaps.
-- **Sensor**: iteration 2 5/6 killed (N4 survived); cumulative 20/22.
-- **Gate**: 2220 passed.
+- **Spec-anchored check**: 51/51 ACs matched the spec outcome. No spec-precision gaps.
+- **Sensor**: iteration 1 15/16, iteration 2 5/6, iteration 3 1/1. All 21 distinct faults are killed at `11b819d`.
+- **Gate**: 2221 passed.
 
 **What works**:
 - Onboarding, Perfil, and the theme on the first frame through the real startup function.
@@ -236,5 +241,6 @@ Iteration 1 gaps 1–5 (the `main()` seed, PRF-49 evidence, PRF-36 retry, PRF-37
   - retry after a partial failure;
   - the room closed first, for both member and Mestre.
 - Photo bounds.
+- Space measured off the UI isolate by default.
 
-**Next steps**: one test-only fix task (gap 1), then the Verifier runs a third and last time.
+**Next steps**: none for validation. The feature is done.
