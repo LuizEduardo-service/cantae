@@ -113,4 +113,50 @@ void main() {
     await r.read();
     expect(runs, 2);
   });
+
+  test(
+      'by default the walk runs off the calling isolate: no file lookup '
+      'reaches the calling isolate IOOverrides (PRF-49)', () async {
+    write(p.join(docs.path, 'library', 'tracks', 'a.mp3'), 1000);
+    write(p.join(docs.path, 'cantae.sqlite'), 300);
+    write(p.join(docs.path, 'profile', 'photo-1.png'), 700);
+    write(p.join(temp.path, 'cut.part'), 60);
+    final counter = _CountingIOOverrides(docs.path);
+
+    // No `run`: the production default. A spawned isolate does not
+    // inherit this zone's overrides; the calling isolate does.
+    final u = usage(await IOOverrides.runWithIOOverrides(
+      () => FileStorageUsageReader(
+        documents: () async => docs,
+        temporary: () async => temp,
+      ).read(),
+      counter,
+    ));
+
+    expect(
+      [u.tracksBytes, u.databaseBytes, u.photoBytes, u.tempBytes],
+      [1000, 300, 700, 60],
+    );
+    expect(counter.lookups, isEmpty);
+  });
+}
+
+/// Records every [File] or [Directory] made for a path under [root].
+final class _CountingIOOverrides extends IOOverrides {
+  _CountingIOOverrides(this.root);
+
+  final String root;
+  final lookups = <String>[];
+
+  @override
+  File createFile(String path) {
+    if (p.isWithin(root, path)) lookups.add(path);
+    return super.createFile(path);
+  }
+
+  @override
+  Directory createDirectory(String path) {
+    if (p.isWithin(root, path)) lookups.add(path);
+    return super.createDirectory(path);
+  }
 }

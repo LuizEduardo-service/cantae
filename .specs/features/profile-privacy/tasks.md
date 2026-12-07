@@ -698,6 +698,23 @@ T22, T23, T24, T25, T26
 
 ---
 
+### T33: The default runner walks off the calling isolate ✅ Done
+
+**What**: Fix loop 2 (sensor N4 survived: a default runner of `(w) async => w()` passed every test). A test builds `FileStorageUsageReader` with no `run` and calls `read()` under `IOOverrides.runWithIOOverrides` with an override that records every `File`/`Directory` made under the docs folder. A spawned isolate does not inherit the zone; the calling isolate does.
+**Where**: `test/infrastructure/files/file_storage_usage_reader_test.dart`
+**Requirement**: PRF-49
+
+**Done when**:
+- [x] Figures are correct (1000 / 300 / 700 / 60) and the override recorded no lookup.
+- [x] N4 killed: with the default set to `(w) async => w()` the test fails (`Expected: empty`, lookups recorded); restored, `git diff -- lib` empty.
+- [x] Gate: build.
+
+**Tests**: integration
+**Gate**: build
+**Commit**: `test(profile-privacy): prove the default runner walks off the isolate`
+
+---
+
 ## Phase Execution Map
 
 ```
