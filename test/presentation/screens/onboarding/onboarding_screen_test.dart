@@ -225,6 +225,22 @@ void main() {
   });
 
   testWidgets(
+      'system back on steps 2 and 3 goes one step back with the input kept '
+      '(PRF-07)', (tester) async {
+    await _open(tester);
+    await _toStep3(tester);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Passo 2 de 3'), findsOneWidget);
+    expect(find.text('Ana Souza'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Passo 1 de 3'), findsOneWidget);
+  });
+
+  testWidgets(
       '"Começar" saves the name, naipe, photo and switch, then opens the '
       'Biblioteca (PRF-09)', (tester) async {
     await _open(tester);

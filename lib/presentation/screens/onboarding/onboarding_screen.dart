@@ -114,22 +114,29 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ],
     };
 
-    return CantaeScaffold(
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.only(top: CantaeSpacing.space4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Progress(step: _step),
-            const SizedBox(height: CantaeSpacing.space6),
-            ...content,
-            const SizedBox(height: CantaeSpacing.space4),
-          ],
+    // System back steps back like "Voltar"; only step 1 leaves the app.
+    return PopScope(
+      canPop: _step == 1,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_saving) setState(() => _step--);
+      },
+      child: CantaeScaffold(
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.only(top: CantaeSpacing.space4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Progress(step: _step),
+              const SizedBox(height: CantaeSpacing.space6),
+              ...content,
+              const SizedBox(height: CantaeSpacing.space4),
+            ],
+          ),
         ),
-      ),
-      footer: ValueListenableBuilder<TextEditingValue>(
-        valueListenable: _name,
-        builder: (context, value, _) => _footer(value.text),
+        footer: ValueListenableBuilder<TextEditingValue>(
+          valueListenable: _name,
+          builder: (context, value, _) => _footer(value.text),
+        ),
       ),
     );
   }
