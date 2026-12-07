@@ -315,7 +315,7 @@ T26
 
 ---
 
-### T8: Shared `withDeviceNaipes`
+### T8: Shared `withDeviceNaipes` ✅ Done
 
 **What**: Move `ReceivedSongStore._withDeviceNaipes` unchanged into the top-level `withDeviceNaipes(song, naipes)`. `ReceivedSongStore` calls it.
 **Where**: `lib/data/library/device_naipes.dart`
@@ -326,9 +326,9 @@ T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] A new test checks that a "Barítono" custom track maps to the device's "barítono" naipe, keeping the device's id, playback included.
-- [ ] The existing `received_song_store` tests pass unchanged.
-- [ ] Gate: `flutter test`
+- [x] A new test checks that a "Barítono" custom track maps to the device's "barítono" naipe, keeping the device's id, playback included.
+- [x] The existing `received_song_store` tests pass unchanged.
+- [x] Gate: `flutter test`
 
 **Tests**: unit
 **Gate**: full
