@@ -420,7 +420,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T18: Editar perfil screen
+### T18: Editar perfil screen ✅ Done
 
 **What**: `ProfileForm` prefilled, "Salvar perfil" primary, saves and returns with "Perfil salvo.", error toast.
 **Where**: `lib/presentation/screens/profile/profile_edit_screen.dart`
@@ -431,8 +431,8 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Screen tests: prefilled values; save updates the card and toasts; replaced photo file deleted; failure toast stays on the screen; both themes.
-- [ ] Gate: `flutter test test/presentation/screens/profile`
+- [x] Screen tests: prefilled values; save updates the card and toasts; replaced photo file deleted; failure toast stays on the screen; both themes.
+- [x] Gate: `flutter test test/presentation/screens/profile`
 
 **Tests**: widget
 **Gate**: quick
