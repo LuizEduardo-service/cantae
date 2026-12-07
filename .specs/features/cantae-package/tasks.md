@@ -488,7 +488,7 @@ It returns the package path. A missing file or a write error → `build-failed`,
 
 ---
 
-### T14: `SongPackageImporter.commit`
+### T14: `SongPackageImporter.commit` ✅ Done
 
 **What**: Commit an opened package:
 1. `TrackFileImporter.import` each staged file;
@@ -508,7 +508,7 @@ On failure, discard the created files → `save-failed`. Always clean the stagin
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] The tests cover:
+- [x] The tests cover:
   - a new song is saved as `created` with 4 tracks in `library/tracks`;
   - a track already in the library is reused, with no second copy and `created: false`;
   - `keepBoth` → two songs, both with their tracks, the copy named "(cópia)";
@@ -516,7 +516,7 @@ On failure, discard the created files → `save-failed`. Always clean the stagin
   - `ignore` → library unchanged, staging gone;
   - a failing repository save → created files deleted, reused file kept, `save-failed`;
   - a custom naipe maps to the device naipe.
-- [ ] Gate: `flutter test test/data`
+- [x] Gate: `flutter test test/data`
 
 **Tests**: integration
 **Gate**: quick
