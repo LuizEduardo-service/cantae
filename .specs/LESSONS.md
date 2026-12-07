@@ -278,6 +278,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: PRF-03 PRF-28 test/presentation/screens/privacy/your_data_screen_test.dart:171 (spec)
 - last seen: 2026-12-07T14:01:51Z
 
+### L-047 - When a test injects the dependency an AC relies on, also test the production default that dependency falls back to.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `infrastructure` · harmful: 0
+- features: profile-privacy
+- evidence: validation.md N4 lib/infrastructure/files/file_storage_usage_reader.dart:20 (infrastructure)
+- last seen: 2026-12-07T14:25:46Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

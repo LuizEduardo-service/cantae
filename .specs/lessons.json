@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 47,
+  "next_id": 48,
   "lessons": [
     {
       "id": "L-003",
@@ -796,6 +796,24 @@
       ],
       "created": "2026-12-07T14:01:51Z",
       "last_seen": "2026-12-07T14:01:51Z"
+    },
+    {
+      "id": "L-047",
+      "key": "surviving_mutant::when a test injects the dependency an ac relies on also test the production default that dependency falls back to",
+      "text": "When a test injects the dependency an AC relies on, also test the production default that dependency falls back to.",
+      "signal": "surviving_mutant",
+      "scope": "infrastructure",
+      "status": "candidate",
+      "features": [
+        "profile-privacy"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md N4 lib/infrastructure/files/file_storage_usage_reader.dart:20 (infrastructure)"
+      ],
+      "created": "2026-12-07T14:25:46Z",
+      "last_seen": "2026-12-07T14:25:46Z"
     }
   ]
 }
