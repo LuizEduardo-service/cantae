@@ -6,6 +6,10 @@ import '../../domain/entities/local_profile.dart';
 import '../providers/profile_notifier.dart';
 
 import '../screens/coming_soon/coming_soon_screen.dart';
+import '../screens/onboarding/onboarding_screen.dart';
+import '../screens/privacy/your_data_screen.dart';
+import '../screens/profile/profile_edit_screen.dart';
+import '../screens/profile/profile_screen.dart';
 import '../screens/room_create/room_create_screen.dart';
 import '../screens/room_join/room_join_screen.dart';
 import '../screens/room_master/master_room_screen.dart';
@@ -20,9 +24,8 @@ import '../screens/song_editor/song_editor_screen.dart';
 import '../screens/track_align/track_align_screen.dart';
 
 /// The app's single `GoRouter` instance (AD-012). Routes are always named
-/// (`context.goNamed(...)`), never raw path strings. `studio` and the room,
-/// profile and package screens still render the shared [ComingSoonScreen]
-/// placeholder.
+/// (`context.goNamed(...)`), never raw path strings. `studio` and the package
+/// import still render the shared [ComingSoonScreen] placeholder.
 final routerProvider = Provider<GoRouter>((ref) {
   // The router is built once; profile changes re-run the redirect.
   final profileChanged = ValueNotifier(0);
@@ -38,8 +41,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: _onboarding,
         name: 'onboarding',
-        builder: (context, state) =>
-            const ComingSoonScreen(title: 'Primeiro uso'),
+        builder: (context, state) => const OnboardingScreen(),
       ),
       GoRoute(
         path: '/',
@@ -76,19 +78,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/profile',
         name: 'profile',
-        builder: (context, state) => const ComingSoonScreen(title: 'Perfil'),
+        builder: (context, state) => const ProfileScreen(),
       ),
       GoRoute(
         path: '/profile/edit',
         name: 'profile-edit',
-        builder: (context, state) =>
-            const ComingSoonScreen(title: 'Editar perfil'),
+        builder: (context, state) => const ProfileEditScreen(),
       ),
       GoRoute(
         path: '/profile/data',
         name: 'your-data',
-        builder: (context, state) =>
-            const ComingSoonScreen(title: 'Seus dados'),
+        builder: (context, state) => const YourDataScreen(),
       ),
       GoRoute(
         path: '/import',

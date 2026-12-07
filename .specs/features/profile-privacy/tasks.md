@@ -598,6 +598,24 @@ T22, T23, T24, T25, T26
 
 ---
 
+### T27: Wire the real profile screens into the routes ✅ Done
+
+**What**: The `onboarding`, `profile`, `profile-edit` and `your-data` routes open `OnboardingScreen`, `ProfileScreen`, `ProfileEditScreen` and `YourDataScreen` instead of the "em breve" placeholders (left over from T16–T19).
+**Where**: `lib/presentation/routing/app_router.dart`
+**Depends on**: T16, T17, T18, T19
+**Reuses**: AD-012 named routes
+**Requirement**: PRF-01, PRF-12, PRF-14, PRF-21, PRF-33
+
+**Done when**:
+- [x] `test/presentation/routing/app_router_test.dart` asserts the real screens. Approved by the user on 2026-12-07: `find.text('Primeiro uso')` (4 places) → `find.byType(OnboardingScreen)`; "profile renders ComingSoonScreen" → `ProfileScreen`; the profile-edit / your-data placeholder test → `ProfileEditScreen` / `YourDataScreen`. The harness overrides the photo and storage ports with the profile fakes.
+- [x] Gate: build (2212 tests).
+
+**Tests**: unit
+**Gate**: build
+**Commit**: `fix(profile-privacy): open the real profile screens from the routes`
+
+---
+
 ## Phase Execution Map
 
 ```

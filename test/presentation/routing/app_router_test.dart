@@ -19,6 +19,10 @@ import 'package:cantae/presentation/screens/room_join/room_join_screen.dart';
 import 'package:cantae/presentation/screens/room_master/master_room_screen.dart';
 import 'package:cantae/presentation/screens/room_singer/singer_room_screen.dart';
 import 'package:cantae/presentation/screens/coming_soon/coming_soon_screen.dart';
+import 'package:cantae/presentation/screens/onboarding/onboarding_screen.dart';
+import 'package:cantae/presentation/screens/privacy/your_data_screen.dart';
+import 'package:cantae/presentation/screens/profile/profile_edit_screen.dart';
+import 'package:cantae/presentation/screens/profile/profile_screen.dart';
 import 'package:cantae/presentation/screens/history/rehearsal_history_screen.dart';
 import 'package:cantae/presentation/screens/library/library_screen.dart';
 import 'package:cantae/presentation/screens/lyrics_editor/lyrics_editor_screen.dart';
@@ -32,6 +36,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../fixtures/profile_fakes.dart';
 import '../../fixtures/recording_audio_engine.dart';
 import '../../fixtures/room_fakes.dart';
 
@@ -79,6 +84,8 @@ Future<GoRouter> _pumpRouter(
         localProfileRepositoryProvider.overrideWithValue(profiles),
       ...overrides,
       songRepositoryProvider.overrideWithValue(_EmptySongRepository()),
+      profilePhotoFilesProvider.overrideWithValue(FakeProfilePhotoFiles()),
+      storageUsageReaderProvider.overrideWithValue(FakeStorageUsageReader()),
       customNaipeRepositoryProvider.overrideWithValue(_NoCustomNaipes()),
       activeRoomProvider.overrideWith(
         (ref) => FakeActiveRoomNotifier(inRoom: false),
@@ -129,7 +136,7 @@ void main() {
       await _pumpRouter(tester, profiles: InMemoryLocalProfiles('ana-phone'));
 
       expect(find.byType(LibraryScreen), findsNothing);
-      expect(find.text('Primeiro uso'), findsOneWidget);
+      expect(find.byType(OnboardingScreen), findsOneWidget);
     });
 
     testWidgets('no saved name: any route goes back to the onboarding',
@@ -143,7 +150,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(RoomJoinScreen), findsNothing);
-      expect(find.text('Primeiro uso'), findsOneWidget);
+      expect(find.byType(OnboardingScreen), findsOneWidget);
     });
 
     testWidgets('finishing the onboarding opens the Biblioteca',
@@ -172,7 +179,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(LibraryScreen), findsOneWidget);
-      expect(find.text('Primeiro uso'), findsNothing);
+      expect(find.byType(OnboardingScreen), findsNothing);
     });
 
     testWidgets('after the erase: step 1, with nothing to go back to',
@@ -191,7 +198,7 @@ void main() {
       await _container.read(profileProvider.notifier).eraseEverything();
       await tester.pumpAndSettle();
 
-      expect(find.text('Primeiro uso'), findsOneWidget);
+      expect(find.byType(OnboardingScreen), findsOneWidget);
       expect(router.canPop(), isFalse);
     });
   });
@@ -267,27 +274,27 @@ void main() {
       expect(find.byType(LibraryScreen), findsOneWidget);
     });
 
-    testWidgets('profile renders ComingSoonScreen', (tester) async {
+    testWidgets('profile renders ProfileScreen', (tester) async {
       final router = await _pumpRouter(tester);
 
       router.goNamed('profile');
       await tester.pumpAndSettle();
 
-      expect(find.byType(ComingSoonScreen), findsOneWidget);
-      expect(find.text('Perfil'), findsOneWidget);
+      expect(find.byType(ProfileScreen), findsOneWidget);
+      expect(find.byType(ComingSoonScreen), findsNothing);
     });
 
-    testWidgets('profile-edit and your-data render their placeholders',
+    testWidgets('profile-edit and your-data render their screens',
         (tester) async {
       final router = await _pumpRouter(tester);
 
       router.goNamed('profile-edit');
       await tester.pumpAndSettle();
-      expect(find.text('Editar perfil'), findsOneWidget);
+      expect(find.byType(ProfileEditScreen), findsOneWidget);
 
       router.goNamed('your-data');
       await tester.pumpAndSettle();
-      expect(find.text('Seus dados'), findsOneWidget);
+      expect(find.byType(YourDataScreen), findsOneWidget);
     });
 
     testWidgets('package-import renders ComingSoonScreen', (tester) async {
