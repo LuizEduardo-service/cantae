@@ -238,7 +238,7 @@ T26
 
 ---
 
-### T5: `PersonalDataExport`
+### T5: `PersonalDataExport` ✅ Done
 
 **What**: Add `build(profile, logs, songNameById, exportedAt)` → a JSON-ready map with the design's fields, and `fileName(today)` → `cantae-meus-dados-AAAA-MM-DD.json`.
 **Where**: `lib/domain/package/personal_data_export.dart`
@@ -249,12 +249,12 @@ T26
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] The tests cover:
+- [x] The tests cover:
   - "Ana Souza", contralto, the name hidden, dark theme and 2 logs → every field present;
   - a log whose song was deleted → `song: null`;
   - the serialized map contains neither the device id nor the photo file name;
   - the file name has zero-padded month and day.
-- [ ] Gate: `flutter test test/domain/package`
+- [x] Gate: `flutter test test/domain/package`
 
 **Tests**: unit
 **Gate**: quick
