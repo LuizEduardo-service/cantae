@@ -32,6 +32,10 @@ class _FakeRehearsals implements RehearsalRepository {
   }
 
   @override
+  Future<Result<List<RehearsalLog>, StorageFailure>> getAll() async =>
+      Result.success(List.of(added));
+
+  @override
   Future<Result<List<RehearsalLog>, StorageFailure>> getBySong(
     String songId,
   ) async {

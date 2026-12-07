@@ -66,6 +66,10 @@ class _FakeRehearsals implements RehearsalRepository {
   final int count;
 
   @override
+  Future<Result<List<RehearsalLog>, StorageFailure>> getAll() =>
+      throw UnimplementedError();
+
+  @override
   Future<Result<List<RehearsalLog>, StorageFailure>> getBySong(
     String songId,
   ) async =>

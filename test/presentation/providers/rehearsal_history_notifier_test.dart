@@ -46,6 +46,10 @@ class _Rehearsals implements RehearsalRepository {
       throw UnimplementedError();
 
   @override
+  Future<Result<List<RehearsalLog>, StorageFailure>> getAll() async =>
+      Result.success(List.of(logs));
+
+  @override
   Future<Result<List<RehearsalLog>, StorageFailure>> getBySong(
     String songId,
   ) async {

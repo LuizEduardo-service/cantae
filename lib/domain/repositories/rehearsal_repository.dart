@@ -10,6 +10,10 @@ abstract class RehearsalRepository {
   /// That song's rehearsals, newest first.
   Future<Result<List<RehearsalLog>, StorageFailure>> getBySong(String songId);
 
+  /// Every rehearsal on this device, newest first, in one read ("Exportar
+  /// meus dados", PKG-32).
+  Future<Result<List<RehearsalLog>, StorageFailure>> getAll();
+
   Future<Result<Unit, StorageFailure>> deleteBySong(String songId);
 
   Future<Result<Unit, StorageFailure>> deleteAll();

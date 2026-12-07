@@ -524,7 +524,7 @@ On failure, discard the created files → `save-failed`. Always clean the stagin
 
 ---
 
-### T15: `PersonalDataExporter`
+### T15: `PersonalDataExporter` ✅ Done
 
 **What**: Load the profile, all rehearsal logs and the song names in one `getAll`. Then `PersonalDataExport.build`, `jsonEncode` with indent 2, and write to the emptied `<temp>/cantae-share/`. A read or write failure → failure.
 **Where**: `lib/data/package/personal_data_exporter.dart`
@@ -535,13 +535,13 @@ On failure, discard the created files → `save-failed`. Always clean the stagin
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Tests with the in-memory DB and temp dir check:
+- [x] Tests with the in-memory DB and temp dir check:
   - the JSON file name;
   - every field;
   - the device id string appears nowhere in the file bytes;
   - a previous share file is deleted;
   - a failing repository → failure and no file.
-- [ ] Gate: `flutter test test/data/package`
+- [x] Gate: `flutter test test/data/package`
 
 **Tests**: integration
 **Gate**: quick
