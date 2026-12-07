@@ -400,7 +400,7 @@ Both run in `Isolate.run`. Any failure deletes the staging directory.
 
 ---
 
-### T11: `FilePickerSongPackagePicker`
+### T11: `FilePickerSongPackagePicker` ✅ Done
 
 **What**: Implement `SongPackagePicker` with `FilePicker.pickFile(type: FileType.any)`, with the call injectable:
 - cancel → `null`;
@@ -415,8 +415,8 @@ Both run in `Isolate.run`. Any failure deletes the staging directory.
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] The tests cover cancel, a picked file, a null path, a throw, and a throwing release.
-- [ ] Gate: `flutter test test/infrastructure/files`
+- [x] The tests cover cancel, a picked file, a null path, a throw, and a throwing release.
+- [x] Gate: `flutter test test/infrastructure/files`
 
 **Tests**: unit
 **Gate**: quick
