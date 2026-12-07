@@ -169,6 +169,7 @@ class PackagePhone {
 ({Song song, Map<String, List<int>> bytes}) aveVerum(
   Directory library, {
   int tracks = 4,
+  DateTime? lastRehearsedAt,
 }) {
   const naipes = [Naipe.soprano, Naipe.contralto, Naipe.tenor, Naipe.bass];
   final bytes = <String, List<int>>{};
@@ -191,6 +192,7 @@ class PackagePhone {
       author: 'W. A. Mozart',
       version: '1',
       tracks: list,
+      lastRehearsedAt: lastRehearsedAt,
       lyrics: const [
         LyricLine(text: 'Ave, ave verum corpus', onsetMs: 1200),
         LyricLine(text: 'Natum de Maria Virgine', onsetMs: 5400),

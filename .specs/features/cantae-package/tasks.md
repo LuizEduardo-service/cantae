@@ -785,7 +785,7 @@ Print `[package-e2e]` lines with the hashes, entry list and outcomes.
 
 ---
 
-### T24: E2E — conflict choices
+### T24: E2E — conflict choices ✅ Done
 
 **What**: With "Ave Verum" on B and a rehearsal log, import A's pack with an extra track 4 times:
 - keep both;
@@ -802,8 +802,8 @@ Also import an identical pack → "Você já tem esta música.". Print `[conflic
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Each choice's library state is asserted and printed.
-- [ ] Gate: `flutter test test/e2e`
+- [x] Each choice's library state is asserted and printed.
+- [x] Gate: `flutter test test/e2e`
 
 **Tests**: e2e
 **Gate**: full
