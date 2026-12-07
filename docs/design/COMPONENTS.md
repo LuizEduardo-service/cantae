@@ -83,10 +83,19 @@ Fundo `surface` (ou `bg` dentro de card), borda 2 px `accent` quando focado, `da
 Campo de 4 dígitos. Geist Mono 28/+8 (`monoInput`), teclado numérico, só dígitos, no máximo 4. Fundo `fillField`, raio `radiusMd`; foco com borda 2 px `accent`; borda de erro 2 px `dangerSolid` quando o código não foi encontrado. Leitor de tela: "Código da sala".
 
 ### `ChoiceTile` (rádio em card)
-Card `surface`, altura ≥ 56, borda 2 px `accent` quando selecionado. Usado no naipe padrão do Onboarding e nas opções de conflito de importação (opção destrutiva em `dangerSolid`).
+Card `surface`, altura ≥ 56, borda 2 px `accent` e anel preenchido quando selecionado. Usado no naipe padrão do Onboarding e de Editar perfil, e nas opções de conflito de importação (opção destrutiva em `dangerSolid`).
+- Com `voicePart`, mostra o ponto de cor do naipe antes do nome; nunca só a cor.
+- Tocar o card escolhido desmarca: `onChanged` recebe o novo estado (`false`). A grade de naipe padrão começa sem nenhum escolhido.
+- A borda muda em 150 ms; com "reduzir movimento", na hora.
+- Leitor de tela: rádio num grupo exclusivo, com o nome e o estado marcado.
+- Props: `label`, `selected`, `onChanged(bool)`, `voicePart` (opcional).
 
 ### `CantaeSwitch`
-52×32, trilho `accent` (ligado) / `switchOff` (desligado), polegar branco. Mudança dispara toast quando afeta outras pessoas ("Meu nome visível nas salas").
+Linha com rótulo à esquerda e o switch à direita, altura ≥ 44; a linha inteira alterna.
+- Trilho 52×32, `accent` (ligado) / `switchOff` (desligado), polegar branco de 26 com a única sombra permitida. Move em 150 ms; com "reduzir movimento", na hora.
+- Mudança dispara toast quando afeta outras pessoas ("Meu nome visível nas salas." / "Meu nome oculto nas salas.").
+- Leitor de tela: um só item com o rótulo e o estado ligado/desligado (toggled).
+- Props: `label`, `value`, `onChanged(bool)`. Usos: "Mostrar meu nome nas salas" (Onboarding passo 3) e "Meu nome" (Perfil).
 
 ### `MixSlider`
 Slider nativo, cor `accent`, trilho `fillMuted`. Rótulos "Minha voz" (esquerda) ↔ "Coro" (direita) em `bodySmall` `text2` e valor textual ao centro em `label` ("mais você" acima de 0,6, "meio a meio" de 0,4 a 0,6, "mais coro" abaixo de 0,4). Altura de toque 44.
@@ -141,7 +150,18 @@ Sala encontrada na rede: "Sala de <Mestre>", música (ou "Sem música escolhida"
 Número grande em mono (`monoStat`, 26) + legenda (`caption`, `text2`), em cartão `surface` de raio `radiusMd`. Usado no Histórico, três lado a lado. Leitor de tela: um só item "legenda: valor". O número encolhe para caber numa linha.
 
 ### `StorageBar`
-Barra segmentada por categoria (tons de `accent`) com legenda e valores em MB.
+Barra de 12 de altura, em pílula, sobre `fillField`, dividida pelos bytes de cada categoria em tons de `accent` (do `accent` ao tom mais claro). Abaixo, a legenda: amostra da cor, nome e valor em MB com uma casa decimal e vírgula ("12,4 MB", Geist Mono).
+- Categoria com 0 byte não ocupa a barra, mas fica na legenda ("0,0 MB"). Tudo zerado: barra vazia.
+- A legenda nomeia cada tom, então a barra não depende só da cor.
+- Leitor de tela: um só item com todas as categorias ("Faixas de áudio 12,4 MB, Letras e histórico 0,3 MB, …").
+- Props: `segments` (lista de `StorageSegment(label, bytes)`). Uso: Seus dados (Faixas de áudio, Letras e histórico, Foto, Temporários).
+
+### `ProfileAvatar`
+Círculo `accentSoft` com a foto de perfil ou a inicial do nome (`listTitle`, `onAccentSoft`); sem nome, ícone de pessoa.
+- Tamanhos: 44 (botão da Biblioteca) e 72 (`ProfileAvatar.large`, formulário de perfil e card do Perfil).
+- A foto é decodificada no tamanho do círculo. Enquanto carrega, ou se o arquivo sumiu ou não abre, mostra a inicial, sem erro.
+- Leitor de tela: uma imagem "Foto de perfil de Ana" ("Foto de perfil" sem nome). Na Biblioteca, o botão que o envolve se chama "Perfil".
+- Props: `name`, `photoPath` (caminho já resolvido; nulo sem foto), `size`. As telas usam `ProfilePhotoAvatar`, que resolve o arquivo guardado no perfil.
 
 ### `TrackAlignRow`
 Alinhamento de faixas: selo, nome, campo de atraso (`0:00.4`, mono), botões M (mudo) e S (solo) via `MuteSoloToggle`, forma de onda deslocada. Mudo esmaece a onda (25%); solo destaca o card com borda `accent`.

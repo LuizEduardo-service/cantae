@@ -579,7 +579,7 @@ T22, T23, T24, T25, T26
 
 ---
 
-### T26: COMPONENTS
+### T26: COMPONENTS ✅ Done
 
 **What**: Document `ChoiceTile` (deselect), `CantaeSwitch`, `StorageBar` (legend, zero values) and the new `ProfileAvatar` with props and uses.
 **Where**: `docs/design/COMPONENTS.md`
@@ -590,7 +590,7 @@ T22, T23, T24, T25, T26
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Entries match the widgets; build gate.
+- [x] Entries match the widgets; build gate (2216 tests).
 
 **Tests**: none
 **Gate**: build
