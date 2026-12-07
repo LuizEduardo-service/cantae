@@ -145,7 +145,7 @@ T26
 
 ---
 
-### T2: `SongPackage` rules
+### T2: `SongPackage` rules ✅ Done
 
 **What**: Add the following to `SongPackage`:
 - the constants `formatVersion = 1`, `manifestEntry` and `maxManifestBytes`;
@@ -163,8 +163,8 @@ T26
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Failure modes are listed in the test header first.
-- [ ] The tests cover:
+- [x] Failure modes are listed in the test header first.
+- [x] The tests cover:
   - a missing entry;
   - an extra entry;
   - `../x`, `/abs` and `tracks\\x` names;
@@ -175,7 +175,7 @@ T26
   - zero tracks;
   - every invalid file-name character (`/ \ : * ? " < > |` and control);
   - an all-invalid name becoming `musica.cantae`.
-- [ ] Gate: `flutter test test/domain/package`
+- [x] Gate: `flutter test test/domain/package`
 
 **Tests**: unit
 **Gate**: quick
