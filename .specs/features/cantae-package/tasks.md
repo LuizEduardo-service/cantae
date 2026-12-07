@@ -811,7 +811,7 @@ Also import an identical pack → "Você já tem esta música.". Print `[conflic
 
 ---
 
-### T25: E2E — Meus dados
+### T25: E2E — Meus dados ✅ Done
 
 **What**: Set up profile "Ana Souza" and 2 rehearsals, tap "Exportar meus dados", and read the captured JSON. Check the fields and that the device id and photo are absent. Print `[mydata-e2e]` lines.
 **Where**: `test/e2e/personal_data_export_test.dart`
@@ -822,8 +822,8 @@ Also import an identical pack → "Você já tem esta música.". Print `[conflic
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] The artifact lines are printed.
-- [ ] Gate: `flutter test test/e2e`
+- [x] The artifact lines are printed.
+- [x] Gate: `flutter test test/e2e`
 
 **Tests**: e2e
 **Gate**: full
