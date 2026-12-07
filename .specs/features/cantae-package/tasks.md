@@ -705,7 +705,7 @@ On failure, discard the created files → `save-failed`. Always clean the stagin
 
 ---
 
-### T21: Detalhe "Exportar" exports
+### T21: Detalhe "Exportar" exports ✅ Done
 
 **What**: The NavPill "Exportar" calls `SongExportNotifier.export`. It shows "Preparando pacote…", disabled, in a live region, and the failure and no-tracks toasts.
 The `song_detail_screen_test.dart:524` test ("navigates to package-import") is replaced by export behavior tests, with the user's OK.
@@ -717,14 +717,14 @@ The `song_detail_screen_test.dart:524` test ("navigates to package-import") is r
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Widget tests with fake ports cover:
+- [x] Widget tests with fake ports cover:
   - a tap → the sharer is called with `<nome>.cantae`;
   - while preparing → the label is shown and a second tap is ignored;
   - no tracks → toast;
   - a failure → toast;
   - dismissed → no toast;
   - the live-region semantics.
-- [ ] Gate: `flutter test`
+- [x] Gate: `flutter test`
 
 **Tests**: widget
 **Gate**: full
