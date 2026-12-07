@@ -579,7 +579,7 @@ On failure, discard the created files → `save-failed`. Always clean the stagin
 
 ---
 
-### T17: `PackageImportNotifier`
+### T17: `PackageImportNotifier` ✅ Done
 
 **What**: Add the following:
 - the `picking → verifying → error | conflict | saving → finished` state machine from the design;
@@ -595,7 +595,7 @@ On failure, discard the created files → `save-failed`. Always clean the stagin
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Tests with fake ports cover each path:
+- [x] Tests with fake ports cover each path:
   - cancel → finished(cancelled);
   - pick failure → finished(pickFailed);
   - corrupt → error(corrupt);
@@ -606,7 +606,7 @@ On failure, discard the created files → `save-failed`. Always clean the stagin
   - each choice → its outcome;
   - `cancel` in conflict → importer.cancel;
   - a save failure → finished(saveFailed).
-- [ ] Gate: `flutter test test/presentation/providers`
+- [x] Gate: `flutter test test/presentation/providers`
 
 **Tests**: unit
 **Gate**: quick
