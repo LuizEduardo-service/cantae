@@ -131,7 +131,7 @@ T27
 
 ## Task Breakdown
 
-### T1: Studio entities, limits and failure
+### T1: Studio entities, limits and failure ✅ Done
 
 **What**: Add `StudioFailure` (codes `studio.unreadable`, `studio.too_large`, `studio.no_space`, `studio.extract_failed`, `studio.cancelled`, `studio.source_missing`), `SegmentTarget` (naipe / custom / playback, value equality, `matchesTrack(SongTrack)`), `SegmentStatus`, `StudioSegment`, `StudioSource`, `StudioDraft` (source + segments) and `StudioLimits` with the design's values.
 **Where**: `lib/domain/studio/studio_draft.dart`
@@ -142,9 +142,9 @@ T27
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] No Flutter, plugin or `dart:io` import; `check_layers.py` passes.
-- [ ] Failure modes listed first; tests cover `matchesTrack` for a standard naipe, a custom naipe (by id, not by name), Playback, and a non-matching track; equality and hash of each target kind.
-- [ ] Gate: `flutter test test/domain/studio`
+- [x] No Flutter, plugin or `dart:io` import; `check_layers.py` passes.
+- [x] Failure modes listed first; tests cover `matchesTrack` for a standard naipe, a custom naipe (by id, not by name), Playback, and a non-matching track; equality and hash of each target kind.
+- [x] Gate: `flutter test test/domain/studio`
 
 **Tests**: unit
 **Gate**: quick
