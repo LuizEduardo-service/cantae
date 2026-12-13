@@ -494,7 +494,7 @@ T27
 
 ---
 
-### T19: `SegmentTargetSheet`
+### T19: `SegmentTargetSheet` ✅ Done
 
 **What**: Radio list of standard naipes, the song's custom naipes and "Playback"; returns the chosen `SegmentTarget`.
 **Where**: `lib/presentation/screens/studio/segment_target_sheet.dart`
@@ -505,8 +505,8 @@ T27
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Widget tests: options listed in order with radio semantics; current target selected; custom naipe returned by id.
-- [ ] Gate: `flutter test test/presentation/screens/studio`
+- [x] Widget tests: options listed in order with radio semantics; current target selected; custom naipe returned by id.
+- [x] Gate: `flutter test test/presentation/screens/studio`
 
 **Tests**: widget
 **Gate**: quick
