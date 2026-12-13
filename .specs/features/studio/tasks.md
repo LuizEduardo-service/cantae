@@ -374,7 +374,7 @@ T27
 
 ---
 
-### T13: `StudioExtractor`
+### T13: `StudioExtractor` ✅ Done
 
 **What**: Run an `ExtractionPlan`: free-space check; temp `<temp>/studio/<runId>/`; per segment extract → `TrackFileInspector` → probe within ±50 ms; cancel; publish through `SongTracksSaver` (kept tracks minus replaced, new tracks with offset 0); mark segments `extracted` / `failed`; delete the run folder in every outcome.
 **Where**: `lib/data/studio/studio_extractor.dart`
@@ -385,8 +385,8 @@ T27
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Failure modes listed first. Tests (fake toolkit writing real files, real saver, in-memory DB): 4 segments → 4 tracks named by hash, offset 0, segments `extracted`; Soprano replaced and old file released; one segment off by 51 ms → others published, that one `failed`; toolkit error → same; free space below estimate → `studio.no_space`, nothing started; null free space → runs; cancel mid-run → song unchanged, no file added to `library/`, run folder gone, segments still `draft`; saver failure → no new file left, segments `draft`; progress events in order.
-- [ ] Gate: `flutter test test/data/studio`
+- [x] Failure modes listed first. Tests (fake toolkit writing real files, real saver, in-memory DB): 4 segments → 4 tracks named by hash, offset 0, segments `extracted`; Soprano replaced and old file released; one segment off by 51 ms → others published, that one `failed`; toolkit error → same; free space below estimate → `studio.no_space`, nothing started; null free space → runs; cancel mid-run → song unchanged, no file added to `library/`, run folder gone, segments still `draft`; saver failure → no new file left, segments `draft`; progress events in order.
+- [x] Gate: `flutter test test/data/studio`
 
 **Tests**: integration
 **Gate**: quick

@@ -257,15 +257,15 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | STU-29 | P1: Extrair as faixas | Tasks (T5, T21, T25) | Pending |
 | STU-30 | P1: Extrair as faixas | Tasks (T16, T21) | Pending |
 | STU-31 | P1: Extrair as faixas | Tasks (T13, T21, T25) | Pending |
-| STU-32 | P1: Extrair as faixas | Tasks (T2, T6, T10, T13) | Pending |
-| STU-33 | P1: Extrair as faixas | Tasks (T10, T13) | Pending |
-| STU-34 | P1: Extrair as faixas | Tasks (T13) | Pending |
+| STU-32 | P1: Extrair as faixas | Tasks (T2, T6, T10, T13) | Implementing |
+| STU-33 | P1: Extrair as faixas | Tasks (T10, T13) | Implementing |
+| STU-34 | P1: Extrair as faixas | Tasks (T13) | Implementing |
 | STU-35 | P1: Extrair as faixas | Tasks (T13, T14, T25) | Pending |
 | STU-36 | P1: Extrair as faixas | Tasks (T13, T16, T21, T25) | Pending |
 | STU-37 | P1: Extrair as faixas | Tasks (T13, T25) | Pending |
 | STU-38 | P1: Extrair as faixas | Tasks (T2, T9, T13, T21) | Pending |
 | STU-39 | P1: Extrair as faixas | Tasks (T13, T25) | Pending |
-| STU-40 | P1: Extrair as faixas | Tasks (T13) | Pending |
+| STU-40 | P1: Extrair as faixas | Tasks (T13) | Implementing |
 | STU-41 | P1: Resultado e fonte | Tasks (T20, T25) | Pending |
 | STU-42 | P1: Resultado e fonte | Tasks (T20, T22, T25) | Pending |
 | STU-43 | P1: Resultado e fonte | Tasks (T16, T20) | Pending |
@@ -286,8 +286,8 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | STU-58 | P1: Privacidade | Tasks (T10) | Implementing |
 | STU-59 | P1: Privacidade | Tasks (T10) | Implementing |
 | STU-60 | Edge cases | Tasks (T11, T26) | Pending |
-| STU-61 | Edge cases | Tasks (T5, T13) | Pending |
-| STU-62 | Edge cases | Tasks (T4, T10, T13) | Pending |
+| STU-61 | Edge cases | Tasks (T5, T13) | Implementing |
+| STU-62 | Edge cases | Tasks (T4, T10, T13) | Implementing |
 | STU-63 | Edge cases | Tasks (T12, T17, T21) | Pending |
 | STU-64 | Edge cases | Tasks (T17, T21, T27) | Pending |
 
