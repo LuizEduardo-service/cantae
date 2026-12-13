@@ -324,6 +324,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: validation.md STU-59, STU-56 (tests)
 - last seen: 2026-12-13T19:09:16Z
 
+### L-055 - Give a test that moves hundreds of megabytes a stubbed hash or copy seam and an explicit timeout so it cannot time out under full-suite load
+- signal: `gate_fail` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: studio
+- evidence: test/data/studio/studio_source_importer_test.dart:194 (validation.md iteration 2, Fix 4) (tests)
+- last seen: 2026-12-13T20:22:16Z
+
+### L-056 - Assert a clock-extrapolated playback position within a tolerance window, never as an exact millisecond
+- signal: `gate_fail` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: studio
+- evidence: test/presentation/providers/segment_preview_player_test.dart:76 (validation.md iteration 2, Fix 5) (tests)
+- last seen: 2026-12-13T20:22:17Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 55,
+  "next_id": 57,
   "lessons": [
     {
       "id": "L-003",
@@ -942,6 +942,42 @@
       ],
       "created": "2026-12-13T19:09:16Z",
       "last_seen": "2026-12-13T19:09:16Z"
+    },
+    {
+      "id": "L-055",
+      "key": "gate_fail::give a test that moves hundreds of megabytes a stubbed hash or copy seam and an explicit timeout so it cannot time out under full suite load",
+      "text": "Give a test that moves hundreds of megabytes a stubbed hash or copy seam and an explicit timeout so it cannot time out under full-suite load",
+      "signal": "gate_fail",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "studio"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "test/data/studio/studio_source_importer_test.dart:194 (validation.md iteration 2, Fix 4) (tests)"
+      ],
+      "created": "2026-12-13T20:22:16Z",
+      "last_seen": "2026-12-13T20:22:16Z"
+    },
+    {
+      "id": "L-056",
+      "key": "gate_fail::assert a clock extrapolated playback position within a tolerance window never as an exact millisecond",
+      "text": "Assert a clock-extrapolated playback position within a tolerance window, never as an exact millisecond",
+      "signal": "gate_fail",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "studio"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "test/presentation/providers/segment_preview_player_test.dart:76 (validation.md iteration 2, Fix 5) (tests)"
+      ],
+      "created": "2026-12-13T20:22:17Z",
+      "last_seen": "2026-12-13T20:22:17Z"
     }
   ]
 }

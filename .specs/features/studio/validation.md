@@ -6,7 +6,7 @@
 **Verifier**: independent sub-agent (author ≠ verifier)
 **Iteration**: 1
 
-**Verdict**: FAIL ❌ — every AC has test evidence and the build gate is green, but the discrimination sensor left 3 behavior-level mutants alive on STU-06 (the spec's 400 MB / 60 min limits are never asserted as values, and the exact 400 MB boundary is untested), plus one unspecified disposal behavior. See Fix Plans.
+**Verdict (iteration 1)**: FAIL ❌ — every AC has test evidence and the build gate is green, but the discrimination sensor left 3 behavior-level mutants alive on STU-06 (the spec's 400 MB / 60 min limits are never asserted as values, and the exact 400 MB boundary is untested), plus one unspecified disposal behavior. See Fix Plans.
 
 ---
 
@@ -160,7 +160,7 @@ Scratch: `git worktree add --detach D:/tmp_cantae_flutter/wt HEAD` (generated `*
 | M20 | `studio_notifier.dart:499` | `dispose()` no longer cancels a running extraction | providers, e2e | ❌ **Survived** (behavior not defined by the spec; see Fix 2) |
 
 **Sensor depth**: expanded (20 behavior-level mutants)
-**Result**: 16/20 killed — FAIL ❌
+**Sensor outcome (iteration 1)**: 16/20 killed — FAIL ❌
 
 Why M11/M17/M18 survive: every STU-06 test expresses the limit as `StudioLimits.maxSourceBytes + 1` / `StudioLimits.maxSourceMs + 1`, so changing the constant moves the test with it; the spec values (400 MB, 60 min) are never asserted, and the "exactly 400 MB is accepted" boundary has no test (the duration side has one, `studio_source_importer_test.dart:198`).
 
@@ -254,3 +254,100 @@ Why M11/M17/M18 survive: every STU-06 test expresses the limit as `StudioLimits.
 **Issues found**: Fix 1 (pin the STU-06 values and the 400 MB boundary); Fix 2 (cover leaving mid-extraction); Fix 3 (decide what dismissing the leave sheet and system back do).
 
 **Next steps**: route Fix 1 and Fix 2 to an implementer, then run re-verification (iteration 2 of max 3).
+
+---
+---
+
+## Validation — iteration 2: FAIL ❌
+
+**Date**: 2026-12-13
+**Diff range**: fixes `470af0a..3eca2c5` (006cfd6 T28, aa97722 + cecddf1 T29, 3eca2c5 T30); feature `9afb077..3eca2c5`
+**Verifier**: independent sub-agent (author ≠ verifier), fresh context
+
+**Why FAIL**: every iteration-1 gap is closed and all 11 mutants are killed (M11, M17, M18, M20 now die), but the build gate is not reliably green because of two flaky Studio tests. One of them is the new T28 test. In gate run 1, `flutter test` exited 1 because "exactly 400 MB is accepted" hit the 30 s timeout under full-suite load. It also left a 400 MB folder in the temp dir, because tearDown could not delete the file still in use. Gate run 2 was green (2628 passed). The preview-player test fails 7 times in 25 runs even when run alone. Neither failure is a product defect. Both need a test-only fix (Fix 4, Fix 5).
+
+### Iteration-1 gaps re-checked
+
+| Gap | Spec-defined outcome | `file:line` + assertion | Result |
+| --- | --- | --- | --- |
+| STU-06 values | > 400 MB or > 60 min refused | `test/data/studio/studio_source_importer_test.dart:190` – `expect(StudioLimits.maxSourceBytes, 400 * 1024 * 1024)`; `:191` – `expect(StudioLimits.maxSourceMs, 3600000)` | ✅ PASS (M17, M18 killed) |
+| STU-06 boundary | exactly 400 MB is not "> 400 MB", so it is accepted | `studio_source_importer_test.dart:194-205` – sparse file `truncateSync(400 * 1024 * 1024)`, success, `expect(source.sizeBytes, size)` | ✅ asserts the right outcome (M11 killed), ❌ flaky under load (Fix 4) |
+| STU-65 (new) | leaving mid-extraction cancels, deletes temp, song unchanged | `test/presentation/providers/studio_notifier_test.dart:541-564` – after `container.dispose()` mid-cut: `expect(toolkit.cancelled, ['seg-1'])` (:558), `expect(runs.listSync(), isEmpty)` (:559), `expect(tracks.listSync(recursive: true), isEmpty)` (:560), song tracks `isEmpty` from a fresh container (:561-564) | ✅ PASS (M20, M26, M27 killed) |
+| STU-49 system back | system back with a source asks "Guardar rascunho" / "Descartar rascunho" | `test/presentation/screens/studio/studio_screen_test.dart:490-501` – `handlePopRoute()` → `find.text('Sair do Studio?')` findsOneWidget, keep → `fake.calls == ['flush']` + leaves; `:504-514` discard → `['discard']` + leaves; `:517-526` no source → leaves without the sheet; `:528-545` reading / extracting → stays, `fake.calls` isEmpty | ✅ PASS (M21–M25 killed); dismissal-as-keep is unchanged (⚠️ still undefined by the spec, harmless) |
+| STU-56 room/backup | not in a room, `.cantae` or backup | unchanged from iteration 1 | ⚠️ spec-precision gap stays (room excluded by construction, no backup feature in `lib/`) |
+| STU-59 logs | logs carry no path or name | unchanged: inspection only, `lib/infrastructure/audio/ffmpeg_audio_toolkit.dart:58-60` | ⚠️ evidence gap stays (no log call in Studio code) |
+
+All other ACs (STU-01..05, 07..48, 50..64) are unchanged since iteration 1. The fix diff only touches `studio_screen.dart` (it wraps the scaffold in `PopScope`, and the body is the same apart from indentation) and test files. Iteration-1 evidence stands. Line numbers in `studio_notifier_test.dart` after `:537` and in `studio_screen_test.dart` after `:489` moved down by the inserted tests.
+
+### Back button during extraction (orchestrator note 4)
+
+- The screen's back button calls `_back()`. That method asks only when the state `is StudioEditing` (`lib/presentation/screens/studio/studio_screen.dart:63`). During `StudioExtracting` it leaves at once, and `StudioNotifier.dispose()` cancels the job (`lib/presentation/providers/studio_notifier.dart:499`). That is STU-65.
+- System back is ignored during reading and extraction (`studio_screen.dart:163`).
+- **No conflict with STU-65.** The button leaves and cancels, as STU-65 requires. Ignoring system back means system back is not a way to leave during extraction, and STU-65 does not require one.
+- **Literal tension with STU-49:** STU-49 says "Voltar (botão da tela ou voltar do sistema) com fonte importada → perguntar". During extraction a source is imported, yet the button leaves without asking and system back does nothing. STU-65 is the more specific rule for extraction. `docs/design/UI_SPEC.md` (changed in 3eca2c5) documents the system-back exception, and nothing is lost: the draft stays and the run is cancelled. The screen button and system back still behave differently in this state. ⚠️ Spec-precision gap, not blocking. Suggested spec wording: STU-49 "…com fonte importada, fora da leitura e da extração".
+
+### Discrimination sensor (iteration 2)
+
+Scratch: `git worktree add --detach D:/tmp_cantae_flutter/wt2 HEAD`, generated `*.g.dart` copied, `flutter pub get --offline`. Each mutant was applied with `sed`, the targeted tests were run, and the file was restored with `git checkout`. The worktree was removed with `git worktree remove --force` and `prune`. Real-tree `git status --porcelain` was empty before and after (`cmp` match).
+
+| # | File:line | Mutation | Tests run | Killed? |
+| - | --------- | -------- | --------- | ------- |
+| M11 | `lib/data/studio/studio_source_importer.dart:108` | `size > maxSourceBytes` → `>=` | data/studio, domain/studio | ✅ Killed (`exactly 400 MB is accepted`) |
+| M17 | `lib/domain/studio/studio_draft.dart:115` | 60 min → 90 min | data/studio, domain/studio, notifier | ✅ Killed (`the limits are the spec values`) |
+| M18 | `studio_draft.dart:114` | 400 MB → 800 MB | data/studio, domain/studio | ✅ Killed (`the limits are the spec values`) |
+| M20 | `lib/presentation/providers/studio_notifier.dart:499` | `dispose()` no longer cancels the extraction | providers, e2e flow | ✅ Killed (`leaving the Studio mid-extraction cancels it`) |
+| M21 | `lib/presentation/screens/studio/studio_screen.dart:159` | `PopScope(canPop: false)` → `true` | screens/studio, e2e flow + draft | ✅ Killed (3 system-back tests) |
+| M22 | `studio_screen.dart:63` | `_back()` always leaves, never asks | screens/studio, e2e | ✅ Killed (5 tests incl. e2e draft) |
+| M23 | `studio_screen.dart:163` | system back no longer ignored while extracting | screens/studio, e2e | ✅ Killed (`system back while reading or extracting stays`) |
+| M24 | `studio_screen.dart:163` | system back no longer ignored while reading | screens/studio, e2e | ✅ Killed (same test) |
+| M25 | `studio_screen.dart:163` | pop callback always returns (system back does nothing) | screens/studio, e2e | ✅ Killed (3 system-back tests) |
+| M26 | `lib/data/studio/studio_extractor.dart:99` | `cancel()` no longer cancels the running job | data/studio, notifier, e2e flow | ✅ Killed (4 tests incl. STU-65 and STU-36) |
+| M27 | `studio_extractor.dart:137` | run folder kept after cancel | notifier | ✅ Killed (STU-65 `run folder deleted`) |
+
+**Sensor depth**: expanded (11 mutants: the 4 iteration-1 survivors + 7 on the fix code)
+**Sensor outcome (iteration 2)**: 11/11 killed
+
+### Flaky preview test (orchestrator item 3): test race, not a product bug
+
+- Test: `test/presentation/providers/segment_preview_player_test.dart:66-77`. It plays 5000–10000 and emits a `ready` event at 2 s with `updateTime: DateTime.now()`, then `expect(positions, contains(7000))`.
+- Product: `lib/presentation/providers/segment_preview_player.dart:30-31`, `positionMs = _player.positionStream.map((d) => _startMs + d.inMilliseconds)`. This is a plain offset with no rounding.
+- just_audio 0.9.46 (`just_audio.dart:590-596`): while `playing && ready`, `position = updatePosition + (DateTime.now() - updateTime) * speed`. The position is extrapolated from the wall clock, so 1 ms of real time between emitting the event and sampling the stream gives 7001.
+- Observed values when it fails: `[5000, 7001]`, `[5000, 5000, 7001]`, `[5000, 5001, 7001]`. The 5001 before the event is the same extrapolation from the initial event.
+- Frequency, run alone: 3/10, 1/10 and 3/5 (7/25). It passes in both of the Verifier's full-suite runs.
+- Verdict: **test race.** The assertion expects an exact millisecond from a clock-driven value. The product offset is correct. → Fix 5.
+
+### Gate (iteration 2)
+
+- `flutter analyze`: No issues found (exit 0)
+- `dart format --set-exit-if-changed lib test integration_test`: 502 files, 0 changed (exit 0)
+- `flutter test` run 1: **2627 passed, 1 failed** (exit 1). Failure: `test/data/studio/studio_source_importer_test.dart` "exactly 400 MB is accepted", `TimeoutException after 0:00:30`, then tearDown `PathAccessException` (file in use) at `:100`, leaving `cantae_studio_import*` (400 MB) in TEMP (the Verifier removed it).
+- `flutter test` run 2: **2628 passed, 0 failed** (exit 0). Known room flakies did not fire.
+- Alone, that test passes 3/3 (15–31 s wall time including compile).
+- `python scripts/check_layers.py`: OK (exit 0)
+- Test count: 2621 (iteration 1) → 2628 (+7 = 2 T28, 1 T29, 4 T30)
+
+### Fix plans (iteration 2)
+
+#### Fix 4: "exactly 400 MB is accepted" times out under suite load — Major (gate-breaking)
+
+- **Root cause**: the test copies a real 400 MB file (`studio_source_importer.dart:78`) and SHA-256-hashes it within the default 30 s timeout. That is fine alone but too slow when the full suite shares the disk. On timeout, tearDown cannot delete the file in use and leaves 400 MB in TEMP.
+- **Fix task**: in `test/data/studio/studio_source_importer_test.dart:194`, give the importer a stub `hashFile` (the constructor already takes one, `studio_source_importer.dart:22`) so the 400 MB hash is skipped, and give the test an explicit `timeout: const Timeout(Duration(minutes: 2))`. Keep the literal size and the success assertion.
+- **Verify**: M11 is still killed. The full `flutter test` passes 3 runs in a row, and no `cantae_studio_import*` folder is left in TEMP.
+
+#### Fix 5: preview playhead test asserts an exact millisecond from a clock — Minor
+
+- **Root cause**: see "Flaky preview test" above.
+- **Fix task**: in `segment_preview_player_test.dart:76`, assert the reported value with a tolerance. For example, require some value in `[7000, 7100)` (`positions.any((ms) => ms >= 7000 && ms < 7100)`). That still fails if the offset is dropped (2000) or the position is relative to the clip.
+- **Verify**: 25 runs alone, 0 failures. A mutant `_startMs + …` → `d.inMilliseconds` is still killed.
+
+### Requirement traceability (iteration 2)
+
+No status change in `spec.md`. The verdict is FAIL on gate stability, so nothing moves to Verified this round. STU-06, STU-49 and STU-65 now have discriminating evidence and become Verified on the next PASS, together with the rest.
+
+### Summary (iteration 2)
+
+**Overall**: ❌ Not Ready (one more round, test-only)
+**Spec-anchored check**: 65/65 ACs have evidence that matches the spec outcome. ⚠️ STU-49 (dismissal, and the extraction-state tension with STU-65), STU-56 and STU-59 remain spec-precision or evidence notes.
+**Sensor**: 11/11 killed
+**Gate**: run 1 2627/2628 (timeout in a new Studio test), run 2 2628/2628
+**Next**: Fix 4 and Fix 5, then iteration 3 (the last before escalation).
