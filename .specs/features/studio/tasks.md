@@ -192,7 +192,7 @@ T27
 
 ---
 
-### T4: `SegmentRules`
+### T4: `SegmentRules` ✅ Done
 
 **What**: `check(segments, sourceMs)` → issues per segment (`noTarget`, `tooShort`, `duplicateTarget`, `outOfBounds`, `overlap`); `canExtract`; `moveStart` / `moveEnd` (`time.out_of_range`, `time.order`); `newAt(playheadMs, sourceMs, id)`; `canAdd(segments)` (max 16).
 **Where**: `lib/domain/studio/segment_rules.dart`
@@ -203,8 +203,8 @@ T27
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Failure modes listed first. Tests cover 499 vs 500 ms; two segments with the same naipe, same custom id, both Playback; no target; overlap of different targets (informative, does not block); touching segments (end = next start) do not overlap; end = source end accepted; end > source end rejected; start < 0; end ≤ start; `newAt` near the end clamps to the source end; 16 segments block `canAdd`; `canExtract` false when every segment is already extracted.
-- [ ] Gate: `flutter test test/domain/studio`
+- [x] Failure modes listed first. Tests cover 499 vs 500 ms; two segments with the same naipe, same custom id, both Playback; no target; overlap of different targets (informative, does not block); touching segments (end = next start) do not overlap; end = source end accepted; end > source end rejected; start < 0; end ≤ start; `newAt` near the end clamps to the source end; 16 segments block `canAdd`; `canExtract` false when every segment is already extracted.
+- [x] Gate: `flutter test test/domain/studio`
 
 **Tests**: unit
 **Gate**: quick

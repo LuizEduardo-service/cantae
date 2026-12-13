@@ -238,7 +238,7 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | STU-10 | P1: Criar e ajustar trechos | Tasks (T4, T16, T25) | Pending |
 | STU-11 | P1: Criar e ajustar trechos | Tasks (T16, T17) | Pending |
 | STU-12 | P1: Criar e ajustar trechos | Tasks (T3, T16) | Pending |
-| STU-13 | P1: Criar e ajustar trechos | Tasks (T1, T4) | Pending |
+| STU-13 | P1: Criar e ajustar trechos | Tasks (T1, T4) | Implementing |
 | STU-14 | P1: Criar e ajustar trechos | Tasks (T1, T19) | Pending |
 | STU-15 | P1: Criar e ajustar trechos | Tasks (T4, T18, T21, T25) | Pending |
 | STU-16 | P1: Criar e ajustar trechos | Tasks (T4, T18, T21) | Pending |
