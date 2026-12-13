@@ -172,7 +172,8 @@ class _NoTracksBody extends StatelessWidget {
       title: 'Sem faixas',
       message: 'Grave ou envie pelo menos uma faixa antes de alinhar entradas.',
       primaryLabel: 'Cortar áudio no Studio',
-      onPrimary: () => context.goNamed('studio'),
+      onPrimary: () =>
+          context.goNamed('studio', pathParameters: {'id': songId}),
       secondaryLabel: 'Enviar faixa',
       onSecondary: () => context.goNamed(
         'track-upload',

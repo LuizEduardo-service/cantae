@@ -241,7 +241,10 @@ class _HubScaffold extends StatelessWidget {
             const SizedBox(height: CantaeSpacing.space2),
             _PreparaRow(
               label: 'Cortar áudio no Studio',
-              onTap: () => context.goNamed('studio'),
+              onTap: () => context.goNamed(
+                'studio',
+                pathParameters: {'id': song.id},
+              ),
             ),
             _PreparaRow(
               label: 'Alinhar entradas',

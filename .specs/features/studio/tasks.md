@@ -554,7 +554,7 @@ T27
 
 ---
 
-### T22: Route `/studio/:id`
+### T22: Route `/studio/:id` ✅ Done
 
 **What**: Route `studio` takes the song id and renders `StudioScreen`; the Detalhe and the Alinhamento empty state pass `pathParameters: {'id': song.id}`; "Alinhar entradas" goes to `track-align`.
 **Where**: `lib/presentation/routing/app_router.dart`
@@ -565,8 +565,8 @@ T27
 **Tools**: MCP: NONE · Skill: `flutter-routing`
 
 **Done when**:
-- [ ] Router and caller tests updated (approved change): Detalhe opens the Studio of that song; Alinhamento empty state does too; unknown id shows the existing not-found handling.
-- [ ] Gate: full (`flutter test`).
+- [x] Router and caller tests updated (approved change): Detalhe opens the Studio of that song; Alinhamento empty state does too; unknown id shows the existing not-found handling.
+- [x] Gate: full (`flutter test`).
 
 **Tests**: widget
 **Gate**: full

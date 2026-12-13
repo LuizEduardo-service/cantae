@@ -157,12 +157,13 @@ GoRouter _buildRouter() {
           '${state.uri.query.isEmpty ? '' : '?${state.uri.query}'}',
         ),
       ),
-      for (final name in ['studio'])
-        GoRoute(
-          path: '/$name',
-          name: name,
-          builder: (context, state) => Text('route:$name'),
-        ),
+      // Approved change (studio T22): `studio` takes the song id.
+      GoRoute(
+        path: '/studio/:id',
+        name: 'studio',
+        builder: (context, state) =>
+            Text('route:studio:${state.pathParameters['id']}'),
+      ),
     ],
   );
 }
@@ -211,7 +212,7 @@ void main() {
 
       await tester.tap(find.text('Cortar áudio no Studio'));
       await tester.pumpAndSettle();
-      expect(find.text('route:studio'), findsOneWidget);
+      expect(find.text('route:studio:song-1'), findsOneWidget);
     });
 
     testWidgets('sem faixas: "Enviar faixa" abre as faixas da música (UPL-17)',

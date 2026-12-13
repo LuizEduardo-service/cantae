@@ -158,8 +158,14 @@ GoRouter _buildRouter() {
         name: 'room-create',
         builder: (_, state) => Text('route:room-create?${state.uri.query}'),
       ),
+      // Approved change (studio T22): `studio` takes the song id.
+      GoRoute(
+        path: '/studio/:id',
+        name: 'studio',
+        builder: (_, state) =>
+            Text('route:studio:${state.pathParameters['id']}'),
+      ),
       for (final name in [
-        'studio',
         'package-import',
       ])
         GoRoute(
@@ -466,7 +472,7 @@ void main() {
 
       await tester.tap(find.textContaining('Cortar áudio no Studio'));
       await tester.pumpAndSettle();
-      expect(find.text('route:studio'), findsOneWidget);
+      expect(find.text('route:studio:s1'), findsOneWidget);
     });
 
     testWidgets('"Alinhar entradas" navigates to the track-align route', (

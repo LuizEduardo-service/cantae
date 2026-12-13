@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../domain/core/failures.dart';
 import '../../../domain/entities/custom_naipe.dart';
 import '../../../domain/entities/song.dart';
 import '../../../domain/studio/segment_rules.dart';
@@ -143,10 +144,15 @@ class _StudioScreenState extends ConsumerState<StudioScreen> {
       if (toast != null) Toast.show(context, _toasts[toast]!);
     });
     final state = ref.watch(studioProvider(widget.songId));
-    final song = ref
-        .watch(songByIdProvider(widget.songId))
-        .valueOrNull
-        ?.when(success: (s) => s, failure: (_) => null);
+    final songResult = ref.watch(songByIdProvider(widget.songId)).valueOrNull;
+    final song = songResult?.when(success: (s) => s, failure: (_) => null);
+    if (songResult?.when(
+          success: (_) => false,
+          failure: (f) => f is NotFoundFailure,
+        ) ??
+        false) {
+      return const _NotFound();
+    }
     final customs = _customNaipes(song);
 
     return CantaeScaffold(
@@ -213,6 +219,31 @@ class _StudioScreenState extends ConsumerState<StudioScreen> {
           ),
         _ => null,
       },
+    );
+  }
+}
+
+/// An unknown song id: the same not-found state as the Detalhe.
+class _NotFound extends StatelessWidget {
+  const _NotFound();
+
+  @override
+  Widget build(BuildContext context) {
+    void library() => context.goNamed('library');
+    return CantaeScaffold(
+      topLeft: NavPill(
+        variant: NavPillVariant.back,
+        label: 'Biblioteca',
+        onTap: library,
+      ),
+      body: EmptyState(
+        icon: Icons.search_off,
+        title: 'Música não encontrada',
+        message:
+            'Essa música não existe mais ou nunca existiu na sua biblioteca.',
+        primaryLabel: 'Voltar à Biblioteca',
+        onPrimary: library,
+      ),
     );
   }
 }
