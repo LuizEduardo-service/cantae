@@ -16,10 +16,13 @@ import 'package:cantae/domain/package/package_ports.dart';
 import 'package:cantae/domain/package/song_package.dart';
 import 'package:cantae/domain/repositories/rehearsal_repository.dart';
 import 'package:cantae/domain/repositories/song_repository.dart';
+import 'package:cantae/domain/studio/studio_draft.dart';
+import 'package:cantae/domain/studio/studio_ports.dart';
 import 'package:cantae/presentation/providers/active_room_notifier.dart';
 import 'package:cantae/presentation/providers/rehearsal_providers.dart';
 import 'package:cantae/presentation/providers/song_export_notifier.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
+import 'package:cantae/presentation/providers/studio_providers.dart';
 import 'package:cantae/presentation/providers/track_upload_providers.dart';
 import 'package:cantae/presentation/screens/song_detail/song_detail_screen.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
@@ -205,6 +208,40 @@ class _FakeSharer implements FileSharer {
   }
 }
 
+/// A draft per song id, in memory (STU-51, STU-52).
+class _FakeDrafts implements StudioDraftRepository {
+  _FakeDrafts({this.has = false});
+
+  bool has;
+  final discarded = <String>[];
+
+  @override
+  Future<Result<bool, StorageFailure>> exists(String songId) async =>
+      Result.success(has);
+
+  @override
+  Future<Result<Unit, StorageFailure>> discard(String songId) async {
+    discarded.add(songId);
+    has = false;
+    return const Result.success(Unit());
+  }
+
+  @override
+  Future<Result<StudioDraft?, StorageFailure>> load(String songId) async =>
+      const Result.success(null);
+
+  @override
+  Future<Result<Unit, StorageFailure>> saveSource(StudioSource source) async =>
+      const Result.success(Unit());
+
+  @override
+  Future<Result<Unit, StorageFailure>> saveSegments(
+    String songId,
+    List<StudioSegment> segments,
+  ) async =>
+      const Result.success(Unit());
+}
+
 late _FakeExporter _exporter;
 late _FakeSharer _sharer;
 
@@ -231,10 +268,12 @@ Widget _wrap(
   int rehearsals = 0,
   _RecordingReleaser? releaser,
   bool inRoom = false,
+  StudioDraftRepository? drafts,
 }) {
   return ProviderScope(
     overrides: [
       songRepositoryProvider.overrideWithValue(repository),
+      studioDraftRepositoryProvider.overrideWithValue(drafts ?? _FakeDrafts()),
       activeRoomProvider
           .overrideWith((ref) => FakeActiveRoomNotifier(inRoom: inRoom)),
       libraryFileReleaserProvider
@@ -887,5 +926,90 @@ void main() {
 
       expect(find.text('Ave Maria'), findsOneWidget);
     });
+  });
+  group('corte pendente (STU-51, STU-52)', () {
+    Future<_FakeDrafts> open(WidgetTester tester,
+        {bool has = true, ThemeData? theme}) async {
+      final drafts = _FakeDrafts(has: has);
+      final repo = _FakeSongRepository(
+        getById: (_) async => Result.success(_completeSong()),
+      );
+      await tester.pumpWidget(_wrap(repo, drafts: drafts, theme: theme));
+      await tester.pumpAndSettle();
+      return drafts;
+    }
+
+    testWidgets('a song with a draft shows the banner', (tester) async {
+      await open(tester);
+
+      expect(find.text('Você tem um corte em andamento.'), findsOneWidget);
+      expect(find.text('Retomar corte'), findsOneWidget);
+      expect(find.text('Descartar'), findsOneWidget);
+    });
+
+    testWidgets('a song without a draft shows no banner', (tester) async {
+      await open(tester, has: false);
+
+      expect(find.text('Você tem um corte em andamento.'), findsNothing);
+    });
+
+    testWidgets('"Retomar corte" opens the Studio of the song', (tester) async {
+      await open(tester);
+
+      await tester.tap(find.text('Retomar corte'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('route:studio:s1'), findsOneWidget);
+    });
+
+    testWidgets('"Descartar" asks first; "Cancelar" keeps the draft',
+        (tester) async {
+      final drafts = await open(tester);
+
+      await tester.tap(find.text('Descartar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Descartar corte?'), findsOneWidget);
+      expect(drafts.discarded, isEmpty);
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+
+      expect(drafts.discarded, isEmpty);
+      expect(find.text('Você tem um corte em andamento.'), findsOneWidget);
+    });
+
+    testWidgets('confirming "Descartar" removes the draft and the banner',
+        (tester) async {
+      final drafts = await open(tester);
+
+      await tester.tap(find.text('Descartar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(DestructiveButton, 'Descartar'));
+      await tester.pumpAndSettle();
+
+      expect(drafts.discarded, ['s1']);
+      expect(find.text('Você tem um corte em andamento.'), findsNothing);
+    });
+
+    for (final theme in [AppTheme.light, AppTheme.dark]) {
+      testWidgets('360 dp at 130 %, ${theme.brightness.name}: the banner fits',
+          (tester) async {
+        tester.view.physicalSize = const Size(360, 720);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+        await open(tester, theme: theme);
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('Você tem um corte em andamento.'), findsOneWidget);
+        for (final action in ['Retomar corte', 'Descartar']) {
+          expect(
+            tester.getSize(find.widgetWithText(InkWell, action)).height,
+            greaterThanOrEqualTo(44),
+          );
+        }
+      });
+    }
   });
 }

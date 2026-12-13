@@ -107,5 +107,34 @@ void main() {
       expect(target.height, greaterThanOrEqualTo(CantaeSpacing.minTouchTarget));
       expect(target.width, greaterThanOrEqualTo(CantaeSpacing.minTouchTarget));
     });
+
+    testWidgets('a second action sits beside the first, each ≥ 44 dp', (
+      tester,
+    ) async {
+      final taps = <String>[];
+      await tester.pumpWidget(
+        _wrap(
+          InlineBanner(
+            variant: InlineBannerVariant.warning,
+            title: 'Você tem um corte em andamento.',
+            actionLabel: 'Retomar corte',
+            onAction: () => taps.add('retomar'),
+            secondaryActionLabel: 'Descartar',
+            onSecondaryAction: () => taps.add('descartar'),
+          ),
+          theme: AppTheme.dark,
+        ),
+      );
+
+      await tester.tap(find.text('Retomar corte'));
+      await tester.tap(find.text('Descartar'));
+
+      expect(taps, ['retomar', 'descartar']);
+      for (final label in ['Retomar corte', 'Descartar']) {
+        final target = tester.getSize(find.widgetWithText(InkWell, label));
+        expect(
+            target.height, greaterThanOrEqualTo(CantaeSpacing.minTouchTarget));
+      }
+    });
   });
 }

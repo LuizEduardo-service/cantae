@@ -277,7 +277,7 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | STU-49 | P1: Rascunho que sobrevive | Tasks (T21) | Implementing |
 | STU-50 | P1: Rascunho que sobrevive | Tasks (T8, T16, T21) | Implementing |
 | STU-51 | P1: Rascunho que sobrevive | Tasks (T23, T26) | Pending |
-| STU-52 | P1: Rascunho que sobrevive | Tasks (T23) | Pending |
+| STU-52 | P1: Rascunho que sobrevive | Tasks (T23) | Implementing |
 | STU-53 | P1: Rascunho que sobrevive | Tasks (T16, T21, T26) | Pending |
 | STU-54 | P1: Rascunho que sobrevive | Tasks (T7, T8, T24) | Pending |
 | STU-55 | P1: Privacidade | Tasks (T12) | Implementing |

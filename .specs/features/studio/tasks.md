@@ -574,7 +574,7 @@ T27
 
 ---
 
-### T23: Draft banner on the Detalhe
+### T23: Draft banner on the Detalhe ✅ Done
 
 **What**: When `studioDraftExistsProvider` is true, show the banner "Você tem um corte em andamento." with "Retomar corte" (opens the Studio) and "Descartar" (ConfirmSheet, then discard, banner gone).
 **Where**: `lib/presentation/screens/song_detail/song_detail_screen.dart`
@@ -585,8 +585,8 @@ T27
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Widget tests: banner with a draft, none without; "Retomar corte" navigates; "Descartar" asks first, cancel keeps it, confirm removes it on screen (L-048); both themes at 130 %.
-- [ ] Gate: full (`flutter test`).
+- [x] Widget tests: banner with a draft, none without; "Retomar corte" navigates; "Descartar" asks first, cancel keeps it, confirm removes it on screen (L-048); both themes at 130 %.
+- [x] Gate: full (`flutter test`).
 
 **Tests**: widget
 **Gate**: full

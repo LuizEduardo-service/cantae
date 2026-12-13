@@ -17,6 +17,8 @@ class InlineBanner extends StatelessWidget {
     this.message,
     this.actionLabel,
     this.onAction,
+    this.secondaryActionLabel,
+    this.onSecondaryAction,
   });
 
   final InlineBannerVariant variant;
@@ -27,6 +29,10 @@ class InlineBanner extends StatelessWidget {
   final String? message;
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// A second action beside the first ("Retomar corte" · "Descartar").
+  final String? secondaryActionLabel;
+  final VoidCallback? onSecondaryAction;
 
   @override
   Widget build(BuildContext context) {
@@ -58,33 +64,42 @@ class InlineBanner extends StatelessWidget {
           ],
           if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: CantaeSpacing.space3),
-            Semantics(
-              button: true,
-              label: actionLabel,
-              child: InkWell(
-                onTap: onAction,
-                // The text line alone is 21 dp tall: the tap area grows to
-                // the 44 dp minimum, the text stays on the left.
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minWidth: CantaeSpacing.minTouchTarget,
-                    minHeight: CantaeSpacing.minTouchTarget,
-                  ),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    widthFactor: 1,
-                    heightFactor: 1,
-                    child: Text(
-                      actionLabel!,
-                      style: CantaeTypography.label.copyWith(color: onColor),
-                    ),
-                  ),
-                ),
-              ),
+            Wrap(
+              spacing: CantaeSpacing.space5,
+              children: [
+                _action(actionLabel!, onAction!, onColor),
+                if (secondaryActionLabel != null && onSecondaryAction != null)
+                  _action(secondaryActionLabel!, onSecondaryAction!, onColor),
+              ],
             ),
           ],
         ],
       ),
     );
   }
+
+  Widget _action(String label, VoidCallback onTap, Color color) => Semantics(
+        button: true,
+        label: label,
+        child: InkWell(
+          onTap: onTap,
+          // The text line alone is 21 dp tall: the tap area grows to the
+          // 44 dp minimum, the text stays on the left.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: CantaeSpacing.minTouchTarget,
+              minHeight: CantaeSpacing.minTouchTarget,
+            ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Text(
+                label,
+                style: CantaeTypography.label.copyWith(color: color),
+              ),
+            ),
+          ),
+        ),
+      );
 }
