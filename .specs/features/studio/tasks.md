@@ -334,7 +334,7 @@ T27
 
 ---
 
-### T11: `bootstrapStudio()`
+### T11: `bootstrapStudio()` ✅ Done
 
 **What**: Delete `<temp>/studio/` at startup and register the FFmpegKit LGPL notice in `LicenseRegistry`; call it from `main.dart`.
 **Where**: `lib/infrastructure/studio/studio_bootstrap.dart`
@@ -345,8 +345,8 @@ T27
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Tests (temp dir): leftover run folders and files deleted; missing folder is fine; files outside `studio/` untouched; `LicenseRegistry.licenses` contains the FFmpegKit entry.
-- [ ] Gate: `flutter test test/infrastructure/studio`
+- [x] Tests (temp dir): leftover run folders and files deleted; missing folder is fine; files outside `studio/` untouched; `LicenseRegistry.licenses` contains the FFmpegKit entry.
+- [x] Gate: `flutter test test/infrastructure/studio`
 
 **Tests**: integration
 **Gate**: quick

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'domain/entities/local_profile.dart';
 import 'infrastructure/audio/background_audio_bootstrap.dart';
+import 'infrastructure/studio/studio_bootstrap.dart';
 import 'presentation/providers/background_audio_providers.dart';
 import 'presentation/providers/profile_notifier.dart';
 import 'presentation/providers/room_providers.dart';
@@ -13,6 +14,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Before any screen plays (BGA-01/02); never throws (BGA-18).
   final audio = await bootstrapBackgroundAudio();
+  // Before the Studio can extract (STU-60); never throws.
+  await bootstrapStudio();
   final container = await bootstrapContainer([
     playbackRemoteProvider.overrideWithValue(audio.remote),
     audioInterruptionsProvider.overrideWithValue(audio.interruptions),
