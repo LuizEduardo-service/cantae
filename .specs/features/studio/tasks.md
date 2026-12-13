@@ -212,7 +212,7 @@ T27
 
 ---
 
-### T5: `ExtractionPlan`
+### T5: `ExtractionPlan` ✅ Done
 
 **What**: `ExtractionPlan.build(song, segments)` → segments to extract in order (not `extracted`), `replaced` targets that already have a track in the song as it is now, `estimatedBytes` (duration × 192 kbps / 8 × 1.1).
 **Where**: `lib/domain/studio/extraction_plan.dart`
@@ -223,8 +223,8 @@ T27
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Failure modes listed first. Tests: no existing track → empty `replaced`; Soprano and a custom naipe already present → both listed once; a track added to the song after the draft was made counts (STU-61); extracted segments are skipped; estimate for a 5-minute segment.
-- [ ] Gate: `flutter test test/domain/studio`
+- [x] Failure modes listed first. Tests: no existing track → empty `replaced`; Soprano and a custom naipe already present → both listed once; a track added to the song after the draft was made counts (STU-61); extracted segments are skipped; estimate for a 5-minute segment.
+- [x] Gate: `flutter test test/domain/studio`
 
 **Tests**: unit
 **Gate**: quick
