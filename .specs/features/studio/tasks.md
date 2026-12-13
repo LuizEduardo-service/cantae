@@ -152,7 +152,7 @@ T27
 
 ---
 
-### T2: Studio ports
+### T2: Studio ports ✅ Done
 
 **What**: Add the ports `AudioToolkit` (`probeDurationMs`, `waveform`, `extract` returning `ExtractionJob` with `progress`, `done`, `cancel`), `StudioDraftRepository` (`load`, `saveSource`, `saveSegments`, `discard`, `exists`) and `FreeSpaceReader` (`freeBytes`, nullable), with the design's signatures.
 **Where**: `lib/domain/studio/studio_ports.dart`
@@ -163,8 +163,8 @@ T27
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] `Uint8List` comes from `dart:typed_data` (allowed); no other platform import; `check_layers.py` passes.
-- [ ] Gate: build.
+- [x] `Uint8List` comes from `dart:typed_data` (allowed); no other platform import; `check_layers.py` passes.
+- [x] Gate: build.
 
 **Tests**: none
 **Gate**: build
