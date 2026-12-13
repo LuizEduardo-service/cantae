@@ -35,6 +35,7 @@ class FakeAudioToolkit implements AudioToolkit {
   String? holdId;
 
   final probed = <String>[];
+  final waveformed = <String>[];
   final extracted = <({String source, int startMs, int endMs})>[];
   final _outputs = <String, int>{};
 
@@ -52,6 +53,7 @@ class FakeAudioToolkit implements AudioToolkit {
     String path, {
     required int peaksPerSecond,
   }) async {
+    waveformed.add(path);
     final p = peaks;
     return p == null
         ? Result.failure(StudioFailure(code: 'studio.unreadable'))

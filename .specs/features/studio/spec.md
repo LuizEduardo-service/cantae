@@ -233,7 +233,7 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | STU-05 | P1: Importar o áudio-fonte | Tasks (T10, T12, T21) | Implementing |
 | STU-06 | P1: Importar o áudio-fonte | Tasks (T12, T21) | Implementing |
 | STU-07 | P1: Importar o áudio-fonte | Tasks (T10, T12, T17) | Implementing |
-| STU-08 | P1: Importar o áudio-fonte | Tasks (T12, T26) | Pending |
+| STU-08 | P1: Importar o áudio-fonte | Tasks (T12, T26) | Implementing |
 | STU-09 | P1: Importar o áudio-fonte | Tasks (T16) | Implementing |
 | STU-10 | P1: Criar e ajustar trechos | Tasks (T4, T16, T25) | Implementing |
 | STU-11 | P1: Criar e ajustar trechos | Tasks (T16, T17) | Implementing |
@@ -273,19 +273,19 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | STU-45 | P1: Resultado e fonte | Tasks (T16, T25) | Implementing |
 | STU-46 | P1: Resultado e fonte | Tasks (T16, T20) | Implementing |
 | STU-47 | P1: Rascunho que sobrevive | Tasks (T2, T7, T8, T16) | Implementing |
-| STU-48 | P1: Rascunho que sobrevive | Tasks (T8, T16, T26) | Pending |
+| STU-48 | P1: Rascunho que sobrevive | Tasks (T8, T16, T26) | Implementing |
 | STU-49 | P1: Rascunho que sobrevive | Tasks (T21) | Implementing |
 | STU-50 | P1: Rascunho que sobrevive | Tasks (T8, T16, T21) | Implementing |
-| STU-51 | P1: Rascunho que sobrevive | Tasks (T23, T26) | Pending |
+| STU-51 | P1: Rascunho que sobrevive | Tasks (T23, T26) | Implementing |
 | STU-52 | P1: Rascunho que sobrevive | Tasks (T23) | Implementing |
-| STU-53 | P1: Rascunho que sobrevive | Tasks (T16, T21, T26) | Pending |
+| STU-53 | P1: Rascunho que sobrevive | Tasks (T16, T21, T26) | Implementing |
 | STU-54 | P1: Rascunho que sobrevive | Tasks (T7, T8, T24) | Implementing |
 | STU-55 | P1: Privacidade | Tasks (T12) | Implementing |
-| STU-56 | P1: Privacidade | Tasks (T26) | Pending |
-| STU-57 | P1: Privacidade | Tasks (T26) | Pending |
+| STU-56 | P1: Privacidade | Tasks (T26) | Implementing |
+| STU-57 | P1: Privacidade | Tasks (T26) | Implementing |
 | STU-58 | P1: Privacidade | Tasks (T10) | Implementing |
 | STU-59 | P1: Privacidade | Tasks (T10) | Implementing |
-| STU-60 | Edge cases | Tasks (T11, T26) | Pending |
+| STU-60 | Edge cases | Tasks (T11, T26) | Implementing |
 | STU-61 | Edge cases | Tasks (T5, T13) | Implementing |
 | STU-62 | Edge cases | Tasks (T4, T10, T13) | Implementing |
 | STU-63 | Edge cases | Tasks (T12, T17, T21) | Implementing |

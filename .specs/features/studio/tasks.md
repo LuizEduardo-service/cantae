@@ -634,7 +634,7 @@ T27
 
 ---
 
-### T26: E2E — draft survives and stays private
+### T26: E2E — draft survives and stays private ✅ Done
 
 **What**: Create 3 segments, dispose the container, boot a new one on the same DB and folders: banner on the Detalhe, Studio shows the 3 segments without recomputing the waveform. Export the song as `.cantae`: only published tracks inside. Delete the source file: SourceMissing. "Apagar tudo": `library/studio/` gone.
 **Where**: `test/e2e/studio_draft_test.dart`
@@ -645,8 +645,8 @@ T27
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Prints `[studio-draft-e2e]` lines: segments after restart, waveform probe count, package entries, folder listing after erase, temp folder emptied at boot.
-- [ ] Gate: full (`flutter test`).
+- [x] Prints `[studio-draft-e2e]` lines: segments after restart, waveform probe count, package entries, folder listing after erase, temp folder emptied at boot.
+- [x] Gate: full (`flutter test`).
 
 **Tests**: e2e
 **Gate**: full
