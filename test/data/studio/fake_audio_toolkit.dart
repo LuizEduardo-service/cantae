@@ -37,6 +37,9 @@ class FakeAudioToolkit implements AudioToolkit {
   final probed = <String>[];
   final waveformed = <String>[];
   final extracted = <({String source, int startMs, int endMs})>[];
+
+  /// Output ids whose job got `cancel()`.
+  final cancelled = <String>[];
   final _outputs = <String, int>{};
 
   @override
@@ -70,7 +73,7 @@ class FakeAudioToolkit implements AudioToolkit {
     extracted.add((source: source, startMs: startMs, endMs: endMs));
     final id = p.basenameWithoutExtension(output);
     final length = endMs - startMs;
-    final job = _FakeJob();
+    final job = _FakeJob(() => cancelled.add(id));
     () async {
       await File(output).writeAsBytes(fakeM4a(id));
       job._progress.add(length ~/ 2);
@@ -89,6 +92,9 @@ class FakeAudioToolkit implements AudioToolkit {
 }
 
 class _FakeJob implements ExtractionJob {
+  _FakeJob(this._onCancel);
+
+  final void Function() _onCancel;
   final _progress = StreamController<int>();
   final _done = Completer<Result<Unit, StudioFailure>>();
 
@@ -106,6 +112,8 @@ class _FakeJob implements ExtractionJob {
 
   /// Like FFmpeg: the partial output stays for the caller to delete.
   @override
-  void cancel() =>
-      _finish(Result.failure(StudioFailure(code: 'studio.cancelled')));
+  void cancel() {
+    _onCancel();
+    _finish(Result.failure(StudioFailure(code: 'studio.cancelled')));
+  }
 }

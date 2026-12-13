@@ -131,6 +131,7 @@ T27
 
 ```
 T28
+T29
 ```
 
 ---
@@ -696,3 +697,23 @@ T28
 **Tests**: unit
 **Gate**: quick
 **Commit**: `test(studio): pin the 400 MB and 60 min source limits`
+
+---
+
+### T29: Cancel the extraction when leaving the Studio ✅ Done
+
+**What**: Notifier test: extraction held on the fake toolkit, container disposed mid-run → the job is cancelled, the run folder is gone, nothing lands in `library/` and the song keeps its tracks (validation Fix 2: mutant M20). The fake toolkit records cancelled jobs.
+**Where**: `test/presentation/providers/studio_notifier_test.dart`
+**Depends on**: None
+**Reuses**: `FakeAudioToolkit.holdId`
+**Requirement**: STU-65
+
+**Tools**: MCP: NONE · Skill: NONE
+
+**Done when**:
+- [x] M20 (no cancel in `StudioNotifier.dispose()`) fails the test.
+- [x] Gate: quick (`flutter test test/presentation/providers/studio_notifier_test.dart test/data/studio`).
+
+**Tests**: unit
+**Gate**: quick
+**Commit**: `test(studio): cancel the extraction when leaving the studio`

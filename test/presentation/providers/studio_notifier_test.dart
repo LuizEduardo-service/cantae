@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cantae/data/library/track_file_importer.dart';
@@ -533,6 +534,30 @@ void main() {
         editing.segments.map((s) => s.target));
     expect(
         (await container.read(songByIdProvider('ave').future))
+            .when(success: (s) => s.tracks, failure: (_) => null),
+        isEmpty);
+  });
+
+  test('leaving the Studio mid-extraction cancels it (STU-65)', () async {
+    await withSegments([
+      const SegmentTarget.naipe(Naipe.soprano),
+      const SegmentTarget.naipe(Naipe.contralto),
+    ]);
+    toolkit.holdId = 'seg-1';
+    final runs = Directory(p.join(dir.path, 'tmp', 'studio'));
+
+    unawaited(notifier().extract());
+    await until((s) => s is StudioExtracting && s.segmentId == 'seg-1');
+    container.dispose();
+    for (var i = 0; i < 200 && runs.listSync().isNotEmpty; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+
+    expect(toolkit.cancelled, ['seg-1']);
+    expect(runs.listSync(), isEmpty, reason: 'run folder deleted');
+    expect(tracks.listSync(recursive: true), isEmpty);
+    expect(
+        (await newContainer().read(songByIdProvider('ave').future))
             .when(success: (s) => s.tracks, failure: (_) => null),
         isEmpty);
   });

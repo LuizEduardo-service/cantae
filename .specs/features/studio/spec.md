@@ -219,6 +219,7 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 - WHEN o trecho termina exatamente no fim da fonte THEN o sistema SHALL aceitá-lo e gerar a faixa até o último milissegundo. (STU-62)
 - IF a forma de onda não puder ser calculada mas a fonte decodifica THEN o Studio SHALL mostrar a régua de tempo sem a forma de onda e o aviso "Não deu para desenhar a forma de onda.", e o corte SHALL continuar possível. (STU-63)
 - The Studio SHALL funcionar nos temas claro e escuro, com fonte a 130 % em 360 dp, alvos ≥ 44 dp (as alças incluídas), alças ajustáveis pelo leitor de tela (incremento de 0,1 s) e progresso anunciado como região viva. (STU-64)
+- WHEN o regente sai do Studio durante a extração THEN o sistema SHALL cancelar a extração, apagar os temporários e não mudar a música. (STU-65)
 
 ---
 
@@ -290,8 +291,9 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | STU-62 | Edge cases | Tasks (T4, T10, T13) | Implementing |
 | STU-63 | Edge cases | Tasks (T12, T17, T21) | Implementing |
 | STU-64 | Edge cases | Tasks (T17, T21, T27) | Implementing |
+| STU-65 | Edge cases | Tasks (T29) | Implementing |
 
-**Coverage:** 64 total, 64 mapped to tasks, 0 unmapped.
+**Coverage:** 65 total, 65 mapped to tasks, 0 unmapped.
 
 ---
 
