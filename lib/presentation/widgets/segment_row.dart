@@ -45,6 +45,32 @@ import 'voice_part_badge.dart';
   }
 }
 
+/// A segment target's badge: the naipe's color and letter, or the neutral
+/// badge with the custom naipe's initial, "P" (Playback) or "?" (none).
+class SegmentTargetBadge extends StatelessWidget {
+  const SegmentTargetBadge({
+    super.key,
+    required this.target,
+    required this.customNaipes,
+  });
+
+  final SegmentTarget? target;
+  final List<CustomNaipe> customNaipes;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = describeSegmentTarget(target, customNaipes);
+    final standard = t.part != VoicePart.todos;
+    return VoicePartBadge(
+      variant: standard
+          ? VoicePartBadgeVariant.filled
+          : VoicePartBadgeVariant.custom,
+      part: standard ? t.part : null,
+      glyph: standard ? null : t.glyph,
+    );
+  }
+}
+
 /// One segment of the Studio list (COMPONENTS.md `SegmentRow`, STU-15..21,
 /// STU-26): target badge and name (tap to change it), start and end
 /// `mm:ss.s` fields in Geist Mono, duration, its problems, "Ouvir"/"Parar"
@@ -90,7 +116,6 @@ class SegmentRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final target = describeSegmentTarget(segment.target, customNaipes);
-    final standard = target.part != VoicePart.todos;
 
     return Container(
       padding: const EdgeInsets.all(CantaeSpacing.space3),
@@ -115,12 +140,9 @@ class SegmentRow extends StatelessWidget {
                           minHeight: CantaeSpacing.minTouchTarget),
                       child: Row(
                         children: [
-                          VoicePartBadge(
-                            variant: standard
-                                ? VoicePartBadgeVariant.filled
-                                : VoicePartBadgeVariant.custom,
-                            part: standard ? target.part : null,
-                            glyph: standard ? null : target.glyph,
+                          SegmentTargetBadge(
+                            target: segment.target,
+                            customNaipes: customNaipes,
                           ),
                           const SizedBox(width: CantaeSpacing.space2),
                           Flexible(

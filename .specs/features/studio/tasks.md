@@ -514,7 +514,7 @@ T27
 
 ---
 
-### T20: `StudioResultView`
+### T20: `StudioResultView` ✅ Done
 
 **What**: Created tracks (target + duration), failed segments, "Alinhar entradas" primary, "Apagar arquivo-fonte" / "Guardar para recortar depois" when at least one track was created, "Nenhuma faixa foi criada." + "Tentar de novo" otherwise.
 **Where**: `lib/presentation/screens/studio/studio_result_view.dart`
@@ -525,8 +525,8 @@ T27
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Widget tests: lists with exact texts; one primary; source choices only with ≥ 1 track; zero-track state; both themes at 130 %.
-- [ ] Gate: `flutter test test/presentation/screens/studio`
+- [x] Widget tests: lists with exact texts; one primary; source choices only with ≥ 1 track; zero-track state; both themes at 130 %.
+- [x] Gate: `flutter test test/presentation/screens/studio`
 
 **Tests**: widget
 **Gate**: quick

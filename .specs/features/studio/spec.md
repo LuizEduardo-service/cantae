@@ -268,10 +268,10 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | STU-40 | P1: Extrair as faixas | Tasks (T13) | Implementing |
 | STU-41 | P1: Resultado e fonte | Tasks (T20, T25) | Pending |
 | STU-42 | P1: Resultado e fonte | Tasks (T20, T22, T25) | Pending |
-| STU-43 | P1: Resultado e fonte | Tasks (T16, T20) | Pending |
+| STU-43 | P1: Resultado e fonte | Tasks (T16, T20) | Implementing |
 | STU-44 | P1: Resultado e fonte | Tasks (T16) | Implementing |
 | STU-45 | P1: Resultado e fonte | Tasks (T16, T25) | Pending |
-| STU-46 | P1: Resultado e fonte | Tasks (T16, T20) | Pending |
+| STU-46 | P1: Resultado e fonte | Tasks (T16, T20) | Implementing |
 | STU-47 | P1: Rascunho que sobrevive | Tasks (T2, T7, T8, T16) | Implementing |
 | STU-48 | P1: Rascunho que sobrevive | Tasks (T8, T16, T26) | Pending |
 | STU-49 | P1: Rascunho que sobrevive | Tasks (T21) | Pending |
