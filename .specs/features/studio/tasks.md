@@ -594,7 +594,7 @@ T27
 
 ---
 
-### T24: Discard the draft when a song is deleted
+### T24: Discard the draft when a song is deleted ✅ Done
 
 **What**: After `repository.delete(song.id)` succeeds on the Detalhe, call `StudioDraftRepository.discard(song.id)` so the folder goes too (rows already cascade).
 **Where**: `lib/presentation/screens/song_detail/song_detail_screen.dart`
@@ -605,8 +605,8 @@ T27
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Widget test: a song with a draft folder is deleted from the Detalhe; the folder and rows are gone; a song without a draft deletes as before.
-- [ ] Gate: full (`flutter test`).
+- [x] Widget test: a song with a draft folder is deleted from the Detalhe; the folder and rows are gone; a song without a draft deletes as before.
+- [x] Gate: full (`flutter test`).
 
 **Tests**: widget
 **Gate**: full

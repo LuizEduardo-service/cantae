@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui' show Tristate;
 
 import 'package:cantae/data/library/library_file_releaser.dart';
 import 'package:cantae/data/package/song_package_exporter.dart';
+import 'package:cantae/data/studio/drift_studio_draft_repository.dart';
 import 'package:cantae/domain/core/failures.dart';
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/core/unit.dart';
@@ -12,6 +14,7 @@ import 'package:cantae/domain/entities/rehearsal_log.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_origin.dart';
 import 'package:cantae/domain/entities/song_track.dart';
+import 'package:cantae/domain/library/audio_file_check.dart';
 import 'package:cantae/domain/package/package_ports.dart';
 import 'package:cantae/domain/package/song_package.dart';
 import 'package:cantae/domain/repositories/rehearsal_repository.dart';
@@ -29,10 +32,13 @@ import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/widgets/buttons.dart';
 import 'package:cantae/presentation/widgets/nav_pill.dart';
 import 'package:cantae/presentation/theme/cantae_spacing.dart';
+import 'package:cantae/infrastructure/database/app_database.dart';
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:path/path.dart' as p;
 
 import '../../../fixtures/room_fakes.dart';
 
@@ -1011,5 +1017,94 @@ void main() {
         }
       });
     }
+  });
+  group('apagar a música com um corte (STU-54)', () {
+    Future<void> deleteSong(WidgetTester tester) async {
+      await tester.scrollUntilVisible(
+        find.text('Apagar desta música'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Apagar desta música'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Apagar definitivamente'));
+      for (var i = 0;
+          i < 100 && find.text('route:library').evaluate().isEmpty;
+          i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump();
+      }
+    }
+
+    testWidgets('the draft folder and rows go with the song', (tester) async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final root = Directory.systemTemp.createTempSync('cantae_detail_studio');
+      addTearDown(() {
+        if (root.existsSync()) root.deleteSync(recursive: true);
+      });
+      final drafts =
+          DriftStudioDraftRepository(db, resolveStudioRoot: () async => root);
+      final folder = Directory(p.join(root.path, 's1'));
+      await tester.runAsync(() async {
+        await db.into(db.songsTable).insert(SongsTableCompanion.insert(
+              id: 's1',
+              name: 'Ave Maria',
+              author: 'Schubert',
+              version: '',
+            ));
+        await drafts.saveSource(const StudioSource(
+          songId: 's1',
+          fileName: 'ensaio-geral.mp3',
+          format: AudioFormat.mp3,
+          durationMs: 60000,
+          sizeBytes: 3,
+          sha256: 'ab',
+          hasWaveform: false,
+        ));
+        await drafts.saveSegments('s1', const [
+          StudioSegment(id: 'x', startMs: 0, endMs: 5000, order: 0),
+        ]);
+        folder.createSync();
+        File(p.join(folder.path, 'source.mp3')).writeAsBytesSync([1, 2, 3]);
+      });
+      final repo = _FakeSongRepository(
+        getById: (_) async => Result.success(_completeSong()),
+      );
+      await tester.pumpWidget(_wrap(repo, drafts: drafts));
+      for (var i = 0;
+          i < 100 &&
+              find.text('Você tem um corte em andamento.').evaluate().isEmpty;
+          i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump();
+      }
+
+      await deleteSong(tester);
+
+      expect(find.text('route:library'), findsOneWidget);
+      expect(folder.existsSync(), isFalse, reason: 'the draft folder goes');
+      final exists = await tester.runAsync(() => drafts.exists('s1'));
+      expect(exists!.when(success: (e) => e, failure: (_) => true), isFalse,
+          reason: 'the draft rows go');
+    });
+
+    testWidgets('a song without a draft deletes as before', (tester) async {
+      final drafts = _FakeDrafts();
+      final repo = _FakeSongRepository(
+        getById: (_) async => Result.success(_completeSong()),
+      );
+      final releaser = _RecordingReleaser(repo);
+      await tester.pumpWidget(_wrap(repo, drafts: drafts, releaser: releaser));
+      await tester.pumpAndSettle();
+
+      await deleteSong(tester);
+
+      expect(find.text('route:library'), findsOneWidget);
+      expect(find.text('Não foi possível apagar'), findsNothing);
+      expect(releaser.released, isNotEmpty);
+    });
   });
 }

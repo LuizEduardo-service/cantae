@@ -68,6 +68,8 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
       setState(() => _deleteError = 'Não foi possível apagar a música.');
       return;
     }
+    // The rows cascade with the song; the draft folder does not (STU-54).
+    await ref.read(studioDraftRepositoryProvider).discard(song.id);
     await ref.read(libraryFileReleaserProvider).release([
       for (final track in song.tracks) track.filePath,
       if (song.playbackTrack case final playback?) playback.filePath,
