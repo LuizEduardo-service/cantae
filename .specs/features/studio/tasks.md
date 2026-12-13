@@ -232,7 +232,7 @@ T27
 
 ---
 
-### T6: Add `ffmpeg_kit_flutter_new_audio`
+### T6: Add `ffmpeg_kit_flutter_new_audio` ✅ Done
 
 **What**: Add `ffmpeg_kit_flutter_new_audio: ^2.6.2` (AD-023); confirm Android `minSdk` stays compatible (≥ 24, project 26).
 **Where**: `pubspec.yaml`
@@ -243,8 +243,8 @@ T27
 **Tools**: MCP: `context7` · Skill: `flutter-quality-gates`
 
 **Done when**:
-- [ ] `flutter pub get` resolves; `flutter build apk --debug --target-platform android-x64` succeeds.
-- [ ] Gate: build.
+- [x] `flutter pub get` resolves; `flutter build apk --debug --target-platform android-x64` succeeds.
+- [x] Gate: build.
 
 **Tests**: none
 **Gate**: build
