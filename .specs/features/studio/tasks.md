@@ -474,7 +474,7 @@ T27
 
 ---
 
-### T18: `SegmentRow`
+### T18: `SegmentRow` ✅ Done
 
 **What**: Badge + target name, start/end `mm:ss.s` fields, duration, issue messages (STU-15..19 texts, "Tempo inválido."), "Ouvir"/"Parar", "Remover".
 **Where**: `lib/presentation/widgets/segment_row.dart`
@@ -485,8 +485,8 @@ T27
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`
 
 **Done when**:
-- [ ] Widget tests: each message text exact; target named by color and text; fields in Geist Mono; 360 dp at 130 % with no overflow in both themes; ≥ 44 dp targets.
-- [ ] Gate: `flutter test test/presentation/widgets`
+- [x] Widget tests: each message text exact; target named by color and text; fields in Geist Mono; 360 dp at 130 % with no overflow in both themes; ≥ 44 dp targets.
+- [x] Gate: `flutter test test/presentation/widgets`
 
 **Tests**: widget
 **Gate**: quick

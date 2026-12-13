@@ -242,16 +242,16 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | STU-14 | P1: Criar e ajustar trechos | Tasks (T1, T19) | Pending |
 | STU-15 | P1: Criar e ajustar trechos | Tasks (T4, T18, T21, T25) | Pending |
 | STU-16 | P1: Criar e ajustar trechos | Tasks (T4, T18, T21) | Pending |
-| STU-17 | P1: Criar e ajustar trechos | Tasks (T3, T4, T16, T18) | Pending |
+| STU-17 | P1: Criar e ajustar trechos | Tasks (T3, T4, T16, T18) | Implementing |
 | STU-18 | P1: Criar e ajustar trechos | Tasks (T4, T18, T21) | Pending |
-| STU-19 | P1: Criar e ajustar trechos | Tasks (T4, T17, T18) | Pending |
+| STU-19 | P1: Criar e ajustar trechos | Tasks (T4, T17, T18) | Implementing |
 | STU-20 | P1: Criar e ajustar trechos | Tasks (T16) | Implementing |
-| STU-21 | P1: Criar e ajustar trechos | Tasks (T3, T18) | Pending |
+| STU-21 | P1: Criar e ajustar trechos | Tasks (T3, T18) | Implementing |
 | STU-22 | P1: Criar e ajustar trechos | Tasks (T4, T16, T21) | Pending |
 | STU-23 | P1: Ouvir a prévia | Tasks (T15) | Implementing |
 | STU-24 | P1: Ouvir a prévia | Tasks (T15) | Implementing |
 | STU-25 | P1: Ouvir a prévia | Tasks (T15) | Implementing |
-| STU-26 | P1: Ouvir a prévia | Tasks (T15, T18) | Pending |
+| STU-26 | P1: Ouvir a prévia | Tasks (T15, T18) | Implementing |
 | STU-27 | P1: Ouvir a prévia | Tasks (T15) | Implementing |
 | STU-28 | P1: Extrair as faixas | Tasks (T21) | Pending |
 | STU-29 | P1: Extrair as faixas | Tasks (T5, T21, T25) | Pending |
