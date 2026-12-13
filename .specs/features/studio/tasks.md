@@ -272,7 +272,7 @@ T27
 
 ---
 
-### T8: `DriftStudioDraftRepository`
+### T8: `DriftStudioDraftRepository` ✅ Done
 
 **What**: Implement `StudioDraftRepository`: load source + segments ordered by `position`; `saveSource`; `saveSegments` replaces the song's segments in one transaction; `discard` deletes the rows and `library/studio/<songId>/`; `exists`.
 **Where**: `lib/data/studio/drift_studio_draft_repository.dart`
@@ -283,8 +283,8 @@ T27
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Tests: round trip of each target kind and status; order kept; save twice keeps only the second list; `discard` removes rows and folder; `discard` with no draft succeeds; `exists` true/false; `load` with no draft returns null.
-- [ ] Gate: `flutter test test/data/studio`
+- [x] Tests: round trip of each target kind and status; order kept; save twice keeps only the second list; `discard` removes rows and folder; `discard` with no draft succeeds; `exists` true/false; `load` with no draft returns null.
+- [x] Gate: `flutter test test/data/studio`
 
 **Tests**: integration
 **Gate**: quick
