@@ -308,6 +308,29 @@ void main() {
     expect(runFolderGone(), isTrue);
   });
 
+  // Regression: with no valid output the segments stayed `draft`, so the
+  // draft lost which ones failed (STU-37, STU-46).
+  test('every segment failing marks them failed and leaves the song', () async {
+    toolkit.failIds.addAll(['s-sop', 's-alt']);
+    final draft = await saveDraft([
+      _seg('s-sop', 0, 300000, const SegmentTarget.naipe(Naipe.soprano)),
+      _seg('s-alt', 300000, 600000, const SegmentTarget.naipe(Naipe.contralto),
+          1),
+    ]);
+
+    final events =
+        await extractor().run(await saveSong(const []), draft).toList();
+
+    final finished = events.last as ExtractionFinished;
+    expect(finished.song, isNull);
+    expect(finished.created, isEmpty);
+    expect(finished.failed.map((s) => s.id), ['s-sop', 's-alt']);
+    expect((await song()).tracks, isEmpty);
+    expect((await savedSegments()).map((s) => s.status),
+        [SegmentStatus.failed, SegmentStatus.failed]);
+    expect(libraryFiles(), isEmpty);
+  });
+
   test('a toolkit error fails that segment; the others are published',
       () async {
     toolkit.failIds.add('s-sop');

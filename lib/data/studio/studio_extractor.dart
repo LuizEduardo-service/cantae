@@ -39,8 +39,8 @@ final class ExtractionCancelled extends ExtractionEvent {
   const ExtractionCancelled();
 }
 
-/// Every segment ran (STU-35, STU-37). [song] is null when the save failed;
-/// then nothing was created and every segment is listed in [failed].
+/// Every segment ran (STU-35, STU-37). [song] is null when nothing was
+/// published; when the save failed, every segment is listed in [failed].
 final class ExtractionFinished extends ExtractionEvent {
   const ExtractionFinished({
     required this.song,
@@ -183,7 +183,9 @@ class StudioExtractor {
         ? null
         : (await _saver.save(await _request(song, valid)))
             .when<Song?>(success: (s) => s, failure: (_) => null);
-    if (saved == null) {
+    // A failed save keeps every segment as it was; no valid output still
+    // marks the failed ones.
+    if (saved == null && valid.isNotEmpty) {
       return ExtractionFinished(
           song: null,
           created: const [],
