@@ -854,3 +854,23 @@ Add `docs/device-test-cantae-package.md`, covering the real share sheet, the rea
 **Tests**: none
 **Gate**: build
 **Commit**: `docs(cantae-package): document package screens and the device script`
+
+---
+
+### T27: Fix — the Biblioteca and Detalhe refresh after an import ✅ Done
+
+**What**: Validation iteration 1 found that mutant M11 survived: dropping `_onSaved` (the `songsProvider` / `songByIdProvider` invalidation) failed no test, because the E2E read the library from the database and only looked at screens that were not cached yet. In the conflict E2E, Ana now has 3 tracks (no Baixo, "Incompleta"). After "Manter as duas", the test goes back to the Biblioteca and checks the copy on screen. Before "Substituir", it opens Ana's Detalhe so the song is cached as "Incompleta"; after the replace, the Detalhe on screen no longer says "Incompleta".
+**Where**: `test/e2e/song_package_conflict_test.dart`
+**Depends on**: T24
+**Reuses**: T23 helpers
+**Requirement**: PKG-14, PKG-25, PKG-27
+
+**Tools**: MCP: NONE · Skill: NONE
+
+**Done when**:
+- [x] Removing only `ref.invalidate(songsProvider)` fails the Biblioteca check; removing only `ref.invalidate(songByIdProvider(songId))` fails the Detalhe check.
+- [x] Gate: `flutter test test/e2e`
+
+**Tests**: e2e
+**Gate**: full
+**Commit**: `test(cantae-package): prove the screens refresh after an import`

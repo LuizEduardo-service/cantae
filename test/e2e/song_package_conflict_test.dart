@@ -9,7 +9,9 @@
 // conflict changes the library before a choice; "Cancelar" or "Ignorar"
 // change it; "Manter as duas" overwrites the original or loses its
 // tracks; "Substituir" loses the rehearsal history or the last rehearsal
-// date, or leaves the old files behind; staging is left in the temp folder.
+// date, or leaves the old files behind; staging is left in the temp folder;
+// the Biblioteca or the Detalhe keep showing the song as it was before the
+// import (both are cached providers).
 //
 // Artifact: every check prints a `[conflict-e2e] ...` line.
 import 'dart:io';
@@ -63,16 +65,17 @@ void main() {
       return File(path).copySync(p.join(root.path, name));
     }
 
-    final same = await exportAs(4, 'igual.cantae');
+    final same = await exportAs(3, 'igual.cantae');
     final bigger = await exportAs(5, 'Ave Verum.cantae');
-    _step('packs: ${p.basename(same.path)} (4 tracks), '
+    _step('packs: ${p.basename(same.path)} (3 tracks), '
         '${p.basename(bigger.path)} (5 tracks)');
     await marina.close(tester);
 
-    // Ana: "Ave Verum" with 4 tracks, rehearsed once.
+    // Ana: "Ave Verum" with 3 tracks (no Baixo, so "Incompleta"),
+    // rehearsed once.
     final ana = PackagePhone('ana', root);
     final rehearsedAt = DateTime(2026, 11, 25, 19, 40);
-    final mine = aveVerum(ana.library, lastRehearsedAt: rehearsedAt);
+    final mine = aveVerum(ana.library, tracks: 3, lastRehearsedAt: rehearsedAt);
     await ana.launch(tester);
     await ana.seed(tester, mine.song, mine.bytes);
     await tester.runAsync(
@@ -121,7 +124,7 @@ void main() {
     expect(find.byType(PackageConflictSheet), findsNothing);
     var songs = await ana.songs(tester);
     expect(songs, hasLength(1));
-    expect(songs.single.tracks, hasLength(4));
+    expect(songs.single.tracks, hasLength(3));
     noStaging();
     _step('identical → "Você já tem esta música."; library: '
         '${_describe(songs)}');
@@ -133,8 +136,8 @@ void main() {
     await settlePackageE2e(tester, () => find.text('Pacote ignorado.'));
     songs = await ana.songs(tester);
     expect(songs, hasLength(1));
-    expect(songs.single.tracks, hasLength(4));
-    expect(ana.libraryFiles(), hasLength(4));
+    expect(songs.single.tracks, hasLength(3));
+    expect(ana.libraryFiles(), hasLength(3));
     noStaging();
     _step('ignore → "Pacote ignorado."; library: ${_describe(songs)}, '
         '${ana.libraryFiles().length} files');
@@ -146,8 +149,8 @@ void main() {
     await settlePackageE2e(tester, () => find.text('Importar'));
     songs = await ana.songs(tester);
     expect(songs, hasLength(1));
-    expect(songs.single.tracks, hasLength(4));
-    expect(ana.libraryFiles(), hasLength(4));
+    expect(songs.single.tracks, hasLength(3));
+    expect(ana.libraryFiles(), hasLength(3));
     noStaging();
     _step('cancel → back to the Biblioteca; library: ${_describe(songs)}');
 
@@ -160,16 +163,29 @@ void main() {
     final original = songs.singleWhere((s) => s.id == mine.song.id);
     final copy = songs.singleWhere((s) => s.id != mine.song.id);
     expect(original.name, 'Ave Verum');
-    expect(original.tracks, hasLength(4));
+    expect(original.tracks, hasLength(3));
     expect(copy.name, 'Ave Verum (cópia)');
     expect(copy.tracks, hasLength(5));
     expect(find.text('Ave Verum (cópia)'), findsWidgets);
-    // The 4 shared tracks are reused; only the new one is a new file.
+    // The 3 shared tracks are reused; only the 2 new ones are new files.
     expect(ana.libraryFiles(), hasLength(5));
     noStaging();
     _step('keep both → "Música importada."; library: ${_describe(songs)}, '
         '${ana.libraryFiles().length} files');
     await toastGone(tester);
+
+    // The Biblioteca was on screen before the import: it must list the copy.
+    // Settle on "Importar", not on the title: the leaving Detalhe of the
+    // copy shows that title during the page transition.
+    router.goNamed('library');
+    await settlePackageE2e(tester, () => find.text('Importar'));
+    expect(find.text('Ave Verum (cópia)'), findsOneWidget);
+    expect(find.text('Ave Verum'), findsOneWidget);
+    _step('Biblioteca on screen lists "Ave Verum" and "Ave Verum (cópia)"');
+
+    // Open Ana's Detalhe before replacing, so it is cached as "Incompleta".
+    router.goNamed('song-detail', pathParameters: {'id': mine.song.id});
+    await settlePackageE2e(tester, () => find.textContaining('Incompleta'));
 
     // PKG-27: replace keeps the history and the last rehearsal.
     await conflict();
@@ -182,6 +198,11 @@ void main() {
     expect(replaced.tracks, hasLength(5));
     expect(replaced.lastRehearsedAt, rehearsedAt);
     expect(await logs(mine.song.id), 1);
+    // The Detalhe opened after the replace shows the pack's version.
+    expect(find.text('Ave Verum'), findsOneWidget);
+    expect(find.textContaining('Incompleta'), findsNothing);
+    _step('replace → Detalhe on screen shows the 5-track version, '
+        'no longer "Incompleta"');
     noStaging();
     _step('replace → "Música substituída."; library: ${_describe(songs)}; '
         'history ${await logs(mine.song.id)} rehearsal, last rehearsed '
