@@ -354,7 +354,7 @@ T27
 
 ---
 
-### T12: `StudioSourceImporter`
+### T12: `StudioSourceImporter` ✅ Done
 
 **What**: Import a picked file into `library/studio/<songId>/source.<ext>`: size check before copying (400 MB), `.part` + rename, `detectAudioFormat`, `probeDurationMs`, 60-minute limit, waveform to `waveform.bin` (failure → `hasWaveform = false`), save the source row; release the picker copies. Any failure deletes what it created.
 **Where**: `lib/data/studio/studio_source_importer.dart`
@@ -365,8 +365,8 @@ T27
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Failure modes listed first. Tests (fake toolkit): MP3 accepted with duration and waveform file; PNG bytes → `studio.unreadable`, nothing left; probe failure → `studio.unreadable`, nothing left; 400 MB + 1 → `studio.too_large` without copying; 60 min + 1 ms → `studio.too_large`, nothing left; waveform failure → accepted with `hasWaveform = false`; importing again replaces the old source and segments.
-- [ ] Gate: `flutter test test/data/studio`
+- [x] Failure modes listed first. Tests (fake toolkit): MP3 accepted with duration and waveform file; PNG bytes → `studio.unreadable`, nothing left; probe failure → `studio.unreadable`, nothing left; 400 MB + 1 → `studio.too_large` without copying; 60 min + 1 ms → `studio.too_large`, nothing left; waveform failure → accepted with `hasWaveform = false`; importing again replaces the old source and segments.
+- [x] Gate: `flutter test test/data/studio`
 
 **Tests**: integration
 **Gate**: quick

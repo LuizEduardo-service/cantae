@@ -280,7 +280,7 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | STU-52 | P1: Rascunho que sobrevive | Tasks (T23) | Pending |
 | STU-53 | P1: Rascunho que sobrevive | Tasks (T16, T21, T26) | Pending |
 | STU-54 | P1: Rascunho que sobrevive | Tasks (T7, T8, T24) | Pending |
-| STU-55 | P1: Privacidade | Tasks (T12) | Pending |
+| STU-55 | P1: Privacidade | Tasks (T12) | Implementing |
 | STU-56 | P1: Privacidade | Tasks (T26) | Pending |
 | STU-57 | P1: Privacidade | Tasks (T26) | Pending |
 | STU-58 | P1: Privacidade | Tasks (T10) | Implementing |
