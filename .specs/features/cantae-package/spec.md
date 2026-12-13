@@ -189,7 +189,7 @@ Hoje uma música só sai de um celular por uma sala ao vivo. O botão "Exportar"
 | PKG-35 | P2: Meus dados | T18, T22 | ✅ Verified |
 | PKG-36 | Edge cases | T8, T14 | ✅ Verified |
 | PKG-37 | Edge cases | T12, T15 | ✅ Verified |
-| PKG-38 | Edge cases | T19, T20, T21, T22, T26 | ⚠️ Partial (Detalhe export state: dark / 130 % untested) |
+| PKG-38 | Edge cases | T19, T20, T21, T22, T26, T28 | ✅ Verified |
 | PKG-39 | P1: Importar | T11, T17, T20 | ✅ Verified |
 | PKG-40 | P1: Importar | T14, T17, T20 | ✅ Verified |
 

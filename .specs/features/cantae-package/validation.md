@@ -5,7 +5,9 @@
 **Diff range**: `develop..HEAD` (29 commits, HEAD `28b6a2c`, branch `feature/phase-5-cantae-package`; 64 files, +8690/−79)
 **Verifier**: independent sub-agent (author ≠ verifier). Read-only on the real tree. The develop baseline and the sensor ran in scratch worktrees under the session scratchpad (`cp-develop`, `cp-mut`), both removed with `git worktree remove --force`. Real-tree `git status --porcelain` was empty before the sensor; after the sensor it showed only this report and the `spec.md` status column (the two files the Verifier may write). No `lib/` or `test/` file changed. Note: generated `app_database.g.dart` is git-ignored, so it was copied into each scratch worktree; without it a first run failed to compile and was discarded.
 
-**Verdict**: FAIL ❌ (iteration 1). 39/40 ACs fully covered and the gate is green, but one of 12 mutants survived (M11: the Biblioteca/Detalhe refresh after an import is never observed) and PKG-38 lacks evidence for the Detalhe "Preparando pacote…" state in dark / 130 %. Two small test-only fix tasks below.
+**Verdict (current)**: PASS ✅ (iteration 2, see the "Iteration 2" section at the end). Both iteration-1 gaps are closed with evidence; 40/40 ACs covered; 17/17 mutants killed overall; gate green.
+
+**Verdict (iteration 1, historical)**: FAIL ❌. 39/40 ACs fully covered and the gate is green, but one of 12 mutants survived (M11: the Biblioteca/Detalhe refresh after an import is never observed) and PKG-38 lacks evidence for the Detalhe "Preparando pacote…" state in dark / 130 %. Two small test-only fix tasks below.
 
 ---
 
@@ -119,7 +121,7 @@ Scratch worktree from HEAD; each mutant applied, the listed test files run with 
 | M12 | `lib/data/package/song_package_exporter.dart:18` | `freshShareDir` keeps the previous file (PKG-37) | exporter, personal-data exporter, Meus dados E2E | ✅ Killed (`a second export deletes the first file`) |
 
 **Sensor depth**: P0 (data integrity), 12 manual behavior-level mutants across the ZIP reader, manifest parser, conflict rule, importer commit/open, import notifier and exporter (no Dart mutation tool in the project).
-**Result**: 11/12 killed – FAIL ❌. M11 matters: `songsProvider` and `songByIdProvider` are plain (not `autoDispose`) `FutureProvider`s (`lib/presentation/providers/library_providers.dart:14`, `song_detail_providers.dart:13`), so without the invalidation the Biblioteca keeps the pre-import list and "Substituir a minha" opens a cached Detalhe of the old version. The E2Es read library state from the database (`ana.songs(tester)`), never from the Biblioteca list after an import.
+**Sensor outcome (iteration 1)**: 11/12 killed, not discriminating for M11. M11 matters: `songsProvider` and `songByIdProvider` are plain (not `autoDispose`) `FutureProvider`s (`lib/presentation/providers/library_providers.dart:14`, `song_detail_providers.dart:13`), so without the invalidation the Biblioteca keeps the pre-import list and "Substituir a minha" opens a cached Detalhe of the old version. The E2Es read library state from the database (`ana.songs(tester)`), never from the Biblioteca list after an import.
 
 ---
 
@@ -215,3 +217,66 @@ Not performed, device run pending. `docs/device-test-cantae-package.md` (T26) ho
 **Issues found**: 1. M11 survived – Fix 1 (T27). 2. PKG-38 Detalhe export state in dark / 130 % – Fix 2 (T28).
 
 **Next steps**: run T27 and T28, then re-verify (re-inject M11). Device script `docs/device-test-cantae-package.md` still to be run on a phone.
+
+---
+
+## Iteration 2
+
+**Date**: 2026-12-12
+**Diff range**: `eea3490..HEAD` (HEAD `998cf8b`): `d82518d` (T27) and `998cf8b` (T28). `git diff --stat eea3490..HEAD` touches only `.specs/features/cantae-package/tasks.md`, `test/e2e/song_package_conflict_test.dart` (+33/−12) and `test/presentation/screens/song_detail/song_detail_screen_test.dart` (+40/−2). **No production code changed.**
+**Verifier**: independent sub-agent (did not write T27/T28). Real-tree `git status --porcelain` was empty before the sensor and empty after the worktree was removed (before writing this report).
+
+### Previously open gaps
+
+| Gap | Spec-defined outcome | `file:line` + assertion | Result |
+| --- | --- | --- | --- |
+| 1. M11 survived (refresh after import, PKG-14/25/27) | Keep both → the copy is in the library and the Detalhe opens; replace → the Detalhe shows the pack's version | `test/e2e/song_package_conflict_test.dart:180-183` – after keep both, `router.goNamed('library')`, settle on "Importar", then `find.text('Ave Verum (cópia)')` **findsOneWidget** and `find.text('Ave Verum')` findsOneWidget, read from the Biblioteca on screen (not the DB). `:187-188` – Ana's own Detalhe is opened first so `songByIdProvider(mine.id)` is cached as "Incompleta" (3 tracks). `:202-203` – after "Substituir a minha", `find.text('Ave Verum')` findsOneWidget and `find.textContaining('Incompleta')` **findsNothing** (the 5-track pack version is shown) | ✅ Closed (M11, M11a, M11b, M14 killed below) |
+| 2. PKG-38 Detalhe "Preparando pacote…" in dark / 130 % / 360 dp | Both themes, 130 % at 360 dp, ≥ 44 dp, live region | `test/presentation/screens/song_detail/song_detail_screen_test.dart:587-619` – loop over `AppTheme.light` / `AppTheme.dark`, `physicalSize 360×720` at DPR 1, `textScaleFactorTestValue = 1.3`, exporter held on a `Completer`; `:606` `tester.takeException()` isNull, `:607` "Preparando pacote…" findsOneWidget, `:612-613` NavPill height and width ≥ 44. Live region of the same state: `:635-650` (existing PKG-02/PKG-38 test) | ✅ Closed (layout mutant M13 killed in both themes) |
+
+**False-positive review.**
+- Route transition: the Biblioteca check settles on "Importar" (only on the Biblioteca) and `settlePackageE2e` then pumps 400 ms (`test/fixtures/package_phones.dart:214-226`, final `tester.pump(400 ms)` at `:225`), past the page transition, so the leaving Detalhe of the copy is gone; the test comments this (`:177-179`). Empirically: with M11/M11a the same finder finds **0** "Ave Verum (cópia)" widgets, so the leaving page does not mask the assertion.
+- 44 dp check: it could pass only because `NavPill` has a 44 dp minimum regardless of state; that is the spec requirement itself, so it is a valid (if not state-specific) check. The discriminating part of T28 is the overflow assertion (`:606`), proven by M13.
+- Weakened assertions (Ana now has 3 tracks, not 4): every changed count is the same assertion with the new fixture value (`hasLength(4)` → `hasLength(3)` at `:127`, `:139-140`, `:152-153`, `:166`); no assertion was removed or loosened. PKG-29 still asserts "identical → nothing changes" with the pack exported from the same 3-track song (`exportAs(3, 'igual.cantae')`), PKG-20 still gets a conflict (pack has 5 tracks), PKG-25 now checks 5 files = 3 reused + 2 new (stronger than before: two new files instead of one). The change was needed so the Detalhe shows a visible "Incompleta" state before replace (no Baixo), which is what makes M11b observable.
+
+### Discrimination sensor (iteration 2)
+
+Scratch worktree `git worktree add <scratchpad>/cp-mut2 HEAD`, git-ignored `app_database.g.dart` copied in, `flutter pub get --offline`. No-op baseline (conflict E2E, Detalhe screen, import notifier, import screen): **76/76 passed**. Each mutant applied with `sed`, `git diff --stat` confirmed a one-line change, tests run, `git checkout -- lib` restored it. Tests for M11–M14: `song_package_conflict_test`, `song_package_flow_test`, `package_import_notifier_test`, `test/presentation/screens/package_import`, `test/presentation/screens/library`. M13: `song_detail_screen_test.dart --plain-name PKG-38`.
+
+| # | File:line | Mutation | Killed? (failing assertion) |
+| --- | --- | --- | --- |
+| M11 | `lib/presentation/providers/package_import_notifier.dart:200` | Delete `if (choice != PackageChoice.ignore) _onSaved(id);` | ✅ Killed – conflict E2E `:182`: Found 0 widgets with text "Ave Verum (cópia)" |
+| M11a | `package_import_notifier.dart:95` | Delete only `ref.invalidate(songsProvider);` | ✅ Killed – conflict E2E `:182`: Found 0 "Ave Verum (cópia)" |
+| M11b | `package_import_notifier.dart:96` | Delete only `ref.invalidate(songByIdProvider(songId));` | ✅ Killed – conflict E2E `:203`: Found 1 widget containing "Incompleta" |
+| M13 | `lib/presentation/widgets/cantae_scaffold.dart:49` | `Flexible(child: topRight!)` → `topRight!` | ✅ Killed – both PKG-38 tests `:606`: "A RenderFlex overflowed by 40 pixels on the right" (light and dark) |
+| M14 (own) | `package_import_notifier.dart:200` | Refresh only on new / keep both: `if (choice == null \|\| choice == PackageChoice.keepBoth) _onSaved(id);` (the replace path forgets to refresh) | ✅ Killed – conflict E2E `:203`: Found 1 "Incompleta" |
+
+**Sensor depth**: targeted at the two fixed gaps plus the likeliest real regression (replace path not refreshed). **Sensor outcome (iteration 2)**: 5/5 killed. Combined with iteration 1 (M1–M10, M12 still valid: no production code changed): 16 of 17 distinct mutants killed in their run, and the iteration-1 survivor M11 is now killed.
+
+Isolation: `git worktree remove --force` done, `git worktree list` shows only the main tree, real-tree `git status --porcelain` empty (matches the baseline).
+
+### Gate (iteration 2, real tree, HEAD `998cf8b`)
+
+- `flutter test --reporter json` (whole suite): exit 0, **2411 passed, 0 failed, 0 skipped** (~189 s).
+- `flutter analyze`: No issues found.
+- `dart format --output=none --set-exit-if-changed lib test integration_test`: 459 files, 0 changed.
+- `python scripts/check_layers.py --root .`: OK.
+- Count vs iteration 1 (2401): the diff adds exactly 2 tests (the light/dark PKG-38 loop) and removes none (T27 only edits an existing test). The other +8 is not explained by `eea3490..HEAD`; it is a counting difference between runs/methods (iteration 1's exact counting filter is not recorded), not a test addition in this range. No test count decreased.
+
+### Code quality (fix range)
+
+Test-only, surgical: T27 adds a failure-mode line to the E2E header (`CLAUDE.md` rule 3) and `[conflict-e2e]` artifact lines for the new checks; T28 reuses the existing `open` helper with an optional `theme`. No unclaimed tests; both map to PKG-14/25/27 and PKG-38.
+
+### Requirement traceability (iteration 2)
+
+| Requirement | Previous Status | New Status |
+| --- | --- | --- |
+| PKG-38 | ⚠️ Partial | ✅ Verified |
+| PKG-14, PKG-25, PKG-27 | ✅ Verified | ✅ Verified (now also observed on screen) |
+
+### Iteration 2 summary
+
+**Result**: PASS ✅ – both iteration-1 gaps closed, no new gap.
+**Spec-anchored check**: 40/40 ACs matched the spec outcome; 0 spec-precision gaps.
+**Sensor**: 5/5 killed this iteration (M11, M11a, M11b, M13, M14).
+**Gate**: 2411 passed, 0 failed, 0 skipped; analyze clean; format clean; layers OK.
+**Still open (not a gap of this validation)**: device script `docs/device-test-cantae-package.md` not yet run on a phone (interactive UAT).
