@@ -572,12 +572,50 @@ void main() {
     // "Exportar" builds the pack and opens the share sheet (PKG-01..04,
     // PKG-08, PKG-38); it no longer goes to package-import (approved).
     group('"Exportar"', () {
-      Future<void> open(WidgetTester tester, Song song) async {
+      Future<void> open(
+        WidgetTester tester,
+        Song song, {
+        ThemeData? theme,
+      }) async {
         final repo = _FakeSongRepository(
           getById: (_) async => Result.success(song),
         );
-        await tester.pumpWidget(_wrap(repo));
+        await tester.pumpWidget(_wrap(repo, theme: theme));
         await tester.pumpAndSettle();
+      }
+
+      for (final (label, theme) in [
+        ('light', AppTheme.light),
+        ('dark', AppTheme.dark),
+      ]) {
+        testWidgets(
+            '$label theme, 360 dp at 130 %: "Preparando pacote…" fits with '
+            'a 44 dp target (PKG-38)', (tester) async {
+          tester.view.physicalSize = const Size(360, 720);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          final building = Completer<Result<String, PackageFailure>>();
+          _exporter.onExport = (_) => building.future;
+          await open(tester, _completeSong(), theme: theme);
+
+          await tester.tap(find.text('Exportar'));
+          await tester.pump();
+
+          expect(tester.takeException(), isNull);
+          expect(find.text('Preparando pacote…'), findsOneWidget);
+          final pill = find.ancestor(
+            of: find.text('Preparando pacote…'),
+            matching: find.byType(NavPill),
+          );
+          expect(tester.getSize(pill).height, greaterThanOrEqualTo(44));
+          expect(tester.getSize(pill).width, greaterThanOrEqualTo(44));
+
+          building.complete(
+              const Result.success('/tmp/cantae-share/Ave Maria.cantae'));
+          await tester.pumpAndSettle();
+        });
       }
 
       testWidgets('a tap shares "<nome>.cantae" (PKG-01)', (tester) async {

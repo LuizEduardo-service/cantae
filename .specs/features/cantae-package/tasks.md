@@ -874,3 +874,23 @@ Add `docs/device-test-cantae-package.md`, covering the real share sheet, the rea
 **Tests**: e2e
 **Gate**: full
 **Commit**: `test(cantae-package): prove the screens refresh after an import`
+
+---
+
+### T28: Fix — PKG-38 for the Detalhe export state ✅ Done
+
+**What**: Validation iteration 1 found that "Preparando pacote…" was rendered only in the light theme at the default scale. A widget test now holds the exporter on a `Completer` and pumps the Detalhe at 360 dp with 130 % text, in the light and dark themes. It checks that nothing overflows, that "Preparando pacote…" shows, and that its `NavPill` is at least 44 × 44 dp.
+**Where**: `test/presentation/screens/song_detail/song_detail_screen_test.dart`
+**Depends on**: T21
+**Reuses**: the PKG-38 pattern of `your_data_screen_test.dart`
+**Requirement**: PKG-38
+
+**Tools**: MCP: NONE · Skill: NONE
+
+**Done when**:
+- [x] Dropping the `Flexible` around `topRight` in `CantaeScaffold` makes both tests fail with an overflow. The 44 dp minimum itself is guarded by `nav_pill_test.dart:157`: at 130 % the label wraps, so the pill is taller than 44 dp here anyway.
+- [x] Gate: `flutter test test/presentation/screens/song_detail`
+
+**Tests**: widget
+**Gate**: quick
+**Commit**: `test(cantae-package): cover the export state in both themes at 130 %`
