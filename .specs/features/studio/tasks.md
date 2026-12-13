@@ -252,7 +252,7 @@ T27
 
 ---
 
-### T7: Studio tables and migration v8
+### T7: Studio tables and migration v8 ✅ Done
 
 **What**: Add `StudioSourcesTable` and `StudioSegmentsTable` as in the design; register them; `schemaVersion` 8 with `createTable` for both in `onUpgrade` (`from < 8`).
 **Where**: `lib/infrastructure/database/tables/studio_tables.dart`
@@ -263,8 +263,8 @@ T27
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Tests: a v7 database with a song upgrades to v8 and keeps the song; both tables accept rows; deleting the song cascades to its source and segments.
-- [ ] Gate: full (`flutter test`).
+- [x] Tests: a v7 database with a song upgrades to v8 and keeps the song; both tables accept rows; deleting the song cascades to its source and segments.
+- [x] Gate: full (`flutter test`).
 
 **Tests**: integration
 **Gate**: full
