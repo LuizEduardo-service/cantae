@@ -292,7 +292,7 @@ T27
 
 ---
 
-### T9: Free space channel
+### T9: Free space channel ✅ Done
 
 **What**: `MethodChannelFreeSpaceReader` on `cantae/storage` (`freeBytes`), Android handler in `MainActivity.kt` (`StatFs(filesDir.path).availableBytes`), iOS handler in `AppDelegate.swift` (`volumeAvailableCapacityForImportantUsageKey`). Missing plugin or error → null.
 **Where**: `lib/infrastructure/files/method_channel_free_space_reader.dart`
@@ -303,9 +303,9 @@ T27
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Tests (mocked channel): value returned; `MissingPluginException` → null; `PlatformException` → null; non-int → null.
-- [ ] Kotlin compiles in the T6 debug build command.
-- [ ] Gate: `flutter test test/infrastructure/files`
+- [x] Tests (mocked channel): value returned; `MissingPluginException` → null; `PlatformException` → null; non-int → null.
+- [x] Kotlin compiles in the T6 debug build command.
+- [x] Gate: `flutter test test/infrastructure/files`
 
 **Tests**: unit
 **Gate**: quick

@@ -2,6 +2,7 @@ package com.cantae.cantae
 
 import android.content.Intent
 import android.net.Uri
+import android.os.StatFs
 import android.provider.Settings
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -29,6 +30,19 @@ class MainActivity : AudioServiceActivity() {
                 ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 startActivity(intent)
                 result.success(null)
+            }
+        // Free space before a Studio extraction (STU-38).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "cantae/storage")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "freeBytes") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                try {
+                    result.success(StatFs(filesDir.path).availableBytes)
+                } catch (e: IllegalArgumentException) {
+                    result.error("unavailable", null, null)
+                }
             }
     }
 }
