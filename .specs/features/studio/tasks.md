@@ -313,7 +313,7 @@ T27
 
 ---
 
-### T10: `FfmpegAudioToolkit`
+### T10: `FfmpegAudioToolkit` ✅ Done
 
 **What**: Implement `AudioToolkit` with FFmpegKit: `probeDurationMs` (FFprobe), `waveform` (PCM mono 2 kHz to a temp file, peaks in `Isolate.run`, temp deleted), `extract` (`executeWithArgumentsAsync` with the design's argument list, statistics → progress ms, cancel → `studio.cancelled`). A pure `cutArguments(...)` builds the list and formats seconds with 3 decimals. Logs silenced (STU-59).
 **Where**: `lib/infrastructure/audio/ffmpeg_audio_toolkit.dart`
@@ -324,9 +324,9 @@ T27
 **Tools**: MCP: `context7` · Skill: NONE
 
 **Done when**:
-- [ ] Unit tests for `cutArguments`: list shape, `600500` → `600.500`, a path with spaces and `;` stays one element.
-- [ ] `integration_test/studio_toolkit_test.dart` on the emulator, artifact `[studio-toolkit]` lines: probe of a generated 20-minute MP3; waveform at 10 peaks/s has 12 000 bytes; four cuts within ±50 ms, one ending at the source end; cancel returns `studio.cancelled`; a renamed PNG fails probe.
-- [ ] Gate: quick + device.
+- [x] Unit tests for `cutArguments`: list shape, `600500` → `600.500`, a path with spaces and `;` stays one element.
+- [x] `integration_test/studio_toolkit_test.dart` on the emulator, artifact `[studio-toolkit]` lines: probe of a generated 20-minute MP3; waveform at 10 peaks/s has 12 000 bytes; four cuts within ±50 ms, one ending at the source end; cancel returns `studio.cancelled`; a renamed PNG fails probe.
+- [x] Gate: quick + device.
 
 **Tests**: integration
 **Gate**: full

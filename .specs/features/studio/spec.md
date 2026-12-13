@@ -283,8 +283,8 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | STU-55 | P1: Privacidade | Tasks (T12) | Pending |
 | STU-56 | P1: Privacidade | Tasks (T26) | Pending |
 | STU-57 | P1: Privacidade | Tasks (T26) | Pending |
-| STU-58 | P1: Privacidade | Tasks (T10) | Pending |
-| STU-59 | P1: Privacidade | Tasks (T10) | Pending |
+| STU-58 | P1: Privacidade | Tasks (T10) | Implementing |
+| STU-59 | P1: Privacidade | Tasks (T10) | Implementing |
 | STU-60 | Edge cases | Tasks (T11, T26) | Pending |
 | STU-61 | Edge cases | Tasks (T5, T13) | Pending |
 | STU-62 | Edge cases | Tasks (T4, T10, T13) | Pending |
