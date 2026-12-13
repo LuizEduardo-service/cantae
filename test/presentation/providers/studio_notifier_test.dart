@@ -547,7 +547,9 @@ void main() {
     final runs = Directory(p.join(dir.path, 'tmp', 'studio'));
 
     unawaited(notifier().extract());
-    await until((s) => s is StudioExtracting && s.segmentId == 'seg-1');
+    // 50 % = the held cut has written its half; leaving earlier races it.
+    await until((s) =>
+        s is StudioExtracting && s.segmentId == 'seg-1' && s.percent == 50);
     container.dispose();
     for (var i = 0; i < 200 && runs.listSync().isNotEmpty; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 10));
