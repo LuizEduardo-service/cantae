@@ -614,7 +614,7 @@ T27
 
 ---
 
-### T25: E2E — cut a song into tracks
+### T25: E2E — cut a song into tracks ✅ Done
 
 **What**: Real `CantaeApp`, in-memory DB, temp dirs, fake picker and fake toolkit writing real files. Flow: Detalhe → Studio → import → 4 segments (drag and typed) → duplicate target blocks → fix → replace Soprano → extract → result with one failed segment → "Guardar para recortar depois" → "Alinhar entradas" shows the new tracks. Second run: cancel mid-extraction leaves the song and `library/` unchanged.
 **Where**: `test/e2e/studio_flow_test.dart`
@@ -625,8 +625,8 @@ T27
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Prints `[studio-e2e]` lines: track count, hashes, offsets, failed segment, files in `library/` before/after cancel.
-- [ ] Gate: full (`flutter test`).
+- [x] Prints `[studio-e2e]` lines: track count, hashes, offsets, failed segment, files in `library/` before/after cancel.
+- [x] Gate: full (`flutter test`).
 
 **Tests**: e2e
 **Gate**: full
