@@ -127,6 +127,12 @@ T25 → T26
 T27
 ```
 
+### Phase 8: Validation fixes
+
+```
+T28
+```
+
 ---
 
 ## Task Breakdown
@@ -670,3 +676,23 @@ T27
 **Tests**: none
 **Gate**: build
 **Commit**: `docs(studio): document the studio screen and components`
+
+---
+
+### T28: Pin the 400 MB and 60 min source limits ✅ Done
+
+**What**: Assert the spec values of `StudioLimits` as literals (400 MB, 60 min) and that a source of exactly 400 MB is accepted (validation Fix 1: mutants M11, M17, M18).
+**Where**: `test/data/studio/studio_source_importer_test.dart`
+**Depends on**: None
+**Reuses**: the sparse-file pattern of the "400 MB + 1" test
+**Requirement**: STU-06
+
+**Tools**: MCP: NONE · Skill: NONE
+
+**Done when**:
+- [x] M11, M17 and M18 each fail `flutter test test/data/studio test/domain/studio`.
+- [x] Gate: quick (`flutter test test/data/studio/studio_source_importer_test.dart`).
+
+**Tests**: unit
+**Gate**: quick
+**Commit**: `test(studio): pin the 400 MB and 60 min source limits`

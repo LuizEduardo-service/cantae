@@ -186,6 +186,25 @@ void main() {
     expect(await draft(), isNull);
   });
 
+  test('the limits are the spec values: 400 MB and 60 min', () {
+    expect(StudioLimits.maxSourceBytes, 400 * 1024 * 1024);
+    expect(StudioLimits.maxSourceMs, 3600000);
+  });
+
+  test('exactly 400 MB is accepted', () async {
+    const size = 400 * 1024 * 1024;
+    final big = File(p.join(cache.path, 'grande.wav'))
+      ..writeAsBytesSync(_wav());
+    final raf = big.openSync(mode: FileMode.append)..truncateSync(size);
+    raf.closeSync();
+
+    final result = await importer.import(
+        'ave', PickedTrackFile(path: big.path, name: 'grande.wav'));
+
+    final source = result.when(success: (s) => s, failure: (f) => fail(f.code));
+    expect(source.sizeBytes, size);
+  });
+
   test('60 min + 1 ms → studio.too_large, nothing kept', () async {
     toolkit.durationMs = StudioLimits.maxSourceMs + 1;
     final result = await importer.import('ave', picked('ensaio.mp3', _mp3()));
