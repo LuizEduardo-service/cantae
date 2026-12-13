@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../formatting/file_size_format.dart';
+import '../../providers/personal_data_export_notifier.dart';
 import '../../providers/profile_notifier.dart';
 import '../../theme/cantae_colors.dart';
 import '../../theme/cantae_spacing.dart';
@@ -16,7 +19,8 @@ import '../../widgets/toast.dart';
 
 /// Seus dados (UI_SPEC §6.17, PRF-27..38, PRF-46..48): the space used by
 /// category and "Apagar perfil e tudo deste aparelho" behind two
-/// confirmations, the second with "APAGAR" typed. No green action. When
+/// confirmations, the second with "APAGAR" typed, and the secondary
+/// "Exportar meus dados" (PKG-30..35). No green action. When
 /// the erase works, the router opens the onboarding by itself (PRF-33).
 class YourDataScreen extends ConsumerStatefulWidget {
   const YourDataScreen({super.key});
@@ -27,6 +31,24 @@ class YourDataScreen extends ConsumerStatefulWidget {
 
 class _YourDataScreenState extends ConsumerState<YourDataScreen> {
   bool _erasing = false;
+  StreamSubscription<void>? _exportFailures;
+
+  @override
+  void initState() {
+    super.initState();
+    _exportFailures =
+        ref.read(personalDataExportProvider.notifier).failures.listen((_) {
+      if (mounted) {
+        Toast.show(context, 'Não deu para exportar seus dados. Tente de novo.');
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    unawaited(_exportFailures?.cancel());
+    super.dispose();
+  }
 
   Future<void> _erase() async {
     final go = await ConfirmSheet.show(
@@ -68,6 +90,8 @@ class _YourDataScreenState extends ConsumerState<YourDataScreen> {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final usage = ref.watch(storageUsageProvider);
     final note = CantaeTypography.body.copyWith(color: colors.text2);
+    final exporting = ref.watch(personalDataExportProvider) ==
+        PersonalDataExportStatus.exporting;
 
     return CantaeScaffold(
       topLeft: NavPill(
@@ -133,6 +157,17 @@ class _YourDataScreenState extends ConsumerState<YourDataScreen> {
                   ? 'Apagando…'
                   : 'Apagar perfil e tudo deste aparelho',
               onPressed: _erasing ? null : _erase,
+            ),
+          ),
+          // Below the erase action, which stays where it was (§6.17).
+          const SizedBox(height: CantaeSpacing.space3),
+          Semantics(
+            liveRegion: exporting,
+            child: TonalButton(
+              label: exporting ? 'Exportando…' : 'Exportar meus dados',
+              onPressed: exporting
+                  ? null
+                  : ref.read(personalDataExportProvider.notifier).export,
             ),
           ),
         ],

@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 48,
+  "next_id": 50,
   "lessons": [
     {
       "id": "L-003",
@@ -641,17 +641,19 @@
       "text": "Map each clause of a compound acceptance criterion to its own assertion before marking it covered",
       "signal": "ac_gap",
       "scope": "tests",
-      "status": "candidate",
+      "status": "confirmed",
       "features": [
-        "room-visitor"
+        "room-visitor",
+        "cantae-package"
       ],
-      "recurrence": 1,
+      "recurrence": 2,
       "harmful": 0,
       "evidence": [
-        "VIS-34 click, no file:line evidence (tests)"
+        "VIS-34 click, no file:line evidence (tests)",
+        "PKG-38 song_detail_screen_test.dart:835 (tests)"
       ],
       "created": "2026-12-04T17:30:40Z",
-      "last_seen": "2026-12-04T17:30:40Z"
+      "last_seen": "2026-12-12T22:45:01Z"
     },
     {
       "id": "L-039",
@@ -814,6 +816,42 @@
       ],
       "created": "2026-12-07T14:25:46Z",
       "last_seen": "2026-12-07T14:25:46Z"
+    },
+    {
+      "id": "L-048",
+      "key": "surviving_mutant::after a flow saves data behind a cached provider assert the list or detail screen shows the change not only the database row",
+      "text": "After a flow saves data behind a cached provider, assert the list or detail screen shows the change, not only the database row",
+      "signal": "surviving_mutant",
+      "scope": "presentation/providers",
+      "status": "candidate",
+      "features": [
+        "cantae-package"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md M11 package_import_notifier.dart:200 (presentation/providers)"
+      ],
+      "created": "2026-12-12T22:45:01Z",
+      "last_seen": "2026-12-12T22:45:01Z"
+    },
+    {
+      "id": "L-049",
+      "key": "spec_deviation::design a versioned decoder to return a failure for a newer format version since a newer body may not parse into the current model",
+      "text": "Design a versioned decoder to return a failure for a newer format version, since a newer body may not parse into the current model",
+      "signal": "spec_deviation",
+      "scope": "data",
+      "status": "candidate",
+      "features": [
+        "cantae-package"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "package_manifest_json.dart:58 SPEC_DEVIATION (data)"
+      ],
+      "created": "2026-12-12T22:45:01Z",
+      "last_seen": "2026-12-12T22:45:01Z"
     }
   ]
 }

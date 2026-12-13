@@ -8,7 +8,11 @@
 
 Corroborated across multiple features. Safe to apply as guidance.
 
-_none_
+### L-038 - Map each clause of a compound acceptance criterion to its own assertion before marking it covered
+- signal: `ac_gap` · recurrence: 2 feature(s) · scope: `tests` · harmful: 0
+- features: room-visitor, cantae-package
+- evidence: VIS-34 click, no file:line evidence (tests) (+1 more)
+- last seen: 2026-12-12T22:45:01Z
 
 ## Candidates (under observation - do NOT load as guidance yet)
 
@@ -224,12 +228,6 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: validation.md M10, visitor_room_notifier.dart:283 (VIS-34) (rehearsal-room)
 - last seen: 2026-12-04T17:30:40Z
 
-### L-038 - Map each clause of a compound acceptance criterion to its own assertion before marking it covered
-- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
-- features: room-visitor
-- evidence: VIS-34 click, no file:line evidence (tests)
-- last seen: 2026-12-04T17:30:40Z
-
 ### L-039 - Assert the typography token when the spec names a font for a value, not only the text
 - signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `presentation` · harmful: 0
 - features: room-visitor
@@ -283,6 +281,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - features: profile-privacy
 - evidence: validation.md N4 lib/infrastructure/files/file_storage_usage_reader.dart:20 (infrastructure)
 - last seen: 2026-12-07T14:25:46Z
+
+### L-048 - After a flow saves data behind a cached provider, assert the list or detail screen shows the change, not only the database row
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `presentation/providers` · harmful: 0
+- features: cantae-package
+- evidence: validation.md M11 package_import_notifier.dart:200 (presentation/providers)
+- last seen: 2026-12-12T22:45:01Z
+
+### L-049 - Design a versioned decoder to return a failure for a newer format version, since a newer body may not parse into the current model
+- signal: `spec_deviation` · recurrence: 1 feature(s) · scope: `data` · harmful: 0
+- features: cantae-package
+- evidence: package_manifest_json.dart:58 SPEC_DEVIATION (data)
+- last seen: 2026-12-12T22:45:01Z
 
 ## Quarantined (failed when applied - ignore)
 

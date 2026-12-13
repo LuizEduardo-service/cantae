@@ -40,6 +40,18 @@ class DriftRehearsalRepository implements RehearsalRepository {
   }
 
   @override
+  Future<Result<List<RehearsalLog>, StorageFailure>> getAll() async {
+    try {
+      final rows = await (_db.select(_db.rehearsalLogsTable)
+            ..orderBy([(r) => OrderingTerm.desc(r.startedAt)]))
+          .get();
+      return Result.success(rows.map(RehearsalLogMapper.fromRow).toList());
+    } catch (_) {
+      return Result.failure(StorageFailure(code: 'rehearsal_read_failed'));
+    }
+  }
+
+  @override
   Future<Result<Unit, StorageFailure>> deleteBySong(String songId) =>
       _delete(_db.delete(_db.rehearsalLogsTable)
         ..where((r) => r.songId.equals(songId)));

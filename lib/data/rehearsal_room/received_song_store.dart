@@ -1,10 +1,9 @@
+import 'package:cantae/data/library/device_naipes.dart';
 import 'package:cantae/domain/core/failures.dart';
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/entities/custom_naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_origin.dart';
-import 'package:cantae/domain/entities/song_track.dart';
-import 'package:cantae/domain/library/song_rules.dart';
 import 'package:cantae/domain/rehearsal_room/manifest_planner.dart';
 import 'package:cantae/domain/rehearsal_room/received_song_rule.dart';
 import 'package:cantae/domain/rehearsal_room/room_song_manifest.dart';
@@ -60,7 +59,7 @@ class ReceivedSongStore {
     if (naipes == null) {
       return Result.failure(StorageFailure(code: 'custom_naipe_read_failed'));
     }
-    final song = _withDeviceNaipes(received, naipes);
+    final song = withDeviceNaipes(received, naipes);
 
     if (ReceivedSongRule.decide(origin) == ReceivedSongAction.keepLocal) {
       return Result.success(song);
@@ -69,42 +68,6 @@ class ReceivedSongStore {
     return saved.when(
       success: (_) => Result.success(song),
       failure: (f) => Result.failure(f),
-    );
-  }
-
-  /// A received custom naipe matches the device's naipe with the same name
-  /// key, so it is not stored twice (custom_naipes.name_key).
-  Song _withDeviceNaipes(Song song, List<CustomNaipe> deviceNaipes) {
-    final byKey = {for (final n in deviceNaipes) customNaipeNameKey(n.name): n};
-    SongTrack map(SongTrack t) {
-      final received = t.customNaipe;
-      final local =
-          received == null ? null : byKey[customNaipeNameKey(received.name)];
-      if (local == null) return t;
-      return SongTrack(
-        id: t.id,
-        filePath: t.filePath,
-        naipe: t.naipe,
-        startDelayMs: t.startDelayMs,
-        isPlayback: t.isPlayback,
-        customNaipe: local,
-        fileName: t.fileName,
-        fileSizeBytes: t.fileSizeBytes,
-      );
-    }
-
-    final playback = song.playbackTrack;
-    return Song(
-      id: song.id,
-      name: song.name,
-      author: song.author,
-      version: song.version,
-      tracks: song.tracks.map(map).toList(),
-      lyrics: song.lyrics,
-      metronomeConfig: song.metronomeConfig,
-      playbackTrack: playback == null ? null : map(playback),
-      origin: song.origin,
-      lastRehearsedAt: song.lastRehearsedAt,
     );
   }
 }

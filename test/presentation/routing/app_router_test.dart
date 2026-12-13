@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cantae/domain/core/failures.dart';
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/core/unit.dart';
@@ -8,7 +10,9 @@ import 'package:cantae/domain/repositories/custom_naipe_repository.dart';
 import 'package:cantae/domain/repositories/song_repository.dart';
 import 'package:cantae/data/rehearsal_room/received_song_store.dart';
 import 'package:cantae/domain/profile/local_data_eraser.dart';
+import 'package:cantae/domain/package/package_ports.dart';
 import 'package:cantae/presentation/providers/active_room_notifier.dart';
+import 'package:cantae/presentation/providers/package_import_notifier.dart';
 import 'package:cantae/presentation/providers/profile_notifier.dart';
 import 'package:cantae/presentation/providers/room_providers.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
@@ -20,6 +24,7 @@ import 'package:cantae/presentation/screens/room_master/master_room_screen.dart'
 import 'package:cantae/presentation/screens/room_singer/singer_room_screen.dart';
 import 'package:cantae/presentation/screens/coming_soon/coming_soon_screen.dart';
 import 'package:cantae/presentation/screens/onboarding/onboarding_screen.dart';
+import 'package:cantae/presentation/screens/package_import/package_import_screen.dart';
 import 'package:cantae/presentation/screens/privacy/your_data_screen.dart';
 import 'package:cantae/presentation/screens/profile/profile_edit_screen.dart';
 import 'package:cantae/presentation/screens/profile/profile_screen.dart';
@@ -63,6 +68,16 @@ class _EmptySongRepository implements SongRepository {
   @override
   Future<Result<Unit, Failure>> markRehearsed(String id, DateTime at) =>
       throw UnimplementedError();
+}
+
+/// A system chooser that stays open, so the screen stays on its route.
+class _OpenChooser implements SongPackagePicker {
+  @override
+  Future<Result<PickedPackage?, PackageFailure>> pick() =>
+      Completer<Result<PickedPackage?, PackageFailure>>().future;
+
+  @override
+  Future<void> releaseTemporaryFiles() async {}
 }
 
 class _NoCustomNaipes implements CustomNaipeRepository {
@@ -297,14 +312,15 @@ void main() {
       expect(find.byType(YourDataScreen), findsOneWidget);
     });
 
-    testWidgets('package-import renders ComingSoonScreen', (tester) async {
-      final router = await _pumpRouter(tester);
+    testWidgets('package-import renders PackageImportScreen', (tester) async {
+      final router = await _pumpRouter(tester, overrides: [
+        songPackagePickerProvider.overrideWithValue(_OpenChooser()),
+      ]);
 
       router.goNamed('package-import');
       await tester.pumpAndSettle();
 
-      expect(find.byType(ComingSoonScreen), findsOneWidget);
-      expect(find.text('Importar pacote'), findsOneWidget);
+      expect(find.byType(PackageImportScreen), findsOneWidget);
     });
 
     testWidgets('track-align renders TrackAlignScreen with the route id', (

@@ -88,7 +88,8 @@ Card `surface`, altura ≥ 56, borda 2 px `accent` e anel preenchido quando sele
 - Tocar o card escolhido desmarca: `onChanged` recebe o novo estado (`false`). A grade de naipe padrão começa sem nenhum escolhido.
 - A borda muda em 150 ms; com "reduzir movimento", na hora.
 - Leitor de tela: rádio num grupo exclusivo, com o nome e o estado marcado.
-- Props: `label`, `selected`, `onChanged(bool)`, `voicePart` (opcional).
+- `destructive`: rótulo em `onDanger` (contraste AA nos dois temas), borda e anel em `dangerSolid` quando escolhido ("Substituir a minha").
+- Props: `label`, `selected`, `onChanged(bool)`, `voicePart` (opcional), `destructive` (padrão falso).
 
 ### `CantaeSwitch`
 Linha com rótulo à esquerda e o switch à direita, altura ≥ 44; a linha inteira alterna.

@@ -13,9 +13,15 @@
 import 'dart:async';
 import 'dart:ui' show Tristate;
 
+import 'package:cantae/data/package/personal_data_exporter.dart';
 import 'package:cantae/domain/core/failures.dart';
+import 'package:cantae/domain/core/result.dart';
+import 'package:cantae/domain/package/package_ports.dart';
+import 'package:cantae/domain/package/personal_data_export.dart';
 import 'package:cantae/domain/profile/storage_usage.dart';
 import 'package:cantae/presentation/providers/active_room_notifier.dart';
+import 'package:cantae/presentation/providers/personal_data_export_notifier.dart';
+import 'package:cantae/presentation/providers/song_export_notifier.dart';
 import 'package:cantae/presentation/providers/room_providers.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
 import 'package:cantae/presentation/screens/privacy/your_data_screen.dart';
@@ -38,6 +44,37 @@ const _final = 'Apagar definitivamente';
 
 late FakeStorageUsageReader _usage;
 late FakeLocalDataEraser _eraser;
+late _FakeDataExporter _exporter;
+late _FakeSharer _sharer;
+
+const _export = 'Exportar meus dados';
+
+/// Stands in for the "Meus dados" file writer: no disk, today's file name.
+class _FakeDataExporter implements PersonalDataExporter {
+  var calls = 0;
+  Future<Result<String, PackageFailure>> Function() onExport =
+      () async => Result.success('/tmp/cantae-share/'
+          '${PersonalDataExport.fileName(DateTime.now())}');
+
+  @override
+  Future<Result<String, PackageFailure>> export() {
+    calls++;
+    return onExport();
+  }
+}
+
+class _FakeSharer implements FileSharer {
+  final shared = <String>[];
+
+  @override
+  Future<Result<ShareOutcome, PackageFailure>> share(
+    String path, {
+    required String mimeType,
+  }) async {
+    shared.add(path);
+    return const Result.success(ShareOutcome.shared);
+  }
+}
 
 Future<void> _open(WidgetTester tester, {ThemeData? theme}) async {
   await tester.pumpWidget(ProviderScope(
@@ -48,6 +85,8 @@ Future<void> _open(WidgetTester tester, {ThemeData? theme}) async {
       localDataEraserProvider.overrideWithValue(_eraser),
       activeRoomProvider
           .overrideWith((ref) => FakeActiveRoomNotifier(inRoom: false)),
+      personalDataExporterProvider.overrideWithValue(_exporter),
+      fileSharerProvider.overrideWithValue(_sharer),
     ],
     child: MaterialApp.router(
       theme: theme ?? AppTheme.light,
@@ -98,6 +137,8 @@ void main() {
   setUp(() {
     _usage = FakeStorageUsageReader();
     _eraser = FakeLocalDataEraser();
+    _exporter = _FakeDataExporter();
+    _sharer = _FakeSharer();
   });
 
   testWidgets(
@@ -339,4 +380,101 @@ void main() {
           greaterThanOrEqualTo(44));
     });
   }
+
+  group('"Exportar meus dados"', () {
+    testWidgets('is a secondary action, not green (PKG-30)', (tester) async {
+      await _open(tester);
+
+      final button =
+          tester.widget<TonalButton>(find.widgetWithText(TonalButton, _export));
+      expect(button.positive, isFalse);
+      expect(button.onPressed, isNotNull);
+      expect(find.byType(PrimaryButton), findsNothing);
+    });
+
+    testWidgets('shares cantae-meus-dados-<hoje>.json (PKG-31)',
+        (tester) async {
+      await _open(tester);
+
+      await _tap(tester, _export);
+
+      final now = DateTime.now();
+      String two(int n) => n.toString().padLeft(2, '0');
+      expect(_sharer.shared, [
+        '/tmp/cantae-share/cantae-meus-dados-'
+            '${now.year}-${two(now.month)}-${two(now.day)}.json',
+      ]);
+      expect(find.byIcon(Icons.check), findsNothing);
+    });
+
+    testWidgets(
+        'while exporting it reads "Exportando…" as a live region and '
+        'ignores a second tap (PKG-35)', (tester) async {
+      final handle = tester.ensureSemantics();
+      final writing = Completer<Result<String, PackageFailure>>();
+      _exporter.onExport = () => writing.future;
+      await _open(tester);
+
+      await tester.tap(find.text(_export));
+      await tester.pump();
+
+      expect(find.text(_export), findsNothing);
+      expect(find.text('Exportando…'), findsOneWidget);
+      final region = tester.getSemantics(find.ancestor(
+        of: find.byType(TonalButton),
+        matching: find.byWidgetPredicate(
+            (w) => w is Semantics && (w.properties.liveRegion ?? false)),
+      ));
+      expect(region.getSemanticsData().flagsCollection.isLiveRegion, isTrue);
+      await tester.tap(find.text('Exportando…'));
+      await tester.pump();
+      expect(_exporter.calls, 1);
+
+      writing.complete(const Result.success('/tmp/cantae-share/x.json'));
+      await tester.pumpAndSettle();
+      expect(find.text(_export), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets(
+        'a failure says "Não deu para exportar seus dados. Tente de novo." '
+        '(PKG-34)', (tester) async {
+      _exporter.onExport = () async =>
+          Result.failure(PackageFailure(code: 'package.build-failed'));
+      await _open(tester);
+
+      await tester.tap(find.text(_export));
+      await tester.pump();
+
+      expect(find.text('Não deu para exportar seus dados. Tente de novo.'),
+          findsOneWidget);
+      expect(_sharer.shared, isEmpty);
+      await tester.pump(const Duration(seconds: 3));
+    });
+
+    for (final (label, theme) in [
+      ('light', AppTheme.light),
+      ('dark', AppTheme.dark),
+    ]) {
+      testWidgets(
+          '$label theme, 360 dp at 130 %: fits with a 44 dp target '
+          '(PKG-38)', (tester) async {
+        tester.view.physicalSize = const Size(360, 720);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+        await _open(tester, theme: theme);
+        _answer();
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(
+          tester.getSize(find.widgetWithText(TonalButton, _export)).height,
+          greaterThanOrEqualTo(44),
+        );
+      });
+    }
+  });
 }

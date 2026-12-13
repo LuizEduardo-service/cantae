@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:ui' show Tristate;
 
 import 'package:cantae/data/library/library_file_releaser.dart';
+import 'package:cantae/data/package/song_package_exporter.dart';
 import 'package:cantae/domain/core/failures.dart';
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/core/unit.dart';
@@ -10,15 +12,19 @@ import 'package:cantae/domain/entities/rehearsal_log.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_origin.dart';
 import 'package:cantae/domain/entities/song_track.dart';
+import 'package:cantae/domain/package/package_ports.dart';
+import 'package:cantae/domain/package/song_package.dart';
 import 'package:cantae/domain/repositories/rehearsal_repository.dart';
 import 'package:cantae/domain/repositories/song_repository.dart';
 import 'package:cantae/presentation/providers/active_room_notifier.dart';
 import 'package:cantae/presentation/providers/rehearsal_providers.dart';
+import 'package:cantae/presentation/providers/song_export_notifier.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
 import 'package:cantae/presentation/providers/track_upload_providers.dart';
 import 'package:cantae/presentation/screens/song_detail/song_detail_screen.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/widgets/buttons.dart';
+import 'package:cantae/presentation/widgets/nav_pill.dart';
 import 'package:cantae/presentation/theme/cantae_spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -64,6 +70,10 @@ class _FakeRehearsals implements RehearsalRepository {
   _FakeRehearsals(this.count);
 
   final int count;
+
+  @override
+  Future<Result<List<RehearsalLog>, StorageFailure>> getAll() =>
+      throw UnimplementedError();
 
   @override
   Future<Result<List<RehearsalLog>, StorageFailure>> getBySong(
@@ -161,6 +171,37 @@ GoRouter _buildRouter() {
   );
 }
 
+/// Stands in for the pack builder: no disk, the file named by the rule.
+class _FakeExporter implements SongPackageExporter {
+  final exported = <String>[];
+  Future<Result<String, PackageFailure>> Function(Song song) onExport =
+      (song) async => Result.success(
+          '/tmp/cantae-share/${SongPackage.fileName(song.name)}');
+
+  @override
+  Future<Result<String, PackageFailure>> export(Song song) {
+    exported.add(song.id);
+    return onExport(song);
+  }
+}
+
+class _FakeSharer implements FileSharer {
+  final shared = <String>[];
+  ShareOutcome outcome = ShareOutcome.shared;
+
+  @override
+  Future<Result<ShareOutcome, PackageFailure>> share(
+    String path, {
+    required String mimeType,
+  }) async {
+    shared.add(path);
+    return Result.success(outcome);
+  }
+}
+
+late _FakeExporter _exporter;
+late _FakeSharer _sharer;
+
 /// Records the paths handed over for deletion instead of touching disk.
 class _RecordingReleaser extends LibraryFileReleaser {
   _RecordingReleaser(SongRepository repository)
@@ -194,6 +235,8 @@ Widget _wrap(
           .overrideWithValue(releaser ?? _RecordingReleaser(repository)),
       rehearsalRepositoryProvider
           .overrideWithValue(_FakeRehearsals(rehearsals)),
+      songPackageExporterProvider.overrideWithValue(_exporter),
+      fileSharerProvider.overrideWithValue(_sharer),
     ],
     child: MaterialApp.router(
       theme: theme ?? AppTheme.light,
@@ -230,6 +273,11 @@ Song _incompleteSong({SongOrigin origin = SongOrigin.created}) {
 }
 
 void main() {
+  setUp(() {
+    _exporter = _FakeExporter();
+    _sharer = _FakeSharer();
+  });
+
   group('SongDetailScreen', () {
     testWidgets('loading: shows a progress indicator, no naipes or footer', (
       tester,
@@ -521,18 +569,150 @@ void main() {
       expect(find.text('Preparar'), findsNothing);
     });
 
-    testWidgets('"Exportar" navigates to the package-import route', (
-      tester,
-    ) async {
-      final repo = _FakeSongRepository(
-        getById: (_) async => Result.success(_completeSong()),
-      );
-      await tester.pumpWidget(_wrap(repo));
-      await tester.pumpAndSettle();
+    // "Exportar" builds the pack and opens the share sheet (PKG-01..04,
+    // PKG-08, PKG-38); it no longer goes to package-import (approved).
+    group('"Exportar"', () {
+      Future<void> open(
+        WidgetTester tester,
+        Song song, {
+        ThemeData? theme,
+      }) async {
+        final repo = _FakeSongRepository(
+          getById: (_) async => Result.success(song),
+        );
+        await tester.pumpWidget(_wrap(repo, theme: theme));
+        await tester.pumpAndSettle();
+      }
 
-      await tester.tap(find.text('Exportar'));
-      await tester.pumpAndSettle();
-      expect(find.text('route:package-import'), findsOneWidget);
+      for (final (label, theme) in [
+        ('light', AppTheme.light),
+        ('dark', AppTheme.dark),
+      ]) {
+        testWidgets(
+            '$label theme, 360 dp at 130 %: "Preparando pacote…" fits with '
+            'a 44 dp target (PKG-38)', (tester) async {
+          tester.view.physicalSize = const Size(360, 720);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          final building = Completer<Result<String, PackageFailure>>();
+          _exporter.onExport = (_) => building.future;
+          await open(tester, _completeSong(), theme: theme);
+
+          await tester.tap(find.text('Exportar'));
+          await tester.pump();
+
+          expect(tester.takeException(), isNull);
+          expect(find.text('Preparando pacote…'), findsOneWidget);
+          final pill = find.ancestor(
+            of: find.text('Preparando pacote…'),
+            matching: find.byType(NavPill),
+          );
+          expect(tester.getSize(pill).height, greaterThanOrEqualTo(44));
+          expect(tester.getSize(pill).width, greaterThanOrEqualTo(44));
+
+          building.complete(
+              const Result.success('/tmp/cantae-share/Ave Maria.cantae'));
+          await tester.pumpAndSettle();
+        });
+      }
+
+      testWidgets('a tap shares "<nome>.cantae" (PKG-01)', (tester) async {
+        await open(tester, _completeSong());
+
+        await tester.tap(find.text('Exportar'));
+        await tester.pumpAndSettle();
+
+        expect(_exporter.exported, ['s1']);
+        expect(_sharer.shared, ['/tmp/cantae-share/Ave Maria.cantae']);
+        expect(find.text('route:package-import'), findsNothing);
+        expect(find.byIcon(Icons.check), findsNothing);
+      });
+
+      testWidgets(
+          'while preparing it reads "Preparando pacote…" as a live region '
+          'and ignores a second tap (PKG-02, PKG-38)', (tester) async {
+        final handle = tester.ensureSemantics();
+        final building = Completer<Result<String, PackageFailure>>();
+        _exporter.onExport = (_) => building.future;
+        await open(tester, _completeSong());
+
+        await tester.tap(find.text('Exportar'));
+        await tester.pump();
+
+        expect(find.text('Exportar'), findsNothing);
+        expect(find.text('Preparando pacote…'), findsOneWidget);
+        final pill = tester.getSemantics(find.ancestor(
+          of: find.byType(NavPill).last,
+          matching: find.byWidgetPredicate(
+              (w) => w is Semantics && (w.properties.liveRegion ?? false)),
+        ));
+        expect(pill.getSemanticsData().flagsCollection.isLiveRegion, isTrue);
+        expect(
+          tester
+              .getSemantics(find.text('Preparando pacote…'))
+              .flagsCollection
+              .isEnabled,
+          Tristate.isFalse,
+        );
+        await tester.tap(find.text('Preparando pacote…'));
+        await tester.pump();
+        expect(_exporter.exported, ['s1']);
+
+        building.complete(
+            const Result.success('/tmp/cantae-share/Ave Maria.cantae'));
+        await tester.pumpAndSettle();
+        expect(find.text('Exportar'), findsOneWidget);
+        expect(_sharer.shared, hasLength(1));
+        handle.dispose();
+      });
+
+      testWidgets(
+          'a song without tracks says "Adicione uma faixa antes de '
+          'exportar." and opens no share sheet (PKG-03)', (tester) async {
+        _exporter.onExport = (_) async =>
+            Result.failure(PackageFailure(code: 'package.no-tracks'));
+        await open(tester, _completeSong());
+
+        await tester.tap(find.text('Exportar'));
+        await tester.pump();
+
+        expect(
+            find.text('Adicione uma faixa antes de exportar.'), findsOneWidget);
+        expect(_sharer.shared, isEmpty);
+        await tester.pump(const Duration(seconds: 3));
+      });
+
+      testWidgets(
+          'a failed pack says "Não deu para criar o pacote. Tente de '
+          'novo." and opens no share sheet (PKG-04)', (tester) async {
+        _exporter.onExport = (_) async =>
+            Result.failure(PackageFailure(code: 'package.build-failed'));
+        await open(tester, _completeSong());
+
+        await tester.tap(find.text('Exportar'));
+        await tester.pump();
+
+        expect(find.text('Não deu para criar o pacote. Tente de novo.'),
+            findsOneWidget);
+        expect(_sharer.shared, isEmpty);
+        await tester.pump(const Duration(seconds: 3));
+      });
+
+      testWidgets(
+          'a share sheet closed with no choice shows no toast '
+          '(PKG-08)', (tester) async {
+        _sharer.outcome = ShareOutcome.dismissed;
+        await open(tester, _completeSong());
+
+        await tester.tap(find.text('Exportar'));
+        await tester.pumpAndSettle();
+
+        expect(_sharer.shared, hasLength(1));
+        expect(find.byIcon(Icons.check), findsNothing);
+        expect(find.text('Exportar'), findsOneWidget);
+      });
     });
 
     testWidgets('rodapé: "Ensaiar só" navigates to the solo-player route', (

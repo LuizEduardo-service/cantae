@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +12,7 @@ import '../../../domain/entities/song_origin.dart';
 import '../../providers/library_providers.dart';
 import '../../providers/rehearsal_providers.dart';
 import '../../providers/song_detail_providers.dart';
+import '../../providers/song_export_notifier.dart';
 import '../../providers/song_repository_provider.dart';
 import '../../providers/track_upload_providers.dart';
 import '../../routing/open_solo_player.dart';
@@ -22,6 +25,7 @@ import '../../widgets/confirm_sheet.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/inline_banner.dart';
 import '../../widgets/nav_pill.dart';
+import '../../widgets/toast.dart';
 import '../../widgets/voice_part_badge.dart';
 import '../../widgets/naipe_labels.dart';
 
@@ -199,11 +203,7 @@ class _HubScaffold extends StatelessWidget {
         label: 'Biblioteca',
         onTap: () => context.goNamed('library'),
       ),
-      topRight: NavPill(
-        variant: NavPillVariant.action,
-        label: 'Exportar',
-        onTap: () => context.goNamed('package-import'),
-      ),
+      topRight: _ExportPill(song: song),
       body: ListView(
         children: [
           const SizedBox(height: CantaeSpacing.space4),
@@ -303,6 +303,65 @@ class _HubScaffold extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Exportar" (PKG-01..04, PKG-08): builds the pack and opens the share
+/// sheet. While the pack is prepared it reads "Preparando pacote…",
+/// disabled, as a live region; a song without tracks or a failed pack says
+/// so in a toast.
+class _ExportPill extends ConsumerStatefulWidget {
+  const _ExportPill({required this.song});
+
+  final Song song;
+
+  @override
+  ConsumerState<_ExportPill> createState() => _ExportPillState();
+}
+
+class _ExportPillState extends ConsumerState<_ExportPill> {
+  StreamSubscription<SongExportEvent>? _events;
+
+  @override
+  void initState() {
+    super.initState();
+    _events = ref
+        .read(songExportProvider(widget.song.id).notifier)
+        .events
+        .listen(_onEvent);
+  }
+
+  void _onEvent(SongExportEvent event) {
+    final message = switch (event) {
+      SongExportEvent.noTracks => 'Adicione uma faixa antes de exportar.',
+      SongExportEvent.failed => 'Não deu para criar o pacote. Tente de novo.',
+      SongExportEvent.dismissed || SongExportEvent.done => null,
+    };
+    if (message != null && mounted) Toast.show(context, message);
+  }
+
+  @override
+  void dispose() {
+    unawaited(_events?.cancel());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final preparing = ref.watch(songExportProvider(widget.song.id)) ==
+        SongExportStatus.preparing;
+    return Semantics(
+      liveRegion: preparing,
+      child: NavPill(
+        variant: NavPillVariant.action,
+        label: preparing ? 'Preparando pacote…' : 'Exportar',
+        onTap: preparing
+            ? null
+            : () => ref
+                .read(songExportProvider(widget.song.id).notifier)
+                .export(widget.song),
       ),
     );
   }

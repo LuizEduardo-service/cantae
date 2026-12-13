@@ -144,6 +144,31 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets(
+        'a destructive tile marks its choice in dangerSolid and its '
+        'label in onDanger (PKG-21)', (tester) async {
+      for (final theme in [AppTheme.light, AppTheme.dark]) {
+        final colors = theme.extension<CantaeColors>()!;
+        await _pump(
+          tester,
+          ChoiceTile(
+            label: 'Substituir a minha',
+            selected: true,
+            destructive: true,
+            onChanged: (_) {},
+          ),
+          theme: theme,
+        );
+        await tester.pumpAndSettle();
+
+        expect(_borderColor(tester, 'Substituir a minha'), colors.dangerSolid);
+        expect(
+          tester.widget<Text>(find.text('Substituir a minha')).style!.color,
+          colors.onDanger,
+        );
+      }
+    });
+
     testWidgets('is at least 56 dp high, above the 44 dp target',
         (tester) async {
       await _pump(
