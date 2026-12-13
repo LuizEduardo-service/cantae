@@ -172,7 +172,7 @@ T27
 
 ---
 
-### T3: `TimeCode`
+### T3: `TimeCode` ✅ Done
 
 **What**: `TimeCode.parse("mm:ss.s")` → ms or `time.format`; `TimeCode.format(ms)` → `mm:ss.s` (one decimal, rounded down to 100 ms).
 **Where**: `lib/domain/studio/time_code.dart`
@@ -183,8 +183,8 @@ T27
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Failure modes listed first. Tests: `05:23.5` ↔ 323 500; `00:00.0`; `60:00.0`; `20:00.0` from 1 200 000; empty; `5:3`; `05:60.0`; `05:23.55`; letters; negative sign; spaces; `format(1999)` = `00:01.9`.
-- [ ] Gate: `flutter test test/domain/studio`
+- [x] Failure modes listed first. Tests: `05:23.5` ↔ 323 500; `00:00.0`; `60:00.0`; `20:00.0` from 1 200 000; empty; `5:3`; `05:60.0`; `05:23.55`; letters; negative sign; spaces; `format(1999)` = `00:01.9`.
+- [x] Gate: `flutter test test/domain/studio`
 
 **Tests**: unit
 **Gate**: quick
