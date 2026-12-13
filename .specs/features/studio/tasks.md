@@ -654,7 +654,7 @@ T27
 
 ---
 
-### T27: Docs
+### T27: Docs ✅ Done
 
 **What**: `UI_SPEC.md` §6.18 Studio (states and texts, pointing to the PRD), `COMPONENTS.md` entries for `WaveformView` and `SegmentRow`, `docs/device-test-studio.md` (real picker, real FFmpeg on a phone, iOS build, App Bundle size).
 **Where**: `docs/design/UI_SPEC.md`
@@ -665,7 +665,7 @@ T27
 **Tools**: MCP: NONE · Skill: NONE
 
 **Done when**:
-- [ ] Gate: build.
+- [x] Gate: build.
 
 **Tests**: none
 **Gate**: build

@@ -2,7 +2,7 @@
 
 > Especificação por tela, alinhada ao canvas "Cantaê — UX/UI" e às seções 5–7 do PRD de UX/UI.
 > Componentes citados estão em `COMPONENTS.md`. Regras gerais em `UI_GUIDELINES.md`.
-> Studio (corte de áudio) está em `prd-cantae-studio-corte-audio.md` e não é repetido aqui.
+> Studio (corte de áudio): requisitos em `prd-cantae-studio-corte-audio.md`; estados e textos da tela em §6.18.
 
 ## Mapa de navegação
 
@@ -323,3 +323,29 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
 - **Apagando:** o botão mostra "Apagando…" e ignora toques. Se houver sala ativa, o app sai dela (ou a encerra, se for o Mestre) antes de apagar.
 - **Depois de apagar:** abre o passo 1 do Onboarding, sem voltar para telas anteriores; o aparelho ganha um id novo.
 - **Falha:** toast "Não deu para apagar tudo. Tente de novo."; a ação continua e repetir apaga o que sobrou.
+
+## 6.18 Studio (corte de áudio)
+Requisitos em `docs/prd-cantae-studio-corte-audio.md` (RF63–RF75) e `.specs/features/studio/spec.md` (STU-01–STU-64). Rota `/studio/:id`, sempre de uma música que já existe.
+- **Entrada:** "Cortar áudio no Studio" no Detalhe de uma música criada no aparelho (§6.3, seção "Preparar") e no estado *Sem faixas* do Alinhamento (§6.5); "Retomar corte" no banner do Detalhe.
+- **Topo:** ‹ nome da música (some enquanto lê o áudio).
+- **Rodapé:** uma única [P] por estado: "Importar áudio", "Extrair faixas" ou "Alinhar entradas".
+- **Estados:**
+  - vazio: `EmptyState` "Nenhum áudio ainda" + "Importe o áudio com os naipes em sequência." · [P] Importar áudio (abre o seletor do sistema; cancelar volta sem toast);
+  - lendo: indicador + "Lendo o áudio…", como região viva, sem nenhuma outra ação;
+  - editando: título "Studio", nome do arquivo, "Duração 20:00.0" (mono); `WaveformView`; rótulo "Trechos" e um `SegmentRow` por trecho; [tonal] Adicionar trecho (começa no playhead e dura 10 s); rodapé [P] Extrair faixas, desativado enquanto algum trecho tem problema que bloqueia;
+  - forma de onda indisponível: banner warning "Não deu para desenhar a forma de onda." acima da régua, que continua com as alças; o corte segue possível;
+  - limite: com 16 trechos, "Adicionar trecho" desativado e "Máximo de 16 trechos.";
+  - extraindo: barra de progresso + "Soprano: 40 %" (mono, região viva; "Extraindo faixas…" antes do primeiro trecho) · rodapé [S] Cancelar extração (volta ao Studio com os trechos intactos);
+  - resultado: "Faixas criadas" (selo + destino + duração) e "Trechos que falharam"; com pelo menos uma faixa, "O que fazer com o arquivo-fonte?" · [S] Guardar para recortar depois · [D] Apagar arquivo-fonte (os dois somem depois da escolha); sem nenhuma faixa, "Nenhuma faixa foi criada." (região viva) · [S] Tentar de novo (volta ao Studio); rodapé [P] Alinhar entradas (abre o Alinhamento);
+  - fonte sumiu: `EmptyState` "Áudio indisponível" + "O áudio deste corte não está mais disponível." · [P] Importar outro áudio · [S] Descartar rascunho;
+  - música não encontrada: o mesmo estado do Detalhe, "Música não encontrada" · [P] Voltar à Biblioteca.
+- **Mensagens de cada trecho** (no `SegmentRow`): "Escolha o naipe deste trecho." · "Trecho curto demais (mínimo 0,5 s)." · "Dois trechos para Soprano. Mude o destino de um deles." · "Trechos sobrepostos" (só aviso, não bloqueia) · "Tempo inválido." abaixo do campo (o valor anterior fica).
+- **Folhas:**
+  - "Destino do trecho": `ChoiceTile`s em rádio com os 4 naipes, os naipes extras da música e "Playback";
+  - "Há trechos sobrepostos" — "Parte do áudio vai entrar em mais de uma faixa." → [S] Voltar · [D] Extrair assim mesmo;
+  - "Substituir faixas?" — "Estes naipes já têm faixa: Soprano, Tenor. As faixas novas entram no lugar delas." → [S] Cancelar (não extrai nada) · [D] Substituir faixas. Usa as faixas da música no momento de extrair;
+  - "Sair do Studio?" (Voltar com fonte importada) — "Guarde o rascunho para continuar o corte depois." → [S] Guardar rascunho · [D] Descartar rascunho;
+  - "Descartar rascunho?" (fonte sumiu) — "Os trechos deste corte serão apagados. A música não muda." → [S] Cancelar · [D] Descartar rascunho.
+- **Toasts:** "Não deu para ler este áudio. Use MP3, M4A ou WAV." · "Este áudio é grande demais para o Studio." (mais de 400 MB ou 60 min) · "Falta espaço no celular para extrair as faixas.".
+- **Rascunho:** salvo a cada mudança, sem botão de salvar; reabrir mostra fonte, forma de onda e trechos como estavam. O Detalhe mostra o banner "Você tem um corte em andamento." com "Retomar corte" e "Descartar" ("Descartar corte?" — "O áudio e os trechos deste corte serão apagados. As faixas da música não mudam." → [S] Cancelar · [D] Descartar). Fonte e rascunho nunca entram numa sala, num `.cantae` ou num backup; "Apagar tudo" (§6.17) os apaga.
+- **Acessibilidade:** alças de 44 dp, lidas como slider ("Início de Soprano", "Fim de Soprano", passo de 0,1 s); campos `mm:ss.s` em mono; progresso e "Lendo o áudio…" como região viva; destino sempre com cor + letra + nome. Funciona nos dois temas, com fonte a 130 % em 360 dp.

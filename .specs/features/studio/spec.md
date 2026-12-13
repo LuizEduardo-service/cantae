@@ -289,7 +289,7 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | STU-61 | Edge cases | Tasks (T5, T13) | Implementing |
 | STU-62 | Edge cases | Tasks (T4, T10, T13) | Implementing |
 | STU-63 | Edge cases | Tasks (T12, T17, T21) | Implementing |
-| STU-64 | Edge cases | Tasks (T17, T21, T27) | Pending |
+| STU-64 | Edge cases | Tasks (T17, T21, T27) | Implementing |
 
 **Coverage:** 64 total, 64 mapped to tasks, 0 unmapped.
 

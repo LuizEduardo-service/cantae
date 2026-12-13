@@ -167,6 +167,14 @@ Círculo `accentSoft` com a foto de perfil ou a inicial do nome (`listTitle`, `o
 ### `TrackAlignRow`
 Alinhamento de faixas: selo, nome, campo de atraso (`0:00.4`, mono), botões M (mudo) e S (solo) via `MuteSoloToggle`, forma de onda deslocada. Mudo esmaece a onda (25%); solo destaca o card com borda `accent`.
 
+### `SegmentRow`
+Studio: um trecho do áudio-fonte por card (`surface`, raio `radiusLg`).
+- Linha do destino (toque abre "Destino do trecho", ≥ 44 dp): `SegmentTargetBadge` + nome + seta; à direita, a duração em mono. Sem destino: selo "?" e "Escolher naipe"; Playback: selo neutro "P"; naipe extra: selo neutro com a inicial.
+- Campos "Início" e "Fim" em `mm:ss.s` (Geist Mono). Enviam ao confirmar ou ao sair do campo; seguem o arraste da alça quando não estão em edição. Valor inválido: "Tempo inválido." abaixo do campo e o valor anterior fica.
+- Mensagens do trecho, uma por linha: as de bloqueio em `onDanger`, "Trechos sobrepostos" em `warningInline`.
+- `TonalButton`s "Ouvir" (vira "Parar", positivo, durante a prévia) e "Remover". Leitor de tela: "Destino: Soprano", "Ouvir trecho de Soprano", "Remover trecho de Soprano", "Duração 05:00.0".
+- Props: `segment`, `customNaipes`, `issues`, `startInvalid`, `endInvalid`, `playing`, `onTarget`, `onType(edge, text)`, `onPreview`, `onStop`, `onRemove`. `describeSegmentTarget` (mesmo arquivo) é o único lugar que converte um destino em cor, letra e nome.
+
 ### `MuteSoloToggle`
 Botão quadrado 44×44 de mudo ("M") ou solo ("S") de uma faixa. Usado em `TrackAlignRow` e `MixTrackRow`.
 - Desligado: fundo `fillField`, texto `text2`. Ligado: fundo `accentSoft`, texto `onAccentSoft`.
@@ -207,6 +215,14 @@ Tempo atual e total em mono, trilho `divider/fillSecondary`, preenchido `accent`
 - Leitor de tela: "Posição da música", valor em `m:ss.s`.
 - Sem `onSeek`, fica só leitura: acompanha a posição, não arrasta, mantém o preenchido `accent` e o leitor de tela não oferece mudar o valor (Tela do Cantor).
 - Props: `positionMs`, `durationMs`, `onSeek` (opcional), `loopStartMs`, `loopEndMs` (região só com os dois), `caption`.
+
+### `WaveformView`
+Studio: a forma de onda do áudio-fonte com os trechos.
+- Picos (0–255) desenhados num `CustomPainter`; régua de tempo com até 5 marcas em Geist Mono; playhead `accent`. Tocar na onda move o playhead.
+- Cada trecho é uma região na cor do naipe (neutra para Playback, naipe extra ou sem destino) com a letra do destino; a parte em que dois trechos se sobrepõem fica hachurada.
+- Alças de início e fim com 44 dp de largura. Arrastar move o limite; para o leitor de tela cada alça é um slider ("Início de Soprano", valor "05:00.0") que sobe ou desce 0,1 s.
+- Sem picos (`peaks` nulo), só a régua, as regiões e as alças: o corte continua possível.
+- Props: `durationMs`, `peaks`, `playheadMs`, `regions` (`WaveformRegion`: `id`, `startMs`, `endMs`, `part`, `glyph`, `name`), `onMove(id, edge, ms)`, `onSeek(ms)`.
 
 ### `MonoNumbersText`
 Frase com os números em Geist Mono e as palavras no estilo dado ("Tocando · 0:52 de 2:58", "2 de 3 prontos", "Reconectando… tentativa 3", "Sala 4827"). Um só item para o leitor de tela.
