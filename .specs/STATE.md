@@ -135,6 +135,12 @@
 
 ---
 
+### AD-023 — `ffmpeg_kit_flutter_new_audio` cuts Studio audio, behind the `AudioToolkit` port
+**Decision:** The project adds `ffmpeg_kit_flutter_new_audio` `^2.6.2` (LGPL-3.0, audio-only build, no GPL parts). Only `lib/infrastructure/audio/` imports it, behind the domain port `AudioToolkit` (probe duration, waveform peaks, cancellable segment extraction). Arguments always go as a list (`executeWithArgumentsAsync`), never a concatenated command. Every segment is re-encoded to AAC-LC 192 kbps 44.1 kHz M4A. Version 3.0.0 is excluded because it requires iOS 15 and the project supports iOS 14. The package's license notice is registered in `LicenseRegistry`.
+**Rationale:** User choice in studio Design (2026-12-13). Spike on the Android emulator: 0 ms duration error on four 5-minute cuts, ~48 s for 20 minutes of audio, cancel works (partial output, so extraction writes only to a temp folder), a renamed PNG is rejected. Cost: the arm64 APK grows by ~20.6 MB (universal APK +77 MB, all three ABIs). Phase 6 ships an App Bundle or `--split-per-abi` so each phone gets one ABI.
+
+---
+
 ## Handoff
 
 Phase 5 (UI): **theme-tokens**, **library-screen**, **song-detail-screen**, **track-align-screen**, **lyrics-editor**, **solo-player**, **solo-metronome**, **background-audio**, **stabilize-flaky-tests**, **rehearsal-history** and **track-upload** are merged to `develop` and pushed (`7e76f21`). **fix/phase-5-state-debts** (streamed transfer hash, Detalhe upload button semantics, orphan library files) is merged to `develop` locally (`03d0e64`), **not pushed**. **room-entry** (Criar sala + Entrar em sala, RF01/RF02/RF26/RF27/RF29) is complete and verified on branch `feature/phase-5-room-entry` (not merged). **rehearsal-room** (RF03–RF07, RF22, RF24, RF29) is implemented on `feature/phase-5-rehearsal-room`, waiting for its Verifier.
