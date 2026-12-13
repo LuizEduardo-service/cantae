@@ -434,7 +434,7 @@ T27
 
 ---
 
-### T16: `StudioNotifier`
+### T16: `StudioNotifier` ✅ Done
 
 **What**: `studioProvider` (autoDispose.family by song id) with the design's state machine (Loading, Empty, Reading, Editing, SourceMissing, Extracting, Result); add/move/type/remove/target segment; save with 300 ms debounce; extraction start/cancel; result choices; discard; `studioDraftExistsProvider`; invalidate `songsProvider` and `songByIdProvider` after publishing.
 **Where**: `lib/presentation/providers/studio_notifier.dart`
@@ -445,8 +445,8 @@ T27
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Tests (fake ports): every transition of the state diagram; picker cancel keeps the state with no toast; invalid typed time keeps the old value and flags the field; drags within 300 ms save once; source file missing → SourceMissing; cancel → Editing with segments intact; "Guardar" keeps the draft, "Apagar" discards it and leaves tracks; providers invalidated after publish; dispose stops the preview.
-- [ ] Gate: `flutter test test/presentation/providers`
+- [x] Tests (fake ports): every transition of the state diagram; picker cancel keeps the state with no toast; invalid typed time keeps the old value and flags the field; drags within 300 ms save once; source file missing → SourceMissing; cancel → Editing with segments intact; "Guardar" keeps the draft, "Apagar" discards it and leaves tracks; providers invalidated after publish; dispose stops the preview.
+- [x] Gate: `flutter test test/presentation/providers`
 
 **Tests**: unit
 **Gate**: quick

@@ -234,10 +234,10 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | STU-06 | P1: Importar o áudio-fonte | Tasks (T12, T21) | Pending |
 | STU-07 | P1: Importar o áudio-fonte | Tasks (T10, T12, T17) | Pending |
 | STU-08 | P1: Importar o áudio-fonte | Tasks (T12, T26) | Pending |
-| STU-09 | P1: Importar o áudio-fonte | Tasks (T16) | Pending |
+| STU-09 | P1: Importar o áudio-fonte | Tasks (T16) | Implementing |
 | STU-10 | P1: Criar e ajustar trechos | Tasks (T4, T16, T25) | Pending |
 | STU-11 | P1: Criar e ajustar trechos | Tasks (T16, T17) | Pending |
-| STU-12 | P1: Criar e ajustar trechos | Tasks (T3, T16) | Pending |
+| STU-12 | P1: Criar e ajustar trechos | Tasks (T3, T16) | Implementing |
 | STU-13 | P1: Criar e ajustar trechos | Tasks (T1, T4) | Implementing |
 | STU-14 | P1: Criar e ajustar trechos | Tasks (T1, T19) | Pending |
 | STU-15 | P1: Criar e ajustar trechos | Tasks (T4, T18, T21, T25) | Pending |
@@ -245,7 +245,7 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | STU-17 | P1: Criar e ajustar trechos | Tasks (T3, T4, T16, T18) | Pending |
 | STU-18 | P1: Criar e ajustar trechos | Tasks (T4, T18, T21) | Pending |
 | STU-19 | P1: Criar e ajustar trechos | Tasks (T4, T17, T18) | Pending |
-| STU-20 | P1: Criar e ajustar trechos | Tasks (T16) | Pending |
+| STU-20 | P1: Criar e ajustar trechos | Tasks (T16) | Implementing |
 | STU-21 | P1: Criar e ajustar trechos | Tasks (T3, T18) | Pending |
 | STU-22 | P1: Criar e ajustar trechos | Tasks (T4, T16, T21) | Pending |
 | STU-23 | P1: Ouvir a prévia | Tasks (T15) | Implementing |
@@ -269,10 +269,10 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | STU-41 | P1: Resultado e fonte | Tasks (T20, T25) | Pending |
 | STU-42 | P1: Resultado e fonte | Tasks (T20, T22, T25) | Pending |
 | STU-43 | P1: Resultado e fonte | Tasks (T16, T20) | Pending |
-| STU-44 | P1: Resultado e fonte | Tasks (T16) | Pending |
+| STU-44 | P1: Resultado e fonte | Tasks (T16) | Implementing |
 | STU-45 | P1: Resultado e fonte | Tasks (T16, T25) | Pending |
 | STU-46 | P1: Resultado e fonte | Tasks (T16, T20) | Pending |
-| STU-47 | P1: Rascunho que sobrevive | Tasks (T2, T7, T8, T16) | Pending |
+| STU-47 | P1: Rascunho que sobrevive | Tasks (T2, T7, T8, T16) | Implementing |
 | STU-48 | P1: Rascunho que sobrevive | Tasks (T8, T16, T26) | Pending |
 | STU-49 | P1: Rascunho que sobrevive | Tasks (T21) | Pending |
 | STU-50 | P1: Rascunho que sobrevive | Tasks (T8, T16, T21) | Pending |
