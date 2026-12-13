@@ -155,70 +155,81 @@ class _StudioScreenState extends ConsumerState<StudioScreen> {
     }
     final customs = _customNaipes(song);
 
-    return CantaeScaffold(
-      // "Lendo o áudio…" shows no other action (STU-04).
-      topLeft: state is StudioReading
-          ? null
-          : NavPill(
-              variant: NavPillVariant.back,
-              label: song?.name ?? 'Música',
-              onTap: () => unawaited(_back()),
-            ),
-      body: switch (state) {
-        StudioLoading() => const _Busy(text: null),
-        StudioReading() => const _Busy(text: 'Lendo o áudio…'),
-        StudioEmpty() => EmptyState(
-            icon: Icons.content_cut,
-            title: 'Nenhum áudio ainda',
-            message: 'Importe o áudio com os naipes em sequência.',
-            primaryLabel: 'Importar áudio',
-            onPrimary: () => unawaited(_notifier.importSource()),
-          ),
-        StudioSourceMissing() => EmptyState(
-            icon: Icons.error_outline,
-            title: 'Áudio indisponível',
-            message: 'O áudio deste corte não está mais disponível.',
-            primaryLabel: 'Importar outro áudio',
-            onPrimary: () => unawaited(_notifier.importSource()),
-            secondaryLabel: 'Descartar rascunho',
-            onSecondary: () => unawaited(_discard()),
-          ),
-        StudioEditing() => _EditingBody(
-            editing: state,
-            customNaipes: customs,
-            notifier: _notifier,
-            onTarget: (id) => unawaited(_chooseTarget(state, id)),
-          ),
-        StudioExtracting() => _ExtractingBody(
-            extracting: state,
-            customNaipes: customs,
-          ),
-        StudioResult() => StudioResultView(
-            created: state.created,
-            failed: state.failed,
-            customNaipes: customs,
-            sourceKept: state.sourceKept,
-            onAlign: () => context.goNamed(
-              'track-align',
-              pathParameters: {'id': widget.songId},
-            ),
-            onDeleteSource: () => unawaited(_notifier.deleteSource()),
-            onKeepSource: () => unawaited(_notifier.keepSource()),
-            onRetry: _notifier.retry,
-          ),
+    return PopScope(
+      canPop: false,
+      // System back = "Voltar" (STU-49); ignored while reading (STU-04) and
+      // extracting, where "Cancelar extração" is the way out (STU-31).
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || state is StudioReading || state is StudioExtracting) {
+          return;
+        }
+        unawaited(_back());
       },
-      footer: switch (state) {
-        StudioEditing() => PrimaryButton(
-            label: 'Extrair faixas',
-            onPressed:
-                state.canExtract ? () => unawaited(_extract(state)) : null,
-          ),
-        StudioExtracting() => SecondaryButton(
-            label: 'Cancelar extração',
-            onPressed: _notifier.cancelExtraction,
-          ),
-        _ => null,
-      },
+      child: CantaeScaffold(
+        // "Lendo o áudio…" shows no other action (STU-04).
+        topLeft: state is StudioReading
+            ? null
+            : NavPill(
+                variant: NavPillVariant.back,
+                label: song?.name ?? 'Música',
+                onTap: () => unawaited(_back()),
+              ),
+        body: switch (state) {
+          StudioLoading() => const _Busy(text: null),
+          StudioReading() => const _Busy(text: 'Lendo o áudio…'),
+          StudioEmpty() => EmptyState(
+              icon: Icons.content_cut,
+              title: 'Nenhum áudio ainda',
+              message: 'Importe o áudio com os naipes em sequência.',
+              primaryLabel: 'Importar áudio',
+              onPrimary: () => unawaited(_notifier.importSource()),
+            ),
+          StudioSourceMissing() => EmptyState(
+              icon: Icons.error_outline,
+              title: 'Áudio indisponível',
+              message: 'O áudio deste corte não está mais disponível.',
+              primaryLabel: 'Importar outro áudio',
+              onPrimary: () => unawaited(_notifier.importSource()),
+              secondaryLabel: 'Descartar rascunho',
+              onSecondary: () => unawaited(_discard()),
+            ),
+          StudioEditing() => _EditingBody(
+              editing: state,
+              customNaipes: customs,
+              notifier: _notifier,
+              onTarget: (id) => unawaited(_chooseTarget(state, id)),
+            ),
+          StudioExtracting() => _ExtractingBody(
+              extracting: state,
+              customNaipes: customs,
+            ),
+          StudioResult() => StudioResultView(
+              created: state.created,
+              failed: state.failed,
+              customNaipes: customs,
+              sourceKept: state.sourceKept,
+              onAlign: () => context.goNamed(
+                'track-align',
+                pathParameters: {'id': widget.songId},
+              ),
+              onDeleteSource: () => unawaited(_notifier.deleteSource()),
+              onKeepSource: () => unawaited(_notifier.keepSource()),
+              onRetry: _notifier.retry,
+            ),
+        },
+        footer: switch (state) {
+          StudioEditing() => PrimaryButton(
+              label: 'Extrair faixas',
+              onPressed:
+                  state.canExtract ? () => unawaited(_extract(state)) : null,
+            ),
+          StudioExtracting() => SecondaryButton(
+              label: 'Cancelar extração',
+              onPressed: _notifier.cancelExtraction,
+            ),
+          _ => null,
+        },
+      ),
     );
   }
 }

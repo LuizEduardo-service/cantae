@@ -183,7 +183,7 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 
 1. The sistema SHALL salvar a fonte e os trechos do rascunho a cada mudança, sem ação de salvar. (STU-47)
 2. WHEN o regente reabre o Studio de uma música com rascunho THEN o sistema SHALL mostrar a fonte, a forma de onda e os trechos como estavam. (STU-48)
-3. WHEN o regente toca "Voltar" no Studio com fonte importada THEN o sistema SHALL perguntar com "Guardar rascunho" e "Descartar rascunho". (STU-49)
+3. WHEN o regente toca "Voltar" no Studio (botão da tela ou voltar do sistema) com fonte importada THEN o sistema SHALL perguntar com "Guardar rascunho" e "Descartar rascunho". (STU-49)
 4. WHEN o regente confirma "Descartar rascunho" THEN o sistema SHALL apagar a fonte, a forma de onda e os trechos, sem mudar a música. (STU-50)
 5. WHILE a música tiver rascunho guardado, o Detalhe SHALL mostrar o banner "Você tem um corte em andamento." com "Retomar corte" e "Descartar". (STU-51)
 6. WHEN o regente toca "Descartar" no banner THEN o sistema SHALL pedir confirmação num ConfirmSheet antes de apagar o rascunho. (STU-52)
@@ -275,7 +275,7 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | STU-46 | P1: Resultado e fonte | Tasks (T16, T20) | Implementing |
 | STU-47 | P1: Rascunho que sobrevive | Tasks (T2, T7, T8, T16) | Implementing |
 | STU-48 | P1: Rascunho que sobrevive | Tasks (T8, T16, T26) | Implementing |
-| STU-49 | P1: Rascunho que sobrevive | Tasks (T21) | Implementing |
+| STU-49 | P1: Rascunho que sobrevive | Tasks (T21, T30) | Implementing |
 | STU-50 | P1: Rascunho que sobrevive | Tasks (T8, T16, T21) | Implementing |
 | STU-51 | P1: Rascunho que sobrevive | Tasks (T23, T26) | Implementing |
 | STU-52 | P1: Rascunho que sobrevive | Tasks (T23) | Implementing |

@@ -344,7 +344,7 @@ Requisitos em `docs/prd-cantae-studio-corte-audio.md` (RF63–RF75) e `.specs/fe
   - "Destino do trecho": `ChoiceTile`s em rádio com os 4 naipes, os naipes extras da música e "Playback";
   - "Há trechos sobrepostos" — "Parte do áudio vai entrar em mais de uma faixa." → [S] Voltar · [D] Extrair assim mesmo;
   - "Substituir faixas?" — "Estes naipes já têm faixa: Soprano, Tenor. As faixas novas entram no lugar delas." → [S] Cancelar (não extrai nada) · [D] Substituir faixas. Usa as faixas da música no momento de extrair;
-  - "Sair do Studio?" (Voltar com fonte importada) — "Guarde o rascunho para continuar o corte depois." → [S] Guardar rascunho · [D] Descartar rascunho;
+  - "Sair do Studio?" (Voltar ou voltar do sistema com fonte importada; o voltar do sistema não faz nada enquanto lê o áudio ou extrai) — "Guarde o rascunho para continuar o corte depois." → [S] Guardar rascunho · [D] Descartar rascunho;
   - "Descartar rascunho?" (fonte sumiu) — "Os trechos deste corte serão apagados. A música não muda." → [S] Cancelar · [D] Descartar rascunho.
 - **Toasts:** "Não deu para ler este áudio. Use MP3, M4A ou WAV." · "Este áudio é grande demais para o Studio." (mais de 400 MB ou 60 min) · "Falta espaço no celular para extrair as faixas.".
 - **Rascunho:** salvo a cada mudança, sem botão de salvar; reabrir mostra fonte, forma de onda e trechos como estavam. O Detalhe mostra o banner "Você tem um corte em andamento." com "Retomar corte" e "Descartar" ("Descartar corte?" — "O áudio e os trechos deste corte serão apagados. As faixas da música não mudam." → [S] Cancelar · [D] Descartar). Fonte e rascunho nunca entram numa sala, num `.cantae` ou num backup; "Apagar tudo" (§6.17) os apaga.

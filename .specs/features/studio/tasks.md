@@ -132,6 +132,7 @@ T27
 ```
 T28
 T29
+T30
 ```
 
 ---
@@ -717,3 +718,23 @@ T29
 **Tests**: unit
 **Gate**: quick
 **Commit**: `test(studio): cancel the extraction when leaving the studio`
+
+---
+
+### T30: Ask before leaving on system back ✅ Done
+
+**What**: `PopScope` on the Studio: the system back runs the same "Voltar" as the screen button (leave sheet with a source, leave at once without one); ignored while reading (STU-04) and extracting (STU-31), where "Cancelar extração" is the way out (validation Fix 3).
+**Where**: `lib/presentation/screens/studio/studio_screen.dart`
+**Depends on**: None
+**Reuses**: the room screens' `PopScope` and `handlePopRoute()` test pattern
+**Requirement**: STU-49
+
+**Tools**: MCP: NONE · Skill: NONE
+
+**Done when**:
+- [x] Widget tests: system back → sheet; "Guardar rascunho" flushes and leaves; "Descartar rascunho" discards and leaves; empty Studio leaves without the sheet; reading and extracting stay.
+- [x] Gate: build.
+
+**Tests**: widget
+**Gate**: build
+**Commit**: `feat(studio): ask before leaving on system back`

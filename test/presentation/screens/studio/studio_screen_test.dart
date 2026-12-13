@@ -486,6 +486,64 @@ void main() {
       expect(fake.calls, ['discard']);
       expect(find.text('route:song-detail:song-1'), findsOneWidget);
     });
+
+    testWidgets('system back asks; "Guardar rascunho" keeps it and leaves',
+        (tester) async {
+      final fake = await _pump(tester, _editing([_seg('a', 0, 5000, _sop)]));
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Sair do Studio?'), findsOneWidget);
+      await tester.tap(find.text('Guardar rascunho'));
+      await tester.pumpAndSettle();
+
+      expect(fake.calls, ['flush']);
+      expect(find.text('route:song-detail:song-1'), findsOneWidget);
+    });
+
+    testWidgets('system back → "Descartar rascunho" discards and leaves',
+        (tester) async {
+      final fake = await _pump(tester, _editing([_seg('a', 0, 5000, _sop)]));
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Descartar rascunho'));
+      await tester.pumpAndSettle();
+
+      expect(fake.calls, ['discard']);
+      expect(find.text('route:song-detail:song-1'), findsOneWidget);
+    });
+
+    testWidgets('system back with no source leaves without asking',
+        (tester) async {
+      await _pump(tester, const StudioEmpty());
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sair do Studio?'), findsNothing);
+      expect(find.text('route:song-detail:song-1'), findsOneWidget);
+    });
+
+    testWidgets(
+        'system back while reading or extracting stays (STU-04, '
+        'STU-31)', (tester) async {
+      final editing = _editing([_seg('a', 0, 5000, _sop)]);
+      for (final state in <StudioState>[
+        const StudioReading(),
+        StudioExtracting(editing, 'a', 40),
+      ]) {
+        final fake = await _pump(tester, state);
+
+        await tester.binding.handlePopRoute();
+        // The progress indicator never settles.
+        await tester.pump(const Duration(milliseconds: 500));
+
+        expect(find.byType(StudioScreen), findsOneWidget, reason: '$state');
+        expect(find.text('Sair do Studio?'), findsNothing);
+        expect(fake.calls, isEmpty);
+      }
+    });
   });
 
   for (final theme in [AppTheme.light, AppTheme.dark]) {
