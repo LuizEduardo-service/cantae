@@ -414,7 +414,7 @@ T27
 
 ---
 
-### T15: `SegmentPreviewPlayer`
+### T15: `SegmentPreviewPlayer` ✅ Done
 
 **What**: One `just_audio` player: `play(source, start, end)` with `setClip`; on completion pause and seek to clip start; `updateClip` during play; `stop`; `dispose`; position stream for the playhead.
 **Where**: `lib/presentation/providers/segment_preview_player.dart`
@@ -425,8 +425,8 @@ T27
 **Tools**: MCP: `context7` · Skill: NONE
 
 **Done when**:
-- [ ] Tests: clip set to the segment; completion → paused at the start; new limits re-clip; playing another segment stops the first; dispose stops.
-- [ ] Gate: `flutter test test/presentation/providers`
+- [x] Tests: clip set to the segment; completion → paused at the start; new limits re-clip; playing another segment stops the first; dispose stops.
+- [x] Gate: `flutter test test/presentation/providers`
 
 **Tests**: unit
 **Gate**: quick
