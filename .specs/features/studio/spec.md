@@ -232,11 +232,11 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | STU-04 | P1: Importar o áudio-fonte | Tasks (T16, T21) | Pending |
 | STU-05 | P1: Importar o áudio-fonte | Tasks (T10, T12, T21) | Pending |
 | STU-06 | P1: Importar o áudio-fonte | Tasks (T12, T21) | Pending |
-| STU-07 | P1: Importar o áudio-fonte | Tasks (T10, T12, T17) | Pending |
+| STU-07 | P1: Importar o áudio-fonte | Tasks (T10, T12, T17) | Implementing |
 | STU-08 | P1: Importar o áudio-fonte | Tasks (T12, T26) | Pending |
 | STU-09 | P1: Importar o áudio-fonte | Tasks (T16) | Implementing |
 | STU-10 | P1: Criar e ajustar trechos | Tasks (T4, T16, T25) | Pending |
-| STU-11 | P1: Criar e ajustar trechos | Tasks (T16, T17) | Pending |
+| STU-11 | P1: Criar e ajustar trechos | Tasks (T16, T17) | Implementing |
 | STU-12 | P1: Criar e ajustar trechos | Tasks (T3, T16) | Implementing |
 | STU-13 | P1: Criar e ajustar trechos | Tasks (T1, T4) | Implementing |
 | STU-14 | P1: Criar e ajustar trechos | Tasks (T1, T19) | Pending |

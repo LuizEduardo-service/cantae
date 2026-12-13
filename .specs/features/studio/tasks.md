@@ -454,7 +454,7 @@ T27
 
 ---
 
-### T17: `WaveformView`
+### T17: `WaveformView` ✅ Done
 
 **What**: Peaks, time ruler (Geist Mono), playhead, segment regions in the naipe color with letter, hatched overlap, 44 dp start/end handles with slider semantics (±100 ms), ruler-only mode without peaks.
 **Where**: `lib/presentation/widgets/waveform_view.dart`
@@ -465,8 +465,8 @@ T27
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`, `flutter-widget-performance`
 
 **Done when**:
-- [ ] Widget tests: both themes; handle drag reports new ms; semantics increase/decrease by 100 ms; handles ≥ 44 dp; overlap region painted; no peaks → ruler only; repaint isolated from the parent (`RepaintBoundary`).
-- [ ] Gate: `flutter test test/presentation/widgets`
+- [x] Widget tests: both themes; handle drag reports new ms; semantics increase/decrease by 100 ms; handles ≥ 44 dp; overlap region painted; no peaks → ruler only; repaint isolated from the parent (`RepaintBoundary`).
+- [x] Gate: `flutter test test/presentation/widgets`
 
 **Tests**: widget
 **Gate**: quick
