@@ -228,7 +228,7 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | --- | --- | --- | --- |
 | STU-01 | P1: Importar o áudio-fonte | Tasks (T22, T25) | Pending |
 | STU-02 | P1: Importar o áudio-fonte | Tasks (T16, T21) | Pending |
-| STU-03 | P1: Importar o áudio-fonte | Tasks (T3, T12, T14) | Pending |
+| STU-03 | P1: Importar o áudio-fonte | Tasks (T3, T12, T14) | Implementing |
 | STU-04 | P1: Importar o áudio-fonte | Tasks (T16, T21) | Pending |
 | STU-05 | P1: Importar o áudio-fonte | Tasks (T10, T12, T21) | Pending |
 | STU-06 | P1: Importar o áudio-fonte | Tasks (T12, T21) | Pending |

@@ -394,7 +394,7 @@ T27
 
 ---
 
-### T14: Wire the Studio dependencies
+### T14: Wire the Studio dependencies ✅ Done
 
 **What**: Providers for `AudioToolkit` (FFmpeg), `FreeSpaceReader`, `StudioDraftRepository`, importer and extractor, overridable in tests like the other ports.
 **Where**: `lib/presentation/providers/studio_providers.dart`
@@ -405,8 +405,8 @@ T27
 **Tools**: MCP: NONE · Skill: `flutter-clean-architecture`
 
 **Done when**:
-- [ ] Test: overridden container resolves the importer and extractor with the fakes; default container resolves every provider without touching the plugin until used.
-- [ ] Gate: `flutter test test/presentation/providers`
+- [x] Test: overridden container resolves the importer and extractor with the fakes; default container resolves every provider without touching the plugin until used.
+- [x] Gate: `flutter test test/presentation/providers`
 
 **Tests**: unit
 **Gate**: quick
