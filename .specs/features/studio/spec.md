@@ -227,11 +227,11 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
 | STU-01 | P1: Importar o áudio-fonte | Tasks (T22, T25) | Pending |
-| STU-02 | P1: Importar o áudio-fonte | Tasks (T16, T21) | Pending |
+| STU-02 | P1: Importar o áudio-fonte | Tasks (T16, T21) | Implementing |
 | STU-03 | P1: Importar o áudio-fonte | Tasks (T3, T12, T14) | Implementing |
-| STU-04 | P1: Importar o áudio-fonte | Tasks (T16, T21) | Pending |
-| STU-05 | P1: Importar o áudio-fonte | Tasks (T10, T12, T21) | Pending |
-| STU-06 | P1: Importar o áudio-fonte | Tasks (T12, T21) | Pending |
+| STU-04 | P1: Importar o áudio-fonte | Tasks (T16, T21) | Implementing |
+| STU-05 | P1: Importar o áudio-fonte | Tasks (T10, T12, T21) | Implementing |
+| STU-06 | P1: Importar o áudio-fonte | Tasks (T12, T21) | Implementing |
 | STU-07 | P1: Importar o áudio-fonte | Tasks (T10, T12, T17) | Implementing |
 | STU-08 | P1: Importar o áudio-fonte | Tasks (T12, T26) | Pending |
 | STU-09 | P1: Importar o áudio-fonte | Tasks (T16) | Implementing |
@@ -241,21 +241,21 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | STU-13 | P1: Criar e ajustar trechos | Tasks (T1, T4) | Implementing |
 | STU-14 | P1: Criar e ajustar trechos | Tasks (T1, T19) | Implementing |
 | STU-15 | P1: Criar e ajustar trechos | Tasks (T4, T18, T21, T25) | Pending |
-| STU-16 | P1: Criar e ajustar trechos | Tasks (T4, T18, T21) | Pending |
+| STU-16 | P1: Criar e ajustar trechos | Tasks (T4, T18, T21) | Implementing |
 | STU-17 | P1: Criar e ajustar trechos | Tasks (T3, T4, T16, T18) | Implementing |
-| STU-18 | P1: Criar e ajustar trechos | Tasks (T4, T18, T21) | Pending |
+| STU-18 | P1: Criar e ajustar trechos | Tasks (T4, T18, T21) | Implementing |
 | STU-19 | P1: Criar e ajustar trechos | Tasks (T4, T17, T18) | Implementing |
 | STU-20 | P1: Criar e ajustar trechos | Tasks (T16) | Implementing |
 | STU-21 | P1: Criar e ajustar trechos | Tasks (T3, T18) | Implementing |
-| STU-22 | P1: Criar e ajustar trechos | Tasks (T4, T16, T21) | Pending |
+| STU-22 | P1: Criar e ajustar trechos | Tasks (T4, T16, T21) | Implementing |
 | STU-23 | P1: Ouvir a prévia | Tasks (T15) | Implementing |
 | STU-24 | P1: Ouvir a prévia | Tasks (T15) | Implementing |
 | STU-25 | P1: Ouvir a prévia | Tasks (T15) | Implementing |
 | STU-26 | P1: Ouvir a prévia | Tasks (T15, T18) | Implementing |
 | STU-27 | P1: Ouvir a prévia | Tasks (T15) | Implementing |
-| STU-28 | P1: Extrair as faixas | Tasks (T21) | Pending |
+| STU-28 | P1: Extrair as faixas | Tasks (T21) | Implementing |
 | STU-29 | P1: Extrair as faixas | Tasks (T5, T21, T25) | Pending |
-| STU-30 | P1: Extrair as faixas | Tasks (T16, T21) | Pending |
+| STU-30 | P1: Extrair as faixas | Tasks (T16, T21) | Implementing |
 | STU-31 | P1: Extrair as faixas | Tasks (T13, T21, T25) | Pending |
 | STU-32 | P1: Extrair as faixas | Tasks (T2, T6, T10, T13) | Implementing |
 | STU-33 | P1: Extrair as faixas | Tasks (T10, T13) | Implementing |
@@ -263,7 +263,7 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | STU-35 | P1: Extrair as faixas | Tasks (T13, T14, T25) | Pending |
 | STU-36 | P1: Extrair as faixas | Tasks (T13, T16, T21, T25) | Pending |
 | STU-37 | P1: Extrair as faixas | Tasks (T13, T25) | Pending |
-| STU-38 | P1: Extrair as faixas | Tasks (T2, T9, T13, T21) | Pending |
+| STU-38 | P1: Extrair as faixas | Tasks (T2, T9, T13, T21) | Implementing |
 | STU-39 | P1: Extrair as faixas | Tasks (T13, T25) | Pending |
 | STU-40 | P1: Extrair as faixas | Tasks (T13) | Implementing |
 | STU-41 | P1: Resultado e fonte | Tasks (T20, T25) | Pending |
@@ -274,8 +274,8 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | STU-46 | P1: Resultado e fonte | Tasks (T16, T20) | Implementing |
 | STU-47 | P1: Rascunho que sobrevive | Tasks (T2, T7, T8, T16) | Implementing |
 | STU-48 | P1: Rascunho que sobrevive | Tasks (T8, T16, T26) | Pending |
-| STU-49 | P1: Rascunho que sobrevive | Tasks (T21) | Pending |
-| STU-50 | P1: Rascunho que sobrevive | Tasks (T8, T16, T21) | Pending |
+| STU-49 | P1: Rascunho que sobrevive | Tasks (T21) | Implementing |
+| STU-50 | P1: Rascunho que sobrevive | Tasks (T8, T16, T21) | Implementing |
 | STU-51 | P1: Rascunho que sobrevive | Tasks (T23, T26) | Pending |
 | STU-52 | P1: Rascunho que sobrevive | Tasks (T23) | Pending |
 | STU-53 | P1: Rascunho que sobrevive | Tasks (T16, T21, T26) | Pending |
@@ -288,7 +288,7 @@ Muitos regentes recebem o arranjo num único áudio, com os naipes um depois do 
 | STU-60 | Edge cases | Tasks (T11, T26) | Pending |
 | STU-61 | Edge cases | Tasks (T5, T13) | Implementing |
 | STU-62 | Edge cases | Tasks (T4, T10, T13) | Implementing |
-| STU-63 | Edge cases | Tasks (T12, T17, T21) | Pending |
+| STU-63 | Edge cases | Tasks (T12, T17, T21) | Implementing |
 | STU-64 | Edge cases | Tasks (T17, T21, T27) | Pending |
 
 **Coverage:** 64 total, 64 mapped to tasks, 0 unmapped.

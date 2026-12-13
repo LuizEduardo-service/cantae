@@ -534,7 +534,7 @@ T27
 
 ---
 
-### T21: `StudioScreen`
+### T21: `StudioScreen` ✅ Done
 
 **What**: The screen for every state: empty, reading (live region), editing (waveform, list, "Adicionar trecho", "Extrair faixas"), extracting (progress live region, "Cancelar extração"), result, source missing, waveform warning; sheets for overlap, replace, leave, discard; toasts for STU-05/06/38.
 **Where**: `lib/presentation/screens/studio/studio_screen.dart`
@@ -545,8 +545,8 @@ T27
 **Tools**: MCP: NONE · Skill: `flutter-ui-ux`, `flutter-widget-performance`
 
 **Done when**:
-- [ ] Widget tests (fake notifier state): every state's exact texts; one primary per state; "Extrair faixas" disabled with issues; overlap sheet then replace sheet listing naipes; "Cancelar" in the replace sheet extracts nothing; back with a source opens the leave sheet; live regions; both themes, 360 dp at 130 %.
-- [ ] Gate: `flutter test test/presentation/screens/studio`
+- [x] Widget tests (fake notifier state): every state's exact texts; one primary per state; "Extrair faixas" disabled with issues; overlap sheet then replace sheet listing naipes; "Cancelar" in the replace sheet extracts nothing; back with a source opens the leave sheet; live regions; both themes, 360 dp at 130 %.
+- [x] Gate: `flutter test test/presentation/screens/studio`
 
 **Tests**: widget
 **Gate**: quick
