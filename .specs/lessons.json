@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 50,
+  "next_id": 55,
   "lessons": [
     {
       "id": "L-003",
@@ -852,6 +852,96 @@
       ],
       "created": "2026-12-12T22:45:01Z",
       "last_seen": "2026-12-12T22:45:01Z"
+    },
+    {
+      "id": "L-050",
+      "key": "surviving_mutant::assert spec defined limits as literal values in at least one test instead of deriving test inputs only from the production constant",
+      "text": "Assert spec-defined limits as literal values in at least one test instead of deriving test inputs only from the production constant",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "studio"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md M17/M18 (studio_draft.dart:114-115) (tests)"
+      ],
+      "created": "2026-12-13T19:09:13Z",
+      "last_seen": "2026-12-13T19:09:13Z"
+    },
+    {
+      "id": "L-051",
+      "key": "surviving_mutant::test the exact boundary value of every inclusive limit not only the value just past it",
+      "text": "Test the exact boundary value of every inclusive limit, not only the value just past it",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "studio"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md M11 (studio_source_importer.dart:108) (tests)"
+      ],
+      "created": "2026-12-13T19:09:14Z",
+      "last_seen": "2026-12-13T19:09:14Z"
+    },
+    {
+      "id": "L-052",
+      "key": "surviving_mutant::specify and test what happens to a running background job when the screen that owns it is disposed",
+      "text": "Specify and test what happens to a running background job when the screen that owns it is disposed",
+      "signal": "surviving_mutant",
+      "scope": "presentation",
+      "status": "candidate",
+      "features": [
+        "studio"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md M20 (studio_notifier.dart:499) (presentation)"
+      ],
+      "created": "2026-12-13T19:09:15Z",
+      "last_seen": "2026-12-13T19:09:15Z"
+    },
+    {
+      "id": "L-053",
+      "key": "spec_precision_gap::define the outcome of dismissing a confirmation sheet without choosing an option including system back",
+      "text": "Define the outcome of dismissing a confirmation sheet without choosing an option, including system back",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "studio"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md STU-49 (spec)"
+      ],
+      "created": "2026-12-13T19:09:15Z",
+      "last_seen": "2026-12-13T19:09:15Z"
+    },
+    {
+      "id": "L-054",
+      "key": "ac_gap::back never leak privacy criteria with an automated assertion rather than code inspection or construction arguments",
+      "text": "Back never-leak privacy criteria with an automated assertion rather than code inspection or construction arguments",
+      "signal": "ac_gap",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "studio"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md STU-59, STU-56 (tests)"
+      ],
+      "created": "2026-12-13T19:09:16Z",
+      "last_seen": "2026-12-13T19:09:16Z"
     }
   ]
 }

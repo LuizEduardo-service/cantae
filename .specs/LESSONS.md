@@ -294,6 +294,36 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: package_manifest_json.dart:58 SPEC_DEVIATION (data)
 - last seen: 2026-12-12T22:45:01Z
 
+### L-050 - Assert spec-defined limits as literal values in at least one test instead of deriving test inputs only from the production constant
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: studio
+- evidence: validation.md M17/M18 (studio_draft.dart:114-115) (tests)
+- last seen: 2026-12-13T19:09:13Z
+
+### L-051 - Test the exact boundary value of every inclusive limit, not only the value just past it
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: studio
+- evidence: validation.md M11 (studio_source_importer.dart:108) (tests)
+- last seen: 2026-12-13T19:09:14Z
+
+### L-052 - Specify and test what happens to a running background job when the screen that owns it is disposed
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `presentation` · harmful: 0
+- features: studio
+- evidence: validation.md M20 (studio_notifier.dart:499) (presentation)
+- last seen: 2026-12-13T19:09:15Z
+
+### L-053 - Define the outcome of dismissing a confirmation sheet without choosing an option, including system back
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: studio
+- evidence: validation.md STU-49 (spec)
+- last seen: 2026-12-13T19:09:15Z
+
+### L-054 - Back never-leak privacy criteria with an automated assertion rather than code inspection or construction arguments
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: studio
+- evidence: validation.md STU-59, STU-56 (tests)
+- last seen: 2026-12-13T19:09:16Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
