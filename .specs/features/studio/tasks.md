@@ -738,3 +738,23 @@ T30
 **Tests**: widget
 **Gate**: build
 **Commit**: `feat(studio): ask before leaving on system back`
+
+---
+
+### T31: Keep the 400 MB acceptance test inside its timeout ✅ Done
+
+**What**: The "exactly 400 MB is accepted" test uses a stub `hashFile` so it no longer hashes 400 MB under suite load, and gets a 2 min timeout (validation Fix 4).
+**Where**: `test/data/studio/studio_source_importer_test.dart`
+**Depends on**: T28
+**Reuses**: the importer's `hashFile` constructor parameter
+**Requirement**: STU-06
+
+**Tools**: MCP: NONE · Skill: NONE
+
+**Done when**:
+- [x] M11 (`>` → `>=`) still fails the test.
+- [x] Gate: quick (`flutter test test/data/studio/studio_source_importer_test.dart`); full suite stability is checked in validation iteration 3.
+
+**Tests**: unit
+**Gate**: quick
+**Commit**: `test(studio): skip the 400 MB hash in the size boundary test`

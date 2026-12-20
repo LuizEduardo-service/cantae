@@ -197,13 +197,21 @@ void main() {
       ..writeAsBytesSync(_wav());
     final raf = big.openSync(mode: FileMode.append)..truncateSync(size);
     raf.closeSync();
+    // Hashing 400 MB outruns the timeout when the full suite shares the disk.
+    final fastImporter = StudioSourceImporter(
+      toolkit: toolkit,
+      drafts: drafts,
+      picker: _Picker(cache),
+      resolveStudioRoot: () async => studioRoot,
+      hashFile: (_) async => 'hash',
+    );
 
-    final result = await importer.import(
+    final result = await fastImporter.import(
         'ave', PickedTrackFile(path: big.path, name: 'grande.wav'));
 
     final source = result.when(success: (s) => s, failure: (f) => fail(f.code));
     expect(source.sizeBytes, size);
-  });
+  }, timeout: const Timeout(Duration(minutes: 2)));
 
   test('60 min + 1 ms → studio.too_large, nothing kept', () async {
     toolkit.durationMs = StudioLimits.maxSourceMs + 1;
