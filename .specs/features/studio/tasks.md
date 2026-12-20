@@ -133,6 +133,8 @@ T27
 T28
 T29
 T30
+T31
+T32
 ```
 
 ---
@@ -745,7 +747,7 @@ T30
 
 **What**: The "exactly 400 MB is accepted" test uses a stub `hashFile` so it no longer hashes 400 MB under suite load, and gets a 2 min timeout (validation Fix 4).
 **Where**: `test/data/studio/studio_source_importer_test.dart`
-**Depends on**: T28
+**Depends on**: None
 **Reuses**: the importer's `hashFile` constructor parameter
 **Requirement**: STU-06
 
