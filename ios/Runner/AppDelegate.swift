@@ -30,5 +30,24 @@ import UIKit
       UIApplication.shared.open(url)
       result(nil)
     }
+    // Free space before a Studio extraction (STU-38).
+    guard let storage = engineBridge.pluginRegistry.registrar(forPlugin: "CantaeStorage") else {
+      return
+    }
+    FlutterMethodChannel(name: "cantae/storage", binaryMessenger: storage.messenger())
+      .setMethodCallHandler { call, result in
+        guard call.method == "freeBytes" else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let values = try? documents.resourceValues(
+          forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        if let bytes = values?.volumeAvailableCapacityForImportantUsage {
+          result(NSNumber(value: bytes))
+        } else {
+          result(FlutterError(code: "unavailable", message: nil, details: nil))
+        }
+      }
   }
 }

@@ -135,9 +135,22 @@
 
 ---
 
+### AD-023 — `ffmpeg_kit_flutter_new_audio` cuts Studio audio, behind the `AudioToolkit` port
+**Decision:** The project adds `ffmpeg_kit_flutter_new_audio` `^2.6.2` (LGPL-3.0, audio-only build, no GPL parts). Only `lib/infrastructure/audio/` imports it, behind the domain port `AudioToolkit` (probe duration, waveform peaks, cancellable segment extraction). Arguments always go as a list (`executeWithArgumentsAsync`), never a concatenated command. Every segment is re-encoded to AAC-LC 192 kbps 44.1 kHz M4A. Version 3.0.0 is excluded because it requires iOS 15 and the project supports iOS 14. The package's license notice is registered in `LicenseRegistry`.
+**Rationale:** User choice in studio Design (2026-12-13). Spike on the Android emulator: 0 ms duration error on four 5-minute cuts, ~48 s for 20 minutes of audio, cancel works (partial output, so extraction writes only to a temp folder), a renamed PNG is rejected. Cost: the arm64 APK grows by ~20.6 MB (universal APK +77 MB, all three ABIs). Phase 6 ships an App Bundle or `--split-per-abi` so each phone gets one ABI.
+
+---
+
 ## Handoff
 
-Phase 5 (UI): **theme-tokens**, **library-screen**, **song-detail-screen**, **track-align-screen**, **lyrics-editor**, **solo-player**, **solo-metronome**, **background-audio**, **stabilize-flaky-tests**, **rehearsal-history** and **track-upload** are merged to `develop` and pushed (`7e76f21`). **fix/phase-5-state-debts** (streamed transfer hash, Detalhe upload button semantics, orphan library files) is merged to `develop` locally (`03d0e64`), **not pushed**. **room-entry** (Criar sala + Entrar em sala, RF01/RF02/RF26/RF27/RF29) is complete and verified on branch `feature/phase-5-room-entry` (not merged). **rehearsal-room** (RF03–RF07, RF22, RF24, RF29) is implemented on `feature/phase-5-rehearsal-room`, waiting for its Verifier.
+Snapshot 2026-12-19. Phase 5 (UI): every feature below is verified (`validate_state.py` PASS) and merged to `develop`: **theme-tokens**, **library-screen**, **song-detail-screen**, **track-align-screen**, **lyrics-editor**, **solo-player**, **solo-metronome**, **background-audio**, **stabilize-flaky-tests**, **rehearsal-history**, **track-upload**, **fix/phase-5-state-debts**, **room-entry**, **rehearsal-room**, **rehearsal-room-controls**, **room-visitor**, **profile-privacy**, **cantae-package** (pushed up to `9afb077`) and **studio** (merged locally, **not pushed**).
+
+- **studio:** 32 tasks (27 + 5 validation fixes), executed inline in sequence on `feature/phase-5-studio`. Cuts one long recording into per-naipe tracks of a song (UI_SPEC Studio section).
+  - Audio cutting via `ffmpeg_kit_flutter_new_audio` behind the `AudioToolkit` port (AD-023); extraction writes to a temp folder and lands in `library/` only when complete; leaving mid-extraction cancels it.
+  - Draft per song (source, waveform, segments) persists across restarts, stays out of shares, and is discarded with its song; Detalhe shows a pending-cut banner; route `/studio/:id`; system back asks before leaving.
+  - Limits: source ≤ 400 MB and ≤ 60 min (STU-06).
+  - Verifier: 3 iterations. Iteration 1: M11/M17/M18 and M20 survived, plus the missing system-back prompt (T28–T30). Iteration 2: the gate was flaky (400 MB hash timeout, wall-clock playhead assertion; T31–T32). Iteration 3: PASS, 65/65 requirements, 10/10 mutants, 3 full runs 2628/2628. Report: `.specs/features/studio/validation.md`.
+  - Not run on a device: `integration_test/studio_toolkit_test.dart` (real ffmpeg cut on a phone). Phase 6 must ship an App Bundle or `--split-per-abi` (AD-023, +20.6 MB per ABI).
 
 - **rehearsal-room:** 38 tasks in 9 phases + phase fixes, executed in sequence on `feature/phase-5-rehearsal-room` (not merged, not pushed). Replaces the temporary rooms with the Sala do Mestre (§6.9) and the Tela do Cantor (§6.10/§6.10b).
   - User decisions (context.md D1–D6, spec assumptions): start as soon as the master's phone is ready; a singer ready mid-song starts in sync; return within 2 min without approval by proving the previous key (AD-017, amended for half-open sockets); the singer closes a silent connection after 10 s (REH-72); the master sings too (own naipe and mix); change song only stopped or paused; received songs kept read-only; "Pessoas / Letra" tab in the Sala do Mestre.
@@ -213,6 +226,6 @@ Phase 5 (UI): **theme-tokens**, **library-screen**, **song-detail-screen**, **tr
   - no l10n;
   - each `room_session_controller_test` test takes ~5 s when the file runs alone (also on `develop`; the join itself takes ~70 ms); cause not found, no failures.
 
-**Next:** merging `feature/phase-5-room-entry` into `develop` (and pushing `develop`) needs the user's go-ahead. Candidates after that:
-- the rehearsal-room Verifier and phase 9 review, then **rehearsal-room-controls** (loop, room metronome, Passar mestre, 30 min warning);
-- run the device scripts (background audio, file chooser, rooms).
+**Next:** pushing `develop` (studio merge) needs the user's go-ahead. Candidates after that:
+- run the device scripts (background audio, file chooser, rooms, Studio toolkit);
+- Phase 6 (quality / release: CI gates, security checklist, platform testing).

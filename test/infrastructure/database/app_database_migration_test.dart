@@ -323,6 +323,81 @@ void main() {
       expect(await _columnsOf(db, 'local_profile'), _localProfileColumns);
     });
   });
+
+  // Failure modes (STU-47, STU-54, schema v8): upgrading a v7 database
+  // loses its songs; the Studio tables are missing after the upgrade, or
+  // refuse a source or segment row; deleting a song leaves its draft source
+  // or segments behind.
+  group('AppDatabase migration v7 -> v8 (studio draft)', () {
+    test('a v7 song survives and the studio tables accept rows', () async {
+      final db = AppDatabase(NativeDatabase(File(_seedV7Database())));
+      addTearDown(db.close);
+
+      expect((await db.select(db.songsTable).getSingle()).id, 'ave-1');
+      await _insertDraft(db);
+
+      final source = await db.select(db.studioSourcesTable).getSingle();
+      expect(source.songId, 'ave-1');
+      expect(source.durationMs, 1200000);
+      final segment = await db.select(db.studioSegmentsTable).getSingle();
+      expect(segment.songId, 'ave-1');
+      expect(segment.endMs, 300000);
+      expect(segment.targetKind, 'naipe');
+    });
+
+    test('deleting the song deletes its studio source and segments', () async {
+      final db = AppDatabase(NativeDatabase(File(_seedV7Database())));
+      addTearDown(db.close);
+      await _insertDraft(db);
+
+      await (db.delete(db.songsTable)..where((s) => s.id.equals('ave-1'))).go();
+
+      expect(await db.select(db.studioSourcesTable).get(), isEmpty);
+      expect(await db.select(db.studioSegmentsTable).get(), isEmpty);
+    });
+  });
+}
+
+Future<void> _insertDraft(AppDatabase db) async {
+  await db.into(db.studioSourcesTable).insert(
+        StudioSourcesTableCompanion.insert(
+          songId: 'ave-1',
+          fileName: 'ensaio-geral.mp3',
+          format: 'mp3',
+          durationMs: 1200000,
+          sizeBytes: 28800000,
+          sha256: 'abc',
+          hasWaveform: true,
+        ),
+      );
+  await db.into(db.studioSegmentsTable).insert(
+        StudioSegmentsTableCompanion.insert(
+          id: 'seg-1',
+          songId: 'ave-1',
+          startMs: 0,
+          endMs: 300000,
+          targetKind: const Value('naipe'),
+          targetNaipe: const Value('soprano'),
+          status: 'draft',
+          position: 0,
+        ),
+      );
+}
+
+/// A schema-v7 database file: the v6 library with the profile preference
+/// columns. Deleted after the test.
+String _seedV7Database() {
+  final dbPath = _seedV6Database();
+  final raw = raw_sqlite3.sqlite3.open(dbPath);
+  raw.execute('ALTER TABLE local_profile ADD COLUMN photo_file TEXT NULL');
+  raw.execute('ALTER TABLE local_profile ADD COLUMN default_naipe TEXT NULL');
+  raw.execute('ALTER TABLE local_profile ADD COLUMN show_name_in_rooms '
+      'INTEGER NOT NULL DEFAULT 1');
+  raw.execute('ALTER TABLE local_profile ADD COLUMN theme_choice TEXT NOT NULL '
+      "DEFAULT 'system'");
+  raw.execute('PRAGMA user_version = 7;');
+  raw.close();
+  return dbPath;
 }
 
 /// A schema-v2 database file: `onset_ms` is still NOT NULL, with one song

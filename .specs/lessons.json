@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 50,
+  "next_id": 57,
   "lessons": [
     {
       "id": "L-003",
@@ -852,6 +852,132 @@
       ],
       "created": "2026-12-12T22:45:01Z",
       "last_seen": "2026-12-12T22:45:01Z"
+    },
+    {
+      "id": "L-050",
+      "key": "surviving_mutant::assert spec defined limits as literal values in at least one test instead of deriving test inputs only from the production constant",
+      "text": "Assert spec-defined limits as literal values in at least one test instead of deriving test inputs only from the production constant",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "studio"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md M17/M18 (studio_draft.dart:114-115) (tests)"
+      ],
+      "created": "2026-12-13T19:09:13Z",
+      "last_seen": "2026-12-13T19:09:13Z"
+    },
+    {
+      "id": "L-051",
+      "key": "surviving_mutant::test the exact boundary value of every inclusive limit not only the value just past it",
+      "text": "Test the exact boundary value of every inclusive limit, not only the value just past it",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "studio"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md M11 (studio_source_importer.dart:108) (tests)"
+      ],
+      "created": "2026-12-13T19:09:14Z",
+      "last_seen": "2026-12-13T19:09:14Z"
+    },
+    {
+      "id": "L-052",
+      "key": "surviving_mutant::specify and test what happens to a running background job when the screen that owns it is disposed",
+      "text": "Specify and test what happens to a running background job when the screen that owns it is disposed",
+      "signal": "surviving_mutant",
+      "scope": "presentation",
+      "status": "candidate",
+      "features": [
+        "studio"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md M20 (studio_notifier.dart:499) (presentation)"
+      ],
+      "created": "2026-12-13T19:09:15Z",
+      "last_seen": "2026-12-13T19:09:15Z"
+    },
+    {
+      "id": "L-053",
+      "key": "spec_precision_gap::define the outcome of dismissing a confirmation sheet without choosing an option including system back",
+      "text": "Define the outcome of dismissing a confirmation sheet without choosing an option, including system back",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "studio"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md STU-49 (spec)"
+      ],
+      "created": "2026-12-13T19:09:15Z",
+      "last_seen": "2026-12-13T19:09:15Z"
+    },
+    {
+      "id": "L-054",
+      "key": "ac_gap::back never leak privacy criteria with an automated assertion rather than code inspection or construction arguments",
+      "text": "Back never-leak privacy criteria with an automated assertion rather than code inspection or construction arguments",
+      "signal": "ac_gap",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "studio"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md STU-59, STU-56 (tests)"
+      ],
+      "created": "2026-12-13T19:09:16Z",
+      "last_seen": "2026-12-13T19:09:16Z"
+    },
+    {
+      "id": "L-055",
+      "key": "gate_fail::give a test that moves hundreds of megabytes a stubbed hash or copy seam and an explicit timeout so it cannot time out under full suite load",
+      "text": "Give a test that moves hundreds of megabytes a stubbed hash or copy seam and an explicit timeout so it cannot time out under full-suite load",
+      "signal": "gate_fail",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "studio"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "test/data/studio/studio_source_importer_test.dart:194 (validation.md iteration 2, Fix 4) (tests)"
+      ],
+      "created": "2026-12-13T20:22:16Z",
+      "last_seen": "2026-12-13T20:22:16Z"
+    },
+    {
+      "id": "L-056",
+      "key": "gate_fail::assert a clock extrapolated playback position within a tolerance window never as an exact millisecond",
+      "text": "Assert a clock-extrapolated playback position within a tolerance window, never as an exact millisecond",
+      "signal": "gate_fail",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "studio"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "test/presentation/providers/segment_preview_player_test.dart:76 (validation.md iteration 2, Fix 5) (tests)"
+      ],
+      "created": "2026-12-13T20:22:17Z",
+      "last_seen": "2026-12-13T20:22:17Z"
     }
   ]
 }

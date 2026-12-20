@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:cantae/domain/core/failures.dart';
 import 'package:cantae/domain/core/result.dart';
@@ -16,6 +17,7 @@ import 'package:cantae/presentation/providers/package_import_notifier.dart';
 import 'package:cantae/presentation/providers/profile_notifier.dart';
 import 'package:cantae/presentation/providers/room_providers.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
+import 'package:cantae/presentation/providers/studio_providers.dart';
 import 'package:cantae/presentation/providers/track_upload_providers.dart';
 import 'package:cantae/presentation/routing/app_router.dart';
 import 'package:cantae/presentation/screens/room_create/room_create_screen.dart';
@@ -34,8 +36,11 @@ import 'package:cantae/presentation/screens/lyrics_editor/lyrics_editor_screen.d
 import 'package:cantae/presentation/screens/solo_player/solo_player_screen.dart';
 import 'package:cantae/presentation/screens/song_detail/song_detail_screen.dart';
 import 'package:cantae/presentation/screens/song_editor/song_editor_screen.dart';
+import 'package:cantae/presentation/screens/studio/studio_screen.dart';
 import 'package:cantae/presentation/screens/track_align/track_align_screen.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
+import 'package:cantae/infrastructure/database/app_database.dart';
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -438,18 +443,41 @@ void main() {
       );
     });
 
-    for (final entry in {
-      'studio': 'Studio — corte de áudio',
-    }.entries) {
-      testWidgets('${entry.key} renders ComingSoonScreen', (tester) async {
-        final router = await _pumpRouter(tester);
-
-        router.goNamed(entry.key);
-        await tester.pumpAndSettle();
-
-        expect(find.byType(ComingSoonScreen), findsOneWidget);
-        expect(find.text(entry.value), findsOneWidget);
-      });
+    // Approved change (studio T22): `studio` takes the song id.
+    Future<GoRouter> pumpWithStudio(WidgetTester tester) {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      return _pumpRouter(tester,
+          profiles: InMemoryLocalProfiles('ana-phone', displayName: 'Ana'),
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            studioRootProvider
+                .overrideWithValue(() async => Directory.systemTemp),
+          ]);
     }
+
+    testWidgets('studio renders StudioScreen with the route id (STU-01)',
+        (tester) async {
+      final router = await pumpWithStudio(tester);
+
+      router.goNamed('studio', pathParameters: {'id': 'abc'});
+      await tester.pumpAndSettle();
+
+      expect(find.byType(StudioScreen), findsOneWidget);
+      expect(
+        tester.widget<StudioScreen>(find.byType(StudioScreen)).songId,
+        equals('abc'),
+      );
+    });
+
+    testWidgets('studio with an unknown id shows "Música não encontrada"',
+        (tester) async {
+      final router = await pumpWithStudio(tester);
+
+      router.goNamed('studio', pathParameters: {'id': 'nao-existe'});
+      await tester.pumpAndSettle();
+
+      expect(find.text('Música não encontrada'), findsOneWidget);
+    });
   });
 }

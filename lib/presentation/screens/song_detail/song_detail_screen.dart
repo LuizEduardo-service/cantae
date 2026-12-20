@@ -14,6 +14,8 @@ import '../../providers/rehearsal_providers.dart';
 import '../../providers/song_detail_providers.dart';
 import '../../providers/song_export_notifier.dart';
 import '../../providers/song_repository_provider.dart';
+import '../../providers/studio_notifier.dart';
+import '../../providers/studio_providers.dart';
 import '../../providers/track_upload_providers.dart';
 import '../../routing/open_solo_player.dart';
 import '../../theme/cantae_colors.dart';
@@ -66,6 +68,8 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
       setState(() => _deleteError = 'Não foi possível apagar a música.');
       return;
     }
+    // The rows cascade with the song; the draft folder does not (STU-54).
+    await ref.read(studioDraftRepositoryProvider).discard(song.id);
     await ref.read(libraryFileReleaserProvider).release([
       for (final track in song.tracks) track.filePath,
       if (song.playbackTrack case final playback?) playback.filePath,
@@ -218,6 +222,7 @@ class _HubScaffold extends StatelessWidget {
             '${song.isComplete ? '' : ' · Incompleta'}',
             style: CantaeTypography.bodySmall.copyWith(color: colors.text2),
           ),
+          _DraftBanner(songId: song.id),
           const SizedBox(height: CantaeSpacing.space6),
           const _SectionLabel('Naipes'),
           const SizedBox(height: CantaeSpacing.space2),
@@ -241,7 +246,10 @@ class _HubScaffold extends StatelessWidget {
             const SizedBox(height: CantaeSpacing.space2),
             _PreparaRow(
               label: 'Cortar áudio no Studio',
-              onTap: () => context.goNamed('studio'),
+              onTap: () => context.goNamed(
+                'studio',
+                pathParameters: {'id': song.id},
+              ),
             ),
             _PreparaRow(
               label: 'Alinhar entradas',
@@ -362,6 +370,48 @@ class _ExportPillState extends ConsumerState<_ExportPill> {
             : () => ref
                 .read(songExportProvider(widget.song.id).notifier)
                 .export(widget.song),
+      ),
+    );
+  }
+}
+
+/// "Você tem um corte em andamento." while the song has a Studio draft
+/// (STU-51, STU-52): "Retomar corte" opens the Studio, "Descartar" asks
+/// first.
+class _DraftBanner extends ConsumerWidget {
+  const _DraftBanner({required this.songId});
+
+  final String songId;
+
+  Future<void> _discard(BuildContext context, WidgetRef ref) async {
+    final confirmed = await ConfirmSheet.show(
+      context,
+      title: 'Descartar corte?',
+      message: 'O áudio e os trechos deste corte serão apagados. As faixas da '
+          'música não mudam.',
+      safeLabel: 'Cancelar',
+      destructiveLabel: 'Descartar',
+    );
+    if (!confirmed) return;
+    await ref.read(studioDraftRepositoryProvider).discard(songId);
+    ref.invalidate(studioDraftExistsProvider(songId));
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hasDraft =
+        ref.watch(studioDraftExistsProvider(songId)).valueOrNull ?? false;
+    if (!hasDraft) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: CantaeSpacing.space4),
+      child: InlineBanner(
+        variant: InlineBannerVariant.warning,
+        title: 'Você tem um corte em andamento.',
+        actionLabel: 'Retomar corte',
+        onAction: () =>
+            context.goNamed('studio', pathParameters: {'id': songId}),
+        secondaryActionLabel: 'Descartar',
+        onSecondaryAction: () => unawaited(_discard(context, ref)),
       ),
     );
   }

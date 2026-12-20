@@ -5,6 +5,7 @@ import 'package:cantae/infrastructure/database/tables/songs_table.dart';
 import 'package:cantae/infrastructure/database/tables/song_tracks_table.dart';
 import 'package:cantae/infrastructure/database/tables/lyric_lines_table.dart';
 import 'package:cantae/infrastructure/database/tables/rehearsal_logs_table.dart';
+import 'package:cantae/infrastructure/database/tables/studio_tables.dart';
 
 part 'app_database.g.dart';
 
@@ -16,13 +17,15 @@ part 'app_database.g.dart';
     RehearsalLogsTable,
     CustomNaipesTable,
     LocalProfileTable,
+    StudioSourcesTable,
+    StudioSegmentsTable,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   // SPEC_DEVIATION: AD-009/design.md's original sketch named drift's
   // `stepByStep(from1To2: ...)` helper. That helper now only exists as
@@ -71,6 +74,11 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(
                 localProfileTable, localProfileTable.showNameInRooms);
             await m.addColumn(localProfileTable, localProfileTable.themeChoice);
+          }
+          if (from < 8) {
+            // studio: the draft of each song (STU-47).
+            await m.createTable(studioSourcesTable);
+            await m.createTable(studioSegmentsTable);
           }
         },
         beforeOpen: (details) async {

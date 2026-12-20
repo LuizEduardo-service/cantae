@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../domain/entities/local_profile.dart';
 import '../providers/profile_notifier.dart';
 
-import '../screens/coming_soon/coming_soon_screen.dart';
+import '../screens/studio/studio_screen.dart';
 import '../screens/onboarding/onboarding_screen.dart';
 import '../screens/package_import/package_import_screen.dart';
 import '../screens/privacy/your_data_screen.dart';
@@ -25,8 +25,7 @@ import '../screens/song_editor/song_editor_screen.dart';
 import '../screens/track_align/track_align_screen.dart';
 
 /// The app's single `GoRouter` instance (AD-012). Routes are always named
-/// (`context.goNamed(...)`), never raw path strings. `studio` still renders
-/// the shared [ComingSoonScreen] placeholder.
+/// (`context.goNamed(...)`), never raw path strings.
 final routerProvider = Provider<GoRouter>((ref) {
   // The router is built once; profile changes re-run the redirect.
   final profileChanged = ValueNotifier(0);
@@ -103,10 +102,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             SoloPlayerScreen(songId: state.pathParameters['id']!),
       ),
       GoRoute(
-        path: '/studio',
+        path: '/studio/:id',
         name: 'studio',
         builder: (context, state) =>
-            const ComingSoonScreen(title: 'Studio — corte de áudio'),
+            StudioScreen(songId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/track-align/:id',
