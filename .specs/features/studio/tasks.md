@@ -758,3 +758,23 @@ T30
 **Tests**: unit
 **Gate**: quick
 **Commit**: `test(studio): skip the 400 MB hash in the size boundary test`
+
+---
+
+### T32: Read the preview playhead with a clock tolerance ✅ Done
+
+**What**: The playhead test accepts a value in `[7000, 7100)` because just_audio extrapolates a playing position from the wall clock (validation Fix 5).
+**Where**: `test/presentation/providers/segment_preview_player_test.dart`
+**Depends on**: None
+**Reuses**: —
+**Requirement**: STU-23
+
+**Tools**: MCP: NONE · Skill: NONE
+
+**Done when**:
+- [x] 25 runs alone, 0 failures.
+- [x] The mutant `_startMs + d.inMilliseconds` → `d.inMilliseconds` still fails the test.
+
+**Tests**: unit
+**Gate**: quick
+**Commit**: `test(studio): read the preview playhead with a clock tolerance`

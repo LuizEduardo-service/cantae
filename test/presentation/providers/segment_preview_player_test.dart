@@ -73,7 +73,10 @@ void main() {
         _event(ProcessingStateMessage.ready, const Duration(seconds: 2)));
     await settle();
 
-    expect(positions, contains(7000));
+    // just_audio extrapolates a playing position from the wall clock, so the
+    // event can read 1 ms late; 2000 (clip-relative) still fails.
+    expect(positions.any((ms) => ms >= 7000 && ms < 7100), isTrue,
+        reason: 'got $positions');
   });
 
   test('reaching the end pauses and goes back to the segment start', () async {
