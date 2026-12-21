@@ -20,6 +20,7 @@ Papéis por sessão:
 5. `docs/design/UI_GUIDELINES.md` — regras de construção e comportamento.
 6. `docs/design/COMPONENTS.md` — componentes reutilizáveis.
 7. `docs/design/UI_SPEC.md` — especificação de cada tela e seus estados.
+8. `docs/design/FUNDAMENTOS_UX.md` — teorias, métricas e severidades que justificam as regras (Fitts, zona do polegar, Hick, Nielsen).
 
 Se houver conflito: **PRD de requisitos > UI_SPEC > UI_GUIDELINES > DESIGN_SYSTEM > este arquivo.** Se a dúvida persistir, pergunte; não invente.
 
@@ -94,3 +95,4 @@ Proposta inicial — siga o padrão de estado/injeção já usado no restante do
 - [ ] Textos em pt‑BR vindos da localização, sem jargão nem clichê.
 - [ ] Testes de widget passando.
 - [ ] Docs atualizadas se tokens, componentes ou telas mudaram.
+- [ ] Revisão do agente `ui-reviewer` (`.claude/agents/ui-reviewer.md`) sem severidade 4 e sem severidade 3 em tarefa crítica do ensaio.

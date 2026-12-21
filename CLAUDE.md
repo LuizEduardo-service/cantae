@@ -133,4 +133,4 @@ Song loadSong(SongId id) throws SongNotFoundException { ... }
 
 - Antes de criar ou alterar qualquer tela ou widget, leia `docs/design/UI_SPEC.md` (seção da tela) e `docs/design/COMPONENTS.md`. Para cores, fontes e espaçamentos, consulte `docs/design/DESIGN_SYSTEM.md`.
 - Em tarefas grandes de interface (várias telas ou um componente compartilhado novo), proponha um plano curto antes de editar.
-- Ao terminar, rode os testes de widget e passe pelo checklist da seção 7 do `AGENTS.md`.
+- Ao terminar, rode os testes de widget, peça a revisão do agente `ui-reviewer` (métricas em `docs/design/FUNDAMENTOS_UX.md`) e passe pelo checklist da seção 7 do `AGENTS.md`.

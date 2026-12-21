@@ -108,4 +108,6 @@ Widget tests use a linear scaler; Android 14's nonlinear curve is only seen on a
 | Full-screen `setState` on every audio position tick | Scope the listener to the smallest widget |
 | Fixed `height:` on a container holding text | Let it size to content; fix only icon/target sizes |
 
+**Before marking UI work done:** run the `ui-reviewer` agent; it scores the screen with the metrics in `docs/design/FUNDAMENTOS_UX.md` (taps to task, KLM time, thumb-zone position, choice load, accessibility guidelines) and Nielsen severities.
+
 **REQUIRED BACKGROUND:** `flutter-widget-performance` for rebuild/const discipline; `flutter-routing` for the navigation bar shell.
