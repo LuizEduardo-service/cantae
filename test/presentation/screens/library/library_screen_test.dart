@@ -11,6 +11,7 @@ import 'package:cantae/presentation/providers/room_providers.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
 import 'package:cantae/presentation/screens/library/library_screen.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
+import 'package:cantae/presentation/theme/cantae_spacing.dart';
 import 'package:cantae/presentation/widgets/profile_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -257,6 +258,37 @@ void main() {
         await tester.tap(find.text('Limpar busca'));
         await tester.pumpAndSettle();
 
+        expect(find.text('Ave Maria'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'filtered-empty: Limpar busca also empties the search field (issue #11)',
+      (tester) async {
+        // Bug #11: the provider was cleared but the typed text stayed.
+        final repo = _FakeSongRepository([
+          _song(id: '1', name: 'Ave Maria', author: 'Marina Silva'),
+        ]);
+        await tester.pumpWidget(_wrap(repo));
+        await tester.pumpAndSettle();
+
+        await tester.enterText(find.byType(TextField), 'zzzznotfound');
+        await tester.pumpAndSettle();
+
+        final clear = find.ancestor(
+          of: find.text('Limpar busca'),
+          matching: find.byType(InkWell),
+        );
+        final size = tester.getSize(clear);
+        expect(size.height, greaterThanOrEqualTo(CantaeSpacing.minTouchTarget));
+        expect(size.width, greaterThanOrEqualTo(CantaeSpacing.minTouchTarget));
+
+        await tester.tap(clear);
+        await tester.pumpAndSettle();
+
+        final field = tester.widget<TextField>(find.byType(TextField));
+        expect(field.controller?.text ?? '', isEmpty);
+        expect(find.text('zzzznotfound'), findsNothing);
         expect(find.text('Ave Maria'), findsOneWidget);
       },
     );

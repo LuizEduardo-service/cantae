@@ -280,11 +280,25 @@ class _EmptyBody extends StatelessWidget {
   }
 }
 
-class _PopulatedBody extends ConsumerWidget {
+class _PopulatedBody extends ConsumerStatefulWidget {
   const _PopulatedBody();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_PopulatedBody> createState() => _PopulatedBodyState();
+}
+
+class _PopulatedBodyState extends ConsumerState<_PopulatedBody> {
+  late final TextEditingController _search =
+      TextEditingController(text: ref.read(searchQueryProvider));
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final query = ref.watch(searchQueryProvider);
     final origin = ref.watch(originFilterProvider);
@@ -296,6 +310,7 @@ class _PopulatedBody extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SearchField(
+          controller: _search,
           onChanged: (value) =>
               ref.read(searchQueryProvider.notifier).state = value,
         ),
@@ -343,6 +358,7 @@ class _PopulatedBody extends ConsumerWidget {
               ? _FilteredEmptyBody(
                   query: query,
                   onClear: () {
+                    _search.clear();
                     ref.read(searchQueryProvider.notifier).state = '';
                     ref.read(originFilterProvider.notifier).state = null;
                   },
@@ -400,9 +416,25 @@ class _FilteredEmptyBody extends StatelessWidget {
             label: 'Limpar busca',
             child: InkWell(
               onTap: onClear,
-              child: Text(
-                'Limpar busca',
-                style: CantaeTypography.label.copyWith(color: colors.accent),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minWidth: CantaeSpacing.minTouchTarget,
+                  minHeight: CantaeSpacing.minTouchTarget,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: CantaeSpacing.space3,
+                  ),
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Text(
+                      'Limpar busca',
+                      style:
+                          CantaeTypography.label.copyWith(color: colors.accent),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
