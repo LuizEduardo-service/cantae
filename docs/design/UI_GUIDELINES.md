@@ -19,7 +19,7 @@
 - **Menos esforço.** Ações críticas do ensaio (iniciar, pausar, mutar, trocar naipe) em **um toque**, sem navegação.
 - **Padrões da plataforma.** Voltar no topo esquerdo, folhas inferiores para confirmação, controles nativos para slider e switch.
 - **Controle e prevenção de erro.** Sempre há saída. Ações irreversíveis pedem confirmação explicando a consequência.
-- **Acessibilidade.** Leitor de tela, contraste, fonte do sistema e área de toque ≥ 44×44 dp.
+- **Acessibilidade.** Leitor de tela, contraste, fonte do sistema até 200% e área de toque ≥ 48×48 dp (44 é o mínimo absoluto do iOS).
 
 ---
 
@@ -40,6 +40,27 @@
 - **Topo:** à esquerda, navegação ("‹ Biblioteca", "Voltar", "Sair", "Cancelar"). À direita, status ou ação de contexto.
 - **Rodapé fixo:** no máximo **uma** ação primária (verde). Secundária à esquerda, primária à direita e mais larga.
 - **Conteúdo:** grupos `surface` com raio 16–18, linhas separadas por `divider`.
+
+## 2.1 Responsividade e fonte do sistema
+
+Base: Flutter *Adaptive and responsive design*, Material 3 *window size classes*, Apple HIG *Typography*, Android 14 *nonlinear font scaling*.
+
+- O layout depende da **largura disponível** (`MediaQuery.sizeOf`, `LayoutBuilder`), nunca do tipo de aparelho nem da orientação. Alvo: celular compacto (< 600 dp), de **320 a 599 dp**. A partir de 600 dp, o conteúdo ganha largura máxima e fica centralizado.
+- **Título grande nunca divide a linha com ações.** As pílulas do topo (voltar, "Importar", avatar) ficam na linha de cima; o título vem embaixo, com a largura toda.
+- Texto em linha com outros elementos fica em `Expanded`/`Flexible`. Com fonte grande, a linha **reorganiza** (empilha ou quebra) em vez de cortar. Truncar só onde o texto completo está a um toque.
+- O app nunca substitui a escala de fonte do sistema. Só tokens de exibição (≥ 28) podem ter teto, aplicado só naquele widget e registrado no `DESIGN_SYSTEM.md`.
+- Contêiner com texto não tem altura fixa; altura fixa só para ícone e área de toque.
+- Com o teclado aberto, o campo em foco continua visível.
+
+## 2.2 Barra de navegação inferior
+
+Base: Material 3 *Navigation bar*, Apple HIG *Tab bars*.
+
+- Só para **3 a 5 destinos de primeiro nível**, de mesma importância. Cada item: ícone + **rótulo sempre visível** (uma palavra). O item ativo se distingue por mais que cor.
+- Só navega: ações ("Criar sala", "Importar") ficam no rodapé ou no topo da tela, nunca como aba.
+- Aparece em todas as telas de primeiro nível e some em fluxos fechados (sala, Studio, onboarding). Aba nunca é escondida nem desabilitada; seção vazia explica por quê.
+- Cada aba guarda sua própria pilha e rolagem; tocar na aba ativa volta ao início dela.
+- Aguenta fonte em 200% sem cortar rótulo. Fica acima da área segura; o rodapé de ação da tela, quando existe, fica acima da barra.
 
 ## 3. Botões
 
@@ -119,11 +140,12 @@ Toda tela com dados implementa os estados abaixo (detalhe por tela em `UI_SPEC.m
 
 ## 11. Acessibilidade — checklist por tela
 
-- [ ] Todo elemento interativo ≥ 44×44 dp.
+- [ ] Todo elemento interativo ≥ 48×48 dp de área de toque (o visual pode ser menor).
 - [ ] Botões só com ícone têm rótulo acessível.
 - [ ] Seletores expõem papel (radio, tab, switch) e estado (selecionado, ligado).
 - [ ] Status dinâmico (sincronizado, aguardando, erro) anunciado como região viva.
 - [ ] Contraste AA nos dois temas.
-- [ ] Layout aguenta fonte do sistema em 130% sem cortar texto.
+- [ ] Layout aguenta fonte do sistema em 130% e 200%, em 320 e 390 dp de largura, sem cortar texto, sem quebrar palavra no meio e sem empurrar ações para fora da tela.
+- [ ] Plurais e contagens vêm da localização ("1 música", "2 músicas").
 - [ ] Nenhuma informação só por cor.
 - [ ] Animações respeitam "reduzir movimento".

@@ -13,6 +13,7 @@ Cantaê has no login/account system (local-first, out of scope per `CLAUDE.md`),
 
 - One `GoRouter` instance, created once, injected via Riverpod (`Provider<GoRouter>`), not rebuilt per navigation.
 - Routes declared as a flat `routes:` list with nested `ShellRoute`/`StatefulShellRoute` only where bottom-nav/tab state must survive route changes (e.g., Library tabs).
+- Bottom navigation bar (see `flutter-ui-ux`): `StatefulShellRoute.indexedStack` with one branch per tab, so each tab keeps its own stack and scroll position; re-tapping the active tab calls `goBranch(index, initialLocation: true)`. Modal-like flows (room, Studio, onboarding) are routes **outside** the shell, so the bar is not shown there.
 - Named routes (`name:`) always — never navigate by raw path string; typos in path strings are a runtime failure, not a compile error.
 
 ```dart

@@ -158,7 +158,7 @@ Base de **4 pt**.
 | `safeTop` | 52–56 | Topo (inclui área segura) |
 | `safeBottom` | 28–32 | Rodapé (inclui área segura) |
 
-- Layout de referência: **390 × 844** (celular). Tablet é melhoria futura.
+- Layout de referência: **390 × 844** (celular); tem de funcionar de **320 dp** de largura em diante e com fonte do sistema em 200%. A partir de 600 dp, conteúdo com largura máxima centralizada. Tablet dedicado é melhoria futura. Regras: `UI_GUIDELINES.md` §2.1.
 - Rodapé de ação fixo: padding `12–16` em cima, `28–32` embaixo.
 - Grupos de lista têm margem lateral 20 e padding interno 14.
 

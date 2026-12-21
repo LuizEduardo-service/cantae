@@ -40,7 +40,8 @@ Se houver conflito: **PRD de requisitos > UI_SPEC > UI_GUIDELINES > DESIGN_SYSTE
 - O Visitante nunca vê um controle que não pode usar sem uma frase explicando por quê.
 
 ### Acessibilidade
-- Área de toque ≥ 44×44 dp.
+- Área de toque ≥ 48×48 dp (44 é o mínimo absoluto do iOS).
+- Fonte do sistema até 200% e telas de 320 dp de largura sem cortar texto nem ação (`UI_GUIDELINES.md` §2.1).
 - Contraste WCAG AA nos dois temas.
 - Semântica correta (button, tab, radio, switch, região viva para status).
 - Respeitar escala de fonte do sistema e "reduzir movimento".
@@ -88,7 +89,8 @@ Proposta inicial — siga o padrão de estado/injeção já usado no restante do
 - [ ] Nenhum valor visual literal fora de `theme/`.
 - [ ] Claro e escuro conferidos.
 - [ ] Estados da `UI_SPEC.md` implementados.
-- [ ] Toque ≥ 44 dp, contraste AA, semântica e leitor de tela ok.
+- [ ] Toque ≥ 48 dp, contraste AA, semântica e leitor de tela ok.
+- [ ] Fonte em 130% e 200%, em 320 e 390 dp, sem overflow.
 - [ ] Textos em pt‑BR vindos da localização, sem jargão nem clichê.
 - [ ] Testes de widget passando.
 - [ ] Docs atualizadas se tokens, componentes ou telas mudaram.
