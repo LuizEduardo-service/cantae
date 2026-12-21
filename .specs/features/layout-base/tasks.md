@@ -1,0 +1,287 @@
+# Layout Base Tasks
+
+## Execution Protocol (MANDATORY -- do not skip)
+
+Implement these tasks with the `tlc-spec-driven` skill: **activate it by name and follow its Execute flow and Critical Rules.** Do not search for skill files by filesystem path. The skill is the source of truth for the full flow (per-task cycle, sub-agent delegation, adequacy review, Verifier, discrimination sensor).
+
+**If the skill cannot be activated, STOP and tell the user - do not proceed without it.**
+
+---
+
+**Spec**: `.specs/features/layout-base/spec.md`
+**Design**: inline (no new pattern: `Scaffold` in place of `Material`, `minHeight` in place of fixed height)
+**Branch**: `feature/layout-base`
+**Status**: In Progress
+
+**Scope note (Tasks phase):** `RoomPersonRow` has no tap target of its own (its actions are `TonalButton`s passed in), and `StatusPill` is never tappable. Both stay out of LAY-11; `StatusPill` is still covered by LAY-12 (grows with the font).
+
+---
+
+## Test Coverage Matrix
+
+> Generated from codebase, project guidelines, and spec. Guidelines found: `CLAUDE.md` (Testing Rules), `AGENTS.md` §5 and §7, `docs/design/UI_GUIDELINES.md` §2.1 and §11, skill `flutter-ui-ux`.
+
+| Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
+| ---------- | ------------------ | -------------------- | ---------------- | ----------- |
+| Shared widget (`lib/presentation/widgets/`) | widget | Every AC the task touches; size/scale/theme matrix + `meetsGuideline` for touch and contrast | `test/presentation/widgets/<name>_test.dart` | `flutter test <file>` |
+| Screen (`lib/presentation/screens/`) | widget | The ACs of the task for that screen, at the sizes and scales the AC names | `test/presentation/screens/<screen>/<screen>_test.dart` | `flutter test <file>` |
+| Test helper (`test/helpers/`) | widget (self-test) | Pass on a valid widget; fail naming size, scale and theme on an overflow | `test/helpers/<name>_test.dart` | `flutter test <file>` |
+| Theme tokens | none | build gate only (value is read by the widget tests) | - | build gate |
+
+## Gate Check Commands
+
+| Gate Level | When to Use | Command |
+| ---------- | ----------- | ------- |
+| Quick | After a task with widget tests | `flutter test <task test files>` |
+| Build | Last task of a phase, or a task with no tests | `dart format --set-exit-if-changed lib test && flutter analyze && python scripts/check_layers.py --root . && flutter test` |
+
+Flutter lives at `D:\flutter\bin` (AD-007): prepend it to `PATH`.
+
+---
+
+## Execution Plan
+
+### Phase 1: Foundation
+
+```
+T1 → T2
+```
+
+### Phase 2: Scaffold
+
+```
+T3 → T4
+```
+
+### Phase 3: Shared components
+
+```
+T5 → T6 → T7 → T8 → T9 → T10 → T11
+```
+
+---
+
+## Task Breakdown
+
+### T1: Size, scale and theme matrix helper [ ]
+
+**What**: A test helper that pumps a widget in 320×640, 360×640, 390×844, 600×960 × scales 1.0, 1.3, 2.0 × light/dark, fails naming the combination on a layout exception, and checks `androidTapTarget`, `iOSTapTarget`, `labeledTapTarget`, `textContrast`.
+**Where**: `test/helpers/layout_matrix.dart` (+ `test/helpers/layout_matrix_test.dart`)
+**Depends on**: None
+**Reuses**: `AppTheme.light` / `AppTheme.dark`
+**Requirement**: LAY-14, LAY-15, LAY-16
+
+**Done when**:
+
+- [ ] Helper runs 24 combinations
+- [ ] Self-test: a valid widget passes; a widget wider than 320 dp fails with "320x640", the scale and the theme in the message
+- [ ] Gate passes
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T2: Touch target 48 and max content width tokens [ ]
+
+**What**: `minTouchTarget` = 48, new `maxContentWidth` = 600, both recorded in `DESIGN_SYSTEM.md`.
+**Where**: `lib/presentation/theme/cantae_spacing.dart`
+**Depends on**: T1
+**Reuses**: existing `CantaeSpacing`
+**Requirement**: LAY-10
+
+**Done when**:
+
+- [ ] Token values changed and documented in `docs/design/DESIGN_SYSTEM.md`
+- [ ] Build gate passes (existing tests that read `minTouchTarget` still pass)
+
+**Tests**: none
+**Gate**: build
+
+---
+
+### T3: CantaeScaffold follows the keyboard, has a title slot and a max width [ ]
+
+**What**: `Scaffold` with `resizeToAvoidBottomInset` in place of `Material`; optional `title` on its own line below the top row, `titlePage`, clamped to 44 px; content, top, title and footer centered with `maxContentWidth` from 600 dp.
+**Where**: `lib/presentation/widgets/cantae_scaffold.dart` (+ `docs/design/COMPONENTS.md`)
+**Depends on**: None (Phase 1 complete)
+**Reuses**: `CantaeTypography.titlePage`, `MediaQuery.withClampedTextScaling`, T1 helper
+**Requirement**: LAY-01, LAY-02, LAY-03, LAY-04, LAY-05, LAY-06, LAY-09, LAY-17 (scaffold), LAY-18, LAY-19, LAY-20
+
+**Done when**:
+
+- [ ] With a 300 dp keyboard inset: footer bottom ≤ screen height − 300; a focused field in a `ListView` body is fully between top and footer; with the keyboard closed the footer is back
+- [ ] Without footer, the body ends at the keyboard edge
+- [ ] `title` renders below the top row with full content width; font ≤ 44 px at scale 2.0; follows scale 0.8 without floor; no `title` → only the top row
+- [ ] At 600×960+ the content is ≤ 600 dp wide and centered
+- [ ] Scaffold passes the T1 matrix
+- [ ] Quick gate passes
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T4: Library title on its own line [ ]
+
+**What**: The Library passes "Biblioteca" through `title` instead of `topLeft`.
+**Where**: `lib/presentation/screens/library/library_screen.dart`
+**Depends on**: T3
+**Reuses**: T3 `title` slot
+**Requirement**: LAY-07, LAY-08
+
+**Done when**:
+
+- [ ] At 320×640, scale 2.0: "Biblioteca" on one line; "Importar" and the avatar fully inside the screen width
+- [ ] Build gate passes
+
+**Tests**: widget
+**Gate**: build
+
+---
+
+### T5: Buttons reach 48 dp and grow with the font [ ]
+
+**What**: `PrimaryButton`, `SecondaryButton`, `TonalButton` use a minimum height ≥ `minTouchTarget` instead of a fixed height.
+**Where**: `lib/presentation/widgets/buttons.dart`
+**Depends on**: None (Phase 2 complete)
+**Requirement**: LAY-11, LAY-12, LAY-17
+
+**Done when**:
+
+- [ ] Each button passes the T1 matrix with a long label
+- [ ] `COMPONENTS.md` heights updated
+- [ ] Quick gate passes
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T6: NavPill reaches 48 dp and grows with the font [ ]
+
+**Where**: `lib/presentation/widgets/nav_pill.dart`
+**What**: Minimum height `minTouchTarget` instead of 44 fixed.
+**Depends on**: T5
+**Requirement**: LAY-11, LAY-12, LAY-17
+
+**Done when**:
+
+- [ ] Every variant passes the T1 matrix; `COMPONENTS.md` updated
+- [ ] Quick gate passes
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T7: SegmentedControl segments reach 48 dp and grow with the font [ ]
+
+**Where**: `lib/presentation/widgets/segmented_control.dart`
+**What**: Each segment ≥ 48 × 48 dp; control height grows with the text instead of 42 fixed.
+**Depends on**: T6
+**Requirement**: LAY-11, LAY-12, LAY-17
+
+**Done when**:
+
+- [ ] Two- and three-option controls pass the T1 matrix; `COMPONENTS.md` updated
+- [ ] Quick gate passes
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T8: SearchField reaches 48 dp and grows with the font [ ]
+
+**Where**: `lib/presentation/widgets/search_field.dart`
+**What**: Minimum height `minTouchTarget` instead of 44 fixed.
+**Depends on**: T7
+**Requirement**: LAY-11, LAY-12, LAY-17
+
+**Done when**:
+
+- [ ] Passes the T1 matrix; `COMPONENTS.md` updated
+- [ ] Quick gate passes
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T9: StatusPill grows with the font [ ]
+
+**Where**: `lib/presentation/widgets/status_pill.dart`
+**What**: Minimum height instead of 44 fixed (not tappable, so no 48 dp rule).
+**Depends on**: T8
+**Requirement**: LAY-12
+
+**Done when**:
+
+- [ ] Passes the T1 matrix with a long status; `COMPONENTS.md` updated
+- [ ] Quick gate passes
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T10: MuteSoloToggle reaches 48 dp [ ]
+
+**Where**: `lib/presentation/widgets/mute_solo_toggle.dart`
+**What**: Each toggle ≥ 48 × 48 dp.
+**Depends on**: T9
+**Requirement**: LAY-11, LAY-12, LAY-17
+
+**Done when**:
+
+- [ ] Passes the T1 matrix; `COMPONENTS.md` updated
+- [ ] Quick gate passes
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T11: VoicePartBadge scales with the font [ ]
+
+**Where**: `lib/presentation/widgets/voice_part_badge.dart`
+**What**: Badge size follows the system text scale so the letter stays inside it.
+**Depends on**: T10
+**Requirement**: LAY-12, LAY-13
+
+**Done when**:
+
+- [ ] At scale 2.0 the badge is ≥ 2× its 1.0 size and the letter's box is inside the badge; passes the T1 matrix
+- [ ] Build gate passes
+
+**Tests**: widget
+**Gate**: build
+
+---
+
+## Diagram-Definition Cross-Check
+
+| Task | Depends On (task body) | Diagram Shows | Status |
+| ---- | ---------------------- | ------------- | ------ |
+| T1 | None | start of Phase 1 | ✅ |
+| T2 | T1 | T1 → T2 | ✅ |
+| T3 | None (phase order) | start of Phase 2 | ✅ |
+| T4 | T3 | T3 → T4 | ✅ |
+| T5 | None (phase order) | start of Phase 3 | ✅ |
+| T6 | T5 | T5 → T6 | ✅ |
+| T7 | T6 | T6 → T7 | ✅ |
+| T8 | T7 | T7 → T8 | ✅ |
+| T9 | T8 | T8 → T9 | ✅ |
+| T10 | T9 | T9 → T10 | ✅ |
+| T11 | T10 | T10 → T11 | ✅ |
+
+## Test Co-location Validation
+
+| Task | Code Layer | Matrix Requires | Task Says | Status |
+| ---- | ---------- | --------------- | --------- | ------ |
+| T1 | Test helper | widget | widget | ✅ |
+| T2 | Theme tokens | none | none | ✅ |
+| T3 | Shared widget | widget | widget | ✅ |
+| T4 | Screen | widget | widget | ✅ |
+| T5–T11 | Shared widget | widget | widget | ✅ |
