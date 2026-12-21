@@ -8,7 +8,8 @@
 
 ```
 Onboarding (sem nome salvo; passos 1 → 2 → 3)
-  → Biblioteca (hub)
+  → Barra inferior com 3 abas: Biblioteca · Ensaiar · Perfil
+       Biblioteca (aba)
        → Nova música → Detalhe da música
        → Importar pacote (.cantae) → Detalhe da música importada
        → Detalhe da música
@@ -16,9 +17,10 @@ Onboarding (sem nome salvo; passos 1 → 2 → 3)
             → Studio · Alinhamento · Editor de letra · Histórico
             → Modo solo
             → Criar sala (a partir da música)
+       Ensaiar (aba)
        → Criar sala → Sala do Mestre
        → Entrar em sala → Tela do Cantor | Tela do Visitante
-       → Perfil (avatar no topo)
+       Perfil (aba)
             → Editar perfil
             → Seus dados (Privacidade e exclusão)
                  → Apagar tudo → Onboarding passo 1, sem voltar
@@ -28,7 +30,22 @@ Encerrar/Sair de sala → Biblioteca
 
 Sem nome salvo, qualquer rota abre o Onboarding; com nome, o Onboarding abre a Biblioteca. Backup local entra no Perfil quando a tela 6.14 existir. Importar `.cantae` (§6.15) abre pela Biblioteca; Exportar, pelo Detalhe da música (§6.3).
 
+**Barra inferior** (`UI_GUIDELINES.md` §2.2, issue #9): aparece só nas 3 telas de aba. Some nas telas abertas a partir delas (Detalhe, Faixas, Studio etc.), nas salas e no Onboarding; voltar até a raiz da aba faz a barra voltar. Tocar na aba já ativa volta ao começo dela. Cada aba guarda onde estava.
+
 Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva · **Tema** = tem versão escura projetada.
+
+## Regras de layout comuns a todas as telas
+
+Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no protótipo clicável (https://claude.ai/artifact/4uJJJ9QAahUjQyBhCkyBaQ).
+
+- **Três zonas:** topo (navegação e estado) · área que rola (conteúdo) · rodapé fixo (ações). O rodapé nunca rola junto: a ação principal fica sempre visível, a 1 toque (`FUNDAMENTOS_UX.md`, métrica M1).
+- **Sem altura fixa.** O layout usa o espaço que o aparelho dá. A área útil real de um celular fica entre 640 e 700 de altura com as barras do sistema.
+- **Cartões dentro da área que rola não encolhem.** Eles têm a altura do próprio conteúdo; quem rola é a área, não o cartão.
+- **Linhas quebram com a fonte.** Com fonte grande, botões, selos e números de uma linha de lista descem para a linha de baixo. O texto nunca é cortado nem quebrado no meio da palavra.
+- **Limites de crescimento da fonte:** títulos até 1,6×; rótulos da barra inferior, selos de naipe e números grandes (código da sala, tempos do seletor) até 1,3×; o resto acompanha a fonte do sistema até 2×.
+- **Toast:** no alto da tela nas telas de ensaio (salas e Modo solo), para não cobrir os controles na zona do polegar; nas demais, acima do rodapé, sem cobri-lo (`COMPONENTS.md`, `Toast`).
+- **Naipe sempre com cor, letra e nome.** No seletor de naipe, o nome completo (Soprano, Contralto…) aparece abaixo da letra.
+- **Verificação de cada tela:** 320×640, 360×640, 390×844 e 600×960, com fonte em 100%, 130% e 200%, nos dois temas.
 
 ---
 
@@ -43,10 +60,11 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
 - **Foto:** JPG, PNG ou HEIC até 10 MB; outra escolha mostra o toast "Escolha uma foto JPG, PNG ou HEIC de até 10 MB."; cancelar não muda nada.
 - **Estados:** salvando (Começar com carregamento, Voltar desabilitado); falha ao salvar: fica no passo 3 com o toast "Não deu para salvar. Tente de novo.". Sem estados de rede.
 
-## 6.2 Biblioteca — Tema
-- **Topo:** título "Biblioteca"; "Importar" (NavPill) e avatar → Perfil.
-- **Conteúdo:** `SearchField`; `SegmentedControl` Todas / Criadas / Recebidas; contagem ("5 músicas") + ordenação; lista de `SongRow`. O último ensaio aparece destacado.
-- **Rodapé:** [S] Entrar em sala · [P] Criar sala.
+## 6.2 Biblioteca — Tema (aba)
+- **Topo:** "Importar" (NavPill) sozinho na linha de cima, à direita. O título "Biblioteca" vem embaixo, com a largura toda. Sem avatar: o Perfil é uma aba.
+- **Conteúdo:** `SearchField`; `SegmentedControl` Todas / Criadas / Recebidas (os segmentos quebram de linha se não couberem); contagem ("5 músicas", plural localizado) + ordenação; lista de `SongRow` (com fonte grande, os selos de naipe descem para baixo do título). O último ensaio aparece destacado.
+- **Nova música:** [S] "Nova música" no fim da lista. *Provisório:* o lugar definitivo ainda está em aberto (issue #14).
+- **Rodapé:** sem rodapé de ações; "Entrar em sala" e "Criar sala" ficam na aba Ensaiar (§6.2c). Abaixo, a barra inferior.
 - **Estados:**
   - *Populada* (padrão).
   - *Vazia* (ver 6.2b).
@@ -57,7 +75,13 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
 ## 6.2b Biblioteca vazia
 - `EmptyState`: "Nenhuma música ainda" + frase.
 - [P] Cadastrar primeira música (abre "Nova música", §6.4) · [S] Abrir pacote .cantae.
-- Card inferior: "Tem ensaio rolando por perto?" + "Entrar em sala".
+- Card inferior: "Tem ensaio rolando por perto?" + "Entrar em sala" (abre a aba Ensaiar).
+
+## 6.2c Ensaiar (aba)
+- **Topo:** título "Ensaiar" + "Ensaie com o grupo no mesmo Wi‑Fi. Cada um ouve o próprio naipe no fone."
+- **Conteúdo:** "Salas neste Wi‑Fi" com `StatusPill` "Procurando…" (região viva) e um `RoomTile` por sala (Mestre e música, **sem código**). Tocar numa sala abre "Entrar em sala" (§6.8) com ela escolhida. Abaixo: "Toque numa sala e digite o código que aparece na tela do Mestre."
+- **Rodapé (zona do polegar):** [S] Entrar com código · [P] Criar sala. Abaixo, a barra inferior.
+- **Estados:** procurando; sem salas ("Nenhuma sala neste Wi‑Fi" + "Procurar de novo"); sem permissão de rede local (banner "Sem acesso à rede local" + "Abrir ajustes"). Os mesmos textos de §6.8.
 
 ## 6.3 Detalhe da música
 - **Topo:** ‹ Biblioteca · Exportar.
@@ -128,8 +152,9 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
   - *Falha ao criar* (banner error "Não foi possível criar a sala." + "Tentar de novo").
 
 ## 6.8 Entrar em sala
+- **Entrada:** "Entrar com código" ou um `RoomTile` na aba Ensaiar (§6.2c).
 - **Antes de tudo:** sem nome salvo, a mesma folha de nome de §6.7.
-- **Topo:** ‹ Biblioteca. Título "Entrar em sala".
+- **Topo:** ‹ Ensaiar. Título "Entrar em sala".
 - **Conteúdo:** card com frase "Digite o código que aparece na tela do Mestre." (ou "…na tela de <Mestre>." com uma sala escolhida), `CodeInput` e [P] Entrar (ativo com 4 dígitos); banner de estado; "Salas neste Wi‑Fi" com `RoomTile`s (Mestre e música, **sem código**).
 - **Código:** nunca anunciado no Wi‑Fi (NET-01); o cantor sempre digita o que vê na tela do Mestre. Tocar um `RoomTile` escolhe a sala e põe o foco no campo; "Entrar" pede só a ela. Sem sala escolhida, o app pede às salas encontradas, uma por vez, até uma aceitar o código.
 - **Rodapé:** "Entrar como" com o `SegmentedControl` "Cantor" / "Visitante" ("Cantor" ao abrir). Com "Visitante", a frase "Visitantes acompanham a letra e só ouvem o áudio se o Mestre liberar.". Enquanto o pedido espera, o controle fica desativado.
@@ -152,9 +177,10 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
 - Durante "aguardando", o campo e os outros `RoomTile`s ficam desativados e o da sala do pedido tem borda `accent`. Aprovado, abre a Tela do Cantor (§6.10); aprovado como Visitante, abre a Tela do Visitante (§6.11).
 
 ## 6.9 Sala do Mestre — Tema
-- **Topo:** "Sala 4827" (código em Geist Mono) · botão "1 pedido para entrar" / "N pedidos para entrar" só com pedidos (abre a folha "Pedidos para entrar" com `JoinRequestRow`, cada um com "quer entrar como Cantor" / "quer entrar como Visitante"; um pedido de Cantor tem também "Aprovar como visitante"; sala cheia: "Sala cheia: 8 de 8.").
+- **Layout:** sem barra inferior. Rodapé fixo com os controles; só a lista de pessoas ou a letra rola. Com 8 pessoas, "Iniciar para todos" continua visível sem rolar.
+- **Topo:** à esquerda, [D tonal] Encerrar, longe da ação primária (Fitts: evitar toque por engano no destrutivo); à direita, "Sala 4827" (código em Geist Mono) · botão "1 pedido para entrar" / "N pedidos para entrar" só com pedidos (abre a folha "Pedidos para entrar" com `JoinRequestRow`, cada um com "quer entrar como Cantor" / "quer entrar como Visitante"; um pedido de Cantor tem também "Aprovar como visitante"; sala cheia: "Sala cheia: 8 de 8.").
 - **Cabeçalho:** nome da música (ou "Escolha a música do ensaio" + "Escolher música") + resumo: parado, "N de M prontos" (M = conectados + o Mestre), com "· Pedro ainda carregando" ou, com mais de um, "· Pedro e mais N ainda carregando"; "Tocando · 0:52 de 2:58"; "Pausado · 0:52 de 2:58". Números em Geist Mono. "Trocar música" (`SongChoiceSheet`) só parado ou pausado.
-- **Corpo:** `SegmentedControl` "Pessoas / Letra" (a letra não tinha espaço fixo; PRD §6.9 pede a letra). "Pessoas": "Você · Mestre" e uma `ParticipantRow` por pessoa (naipe, "Cantor · carregando / pronto / falha ao carregar / sem rede", latência em ms). Um Visitante aparece com o selo "V" e "Visitante · sem áudio / pediu áudio / carregando / pronto / falha ao carregar / sem rede". "Letra": `LyricView` com "Próxima é sua" para o naipe do Mestre, ou "Esta música não tem letra sincronizada.". Sem música, a lista mínima "Na sala · N de 8".
+- **Corpo:** `SegmentedControl` "Pessoas / Letra" (a letra não tinha espaço fixo; PRD §6.9 pede a letra). "Pessoas": "Você · Mestre" e uma `ParticipantRow` por pessoa (naipe, "Cantor · carregando / pronto / falha ao carregar / sem rede", latência em ms; o estado tem ícone além da cor: ✓ pronto, relógio carregando). Um Visitante aparece com o selo "V" e "Visitante · sem áudio / pediu áudio / carregando / pronto / falha ao carregar / sem rede". "Letra": `LyricView` com "Próxima é sua" para o naipe do Mestre, ou "Esta música não tem letra sincronizada.". Sem música, a lista mínima "Na sala · N de 8".
 - **Pedido de áudio:** um Visitante que pede áudio fica "Visitante · pediu áudio" com "Recusar" e "Liberar áudio" logo abaixo, e o toast "Ana pediu áudio.". Liberar vale até ele sair, também nas próximas músicas.
 - **Contagem:** "N de M prontos" conta só o Mestre e os Cantores; "Na sala · N de 8" e o limite de 8 contam os Visitantes.
 - **Pessoas:** no topo, "Passar mestre" (`TonalButton`, também sem música) → `PassMasterSheet` com os Cantores conectados e com a música pronta (sem música, todos os Cantores conectados; Visitantes nunca), selo do naipe + nome; ninguém: "Ninguém pode receber agora. Só quem já carregou a música." → `ConfirmSheet` (ver Confirmações).
@@ -166,7 +192,7 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
   - aos 25 min sem atividade, banner warning "A sala fecha em 5 min sem atividade" (região viva) e o `TonalButton` "Manter aberta" logo abaixo (44 dp); qualquer ação do Mestre também tira o aviso;
   - "Trecho recusado" (banner error, "O fim do trecho precisa vir depois do início.") quando o fim marcado não fica depois do início;
   - com música, a linha de controles (`MasterRoomControls`): loop "Marcar início do loop" → "Marcar fim do loop" → "Desligar loop" (positivo) e "Metrônomo ♩ 72" (positivo quando ligado; toast "Metrônomo ligado para todos" / "Metrônomo desligado para todos"). Desativados, com a frase acima: "Inicie a música para marcar o loop." e "Esta música não tem andamento.";
-  - [D tonal] Encerrar · [P] Iniciar para todos / Pausar para todos / Continuar para todos. Desativado, com a frase acima: "Carregando a música neste aparelho", "Uma faixa desta música não abre neste aparelho." ou "Passando o mestre para Pedro…".
+  - [P] Iniciar para todos / Pausar para todos / Continuar para todos, com ícone, na largura toda. ("Encerrar" fica no topo, ver acima.) Desativado, com a frase acima: "Carregando a música neste aparelho", "Uma faixa desta música não abre neste aparelho." ou "Passando o mestre para Pedro…".
 - **Passando o mestre:** até Pedro assumir (no máximo 10 s), iniciar/pausar, loop, metrônomo, "Trocar música"/"Escolher música" e "Passar mestre" ficam desativados com a frase "Passando o mestre para Pedro…". Se não der: o toast "Não deu para passar o mestre." e tudo volta.
 - **Estados implementados:** sem música; preparando (este aparelho carregando, cantores carregando); pronto; tocando; pausado; em loop (início marcado, loop ligado, trecho recusado); metrônomo ligado, sem andamento e falha do clique; aviso de 25 min; passando o mestre; faixa que não abre neste aparelho (banner error com "Trocar música"); pedidos pendentes; participante degradado; participante sem rede (até 2 min).
 - **Fim por inatividade:** aos 30 min sem atividade a sala fecha como em "Encerrar"; todos voltam à Biblioteca com "A sala fechou depois de 30 min sem atividade.".
@@ -175,10 +201,12 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
 - **Tela bloqueada:** notificação com a música e "Sala de Marina"; Pausar/Tocar = para todos. Depois de passar o mestre, "Sala de Pedro" em todos, e Tocar/Pausar para todos só no novo Mestre.
 
 ## 6.10 Tela do Cantor — Tema
+- **Layout:** sem barra inferior. Topo e cabeçalho; no meio, a letra (única área que rola); embaixo, painel fixo com naipe, mix e Silenciar, na zona do polegar.
+- **Telas baixas (menos de ~700 de altura):** a letra mostra só 1 linha anterior, o painel reduz os espaços e a letra rola sozinha para manter a linha atual inteira à vista. Os rótulos "Minha voz" e "Coro" continuam visíveis.
 - **Topo:** Sair (ConfirmSheet "Sair da sala?" / "Seu áudio para.") · StatusPill Sincronizado / Conexão fraca / × Sem rede.
 - **Cabeçalho:** nome da música (antes dela, "Sala de Marina"); "Mestre: Marina"; `PlaybackProgress` só leitura (segue a sala, sem arrastar).
 - **Naipe:** "Seu naipe" com `NaipeSelector` (só os naipes da música, nomes ou letras se não couberem; toast "Naipe: Tenor"); "Escolha seu naipe" até escolher.
-- **Letra:** `LyricView` com "Próxima é sua" quando aplicável; sem letra com tempo, "Esta música não tem letra sincronizada.".
+- **Letra:** `LyricView` com "Próxima é sua" quando aplicável (o selo, na cor do naipe, aparece **acima** da linha, antes de a pessoa cantar); sem letra com tempo, "Esta música não tem letra sincronizada.".
 - **Loop:** com o loop da sala ligado, o `PlaybackProgress` mostra a região do trecho e "Repetindo trecho 0:41–1:12 · Mestre: Marina" (tempos em Geist Mono). Cada aparelho repete o trecho pelo próprio relógio.
 - **Painel inferior:** `MixSlider`; com o metrônomo da sala ligado, a linha "Metrônomo" (`MixTrackRow` com volume e M, sem S; só neste aparelho, começa em 100 %; "Silenciar" também cala o clique); Silenciar / Voltar o áudio (toggle com toast "Áudio silenciado" / "Áudio de volta").
 - **Banner error "Metrônomo desligado":** "Não foi possível preparar o metrônomo."; as vozes continuam.
@@ -241,8 +269,8 @@ Legenda: **[P]** ação primária · **[S]** secundária · **[D]** destrutiva �
   - Ligação ou outro app que toma o áudio: pausa tudo e não volta sozinho. Fone desconectado: pausa. Som curto de outro app: o volume abaixa e volta, sem pausar.
   - Ao voltar para a tela depois de uma pausa assim: botão "Tocar" e o toast "Música pausada: outro áudio começou" ou "Música pausada: fone desconectado" (uma vez).
 
-## 6.13 Perfil e Preferências — Tema
-- **Topo:** ‹ Biblioteca. Título "Perfil". Sem ação primária: cada mudança salva sozinha, com toast.
+## 6.13 Perfil e Preferências — Tema (aba)
+- **Topo:** título "Perfil" (é uma aba: sem voltar; abaixo de tudo, a barra inferior). Sem ação primária: cada mudança salva sozinha, com toast.
 - **Card de perfil:** avatar (foto ou inicial), nome, naipe padrão em cor + nome ("Sem naipe padrão" quando nenhum), [T] Editar.
 - **Aparência:** `SegmentedControl` Claro / Escuro / Sistema (Sistema quando nunca escolhido), aplicado ao app inteiro na hora, com o toast "Tema claro aplicado.", "Tema escuro aplicado." ou "Tema do sistema aplicado.". Frase de ajuda da opção: "Fundo claro sempre." / "Fundo escuro, bom para ensaiar com pouca luz." / "Segue o tema do celular.".
 - **Nas salas, mostrar:** `CantaeSwitch` "Meu nome"; toast "Meu nome visível nas salas." ou "Meu nome oculto nas salas.". Desligado, o pedido de entrada aparece como "Cantor sem nome" e a sala criada como "Sala de Mestre sem nome". A foto nunca sai do aparelho, por isso não há switch de foto.
