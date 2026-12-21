@@ -95,4 +95,4 @@ Proposta inicial — siga o padrão de estado/injeção já usado no restante do
 - [ ] Textos em pt‑BR vindos da localização, sem jargão nem clichê.
 - [ ] Testes de widget passando.
 - [ ] Docs atualizadas se tokens, componentes ou telas mudaram.
-- [ ] Revisão do agente `ui-reviewer` (`.claude/agents/ui-reviewer.md`) sem severidade 4 e sem severidade 3 em tarefa crítica do ensaio.
+- [ ] Revisão do agente `ui-reviewer` (`.claude/agents/ui-reviewer.md`) sem nenhum problema de severidade 3 ou 4.

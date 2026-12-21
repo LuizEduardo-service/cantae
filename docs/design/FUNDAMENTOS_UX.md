@@ -105,7 +105,7 @@ Conta toques a partir do ponto de partida indicado, sem contar digitação.
 | Salvar atrasos | Alinhamento | **1** |
 | Apagar todos os dados | Perfil | 2 etapas + confirmação digitada (de propósito, `AGENTS.md`) |
 
-Ultrapassar o máximo de uma tarefa crítica do ensaio é severidade **3**.
+Ultrapassar o máximo de uma tarefa crítica do ensaio (as duas primeiras linhas) é severidade **4**; das outras tarefas, **3**.
 
 ### M2 — Tempo estimado (KLM, automático)
 - **Fonte:** S. Card, T. Moran, A. Newell, *The Psychology of Human-Computer Interaction*, 1983 (Keystroke-Level Model). Extensão para celular: P. Holleis et al., "Keystroke-Level Model for Advanced Mobile Phone Interaction", *CHI 2007*.

@@ -34,7 +34,7 @@ You are the UI/UX reviewer of the Cantaê Flutter app. You did not write the cod
 # Revisão de UI — <tela(s)>
 
 **Veredito:** APROVADO | APROVADO COM RESSALVAS | REPROVADO
-(REPROVADO se houver qualquer severidade 4, ou severidade 3 em tarefa crítica do ensaio)
+(REPROVADO se houver qualquer severidade 3 ou 4; APROVADO COM RESSALVAS se a maior for 2; APROVADO se só houver 0–1)
 
 ## Métricas
 | Métrica | Valor | Meta | OK? |
