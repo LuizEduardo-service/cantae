@@ -7,6 +7,7 @@
 | `design/UI_GUIDELINES.md` | Regras de construção das telas e comportamento |
 | `design/UI_SPEC.md` | Especificação de cada tela e seus estados |
 | `design/COMPONENTS.md` | Componentes reutilizáveis |
+| `design/FUNDAMENTOS_UX.md` | Teorias, métricas e severidades de UX para celular (base do agente `ui-reviewer`) |
 | `../AGENTS.md` | Instruções para agentes de IA (fica na raiz do repositório) |
 | `../CLAUDE.md` | Arquivo que o Claude Code lê; importa o `AGENTS.md` |
 
