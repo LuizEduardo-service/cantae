@@ -63,7 +63,7 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 ## Task Breakdown
 
-### T1: Size, scale and theme matrix helper [ ]
+### T1: Size, scale and theme matrix helper [x]
 
 **What**: A test helper that pumps a widget in 320×640, 360×640, 390×844, 600×960 × scales 1.0, 1.3, 2.0 × light/dark, fails naming the combination on a layout exception, and checks `androidTapTarget`, `iOSTapTarget`, `labeledTapTarget`, `textContrast`.
 **Where**: `test/helpers/layout_matrix.dart` (+ `test/helpers/layout_matrix_test.dart`)
@@ -73,9 +73,9 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] Helper runs 24 combinations
-- [ ] Self-test: a valid widget passes; a widget wider than 320 dp fails with "320x640", the scale and the theme in the message
-- [ ] Gate passes
+- [x] Helper runs 24 combinations
+- [x] Self-test: a valid widget passes; a widget wider than 320 dp fails with "320x640", the scale and the theme in the message
+- [x] Gate passes
 
 **Tests**: widget
 **Gate**: quick
