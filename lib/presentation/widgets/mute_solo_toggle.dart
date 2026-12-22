@@ -36,8 +36,8 @@ class MuteSoloToggle extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(CantaeRadii.radiusXs),
         child: Container(
-          width: 44,
-          height: 44,
+          width: CantaeSpacing.minTouchTarget,
+          height: CantaeSpacing.minTouchTarget,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: active ? colors.accentSoft : colors.fillField,

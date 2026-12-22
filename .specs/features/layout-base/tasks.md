@@ -82,7 +82,7 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 ---
 
-### T2: Touch target 48 and max content width tokens [ ]
+### T2: Touch target 48 and max content width tokens [x]
 
 **What**: `minTouchTarget` = 48, new `maxContentWidth` = 600, both recorded in `DESIGN_SYSTEM.md`.
 **Where**: `lib/presentation/theme/cantae_spacing.dart`
@@ -92,8 +92,12 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] Token values changed and documented in `docs/design/DESIGN_SYSTEM.md`
-- [ ] Build gate passes (existing tests that read `minTouchTarget` still pass)
+- [x] Token values changed and documented in `docs/design/DESIGN_SYSTEM.md`
+- [x] Build gate passes (existing tests that read `minTouchTarget` still pass)
+
+**Scope change (during T2):** raising the token turned 9 existing tests red: they already require `TonalButton` ≥ `minTouchTarget`, and `TonalButton` fixed its own 44. To keep the gate green, `TonalButton` reads the token in this task (`lib/presentation/widgets/buttons.dart`). Two test fixtures that hard-coded 44 for the token now read it (`profile_avatar_test.dart`, `waveform_view_test.dart`); what they check is unchanged. T5 still covers the other buttons and the matrix. The same token also turned three more tests red only because taller rows moved content: `MuteSoloToggle` reads the token (its 44 was literal; T10 adds the matrix), `buttons_test` now pins 48 for `TonalButton` (LAY-10), and the Perfil and Alinhar entradas tests scroll to an item that is now below the fold before checking it.
+
+**Found, not fixed here:** in Alinhar entradas the "Não foi possível salvar" banner is at the end of the scrolling list, so after "Salvar atrasos" fails it can be off screen. Handle it with the alignment issues (#3, #4, #7, stage 6).
 
 **Tests**: none
 **Gate**: build

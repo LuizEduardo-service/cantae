@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/theme/cantae_colors.dart';
+import 'package:cantae/presentation/theme/cantae_spacing.dart';
 import 'package:cantae/presentation/widgets/profile_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -112,7 +113,10 @@ void main() {
 
       final provider = tester.widget<Image>(find.byType(Image)).image;
       expect(provider, isA<ResizeImage>());
-      expect((provider as ResizeImage).width, 44 * 3);
+      expect(
+        (provider as ResizeImage).width,
+        (CantaeSpacing.minTouchTarget * 3).toInt(),
+      );
     });
 
     testWidgets('size sets the circle', (tester) async {
@@ -150,7 +154,10 @@ void main() {
       await _pump(tester, const ProfileAvatar(name: 'Wagner'));
 
       expect(tester.takeException(), isNull);
-      expect(tester.getSize(find.byType(ProfileAvatar)), const Size(44, 44));
+      expect(
+        tester.getSize(find.byType(ProfileAvatar)),
+        const Size.square(CantaeSpacing.minTouchTarget),
+      );
     });
   });
 }

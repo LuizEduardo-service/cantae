@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:cantae/presentation/providers/studio_notifier.dart'
     show SegmentEdge;
 import 'package:cantae/presentation/theme/app_theme.dart';
+import 'package:cantae/presentation/theme/cantae_spacing.dart';
 import 'package:cantae/presentation/theme/cantae_typography.dart';
 import 'package:cantae/presentation/theme/voice_part_colors.dart';
 import 'package:cantae/presentation/widgets/waveform_view.dart';
@@ -47,9 +48,9 @@ Future<List<_Move>> _pump(
     theme: theme ?? AppTheme.light,
     home: Scaffold(
       body: Center(
-        // 444 dp: a 400 dp track between the two half-handle insets.
+        // A 400 dp track between the two half-handle insets.
         child: SizedBox(
-          width: 444,
+          width: 400 + CantaeSpacing.minTouchTarget,
           child: WaveformView(
             durationMs: 100000,
             regions: regions,

@@ -129,7 +129,8 @@ class SecondaryButton extends StatelessWidget {
 
 /// Secondary action inside a card or beside a primary button (e.g. the
 /// loop actions in Modo solo). Neutral (`fillOnSurface`) or [positive]
-/// (`accentSoft`), 44 dp tall. See `COMPONENTS.md`'s `TonalButton`.
+/// (`accentSoft`), at least `minTouchTarget` tall. See `COMPONENTS.md`'s
+/// `TonalButton`.
 class TonalButton extends StatelessWidget {
   const TonalButton({
     super.key,
@@ -140,7 +141,7 @@ class TonalButton extends StatelessWidget {
     this.monoNumbers = false,
   });
 
-  static const double _height = 44;
+  static const double _height = CantaeSpacing.minTouchTarget;
 
   final String label;
   final VoidCallback? onPressed;
@@ -177,7 +178,7 @@ class TonalButton extends StatelessWidget {
       label: semanticLabel ?? label,
       excludeSemantics: true,
       onTap: onPressed,
-      // At least 44 dp; a label that wraps with a large font grows the
+      // At least minTouchTarget; a label that wraps with a large font grows the
       // button instead of spilling out of it.
       child: SizedBox(
         width: double.infinity,

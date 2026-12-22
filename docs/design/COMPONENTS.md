@@ -45,7 +45,7 @@ Rótulo de seção ("Naipes", "Seus dados"). `caption` 13/600 `text2`. Pode ter 
 Fundo `fillSecondary`, texto `text`. Mesmas medidas do primário.
 
 ### `TonalButton`
-Dentro de cards ou ao lado do botão primário (ações de loop do Modo solo). Fundo `fillOnSurface` (neutro, texto `text`) ou `accentSoft` (positivo, texto `onAccentSoft`). Altura mínima 44, pílula, ocupa a largura disponível; um rótulo que quebra em duas linhas com a fonte grande aumenta a altura em vez de vazar do botão.
+Dentro de cards ou ao lado do botão primário (ações de loop do Modo solo). Fundo `fillOnSurface` (neutro, texto `text`) ou `accentSoft` (positivo, texto `onAccentSoft`). Altura mínima 48 (`minTouchTarget`), pílula, ocupa a largura disponível; um rótulo que quebra em duas linhas com a fonte grande aumenta a altura em vez de vazar do botão.
 - Desabilitado (sem `onPressed`): fundo `fillField`, texto `textDisabled`, semântica "não habilitado".
 - `semanticLabel` opcional: o leitor de tela lê esse texto no lugar do visível quando o botão precisa de contexto ("Aprovar Marina" num botão "Aprovar").
 - `monoNumbers` opcional: os números do rótulo em Geist Mono ("Metrônomo ♩ 72").
@@ -130,7 +130,7 @@ Linha da Biblioteca.
 - `NaipeBadge` (`naipe_labels.dart`) escolhe a variante a partir do naipe da faixa. `naipe_labels.dart` é o único lugar que converte naipe em nome ("Baixo", "Playback", o nome do naipe extra).
 
 ### `JoinRequestRow`
-Pedido de entrada na tela do Mestre (Criar sala e a folha "Pedidos para entrar" da Sala do Mestre): nome em `listTitle` e, abaixo, o papel pedido em `bodySmall` `text2` ("quer entrar como Cantor" / "quer entrar como Visitante"); depois "Recusar" (neutro) e "Aprovar" (positivo), dois `TonalButton` lado a lado. Um pedido de Cantor tem, numa linha própria, o `TonalButton` "Aprovar como visitante"; um pedido de Visitante não tem, e "Aprovar" já o admite como Visitante. Todos os botões com 44 dp ou mais. Leitor de tela: "Recusar Marina" / "Aprovar Marina" / "Aprovar Marina como visitante". Com a sala cheia, "Aprovar" e "Aprovar como visitante" ficam desativados e a linha mostra "Sala cheia: 8 de 8." como região viva.
+Pedido de entrada na tela do Mestre (Criar sala e a folha "Pedidos para entrar" da Sala do Mestre): nome em `listTitle` e, abaixo, o papel pedido em `bodySmall` `text2` ("quer entrar como Cantor" / "quer entrar como Visitante"); depois "Recusar" (neutro) e "Aprovar" (positivo), dois `TonalButton` lado a lado. Um pedido de Cantor tem, numa linha própria, o `TonalButton` "Aprovar como visitante"; um pedido de Visitante não tem, e "Aprovar" já o admite como Visitante. Todos os botões com 48 dp ou mais. Leitor de tela: "Recusar Marina" / "Aprovar Marina" / "Aprovar Marina como visitante". Com a sala cheia, "Aprovar" e "Aprovar como visitante" ficam desativados e a linha mostra "Sala cheia: 8 de 8." como região viva.
 - Props: `name`, `memberRole`, `onReject`, `onApprove`, `onApproveAsVisitor` (só usado num pedido de Cantor), `roomFull`.
 
 ### `ParticipantRow`
@@ -139,7 +139,7 @@ Sala do Mestre, aba "Pessoas". Altura ≥ 44.
 - Latência à direita em Geist Mono ("38 ms"), `text2`; `warningInline` 600 quando a conexão está fraca.
 - Leitor de tela: um só item "Ana, Tenor, Cantor, pronto, 38 ms" (mais ", conexão fraca" quando fraca).
 - Props: `name`, `role`, `state` (`loading`, `ready`, `failed`, `offline`), `naipe`, `latencyMs`, `weak`.
-- Variante Visitante (`ParticipantRow.visitor`): selo "V" (`VoicePartBadge` visitor) e "Visitante · <estado>", onde o estado é "sem áudio", "pediu áudio", "carregando", "pronto", "falha ao carregar" ou "sem rede" ("pronto" e "sem rede" valem mesmo sem liberação, como para quem já tinha a música). Com "pediu áudio", "Recusar" (neutro) e "Liberar áudio" (positivo) logo abaixo, dois `TonalButton` de 44 dp. Leitor de tela: "Ana, Visitante, pediu áudio" e os botões "Recusar áudio para Ana" / "Liberar áudio para Ana". Props: `name`, `state`, `audio` (`none`, `requested`, `granted`), `latencyMs`, `weak`, `onGrantAudio`, `onRefuseAudio`.
+- Variante Visitante (`ParticipantRow.visitor`): selo "V" (`VoicePartBadge` visitor) e "Visitante · <estado>", onde o estado é "sem áudio", "pediu áudio", "carregando", "pronto", "falha ao carregar" ou "sem rede" ("pronto" e "sem rede" valem mesmo sem liberação, como para quem já tinha a música). Com "pediu áudio", "Recusar" (neutro) e "Liberar áudio" (positivo) logo abaixo, dois `TonalButton` de 48 dp. Leitor de tela: "Ana, Visitante, pediu áudio" e os botões "Recusar áudio para Ana" / "Liberar áudio para Ana". Props: `name`, `state`, `audio` (`none`, `requested`, `granted`), `latencyMs`, `weak`, `onGrantAudio`, `onRefuseAudio`.
 
 ### `RoomPersonRow`
 Versão mínima do `ParticipantRow`, para quando ainda não há música (Criar sala e Sala do Mestre sem música): nome em `body` (`text`, cortado com reticências) e " · papel" (`text2`), altura ≥ 44. "Você · Mestre" para o próprio Mestre. Leitor de tela: um só item "Marina, Cantor".
@@ -238,7 +238,7 @@ Card `surface` raio `radiusXl`: rótulo "Código da sala", código em `monoLarge
 ### `InlineBanner`
 Card com raio 16, padding 14–16.
 - Variantes: `info` (surface), `success` (accentSoft), `warning` (warningBg), `error` (dangerBg).
-- Estrutura: título 17/700 · texto 15 (opcional: um aviso pode ser só o título, como "A sala fecha em 5 min sem atividade") · ação opcional (botão tonal na cor do texto, área de toque ≥ 44×44); uma segunda ação opcional fica ao lado da primeira ("Retomar corte" · "Descartar" no Detalhe).
+- Estrutura: título 17/700 · texto 15 (opcional: um aviso pode ser só o título, como "A sala fecha em 5 min sem atividade") · ação opcional (botão tonal na cor do texto, área de toque ≥ 48×48); uma segunda ação opcional fica ao lado da primeira ("Retomar corte" · "Descartar" no Detalhe).
 
 ### `Toast`
 Fundo `toastBg`, texto `onToast`, raio 14, check à esquerda. Posição: abaixo do topo nas telas de ensaio (salas e Modo solo), para não cobrir os controles na zona do polegar; acima do rodapé nas demais, sem cobri-lo. Some sozinho em ~2,5 s (5 s com leitor de tela ligado). É região viva: o leitor de tela anuncia a frase ao aparecer.

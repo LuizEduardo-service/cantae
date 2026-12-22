@@ -7,8 +7,11 @@ abstract final class CantaeSpacing {
   static const double space5 = 20;
   static const double space6 = 24;
 
-  /// Smallest touch target (UI_GUIDELINES: 44 × 44 dp).
-  static const double minTouchTarget = 44;
+  /// Smallest touch target, width and height (DESIGN_SYSTEM: 48 × 48 dp).
+  static const double minTouchTarget = 48;
+
+  /// Widest the content gets; from here on it is centered (UI_GUIDELINES §2.1).
+  static const double maxContentWidth = 600;
   static const double safeTop = 52;
   static const double safeBottom = 28;
 }

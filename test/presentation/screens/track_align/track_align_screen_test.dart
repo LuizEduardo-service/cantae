@@ -390,6 +390,13 @@ void main() {
       await tester.tap(find.text('Salvar atrasos'));
       await tester.pumpAndSettle();
 
+      // The banner sits at the end of the list; with 48 dp rows it is built
+      // only after scrolling (see layout-base tasks.md, T2 note).
+      await tester.scrollUntilVisible(
+        find.text('Não foi possível salvar'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Não foi possível salvar'), findsOneWidget);
     });
 

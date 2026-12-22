@@ -191,13 +191,13 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('is 44 dp tall', (tester) async {
+    testWidgets('is minTouchTarget (48 dp) tall (LAY-10)', (tester) async {
       await tester.pumpWidget(_wrap(
         TonalButton(label: 'Desligar loop', onPressed: () {}),
         theme: AppTheme.light,
       ));
 
-      expect(tester.getSize(find.byType(TonalButton)).height, 44);
+      expect(tester.getSize(find.byType(TonalButton)).height, 48);
     });
 
     testWidgets(
