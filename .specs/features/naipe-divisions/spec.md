@@ -133,14 +133,14 @@ Hoje uma música tem no máximo uma faixa por naipe padrão (`song_editor_notifi
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| DIV-01 | P1: Dividir no editor | - | Pending |
-| DIV-02 | P1: Dividir no editor | - | Pending |
-| DIV-03 | P1: Dividir no editor | - | Pending |
-| DIV-04 | P1: Dividir no editor | - | Pending |
-| DIV-05 | P1: Dividir no editor | - | Pending |
-| DIV-06 | P1: Dividir no editor | T1, T2 | In progress |
-| DIV-07 | P1: Dividir no editor | - | Pending |
-| DIV-08 | P1: Dividir no editor | - | Pending |
+| DIV-01 | P1: Dividir no editor | T6 | Implemented |
+| DIV-02 | P1: Dividir no editor | T6 | Implemented |
+| DIV-03 | P1: Dividir no editor | T6 | Implemented |
+| DIV-04 | P1: Dividir no editor | T6 | Implemented |
+| DIV-05 | P1: Dividir no editor | T6 | Implemented |
+| DIV-06 | P1: Dividir no editor | T1, T2, T6 | Implemented |
+| DIV-07 | P1: Dividir no editor | T6 | Implemented |
+| DIV-08 | P1: Dividir no editor | T6 | Implemented |
 | DIV-09 | P1: Ver as divisões | T5 | Implemented |
 | DIV-10 | P1: Ver as divisões | T5 | Implemented |
 | DIV-11 | P1: Ver as divisões | - | Pending |
@@ -155,9 +155,9 @@ Hoje uma música tem no máximo uma faixa por naipe padrão (`song_editor_notifi
 | DIV-20 | P2: Compatibilidade | T3 | Implemented |
 | DIV-21 | P2: Compatibilidade | T2 | Implemented |
 | DIV-22 | P2: Compatibilidade | T1, T3, T4 | Implemented |
-| DIV-23 | Edge | - | Pending |
+| DIV-23 | Edge | T6 | Implemented |
 | DIV-24 | Edge | T3 | Implemented |
-| DIV-25 | Edge | - | Pending |
+| DIV-25 | Edge | T6 | In progress |
 
 **Coverage:** 25 total, 0 mapped to tasks, 25 unmapped.
 

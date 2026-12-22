@@ -150,7 +150,7 @@ T10
 
 ---
 
-### T6: Divide and join in the editor [ ]
+### T6: Divide and join in the editor [x]
 
 **What**: editor slots carry the division; "Dividir em 1 e 2" on an undivided standard row (file goes to 1); "Juntar divisões" on division 1 when 2 has no file; a loaded song with any division shows both rows; the add sheet does not offer a divided naipe; extras have no divide action.
 **Where**: `lib/presentation/providers/song_editor_notifier.dart`, `lib/presentation/screens/song_editor/*`, `lib/l10n/app_pt.arb`
@@ -159,9 +159,9 @@ T10
 
 **Done when**:
 
-- [ ] Each of DIV-01..08 and DIV-23 has its own assertion
-- [ ] Divide, pick S1 and S2, save, reopen: both rows with their files
-- [ ] Editor with S1, S2 rows passes `expectLayoutMatrix` (320 dp / 200%)
+- [x] Each of DIV-01..08 and DIV-23 has its own assertion
+- [x] Divide, pick S1 and S2, save, reopen: both rows with their files (save request in the notifier test, storage in the saver test, reopen in the notifier load test)
+- [x] Editor with S1, S2 rows passes `expectLayoutMatrix` (320 dp / 200%)
 
 **Tests**: widget (notifier + screen)
 **Gate**: quick

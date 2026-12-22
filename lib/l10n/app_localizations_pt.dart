@@ -1414,4 +1414,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String naipeDivision(String naipe, int number) {
     return '$naipe $number';
   }
+
+  @override
+  String get divideNaipe => 'Dividir em 1 e 2';
+
+  @override
+  String divideNaipeOf(String naipe) {
+    return 'Dividir $naipe em 1 e 2';
+  }
+
+  @override
+  String get joinDivisions => 'Juntar divisões';
+
+  @override
+  String joinDivisionsOf(String naipe) {
+    return 'Juntar as divisões de $naipe';
+  }
 }

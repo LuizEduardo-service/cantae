@@ -2547,6 +2547,30 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{naipe} {number}'**
   String naipeDivision(String naipe, int number);
+
+  /// Editor row action: split a standard naipe into divisions 1 and 2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dividir em 1 e 2'**
+  String get divideNaipe;
+
+  /// Screen reader label of divideNaipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dividir {naipe} em 1 e 2'**
+  String divideNaipeOf(String naipe);
+
+  /// Editor row action: turn divisions 1 and 2 back into the whole naipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Juntar divisões'**
+  String get joinDivisions;
+
+  /// Screen reader label of joinDivisions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Juntar as divisões de {naipe}'**
+  String joinDivisionsOf(String naipe);
 }
 
 class _AppLocalizationsDelegate

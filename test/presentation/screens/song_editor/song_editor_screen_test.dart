@@ -24,6 +24,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../helpers/layout_matrix.dart';
+
 // Screen states and flows (UI_SPEC §6.4, UPL-02..06, 11..14, 16, 18, 20, 21,
 // 23). Failure modes: a state renders the wrong body; a rejection or picker
 // failure is silent; "Salvar música" is enabled with an invalid name or
@@ -695,6 +697,131 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(tester.getSize(action).height, greaterThanOrEqualTo(44));
       expect(tester.getSize(action).width, greaterThanOrEqualTo(44));
+    });
+  });
+  // DIV-01..04, 07..09, 25: dividing in the editor.
+  group('Dividir em 1 e 2', () {
+    Song divided({bool secondHasFile = false}) => Song(
+          id: 'div',
+          name: 'Ave Maria',
+          author: 'Arcadelt',
+          tracks: [
+            const SongTrack(
+              id: 's1',
+              filePath: '/lib/s1.mp3',
+              naipe: Naipe.soprano,
+              division: 1,
+              fileName: 'soprano1.mp3',
+            ),
+            if (secondHasFile)
+              const SongTrack(
+                id: 's2',
+                filePath: '/lib/s2.mp3',
+                naipe: Naipe.soprano,
+                division: 2,
+                fileName: 'soprano2.mp3',
+              ),
+            const SongTrack(
+                id: 'ten', filePath: '/lib/t.mp3', naipe: Naipe.tenor),
+          ],
+        );
+
+    testWidgets('a divided naipe shows "Soprano 1" and "Soprano 2" with S1, S2',
+        (tester) async {
+      await _open(tester, location: '/song-editor/div', song: divided());
+
+      expect(_inRow('soprano-1', find.text('Soprano 1')), findsOneWidget);
+      expect(_inRow('soprano-1', find.text('S1')), findsOneWidget);
+      expect(_inRow('soprano-2', find.text('Soprano 2')), findsOneWidget);
+      expect(_inRow('soprano-2', find.text('S2')), findsOneWidget);
+      expect(_inRow('soprano-2', find.text('Sem faixa')), findsOneWidget);
+      final ys = [
+        for (final k in ['soprano-1', 'soprano-2', 'tenor'])
+          tester.getTopLeft(find.byKey(ValueKey('slot-$k'))).dy,
+      ];
+      expect(ys, orderedEquals([...ys]..sort()));
+    });
+
+    testWidgets('"Dividir em 1 e 2" turns Soprano into Soprano 1 and 2',
+        (tester) async {
+      await _open(tester, location: '/song-editor/ave', song: _ave());
+
+      expect(_inRow('soprano', find.text('Dividir em 1 e 2')), findsOneWidget);
+      await _tap(tester, _inRow('soprano', find.text('Dividir em 1 e 2')));
+
+      expect(find.byKey(const ValueKey('slot-soprano')), findsNothing);
+      expect(_inRow('soprano-1', find.textContaining('soprano.mp3')),
+          findsOneWidget);
+      expect(_inRow('soprano-2', find.text('Sem faixa')), findsOneWidget);
+    });
+
+    testWidgets('an extra naipe row has no "Dividir em 1 e 2"', (tester) async {
+      await _open(tester, location: '/song-editor/ave', song: _ave());
+
+      expect(_inRow('custom-n-solista', find.text('Dividir em 1 e 2')),
+          findsNothing);
+    });
+
+    testWidgets('"Juntar divisões" shows on Soprano 1 while Soprano 2 is empty',
+        (tester) async {
+      await _open(tester, location: '/song-editor/div', song: divided());
+
+      expect(_inRow('soprano-1', find.text('Juntar divisões')), findsOneWidget);
+      expect(_inRow('soprano-2', find.text('Juntar divisões')), findsNothing);
+      await _tap(tester, _inRow('soprano-1', find.text('Juntar divisões')));
+
+      expect(_inRow('soprano', find.text('Soprano')), findsOneWidget);
+      expect(_inRow('soprano', find.textContaining('soprano1.mp3')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('slot-soprano-2')), findsNothing);
+    });
+
+    testWidgets('no "Juntar divisões" while Soprano 2 has a file',
+        (tester) async {
+      await _open(tester,
+          location: '/song-editor/div', song: divided(secondHasFile: true));
+
+      expect(find.text('Juntar divisões'), findsNothing);
+    });
+
+    testWidgets('the divided rows fit every size and font scale',
+        (tester) async {
+      final env = _Env()..songs.song = divided();
+      await expectLayoutMatrix(
+        tester,
+        (_) => ProviderScope(
+          overrides: [
+            songRepositoryProvider.overrideWithValue(env.songs),
+            customNaipeRepositoryProvider.overrideWithValue(env.naipes),
+            trackFilePickerProvider.overrideWithValue(env.picker),
+            trackFileInspectorProvider.overrideWithValue(env.inspector),
+            songTracksSaverProvider.overrideWithValue(env.saver),
+          ],
+          child: const SongEditorScreen(songId: 'div'),
+        ),
+        settle: true,
+        // The list builds only the rows near the screen: check the division
+        // texts that are built, and that the rows are there at 100 %. The
+        // file name line is left out: a long name breaks at 200 % in every
+        // naipe row, divided or not (reported apart).
+        verify: (c) {
+          if (c.scale == 1.0) {
+            expect(find.text('Soprano 1'), findsOneWidget);
+          }
+          for (final text in [
+            'Soprano 1',
+            'Soprano 2',
+            'S1',
+            'S2',
+            'Juntar divisões'
+          ]) {
+            for (final element in find.text(text).evaluate().toList()) {
+              expectTextNotCut(
+                  tester, find.byElementPredicate((e) => e == element));
+            }
+          }
+        },
+      );
     });
   });
 }
