@@ -848,4 +848,82 @@ class AppLocalizationsPt extends AppLocalizations {
   String dropNaipeOf(String name) {
     return 'Tirar $name desta música';
   }
+
+  @override
+  String get lyricsUnsavedBody => 'A letra editada ainda não foi salva.';
+
+  @override
+  String get lyricsSaved => 'Letra salva';
+
+  @override
+  String get lyricsOpenFailedTitle => 'Não foi possível abrir a letra';
+
+  @override
+  String get songUnreadableTryAgain =>
+      'A música não pôde ser lida neste aparelho. Tente de novo.';
+
+  @override
+  String get stopListening => 'Parar de ouvir';
+
+  @override
+  String get listenWithLyrics => 'Ouvir com a letra';
+
+  @override
+  String get noTracksToListenTitle => 'Sem faixas para ouvir';
+
+  @override
+  String get noTracksToListenBody =>
+      'Cadastre e alinhe as faixas desta música para marcar os tempos. Você já pode digitar a letra.';
+
+  @override
+  String get alignTracks => 'Alinhar faixas';
+
+  @override
+  String get listenFailedTitle => 'Não foi possível ouvir';
+
+  @override
+  String get saveFailedTitle => 'Não foi possível salvar';
+
+  @override
+  String get noLinesTitle => 'Nenhuma linha ainda';
+
+  @override
+  String get noLinesBody =>
+      'Acrescente as linhas da letra para marcar o tempo de cada uma.';
+
+  @override
+  String get addLine => 'Acrescentar linha';
+
+  @override
+  String get saveLyrics => 'Salvar letra';
+
+  @override
+  String get lyricsTitle => 'Letra';
+
+  @override
+  String get markRefused => 'Marcação recusada';
+
+  @override
+  String get markNow => 'Marcar agora';
+
+  @override
+  String get pause => 'Pausar';
+
+  @override
+  String get allLinesMarked => 'Todas as linhas marcadas';
+
+  @override
+  String nextLine(String text) {
+    return 'Próxima: $text';
+  }
+
+  @override
+  String get lyricsPlayFailed =>
+      'Não foi possível tocar as faixas desta música.';
+
+  @override
+  String get markBeforePrevious => 'Esse momento vem antes da linha anterior.';
+
+  @override
+  String get lyricsSaveFailed => 'Não foi possível salvar a letra.';
 }

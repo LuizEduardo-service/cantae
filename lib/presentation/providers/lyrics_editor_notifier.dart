@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/l10n.dart';
 import '../../domain/audio/audio_playback_engine.dart';
 import '../../domain/core/failures.dart';
 import '../../domain/core/result.dart';
@@ -284,7 +285,7 @@ class LyricsEditorNotifier extends StateNotifier<LyricsEditorState> {
         _engineLoaded = true;
       } catch (_) {
         state = state.copyWith(
-          previewError: 'Não foi possível tocar as faixas desta música.',
+          previewError: _ref.read(l10nProvider).lyricsPlayFailed,
         );
         return;
       }
@@ -335,7 +336,7 @@ class LyricsEditorNotifier extends StateNotifier<LyricsEditorState> {
     final previousOnset = _previousMarkedOnset(index);
     if (previousOnset != null && now < previousOnset) {
       state = state.copyWith(
-        markError: 'Esse momento vem antes da linha anterior.',
+        markError: _ref.read(l10nProvider).markBeforePrevious,
       );
       return;
     }
@@ -396,7 +397,7 @@ class LyricsEditorNotifier extends StateNotifier<LyricsEditorState> {
       failure: (_) {
         state = state.copyWith(
           saving: false,
-          saveError: 'Não foi possível salvar a letra.',
+          saveError: _ref.read(l10nProvider).lyricsSaveFailed,
         );
       },
     );

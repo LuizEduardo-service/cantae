@@ -594,5 +594,36 @@
         "type": "String"
       }
     }
-  }
+  },
+  "lyricsUnsavedBody": "A letra editada ainda não foi salva.",
+  "lyricsSaved": "Letra salva",
+  "lyricsOpenFailedTitle": "Não foi possível abrir a letra",
+  "songUnreadableTryAgain": "A música não pôde ser lida neste aparelho. Tente de novo.",
+  "stopListening": "Parar de ouvir",
+  "listenWithLyrics": "Ouvir com a letra",
+  "noTracksToListenTitle": "Sem faixas para ouvir",
+  "noTracksToListenBody": "Cadastre e alinhe as faixas desta música para marcar os tempos. Você já pode digitar a letra.",
+  "alignTracks": "Alinhar faixas",
+  "listenFailedTitle": "Não foi possível ouvir",
+  "saveFailedTitle": "Não foi possível salvar",
+  "noLinesTitle": "Nenhuma linha ainda",
+  "noLinesBody": "Acrescente as linhas da letra para marcar o tempo de cada uma.",
+  "addLine": "Acrescentar linha",
+  "saveLyrics": "Salvar letra",
+  "lyricsTitle": "Letra",
+  "markRefused": "Marcação recusada",
+  "markNow": "Marcar agora",
+  "pause": "Pausar",
+  "allLinesMarked": "Todas as linhas marcadas",
+  "nextLine": "Próxima: {text}",
+  "@nextLine": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "lyricsPlayFailed": "Não foi possível tocar as faixas desta música.",
+  "markBeforePrevious": "Esse momento vem antes da linha anterior.",
+  "lyricsSaveFailed": "Não foi possível salvar a letra."
 }

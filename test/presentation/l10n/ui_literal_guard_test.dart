@@ -24,12 +24,10 @@ const redesign = <String>[
 
 /// Files not migrated yet; emptied by the l10n tasks T4–T14.
 const pending = <String>[
-  'lib/presentation/providers/lyrics_editor_notifier.dart',
   'lib/presentation/providers/rehearsal_history_notifier.dart',
   'lib/presentation/providers/solo_player_notifier.dart',
   'lib/presentation/providers/track_align_notifier.dart',
   'lib/presentation/screens/history/rehearsal_history_screen.dart',
-  'lib/presentation/screens/lyrics_editor/lyrics_editor_screen.dart',
   'lib/presentation/screens/package_import/package_conflict_sheet.dart',
   'lib/presentation/screens/package_import/package_import_screen.dart',
   'lib/presentation/screens/privacy/your_data_screen.dart',

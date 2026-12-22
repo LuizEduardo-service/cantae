@@ -1545,6 +1545,150 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Tirar {name} desta música'**
   String dropNaipeOf(String name);
+
+  /// No description provided for @lyricsUnsavedBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'A letra editada ainda não foi salva.'**
+  String get lyricsUnsavedBody;
+
+  /// No description provided for @lyricsSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Letra salva'**
+  String get lyricsSaved;
+
+  /// No description provided for @lyricsOpenFailedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir a letra'**
+  String get lyricsOpenFailedTitle;
+
+  /// No description provided for @songUnreadableTryAgain.
+  ///
+  /// In pt, this message translates to:
+  /// **'A música não pôde ser lida neste aparelho. Tente de novo.'**
+  String get songUnreadableTryAgain;
+
+  /// No description provided for @stopListening.
+  ///
+  /// In pt, this message translates to:
+  /// **'Parar de ouvir'**
+  String get stopListening;
+
+  /// No description provided for @listenWithLyrics.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ouvir com a letra'**
+  String get listenWithLyrics;
+
+  /// No description provided for @noTracksToListenTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem faixas para ouvir'**
+  String get noTracksToListenTitle;
+
+  /// No description provided for @noTracksToListenBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastre e alinhe as faixas desta música para marcar os tempos. Você já pode digitar a letra.'**
+  String get noTracksToListenBody;
+
+  /// No description provided for @alignTracks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alinhar faixas'**
+  String get alignTracks;
+
+  /// No description provided for @listenFailedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível ouvir'**
+  String get listenFailedTitle;
+
+  /// No description provided for @saveFailedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível salvar'**
+  String get saveFailedTitle;
+
+  /// No description provided for @noLinesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma linha ainda'**
+  String get noLinesTitle;
+
+  /// No description provided for @noLinesBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acrescente as linhas da letra para marcar o tempo de cada uma.'**
+  String get noLinesBody;
+
+  /// No description provided for @addLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acrescentar linha'**
+  String get addLine;
+
+  /// No description provided for @saveLyrics.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar letra'**
+  String get saveLyrics;
+
+  /// No description provided for @lyricsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Letra'**
+  String get lyricsTitle;
+
+  /// No description provided for @markRefused.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcação recusada'**
+  String get markRefused;
+
+  /// No description provided for @markNow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar agora'**
+  String get markNow;
+
+  /// No description provided for @pause.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausar'**
+  String get pause;
+
+  /// No description provided for @allLinesMarked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas as linhas marcadas'**
+  String get allLinesMarked;
+
+  /// No description provided for @nextLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próxima: {text}'**
+  String nextLine(String text);
+
+  /// No description provided for @lyricsPlayFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível tocar as faixas desta música.'**
+  String get lyricsPlayFailed;
+
+  /// No description provided for @markBeforePrevious.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse momento vem antes da linha anterior.'**
+  String get markBeforePrevious;
+
+  /// No description provided for @lyricsSaveFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível salvar a letra.'**
+  String get lyricsSaveFailed;
 }
 
 class _AppLocalizationsDelegate

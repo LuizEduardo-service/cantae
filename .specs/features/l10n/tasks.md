@@ -202,7 +202,7 @@ T15
 
 ---
 
-### T9: Lyrics editor [ ]
+### T9: Lyrics editor [x]
 
 **What**: `lyrics_editor` screen and `lyrics_editor_notifier`.
 **Where**: those files, `lib/l10n/app_pt.arb`
@@ -211,7 +211,7 @@ T15
 
 **Done when**:
 
-- [ ] Files out of `pending`; guard and their tests green unchanged
+- [x] Files out of `pending`; guard and their tests green unchanged
 
 **Tests**: widget
 **Gate**: quick
