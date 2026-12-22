@@ -33,10 +33,11 @@ class SegmentedControl<T> extends StatelessWidget {
     required this.onChanged,
   });
 
-  static const double _height = 42;
-
   /// Room between the track edge and the segments, on each side.
   static const double trackPadding = 3;
+
+  /// Room between a segment's edge and its label.
+  static const double _labelPadding = CantaeSpacing.space2;
 
   final List<SegmentedOption<T>> options;
   final T selected;
@@ -45,67 +46,107 @@ class SegmentedControl<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
-    final onChanged = this.onChanged;
 
-    return Container(
-      height: _height,
-      padding: const EdgeInsets.all(trackPadding),
-      decoration: BoxDecoration(
-        color: colors.fillField,
-        borderRadius: BorderRadius.circular(CantaeRadii.radiusSm),
-      ),
-      child: Row(
-        children: options.map((option) {
-          final isSelected = option.value == selected;
-          return Expanded(
-            child: Semantics(
-              button: true,
-              enabled: onChanged != null,
-              selected: isSelected,
-              inMutuallyExclusiveGroup: true,
-              label: option.semanticLabel ?? option.label,
-              // The label is read once: the visible Text does not merge
-              // into it.
-              excludeSemantics: true,
-              onTap: onChanged == null ? null : () => onChanged(option.value),
-              child: GestureDetector(
-                onTap: onChanged == null ? null : () => onChanged(option.value),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 150),
-                  curve: Curves.easeOut,
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? colors.segmentSelected
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(
-                      CantaeRadii.radiusSegment,
-                    ),
-                    boxShadow: isSelected
-                        ? const [
-                            BoxShadow(
-                              color: Color(0x14000000),
-                              blurRadius: 2,
-                              offset: Offset(0, 1),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    option.label,
-                    style: CantaeTypography.label.copyWith(
-                      color: onChanged == null
-                          ? colors.textDisabled
-                          : isSelected
-                              ? colors.text
-                              : colors.text2,
-                    ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final share =
+            (constraints.maxWidth - 2 * trackPadding) / options.length;
+        // A label that does not fit its share would break mid-word, so the
+        // options stack full width instead (UI_GUIDELINES §2.1).
+        final stacked = options.any(
+          (option) =>
+              _labelWidth(context, option.label) + 2 * _labelPadding > share,
+        );
+        final segments = [
+          for (final option in options) _segment(colors, option),
+        ];
+
+        return Container(
+          padding: const EdgeInsets.all(trackPadding),
+          decoration: BoxDecoration(
+            color: colors.fillField,
+            borderRadius: BorderRadius.circular(CantaeRadii.radiusSm),
+          ),
+          child: stacked
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: segments,
+                )
+              : IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final segment in segments) Expanded(child: segment),
+                    ],
                   ),
                 ),
-              ),
+        );
+      },
+    );
+  }
+
+  double _labelWidth(BuildContext context, String label) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: CantaeTypography.label),
+      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: Directionality.of(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
+  Widget _segment(CantaeColors colors, SegmentedOption<T> option) {
+    final onChanged = this.onChanged;
+    final isSelected = option.value == selected;
+    return Semantics(
+      button: true,
+      enabled: onChanged != null,
+      selected: isSelected,
+      inMutuallyExclusiveGroup: true,
+      label: option.semanticLabel ?? option.label,
+      // The label is read once: the visible Text does not merge into it.
+      excludeSemantics: true,
+      onTap: onChanged == null ? null : () => onChanged(option.value),
+      child: GestureDetector(
+        onTap: onChanged == null ? null : () => onChanged(option.value),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          curve: Curves.easeOut,
+          constraints: const BoxConstraints(
+            minHeight: CantaeSpacing.minTouchTarget,
+          ),
+          padding: const EdgeInsets.symmetric(
+            horizontal: _labelPadding,
+            vertical: CantaeSpacing.space1,
+          ),
+          decoration: BoxDecoration(
+            color: isSelected ? colors.segmentSelected : Colors.transparent,
+            borderRadius: BorderRadius.circular(CantaeRadii.radiusSegment),
+            boxShadow: isSelected
+                ? const [
+                    BoxShadow(
+                      color: Color(0x14000000),
+                      blurRadius: 2,
+                      offset: Offset(0, 1),
+                    ),
+                  ]
+                : null,
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            option.label,
+            textAlign: TextAlign.center,
+            style: CantaeTypography.label.copyWith(
+              color: onChanged == null
+                  ? colors.textDisabled
+                  : isSelected
+                      ? colors.text
+                      : colors.text2,
             ),
-          );
-        }).toList(),
+          ),
+        ),
       ),
     );
   }

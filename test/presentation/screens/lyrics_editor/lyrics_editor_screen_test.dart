@@ -324,6 +324,11 @@ void main() {
     testWidgets('lines can still be added, edited and saved', (tester) async {
       final setup = await _open(tester, song: _song(tracks: const []));
 
+      await tester.scrollUntilVisible(
+        find.text('Acrescentar linha'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.ensureVisible(find.text('Acrescentar linha'));
       await tester.pump();
       await tester.tap(find.text('Acrescentar linha'));

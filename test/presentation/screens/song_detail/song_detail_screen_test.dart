@@ -534,6 +534,8 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(find.textContaining('Alinhar entradas'));
+      await tester.pumpAndSettle();
       await tester.tap(find.textContaining('Alinhar entradas'));
       await tester.pumpAndSettle();
       expect(find.text('route:track-align:s1'), findsOneWidget);
@@ -576,6 +578,8 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(find.text('Ensaios anteriores (2)'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Ensaios anteriores (2)'));
       await tester.pumpAndSettle();
       expect(find.text('route:song-history:s1'), findsOneWidget);
@@ -828,6 +832,11 @@ void main() {
         expect(find.text('Enviar faixa'), findsNothing);
         expect(find.text('Ensaiar só'), findsOneWidget);
         expect(find.text('Ensaiar em grupo'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('Apagar desta música'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
         expect(find.text('Apagar desta música'), findsOneWidget);
       },
     );
@@ -852,6 +861,8 @@ void main() {
           200,
           scrollable: find.byType(Scrollable).first,
         );
+        await tester.ensureVisible(find.text('Apagar desta música'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Apagar desta música'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Apagar definitivamente'));
@@ -883,6 +894,8 @@ void main() {
           200,
           scrollable: find.byType(Scrollable).first,
         );
+        await tester.ensureVisible(find.text('Apagar desta música'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Apagar desta música'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Cancelar'));
@@ -910,6 +923,8 @@ void main() {
           200,
           scrollable: find.byType(Scrollable).first,
         );
+        await tester.ensureVisible(find.text('Apagar desta música'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Apagar desta música'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Apagar definitivamente'));
@@ -1025,6 +1040,8 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(find.text('Apagar desta música'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Apagar desta música'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Apagar definitivamente'));

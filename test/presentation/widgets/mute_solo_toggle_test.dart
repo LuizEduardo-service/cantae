@@ -4,6 +4,9 @@ import 'package:cantae/presentation/widgets/mute_solo_toggle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/geist_fonts.dart';
+import '../../helpers/layout_matrix.dart';
+
 Widget _wrap(Widget child, {ThemeData? theme}) => MaterialApp(
       theme: theme ?? AppTheme.light,
       home: Scaffold(body: Center(child: child)),
@@ -17,6 +20,8 @@ BoxDecoration _decoration(WidgetTester tester) => tester
     .decoration! as BoxDecoration;
 
 void main() {
+  setUpAll(loadGeistFonts);
+
   group('MuteSoloToggle', () {
     testWidgets('off: field background and the short label', (tester) async {
       await tester.pumpWidget(_wrap(MuteSoloToggle(
@@ -110,5 +115,40 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(_decoration(tester).color, colors.accentSoft);
     });
+  });
+
+  testWidgets(
+      'mute and solo fit, are at least 48 x 48 dp and keep the letter whole '
+      '(LAY-11, LAY-12, LAY-17)', (tester) async {
+    await expectLayoutMatrix(
+      tester,
+      (_) => Scaffold(
+        body: Center(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              MuteSoloToggle(
+                label: 'M',
+                semanticLabel: 'Mudo',
+                active: true,
+                onTap: () {},
+              ),
+              const SizedBox(width: 8),
+              MuteSoloToggle(
+                label: 'S',
+                semanticLabel: 'Solo',
+                active: false,
+                onTap: () {},
+              ),
+            ],
+          ),
+        ),
+      ),
+      verify: (combination) {
+        for (final label in ['M', 'S']) {
+          expectTextNotCut(tester, find.text(label));
+        }
+      },
+    );
   });
 }

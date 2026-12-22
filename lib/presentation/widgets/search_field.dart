@@ -14,8 +14,6 @@ class SearchField extends StatelessWidget {
     this.controller,
   });
 
-  static const double _height = 44;
-
   final ValueChanged<String> onChanged;
 
   /// When `false`, the field blocks interaction — used while the library's
@@ -29,7 +27,10 @@ class SearchField extends StatelessWidget {
     final colors = Theme.of(context).extension<CantaeColors>()!;
 
     return Container(
-      height: _height,
+      // A minimum, not a fixed height: the text grows with the system font.
+      constraints: const BoxConstraints(
+        minHeight: CantaeSpacing.minTouchTarget,
+      ),
       decoration: BoxDecoration(
         color: colors.fillField,
         borderRadius: BorderRadius.circular(CantaeRadii.radiusSm),
@@ -44,12 +45,19 @@ class SearchField extends StatelessWidget {
               controller: controller,
               enabled: enabled,
               onChanged: onChanged,
+              textAlignVertical: TextAlignVertical.center,
               style: CantaeTypography.body.copyWith(color: colors.text),
               decoration: InputDecoration(
                 hintText: 'Buscar música ou autor',
+                // With a large font the placeholder wraps instead of being cut.
+                hintMaxLines: 3,
                 hintStyle: CantaeTypography.body.copyWith(color: colors.text2),
                 border: InputBorder.none,
                 isDense: true,
+                // The whole field is the tap target, not only the text line.
+                constraints: const BoxConstraints(
+                  minHeight: CantaeSpacing.minTouchTarget,
+                ),
               ),
             ),
           ),

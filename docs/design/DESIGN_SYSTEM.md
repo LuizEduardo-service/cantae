@@ -154,7 +154,8 @@ Base de **4 pt**.
 | `space4` | 16 | Padding interno de card/banner |
 | `space5` | 20 | **Margem lateral da tela** |
 | `space6` | 24 | Separação entre seções |
-| `minTouchTarget` | 44 | Menor área de toque (ações de texto dentro de linhas) |
+| `minTouchTarget` | 48 | Menor área de toque, em largura e altura (Material 3 e `androidTapTarget`) |
+| `maxContentWidth` | 600 | Largura máxima do conteúdo; a partir dela, topo, conteúdo e rodapé ficam centralizados |
 | `safeTop` | 52–56 | Topo (inclui área segura) |
 | `safeBottom` | 28–32 | Rodapé (inclui área segura) |
 

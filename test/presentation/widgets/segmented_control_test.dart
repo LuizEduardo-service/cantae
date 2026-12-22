@@ -6,6 +6,9 @@ import 'package:cantae/presentation/widgets/segmented_control.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/geist_fonts.dart';
+import '../../helpers/layout_matrix.dart';
+
 Widget _wrap(Widget child, {required ThemeData theme}) {
   return MaterialApp(theme: theme, home: Scaffold(body: child));
 }
@@ -17,6 +20,8 @@ const _options = [
 ];
 
 void main() {
+  setUpAll(loadGeistFonts);
+
   group('SegmentedControl', () {
     testWidgets('renders every option label', (tester) async {
       await tester.pumpWidget(
@@ -210,6 +215,99 @@ void main() {
       );
 
       expect(find.text('Todas'), findsOneWidget);
+    });
+  });
+
+  group('size, scale and theme matrix (LAY-11, LAY-12, LAY-17)', () {
+    const sort = [
+      SegmentedOption(label: 'Nome (A-Z)', value: 'name'),
+      SegmentedOption(label: 'Último ensaio', value: 'last'),
+    ];
+
+    testWidgets('two and three options fit with whole labels and 48 dp',
+        (tester) async {
+      await expectLayoutMatrix(
+        tester,
+        (_) => Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                SegmentedControl<String>(
+                  options: _options,
+                  selected: 'all',
+                  onChanged: (_) {},
+                ),
+                const SizedBox(height: 12),
+                SegmentedControl<String>(
+                  options: sort,
+                  selected: 'name',
+                  onChanged: (_) {},
+                ),
+              ],
+            ),
+          ),
+        ),
+        verify: (_) {
+          for (final option in [..._options, ...sort]) {
+            expectTextNotCut(tester, find.text(option.label));
+          }
+        },
+      );
+    });
+
+    testWidgets(
+        'when a label does not fit its share of the row, the options stack '
+        'full width', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 640);
+      tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(
+        _wrap(
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: SegmentedControl<String>(
+              options: _options,
+              selected: 'all',
+              onChanged: (_) {},
+            ),
+          ),
+          theme: AppTheme.light,
+        ),
+      );
+
+      final todas = tester.getRect(find.text('Todas'));
+      final criadas = tester.getRect(find.text('Criadas'));
+      final recebidas = tester.getRect(find.text('Recebidas'));
+      expect(criadas.top, greaterThanOrEqualTo(todas.bottom));
+      expect(recebidas.top, greaterThanOrEqualTo(criadas.bottom));
+    });
+
+    testWidgets('when every label fits, the options share one row',
+        (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _wrap(
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: SegmentedControl<String>(
+              options: _options,
+              selected: 'all',
+              onChanged: (_) {},
+            ),
+          ),
+          theme: AppTheme.light,
+        ),
+      );
+
+      final todas = tester.getRect(find.text('Todas'));
+      final recebidas = tester.getRect(find.text('Recebidas'));
+      expect(recebidas.center.dy, todas.center.dy);
+      expect(recebidas.left, greaterThan(todas.right));
     });
   });
 }

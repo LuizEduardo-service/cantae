@@ -9,14 +9,17 @@
 ## Navegação e estrutura
 
 ### `CantaeScaffold`
-Estrutura base de tela: topo, conteúdo rolável, rodapé fixo opcional.
-- Props: `top` (widgets à esquerda/direita), `title`, `subtitle`, `body`, `footer`.
+Estrutura base de tela: topo, título opcional, conteúdo rolável, rodapé fixo opcional.
+- Props: `topLeft` e `topRight` (widgets da linha do topo), `title` (texto), `body`, `footer`.
+- `title` fica numa linha própria, abaixo do topo, com a largura toda, em `titlePage` e com semântica de cabeçalho. Teto de 44 px em fonte grande (32 × 1,375); abaixo de 100%, segue a escala do sistema.
+- Com o teclado aberto, o conteúdo e o rodapé ficam acima do teclado; o campo em foco rola até ficar visível.
+- A partir de `maxContentWidth` (600), topo, título, conteúdo e rodapé ficam centralizados com essa largura.
 - Margem lateral 20; topo com área segura; rodapé `12/28`.
 
 ### `NavPill`
 Pílula de navegação no topo.
 - Variantes: `back` ("‹ Biblioteca", "‹ Voltar"), `exit` ("Sair"), `cancel` ("Cancelar"), `action` ("Exportar", "Importar").
-- Altura 44, fundo `fillMuted`, texto `label` 15/500.
+- Altura mínima 48 (`minTouchTarget`), fundo `fillMuted`, texto `label` 15/500; cresce com a fonte.
 - `exit` em sala abre `ConfirmSheet` antes de sair.
 - Sem `onTap`, fica desabilitada: texto `textDisabled` e semântica "não habilitado". Usar junto de uma frase que explique o motivo (ex.: banner "Sem faixas para ouvir" no Editor de letra).
 - Leitor de tela: lê o rótulo uma vez (o `Text` visível não se soma ao rótulo) e mantém a ação de tocar. Vale também para os botões e o `SegmentedControl`.
@@ -24,7 +27,7 @@ Pílula de navegação no topo.
 ### `StatusPill`
 Status à direita do topo.
 - Variantes: `synced` (accentSoft, ponto accent, "Sincronizado"), `weak` (warningBg, "Conexão fraca"), `offline` (dangerBg, "× Sem rede"), `neutral` ("Visitante", "Sala 4827").
-- Altura 44, região viva para leitor de tela.
+- Altura mínima 48, igual às pílulas do topo; cresce com a fonte e o texto quebra em vez de ser cortado. Não é tocável. Região viva para leitor de tela.
 - `neutral`: fundo `fillMuted`, texto `text2` (Modo solo, "Funciona offline").
 - `synced`: fundo `accentSoft`, ponto 8 px `accent`, texto `onAccentSoft` (Criar sala, "Visível neste Wi‑Fi"; Tela do Cantor, "Sincronizado").
 - `weak`: fundo `warningBg`, texto `onWarning`, sem ponto ("Conexão fraca", Tela do Cantor).
@@ -38,14 +41,14 @@ Rótulo de seção ("Naipes", "Seus dados"). `caption` 13/600 `text2`. Pode ter 
 ## Ações
 
 ### `PrimaryButton`
-- Fundo `accent`, texto `onAccent`, altura 54 (56–60 no rodapé de sala), pílula.
+- Fundo `accent`, texto `onAccent`, altura mínima 54 (56–60 no rodapé de sala), pílula. Um rótulo que quebra com a fonte grande aumenta a altura em vez de ser cortado.
 - Estados: normal, pressionado (−6% luminosidade), carregando (texto + indicador), desabilitado (`fillField`/`text2`).
 
 ### `SecondaryButton`
 Fundo `fillSecondary`, texto `text`. Mesmas medidas do primário.
 
 ### `TonalButton`
-Dentro de cards ou ao lado do botão primário (ações de loop do Modo solo). Fundo `fillOnSurface` (neutro, texto `text`) ou `accentSoft` (positivo, texto `onAccentSoft`). Altura mínima 44, pílula, ocupa a largura disponível; um rótulo que quebra em duas linhas com a fonte grande aumenta a altura em vez de vazar do botão.
+Dentro de cards ou ao lado do botão primário (ações de loop do Modo solo). Fundo `fillOnSurface` (neutro, texto `text`) ou `accentSoft` (positivo, texto `onAccentSoft`). Altura mínima 48 (`minTouchTarget`), pílula, ocupa a largura disponível; um rótulo que quebra em duas linhas com a fonte grande aumenta a altura em vez de vazar do botão.
 - Desabilitado (sem `onPressed`): fundo `fillField`, texto `textDisabled`, semântica "não habilitado".
 - `semanticLabel` opcional: o leitor de tela lê esse texto no lugar do visível quando o botão precisa de contexto ("Aprovar Marina" num botão "Aprovar").
 - `monoNumbers` opcional: os números do rótulo em Geist Mono ("Metrônomo ♩ 72").
@@ -61,6 +64,7 @@ Linha de controles da Sala do Mestre (CTL-01/04/14/17): loop e metrônomo, dois 
 ### `DestructiveButton`
 - `tonal`: `dangerBg` + `onDanger` — inicia o fluxo ("Apagar desta música", "Encerrar").
 - `solid`: `dangerSolid` + branco — confirma o fluxo ("Sair da sala", "Apagar definitivamente").
+- Altura mínima de 54, como o `PrimaryButton`: com fonte grande o rótulo quebra em mais linhas e o botão cresce, sem cortar o texto.
 
 ---
 
@@ -68,13 +72,13 @@ Linha de controles da Sala do Mestre (CTL-01/04/14/17): loop e metrônomo, dois 
 
 ### `SegmentedControl`
 - Trilho `fillField`, raio 12, padding 3. Segmento ativo `segmentSelected` + sombra leve; inativo transparente `text2`.
-- Altura do segmento 38–42. Expõe semântica de tab ou radio.
+- Segmento com altura mínima 48 (`minTouchTarget`), que cresce com a fonte. Quando algum rótulo não cabe inteiro na sua parte da largura (fonte grande, tela estreita), as opções ficam uma embaixo da outra, com a largura toda, em vez de quebrar a palavra. Expõe semântica de tab ou radio.
 - Usos: filtros da Biblioteca, tema, naipe do Cantor (com ponto de cor + nome), "Entrar como" (Cantor / Visitante) em Entrar em sala.
 - Opção com rótulo curto visível (ex.: letra do naipe "S") pode ter um `semanticLabel` com o nome completo ("Soprano"): o leitor de tela anuncia o nome completo, não a letra.
 - Desativado (sem `onChanged`): tocar não faz nada, os rótulos ficam em `textDisabled` (o segmento escolhido continua marcado) e o leitor de tela diz que está desativado. Uso: "Entrar como" em Entrar em sala enquanto o pedido espera o Mestre.
 
 ### `SearchField`
-Fundo `fillField`, raio 12, altura 44, ícone de lupa `text2`, placeholder "Buscar música ou autor".
+Fundo `fillField`, raio 12, altura mínima 48 (`minTouchTarget`, o campo inteiro é a área de toque), ícone de lupa `text2`, placeholder "Buscar música ou autor", que quebra em até 3 linhas com a fonte grande em vez de ser cortado.
 
 ### `TextInput`
 Fundo `surface` (ou `bg` dentro de card), borda 2 px `accent` quando focado, `dangerSolid` em erro, raio 14, altura 52.
@@ -124,13 +128,13 @@ Linha da Biblioteca.
 - Item em destaque (último ensaio) com fundo `surface`.
 
 ### `VoicePartBadge`
-- Tamanhos: 18, 22, 26. Raio 6–8. Letra Geist Mono.
+- Tamanhos: 18, 22, 26 em fonte 100%; o lado acompanha a escala da fonte do sistema (44 em 200% no tamanho 22), para a letra caber inteira. Raio 6–8. Letra Geist Mono.
 - Variantes: `filled` (cor do naipe), `missing` (tracejado), `visitor` (contorno sólido, "V"), `all` (tinta, "Todos").
 - `custom`: naipe extra ("Solista"), cores neutras de `all` com a inicial do nome. O nome sempre aparece ao lado do selo.
 - `NaipeBadge` (`naipe_labels.dart`) escolhe a variante a partir do naipe da faixa. `naipe_labels.dart` é o único lugar que converte naipe em nome ("Baixo", "Playback", o nome do naipe extra).
 
 ### `JoinRequestRow`
-Pedido de entrada na tela do Mestre (Criar sala e a folha "Pedidos para entrar" da Sala do Mestre): nome em `listTitle` e, abaixo, o papel pedido em `bodySmall` `text2` ("quer entrar como Cantor" / "quer entrar como Visitante"); depois "Recusar" (neutro) e "Aprovar" (positivo), dois `TonalButton` lado a lado. Um pedido de Cantor tem, numa linha própria, o `TonalButton` "Aprovar como visitante"; um pedido de Visitante não tem, e "Aprovar" já o admite como Visitante. Todos os botões com 44 dp ou mais. Leitor de tela: "Recusar Marina" / "Aprovar Marina" / "Aprovar Marina como visitante". Com a sala cheia, "Aprovar" e "Aprovar como visitante" ficam desativados e a linha mostra "Sala cheia: 8 de 8." como região viva.
+Pedido de entrada na tela do Mestre (Criar sala e a folha "Pedidos para entrar" da Sala do Mestre): nome em `listTitle` e, abaixo, o papel pedido em `bodySmall` `text2` ("quer entrar como Cantor" / "quer entrar como Visitante"); depois "Recusar" (neutro) e "Aprovar" (positivo), dois `TonalButton` lado a lado. Um pedido de Cantor tem, numa linha própria, o `TonalButton` "Aprovar como visitante"; um pedido de Visitante não tem, e "Aprovar" já o admite como Visitante. Todos os botões com 48 dp ou mais. Leitor de tela: "Recusar Marina" / "Aprovar Marina" / "Aprovar Marina como visitante". Com a sala cheia, "Aprovar" e "Aprovar como visitante" ficam desativados e a linha mostra "Sala cheia: 8 de 8." como região viva.
 - Props: `name`, `memberRole`, `onReject`, `onApprove`, `onApproveAsVisitor` (só usado num pedido de Cantor), `roomFull`.
 
 ### `ParticipantRow`
@@ -139,7 +143,7 @@ Sala do Mestre, aba "Pessoas". Altura ≥ 44.
 - Latência à direita em Geist Mono ("38 ms"), `text2`; `warningInline` 600 quando a conexão está fraca.
 - Leitor de tela: um só item "Ana, Tenor, Cantor, pronto, 38 ms" (mais ", conexão fraca" quando fraca).
 - Props: `name`, `role`, `state` (`loading`, `ready`, `failed`, `offline`), `naipe`, `latencyMs`, `weak`.
-- Variante Visitante (`ParticipantRow.visitor`): selo "V" (`VoicePartBadge` visitor) e "Visitante · <estado>", onde o estado é "sem áudio", "pediu áudio", "carregando", "pronto", "falha ao carregar" ou "sem rede" ("pronto" e "sem rede" valem mesmo sem liberação, como para quem já tinha a música). Com "pediu áudio", "Recusar" (neutro) e "Liberar áudio" (positivo) logo abaixo, dois `TonalButton` de 44 dp. Leitor de tela: "Ana, Visitante, pediu áudio" e os botões "Recusar áudio para Ana" / "Liberar áudio para Ana". Props: `name`, `state`, `audio` (`none`, `requested`, `granted`), `latencyMs`, `weak`, `onGrantAudio`, `onRefuseAudio`.
+- Variante Visitante (`ParticipantRow.visitor`): selo "V" (`VoicePartBadge` visitor) e "Visitante · <estado>", onde o estado é "sem áudio", "pediu áudio", "carregando", "pronto", "falha ao carregar" ou "sem rede" ("pronto" e "sem rede" valem mesmo sem liberação, como para quem já tinha a música). Com "pediu áudio", "Recusar" (neutro) e "Liberar áudio" (positivo) logo abaixo, dois `TonalButton` de 48 dp. Leitor de tela: "Ana, Visitante, pediu áudio" e os botões "Recusar áudio para Ana" / "Liberar áudio para Ana". Props: `name`, `state`, `audio` (`none`, `requested`, `granted`), `latencyMs`, `weak`, `onGrantAudio`, `onRefuseAudio`.
 
 ### `RoomPersonRow`
 Versão mínima do `ParticipantRow`, para quando ainda não há música (Criar sala e Sala do Mestre sem música): nome em `body` (`text`, cortado com reticências) e " · papel" (`text2`), altura ≥ 44. "Você · Mestre" para o próprio Mestre. Leitor de tela: um só item "Marina, Cantor".
@@ -176,7 +180,7 @@ Studio: um trecho do áudio-fonte por card (`surface`, raio `radiusLg`).
 - Props: `segment`, `customNaipes`, `issues`, `startInvalid`, `endInvalid`, `playing`, `onTarget`, `onType(edge, text)`, `onPreview`, `onStop`, `onRemove`. `describeSegmentTarget` (mesmo arquivo) é o único lugar que converte um destino em cor, letra e nome.
 
 ### `MuteSoloToggle`
-Botão quadrado 44×44 de mudo ("M") ou solo ("S") de uma faixa. Usado em `TrackAlignRow` e `MixTrackRow`.
+Botão quadrado 48×48 (`minTouchTarget`) de mudo ("M") ou solo ("S") de uma faixa. Usado em `TrackAlignRow` e `MixTrackRow`.
 - Desligado: fundo `fillField`, texto `text2`. Ligado: fundo `accentSoft`, texto `onAccentSoft`.
 - Leitor de tela: nome completo ("Mudo", "Solo") e estado ligado/desligado (toggled), nunca só pela cor.
 - Props: `label`, `semanticLabel`, `active`, `onTap`.
@@ -238,7 +242,7 @@ Card `surface` raio `radiusXl`: rótulo "Código da sala", código em `monoLarge
 ### `InlineBanner`
 Card com raio 16, padding 14–16.
 - Variantes: `info` (surface), `success` (accentSoft), `warning` (warningBg), `error` (dangerBg).
-- Estrutura: título 17/700 · texto 15 (opcional: um aviso pode ser só o título, como "A sala fecha em 5 min sem atividade") · ação opcional (botão tonal na cor do texto, área de toque ≥ 44×44); uma segunda ação opcional fica ao lado da primeira ("Retomar corte" · "Descartar" no Detalhe).
+- Estrutura: título 17/700 · texto 15 (opcional: um aviso pode ser só o título, como "A sala fecha em 5 min sem atividade") · ação opcional (botão tonal na cor do texto, área de toque ≥ 48×48); uma segunda ação opcional fica ao lado da primeira ("Retomar corte" · "Descartar" no Detalhe).
 
 ### `Toast`
 Fundo `toastBg`, texto `onToast`, raio 14, check à esquerda. Posição: abaixo do topo nas telas de ensaio (salas e Modo solo), para não cobrir os controles na zona do polegar; acima do rodapé nas demais, sem cobri-lo. Some sozinho em ~2,5 s (5 s com leitor de tela ligado). É região viva: o leitor de tela anuncia a frase ao aparecer.

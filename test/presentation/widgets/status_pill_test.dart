@@ -4,12 +4,17 @@ import 'package:cantae/presentation/widgets/status_pill.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/geist_fonts.dart';
+import '../../helpers/layout_matrix.dart';
+
 Widget _wrap(Widget child, {ThemeData? theme}) => MaterialApp(
       theme: theme ?? AppTheme.light,
       home: Scaffold(body: Center(child: child)),
     );
 
 void main() {
+  setUpAll(loadGeistFonts);
+
   group('StatusPill (neutral)', () {
     testWidgets('renders its label on the muted fill', (tester) async {
       await tester
@@ -24,11 +29,11 @@ void main() {
       expect(material.color, colors.fillMuted);
     });
 
-    testWidgets('is 44 dp tall', (tester) async {
+    testWidgets('is minTouchTarget (48 dp) tall', (tester) async {
       await tester
           .pumpWidget(_wrap(const StatusPill(label: 'Funciona offline')));
 
-      expect(tester.getSize(find.byType(StatusPill)).height, 44);
+      expect(tester.getSize(find.byType(StatusPill)).height, 48);
     });
 
     testWidgets('is a live region for screen readers', (tester) async {
@@ -126,7 +131,7 @@ void main() {
           final text = tester.widget<Text>(find.text(label));
           expect(text.style!.color, weak ? colors.onWarning : colors.onDanger);
           expect(find.byKey(const ValueKey('status-pill-dot')), findsNothing);
-          expect(tester.getSize(find.byType(StatusPill)).height, 44);
+          expect(tester.getSize(find.byType(StatusPill)).height, 48);
         });
       }
     }
@@ -143,5 +148,37 @@ void main() {
         handle.dispose();
       });
     }
+  });
+
+  testWidgets(
+      'every variant with a long status fits with the text whole (LAY-12, '
+      'LAY-17)', (tester) async {
+    const labels = {
+      StatusPillVariant.neutral: 'Funciona offline',
+      StatusPillVariant.synced: 'Visível neste Wi‑Fi',
+      StatusPillVariant.weak: 'Conexão fraca com o Mestre',
+      StatusPillVariant.offline: '× Sem rede',
+    };
+    await expectLayoutMatrix(
+      tester,
+      (_) => Scaffold(
+        body: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final entry in labels.entries)
+                StatusPill(label: entry.value, variant: entry.key),
+            ],
+          ),
+        ),
+      ),
+      verify: (_) {
+        for (final label in labels.values) {
+          expectTextNotCut(tester, find.text(label));
+        }
+      },
+    );
   });
 }

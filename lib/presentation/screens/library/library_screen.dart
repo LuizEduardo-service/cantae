@@ -29,15 +29,11 @@ class LibraryScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = Theme.of(context).extension<CantaeColors>()!;
     final songsAsync = ref.watch(songsProvider);
 
     return _RoomExitNoticeToast(
         child: CantaeScaffold(
-      topLeft: Text(
-        'Biblioteca',
-        style: CantaeTypography.titlePage.copyWith(color: colors.text),
-      ),
+      title: 'Biblioteca',
       topRight: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

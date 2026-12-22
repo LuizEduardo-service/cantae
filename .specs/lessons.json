@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 57,
+  "next_id": 60,
   "lessons": [
     {
       "id": "L-003",
@@ -978,6 +978,60 @@
       ],
       "created": "2026-12-13T20:22:17Z",
       "last_seen": "2026-12-13T20:22:17Z"
+    },
+    {
+      "id": "L-057",
+      "key": "surviving_mutant::when a helper runs several checks give each its own self test whose input passes every other check so dropping that one check fails a test",
+      "text": "When a helper runs several checks, give each its own self-test whose input passes every other check, so dropping that one check fails a test.",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "layout-base"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "test/helpers/layout_matrix.dart:79 (F1, M11) (tests)"
+      ],
+      "created": "2026-12-22T02:23:21Z",
+      "last_seen": "2026-12-22T02:23:21Z"
+    },
+    {
+      "id": "L-058",
+      "key": "surviving_mutant::layout tests that claim safe area behavior must set a non zero view padding the default test view has none",
+      "text": "Layout tests that claim safe-area behavior must set a non-zero view padding; the default test view has none.",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "layout-base"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "test/presentation/widgets/cantae_scaffold_test.dart LAY-04 (M18) (tests)"
+      ],
+      "created": "2026-12-22T02:23:22Z",
+      "last_seen": "2026-12-22T02:23:22Z"
+    },
+    {
+      "id": "L-059",
+      "key": "spec_precision_gap::a fixed height box clips wrapped text without a layout error check text cut by comparing the text s needed height with its given height",
+      "text": "A fixed-height box clips wrapped text without a layout error; check text cut by comparing the text's needed height with its given height.",
+      "signal": "spec_precision_gap",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "layout-base"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "test/presentation/widgets/buttons_test.dart (T5) (tests)"
+      ],
+      "created": "2026-12-22T02:23:23Z",
+      "last_seen": "2026-12-22T02:23:23Z"
     }
   ]
 }

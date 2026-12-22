@@ -10,15 +10,18 @@ import 'package:cantae/presentation/providers/room_exit_notice.dart';
 import 'package:cantae/presentation/providers/room_providers.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
 import 'package:cantae/presentation/screens/library/library_screen.dart';
+import 'package:cantae/presentation/screens/profile/profile_photo_avatar.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/theme/cantae_spacing.dart';
 import 'package:cantae/presentation/widgets/profile_avatar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../fixtures/profile_fakes.dart';
+import '../../../helpers/geist_fonts.dart';
 import '../../../fixtures/room_fakes.dart';
 
 class _FakeSongRepository implements SongRepository {
@@ -160,7 +163,45 @@ Widget _wrap(
 }
 
 void main() {
+  setUpAll(loadGeistFonts);
+
   group('LibraryScreen', () {
+    testWidgets(
+        'at 320 dp and 200 % font "Biblioteca" is one line and the top '
+        'actions are whole (LAY-07, LAY-08)', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 640);
+      tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final repo = _FakeSongRepository([
+        _song(id: '1', name: 'Ave Maria', author: 'Marina Silva'),
+      ]);
+      await tester.pumpWidget(_wrap(repo));
+      await tester.pumpAndSettle();
+      // Overflows inside the song list belong to the redesign (#14).
+      tester.takeException();
+
+      final title = find.text('Biblioteca');
+      final paragraph = tester.renderObject<RenderParagraph>(title);
+      final oneLine = TextPainter(
+        text: paragraph.text,
+        textScaler: paragraph.textScaler,
+        textDirection: TextDirection.ltr,
+      )..layout();
+      expect(tester.getSize(title).height, oneLine.height);
+      oneLine.dispose();
+
+      for (final finder in [
+        find.text('Importar'),
+        find.byType(ProfilePhotoAvatar),
+      ]) {
+        final rect = tester.getRect(finder);
+        expect(rect.left, greaterThanOrEqualTo(0), reason: '$finder');
+        expect(rect.right, lessThanOrEqualTo(320), reason: '$finder');
+      }
+    });
+
     testWidgets('loading: renders a 5-row skeleton with SearchField disabled', (
       tester,
     ) async {

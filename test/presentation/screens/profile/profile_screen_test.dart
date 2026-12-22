@@ -302,6 +302,11 @@ void main() {
       'which opens Seus dados (PRF-21)', (tester) async {
     await _open(tester);
     expect(find.text('Seus dados'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Privacidade e exclusão'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Privacidade e exclusão'), findsOneWidget);
 
     _usage.answer(const StorageUsage(
