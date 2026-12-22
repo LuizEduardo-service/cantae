@@ -116,7 +116,7 @@ T9
 
 ---
 
-### T4: Room protocol version 5 [ ]
+### T4: Room protocol version 5 [x]
 
 **What**: `roomProtocolVersion` 4 → 5; round-trip of track, lyric line and naipe choice with the new naipes.
 **Where**: `lib/domain/session/room_entry_rules.dart`, `test/data/session/`
@@ -125,7 +125,7 @@ T9
 
 **Done when**:
 
-- [ ] Version is 5; the new naipes survive encode/decode in all three messages; an old index decodes to the same naipe
+- [x] Version is 5; the new naipes survive encode/decode in all three messages; an old index decodes to the same naipe
 
 **Tests**: unit
 **Gate**: quick

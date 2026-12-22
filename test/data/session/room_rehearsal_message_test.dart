@@ -360,6 +360,72 @@ void main() {
   //   divides by zero);
   // - a v2 message (no loop/metronome/tempo/reason bytes) or an unknown end
   //   reason throws instead of giving null.
+  // NAI-17: the new naipes travel in tracks, lyrics and the naipe choice, and
+  // the old naipes keep their index on the wire.
+  group('protocol v5 naipes', () {
+    test('Mezzo-soprano and Barítono survive a song manifest', () {
+      const m = RoomSongManifest(
+        songId: 's',
+        songRevision: 1,
+        name: 'Ave',
+        author: 'A',
+        version: '',
+        tracks: [
+          ManifestTrack(
+            trackId: 'mz',
+            naipe: Naipe.mezzoSoprano,
+            startDelayMs: 0,
+            isPlayback: false,
+            sha256: sha,
+            sizeBytes: 1,
+            extension: 'mp3',
+          ),
+          ManifestTrack(
+            trackId: 'br',
+            naipe: Naipe.baritone,
+            startDelayMs: 0,
+            isPlayback: false,
+            sha256: sha,
+            sizeBytes: 1,
+            extension: 'mp3',
+          ),
+        ],
+        lyrics: [
+          LyricLine(text: 'Ave', onsetMs: 0, naipe: Naipe.baritone),
+          LyricLine(text: 'Maria', onsetMs: 900, naipe: Naipe.mezzoSoprano),
+        ],
+      );
+      final d =
+          roundTrip<SongManifestMessage>(const SongManifestMessage(m)).manifest;
+      expect(
+          d.tracks.map((t) => t.naipe), [Naipe.mezzoSoprano, Naipe.baritone]);
+      expect(
+          d.lyrics.map((l) => l.naipe), [Naipe.baritone, Naipe.mezzoSoprano]);
+    });
+
+    test('Mezzo-soprano and Barítono survive a naipe choice', () {
+      for (final naipe in [Naipe.mezzoSoprano, Naipe.baritone]) {
+        final d = roundTrip<NaipeChoiceMessage>(
+            NaipeChoiceMessage(songId: 's', naipe: naipe));
+        expect(d.naipe, naipe);
+      }
+    });
+
+    test('the old naipes keep their wire index', () {
+      // tag, u16 len, 's', naipe index
+      for (final (naipe, index) in [
+        (Naipe.soprano, 0),
+        (Naipe.contralto, 1),
+        (Naipe.tenor, 2),
+        (Naipe.bass, 3),
+        (Naipe.custom, 4),
+      ]) {
+        expect(
+            NaipeChoiceMessage(songId: 's', naipe: naipe).encode()[4], index);
+      }
+    });
+  });
+
   group('protocol v3 fields', () {
     RoomPlaybackState looped({int? start, int? end, bool metronome = false}) =>
         RoomPlaybackState(
