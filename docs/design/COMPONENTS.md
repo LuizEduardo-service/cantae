@@ -9,8 +9,11 @@
 ## Navegação e estrutura
 
 ### `CantaeScaffold`
-Estrutura base de tela: topo, conteúdo rolável, rodapé fixo opcional.
-- Props: `top` (widgets à esquerda/direita), `title`, `subtitle`, `body`, `footer`.
+Estrutura base de tela: topo, título opcional, conteúdo rolável, rodapé fixo opcional.
+- Props: `topLeft` e `topRight` (widgets da linha do topo), `title` (texto), `body`, `footer`.
+- `title` fica numa linha própria, abaixo do topo, com a largura toda, em `titlePage` e com semântica de cabeçalho. Teto de 44 px em fonte grande (32 × 1,375); abaixo de 100%, segue a escala do sistema.
+- Com o teclado aberto, o conteúdo e o rodapé ficam acima do teclado; o campo em foco rola até ficar visível.
+- A partir de `maxContentWidth` (600), topo, título, conteúdo e rodapé ficam centralizados com essa largura.
 - Margem lateral 20; topo com área segura; rodapé `12/28`.
 
 ### `NavPill`

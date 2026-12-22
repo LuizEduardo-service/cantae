@@ -104,7 +104,7 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 ---
 
-### T3: CantaeScaffold follows the keyboard, has a title slot and a max width [ ]
+### T3: CantaeScaffold follows the keyboard, has a title slot and a max width [x]
 
 **What**: `Scaffold` with `resizeToAvoidBottomInset` in place of `Material`; optional `title` on its own line below the top row, `titlePage`, clamped to 44 px; content, top, title and footer centered with `maxContentWidth` from 600 dp.
 **Where**: `lib/presentation/widgets/cantae_scaffold.dart` (+ `docs/design/COMPONENTS.md`)
@@ -114,12 +114,18 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] With a 300 dp keyboard inset: footer bottom ≤ screen height − 300; a focused field in a `ListView` body is fully between top and footer; with the keyboard closed the footer is back
-- [ ] Without footer, the body ends at the keyboard edge
-- [ ] `title` renders below the top row with full content width; font ≤ 44 px at scale 2.0; follows scale 0.8 without floor; no `title` → only the top row
-- [ ] At 600×960+ the content is ≤ 600 dp wide and centered
-- [ ] Scaffold passes the T1 matrix
-- [ ] Quick gate passes
+- [x] With a 300 dp keyboard inset: footer bottom ≤ screen height − 300; a focused field in a `ListView` body is fully between top and footer; with the keyboard closed the footer is back
+- [x] Without footer, the body ends at the keyboard edge
+- [x] `title` renders below the top row with full content width; font ≤ 44 px at scale 2.0; follows scale 0.8 without floor; no `title` → only the top row
+- [x] At 600×960+ the content is ≤ 600 dp wide and centered
+- [x] Scaffold passes the T1 matrix
+- [x] Quick gate passes
+
+**Scope change (during T3):**
+- `title` is a `String`, not a widget, so the scaffold owns its style, the 44 px ceiling and the header semantics.
+- The top row was split in thirds (`Flexible` + `Spacer` + `Flexible`), the #8 cause of the cut avatar. With content capped at 600 dp it overflowed the Library in the end-to-end tests, so the row is now a `Wrap`: left and right keep their natural width at each end, and the right side moves to its own line when both do not fit (UI_GUIDELINES §2.1). Tests: `cantae_scaffold_test.dart`, group "top row at 320 dp (LAY-08)".
+- `NavPill` and `StatusPill` read `minTouchTarget`: the old row stretched them, the new one shows their own 44. T6 and T9 still add the matrix and docs.
+- Song detail and lyrics editor tests call `ensureVisible` after `scrollUntilVisible`: with a narrower body, the target was built under the footer. `status_pill_test.dart` pins 48.
 
 **Tests**: widget
 **Gate**: quick

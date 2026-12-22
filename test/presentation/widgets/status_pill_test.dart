@@ -24,11 +24,11 @@ void main() {
       expect(material.color, colors.fillMuted);
     });
 
-    testWidgets('is 44 dp tall', (tester) async {
+    testWidgets('is minTouchTarget (48 dp) tall', (tester) async {
       await tester
           .pumpWidget(_wrap(const StatusPill(label: 'Funciona offline')));
 
-      expect(tester.getSize(find.byType(StatusPill)).height, 44);
+      expect(tester.getSize(find.byType(StatusPill)).height, 48);
     });
 
     testWidgets('is a live region for screen readers', (tester) async {
@@ -126,7 +126,7 @@ void main() {
           final text = tester.widget<Text>(find.text(label));
           expect(text.style!.color, weak ? colors.onWarning : colors.onDanger);
           expect(find.byKey(const ValueKey('status-pill-dot')), findsNothing);
-          expect(tester.getSize(find.byType(StatusPill)).height, 44);
+          expect(tester.getSize(find.byType(StatusPill)).height, 48);
         });
       }
     }

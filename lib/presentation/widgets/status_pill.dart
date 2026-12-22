@@ -18,7 +18,7 @@ class StatusPill extends StatelessWidget {
     this.variant = StatusPillVariant.neutral,
   });
 
-  static const double _height = 44;
+  static const double _height = CantaeSpacing.minTouchTarget;
   static const double _dot = 8;
 
   final String label;

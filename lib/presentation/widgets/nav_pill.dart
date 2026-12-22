@@ -19,7 +19,7 @@ class NavPill extends StatelessWidget {
     required this.onTap,
   });
 
-  static const double _height = 44;
+  static const double _height = CantaeSpacing.minTouchTarget;
 
   final NavPillVariant variant;
   final String label;
