@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/layout-base/spec.md`
 **Design**: inline (no new pattern: `Scaffold` in place of `Material`, `minHeight` in place of fixed height)
 **Branch**: `feature/layout-base`
-**Status**: Fix task T16 done; Verifier limit (3) reached, closing decision with the user
+**Status**: Done. Verifier limit (3) reached; the user accepted T16 with the author re-check (2026-12-22)
 
 **Scope note (Tasks phase):** `RoomPersonRow` has no tap target of its own (its actions are `TonalButton`s passed in), and `StatusPill` is never tappable. Both stay out of LAY-11; `StatusPill` is still covered by LAY-12 (grows with the font).
 

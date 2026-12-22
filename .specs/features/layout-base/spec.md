@@ -127,26 +127,26 @@ O `CantaeScaffold` usa `Material` + `SafeArea`: o teclado cobre os campos e o ro
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| LAY-01 | P1: Teclado | T1–T11 | Implementing |
-| LAY-02 | P1: Teclado | T1–T11 | Implementing |
-| LAY-03 | P1: Teclado | T1–T11 | Implementing |
-| LAY-04 | P1: Teclado | T1–T11 | Implementing |
-| LAY-05 | P1: Título | T1–T11 | Implementing |
-| LAY-06 | P1: Título | T1–T11 | Implementing |
-| LAY-07 | P1: Título | T1–T11 | Implementing |
-| LAY-08 | P1: Título | T1–T11 | Implementing |
-| LAY-09 | P1: Título | T1–T11 | Implementing |
-| LAY-10 | P1: Alvos 48 dp | T1–T11 | Implementing |
-| LAY-11 | P1: Alvos 48 dp | T1–T11 | Implementing |
-| LAY-12 | P1: Alvos 48 dp | T1–T11 | Implementing |
-| LAY-13 | P1: Alvos 48 dp | T1–T11 | Implementing |
-| LAY-14 | P2: Matriz | T1–T11 | Implementing |
-| LAY-15 | P2: Matriz | T1–T11 | Implementing |
-| LAY-16 | P2: Matriz | T1–T11 | Implementing |
-| LAY-17 | P2: Matriz | T1–T11 | Implementing |
-| LAY-18 | Edge | T1–T11 | Implementing |
-| LAY-19 | Edge | T1–T11 | Implementing |
-| LAY-20 | Edge | T1–T11 | Implementing |
+| LAY-01 | P1: Teclado | T1–T11 | Verified |
+| LAY-02 | P1: Teclado | T1–T11 | Verified |
+| LAY-03 | P1: Teclado | T1–T11 | Verified |
+| LAY-04 | P1: Teclado | T1–T11 | Verified |
+| LAY-05 | P1: Título | T1–T11 | Verified |
+| LAY-06 | P1: Título | T1–T11 | Verified |
+| LAY-07 | P1: Título | T1–T11 | Verified |
+| LAY-08 | P1: Título | T1–T11 | Verified |
+| LAY-09 | P1: Título | T1–T11 | Verified |
+| LAY-10 | P1: Alvos 48 dp | T1–T11 | Verified |
+| LAY-11 | P1: Alvos 48 dp | T1–T11 | Verified |
+| LAY-12 | P1: Alvos 48 dp | T1–T11 | Verified |
+| LAY-13 | P1: Alvos 48 dp | T1–T11 | Verified |
+| LAY-14 | P2: Matriz | T1–T11 | Verified |
+| LAY-15 | P2: Matriz | T1–T11 | Verified |
+| LAY-16 | P2: Matriz | T1–T11 | Verified |
+| LAY-17 | P2: Matriz | T1–T11 | Verified |
+| LAY-18 | Edge | T1–T11 | Verified |
+| LAY-19 | Edge | T1–T11 | Verified |
+| LAY-20 | Edge | T1–T11 | Verified |
 
 **Coverage:** 20 total, 20 mapped to tasks, 0 unmapped
 

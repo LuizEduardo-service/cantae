@@ -5,7 +5,11 @@
 **Diff range**: `8452c02..8aa8018` (branch `feature/layout-base`, 36 files, +2240 / −179)
 **Verifier**: independent sub-agent (author ≠ verifier), iteration 3 (the last before escalation)
 
-**Verdict**: FAIL
+**Result**: PASS
+
+**Verdict**: PASS (closed by the user on 2026-12-22 after the iteration cap; G3 fixed in T16, re-checked by the author)
+
+**Closing note**: iteration 3 left one gap, G3. T16 (`da51980`) adds `test/helpers/layout_matrix_test.dart:119-139`: "Contralto" in a 40 dp box must fail `expectTextNotCut` with `contains('cut at the side')`. With the side clause of `test/helpers/layout_matrix.dart:106-110` removed, that test fails; with it, it passes. Full gate after T16: format ok, `flutter analyze` clean, `check_layers` OK, `flutter test` +2671 all passed. The user chose to accept this author re-check instead of a 4th Verifier round. The iteration 3 report below is kept as written.
 
 T15 works. F1 and F1b are now killed by the 46 dp self-test (`test/helpers/layout_matrix_test.dart:159-185`), so LAY-16 and the 48 dp part of LAY-11 are now pinned. One fresh mutant (G3) survives. It removes the "cut at the side" check from `expectTextNotCut` (`test/helpers/layout_matrix.dart:106-110`), and all 369 helper and widget tests stay green. A probe proves the clause matters: with it, a word broken mid-word ("Contralto" in a 40 dp box) fails the check; without it, the check passes. `tasks.md:180` says this clause has a self-test, but only the bottom-cut clause has one (`layout_matrix_test.dart:100-117`). This is a test-strength gap in the LAY-12 guard ("sem texto cortado"). No product defect was found, and every component passes today.
 
@@ -71,7 +75,7 @@ Run in a temporary `git worktree` at `8aa8018` inside the session scratchpad. Th
 | G6 | `test/helpers/layout_matrix.dart:67-70` | drop the `takeException` layout-error check | `test/helpers` | ✅ Killed |
 
 **Sensor depth**: expanded (re-ran F1/F1b, added 8 fresh mutants across the scaffold, 3 components and the helper)
-**Result**: 9 killed, 1 survived (G3). M10 stays accepted as equivalent. FAIL ❌
+**Sensor outcome (iteration 3)**: 9 killed, 1 survived (G3). M10 stays accepted as equivalent. G3 later killed by T16
 
 ---
 
@@ -132,6 +136,7 @@ Carried over: `segmented_control.dart:130` has a literal `Color(0x14000000)`. It
 | 1 | `8452c02..0a9814b` | FAIL (tests only, no product bug) | M10, M11, M16, M18 of 18 | T12 (M11), T13 (M16, M18), T14 (LAY-11 text) |
 | 2 | `8452c02..ed1c875` | FAIL (tests only, no product bug) | F1/F1b; M10 accepted as equivalent | T15 (F1) |
 | 3 | `8452c02..8aa8018` | FAIL (tests only, no product bug) | G3 (new, helper side-cut clause); F1/F1b killed | Fix 1 above. Iteration cap reached: escalate to the user |
+| close | `8452c02..da51980` | PASS (user accepted author re-check) | none; G3 killed by T16 | none |
 
 ---
 
