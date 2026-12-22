@@ -378,6 +378,24 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: tasks.md T13 / test/presentation/l10n/l10n_access_test.dart:80 (l10n)
 - last seen: 2026-12-22T12:59:10Z
 
+### L-064 - A guard test must set up the input the guard filters (e.g. an unused device naipe), or the guard never runs and its removal survives
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: naipes
+- evidence: M15 add_naipe_sheet.dart:148 (tests)
+- last seen: 2026-12-22T16:05:54Z
+
+### L-065 - When the spec fixes an order of rows or sections, assert their positions, not only that each one exists
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: naipes
+- evidence: M17 song_detail_screen.dart:223 (tests)
+- last seen: 2026-12-22T16:05:54Z
+
+### L-066 - When a list a widget shows can grow (4 to 6 naipes), rerun expectLayoutMatrix on every widget that lays that list out in a fixed Row
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `presentation` · harmful: 0
+- features: naipes
+- evidence: song_row.dart:94 (ui-reviewer sev 3) (presentation)
+- last seen: 2026-12-22T16:05:54Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
