@@ -321,6 +321,27 @@ void main() {
     expect(find.text('Escolha seu naipe'), findsNothing);
   });
 
+  // DIV-15: a "Soprano" line is the singer's on Soprano 1 or 2.
+  testWidgets('on Soprano 2, a Soprano line is "Próxima é sua"',
+      (tester) async {
+    await pump(
+      tester,
+      _state(
+        phase: RoomPhase.playing,
+        lyrics: const [
+          LyricLine(text: 'Ave Maria', onsetMs: 1000, naipe: Naipe.tenor),
+          LyricLine(text: 'gratia plena', onsetMs: 5000, naipe: Naipe.soprano),
+        ],
+        listening: const RoomListeningState(
+            naipe: NaipeKey(Naipe.soprano, division: 2)),
+      ),
+    );
+    singer.positionValue.value = 2000;
+    await tester.pump();
+
+    expect(find.text('Próxima é sua'), findsOneWidget);
+  });
+
   testWidgets('a song without timed lines says so (REH-38)', (tester) async {
     await pump(tester, _state(lyrics: const []));
 

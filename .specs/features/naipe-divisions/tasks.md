@@ -185,7 +185,7 @@ T10
 
 ---
 
-### T8: Divisions in the room screens [ ]
+### T8: Divisions in the room screens [x]
 
 **What**: "Seu naipe" lists divisions as their own options; the participant row shows the division; the lyric view treats whole-naipe lines as the singer's own for either division.
 **Where**: `lib/presentation/widgets/naipe_selector.dart`, `lib/presentation/widgets/participant_row.dart`, `lib/presentation/widgets/lyric_view.dart`, `lib/presentation/providers/*room*`
@@ -194,9 +194,9 @@ T10
 
 **Done when**:
 
-- [ ] Selector for S1, S2, T offers "Soprano 1", "Soprano 2", "Tenor" in order; choosing S2 reports S2
-- [ ] Singer on S2 sees a "Soprano" lyric line as theirs
-- [ ] Master's participant row reads "Soprano 2" with the S2 badge
+- [x] Selector for S1, S2, T offers "Soprano 1", "Soprano 2", "Tenor" in order; choosing S2 reports S2
+- [x] Singer on S2 sees a "Soprano" lyric line as theirs
+- [x] Master's participant row reads "Soprano 2" with the S2 badge
 
 **Tests**: widget
 **Gate**: quick

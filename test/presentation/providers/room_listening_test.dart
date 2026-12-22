@@ -113,6 +113,29 @@ void main() {
     expect(toasts, ['Naipe: Tenor']);
   });
 
+  // DIV-13: a division is named in full in the toast.
+  test('Soprano 2 is named in the toast', () async {
+    await listening.useSong(const Song(
+      id: 'div',
+      name: 'Ave Maria',
+      author: 'Arcadelt',
+      tracks: [
+        SongTrack(
+            id: 's1', filePath: '/s1.mp3', naipe: Naipe.soprano, division: 1),
+        SongTrack(
+            id: 's2', filePath: '/s2.mp3', naipe: Naipe.soprano, division: 2),
+      ],
+    ));
+
+    await listening.setMix(0.8);
+    await listening.chooseNaipe(const NaipeKey(Naipe.soprano, division: 2));
+    await settle();
+
+    expect(toasts, ['Naipe: Soprano 2']);
+    expect(engine.volumes['s2'], closeTo(0.8, 1e-9));
+    expect(engine.volumes['s1'], closeTo(0.2, 1e-9));
+  });
+
   test('a custom naipe is named in the toast', () async {
     await listening.useSong(_song('ave', withCustom: true));
 

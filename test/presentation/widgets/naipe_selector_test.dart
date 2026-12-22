@@ -165,6 +165,49 @@ void main() {
     );
   });
 
+  // DIV-13: each division is its own option, named in full.
+  testWidgets('Soprano 1 and 2 are options before Tenor; S2 reports S2',
+      (tester) async {
+    NaipeKey? chosen;
+    await _pump(
+      tester,
+      options: const [
+        NaipeKey(Naipe.soprano, division: 1),
+        NaipeKey(Naipe.soprano, division: 2),
+        NaipeKey(Naipe.tenor),
+      ],
+      onChanged: (k) => chosen = k,
+    );
+
+    final xs = [
+      for (final t in ['Soprano 1', 'Soprano 2', 'Tenor'])
+        tester.getTopLeft(find.text(t)).dx,
+    ];
+    expect(xs[0], lessThan(xs[1]));
+    expect(xs[1], lessThan(xs[2]));
+    await tester.tap(find.text('Soprano 2'));
+    expect(chosen, const NaipeKey(Naipe.soprano, division: 2));
+  });
+
+  testWidgets('a narrow screen shows S1 and S2, read in full', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(
+      tester,
+      options: const [
+        NaipeKey(Naipe.soprano, division: 1),
+        NaipeKey(Naipe.soprano, division: 2),
+        NaipeKey(Naipe.tenor),
+      ],
+      width: 320,
+      textScale: 2,
+    );
+
+    expect(find.text('S1'), findsOneWidget);
+    expect(find.text('S2'), findsOneWidget);
+    expect(find.bySemanticsLabel('Soprano 2'), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('renders in the dark theme', (tester) async {
     await _pump(tester, theme: AppTheme.dark);
 

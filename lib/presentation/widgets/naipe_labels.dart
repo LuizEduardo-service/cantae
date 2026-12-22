@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../domain/entities/custom_naipe.dart';
 import '../../domain/entities/naipe.dart';
 import '../../domain/entities/song_track.dart';
+import '../../domain/rehearsal_room/room_mix_plan.dart';
 import '../../l10n/l10n.dart';
 import 'voice_part_badge.dart';
 
@@ -31,6 +32,10 @@ String naipeLabel(
   final name = customNaipe?.name ?? naipeDisplayName(l10n, naipe);
   return division == null ? name : l10n.naipeDivision(name, division);
 }
+
+/// A room naipe choice's name: the custom name, or "Soprano 2" (DIV-13).
+String naipeKeyName(AppLocalizations l10n, NaipeKey key) =>
+    key.customName ?? naipeLabel(l10n, key.naipe, division: key.division);
 
 /// A track's name: "Playback", the custom naipe's name or the naipe's.
 String trackDisplayName(AppLocalizations l10n, SongTrack track) =>

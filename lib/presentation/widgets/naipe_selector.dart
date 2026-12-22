@@ -32,13 +32,14 @@ class NaipeSelector extends StatelessWidget {
   final ValueChanged<NaipeKey> onChanged;
 
   static String nameOf(AppLocalizations l10n, NaipeKey key) =>
-      key.customName ?? naipeDisplayName(l10n, key.naipe);
+      naipeKeyName(l10n, key);
 
   /// The badge letter (S, Mz, C, T, Br, B) or the custom naipe's initial
   /// (NAI-04).
   static String _letterOf(AppLocalizations l10n, NaipeKey key) =>
       key.customName == null
-          ? VoicePartBadge.letterOf(voicePartForNaipe(key.naipe))
+          ? '${VoicePartBadge.letterOf(voicePartForNaipe(key.naipe))}'
+              '${key.division ?? ''}'
           : nameOf(l10n, key).trim().characters.first.toUpperCase();
 
   bool _namesFit(BuildContext context, double width) {
