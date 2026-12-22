@@ -92,7 +92,7 @@ void main() {
       PackageManifestJson.encode(_full),
     ).when(success: (v) => v, failure: (f) => fail(f.code));
 
-    expect(decoded.$1, 2);
+    expect(decoded.$1, 3);
     final m = decoded.$2;
     expect(m.songId, _full.songId);
     expect(m.songRevision, 0);
@@ -149,7 +149,7 @@ void main() {
     );
   });
 
-  test('encode writes formatVersion 2 and a null tempo as null', () {
+  test('encode writes formatVersion 3 and a null tempo as null', () {
     final noTempo = RoomSongManifest(
       songId: 's',
       songRevision: 7,
@@ -161,7 +161,7 @@ void main() {
     );
     final json = jsonDecode(utf8.decode(PackageManifestJson.encode(noTempo)))
         as Map<String, Object?>;
-    expect(json['formatVersion'], 2);
+    expect(json['formatVersion'], 3);
     expect(_song(json).containsKey('tempo'), isTrue);
     expect(_song(json)['tempo'], isNull);
     expect(_song(json).containsKey('songRevision'), isFalse);
@@ -203,6 +203,51 @@ void main() {
     expect(decoded.$2.name, 'Ave Verum Corpus');
   });
 
+  // DIV-20: each track carries its division; older files have none.
+  test('Soprano 1 and 2 survive encode then decode', () {
+    ManifestTrack t(String id, int? division) => ManifestTrack(
+          trackId: id,
+          naipe: Naipe.soprano,
+          division: division,
+          startDelayMs: 0,
+          isPlayback: false,
+          sha256: id.padRight(64, 'a'),
+          sizeBytes: 1,
+          extension: 'mp3',
+        );
+    final m = RoomSongManifest(
+      songId: 's',
+      songRevision: 0,
+      name: 'Ave',
+      author: '',
+      version: '',
+      tracks: [t('s1', 1), t('s2', 2)],
+      lyrics: const [],
+    );
+    final d = PackageManifestJson.decode(PackageManifestJson.encode(m))
+        .when(success: (v) => v.$2, failure: (f) => fail(f.code));
+    expect(d.tracks.map((t) => t.division), [1, 2]);
+  });
+
+  test('version 1 and 2 files decode with no division', () {
+    for (final version in [1, 2]) {
+      final json = _validJson()..['formatVersion'] = version;
+      for (final t in _song(json)['tracks']! as List) {
+        (t as Map).remove('division');
+      }
+      final d = PackageManifestJson.decode(_bytes(json))
+          .when(success: (v) => v.$2, failure: (f) => fail(f.code));
+      expect(d.tracks.map((t) => t.division), everyElement(isNull),
+          reason: 'version $version');
+    }
+  });
+
+  test('a division given as a string is corrupt', () {
+    final json = _validJson();
+    ((_song(json)['tracks']! as List)[0] as Map)['division'] = '1';
+    expect(_code(PackageManifestJson.decode(_bytes(json))), 'package.corrupt');
+  });
+
   test('Mezzo-soprano and Barítono survive encode then decode', () {
     final m = RoomSongManifest(
       songId: 's',
@@ -236,9 +281,9 @@ void main() {
     expect(d.lyrics.map((l) => l.naipe), [Naipe.baritone, Naipe.mezzoSoprano]);
   });
 
-  test('version 3 with an unknown body is newer-version, not corrupt', () {
+  test('version 4 with an unknown body is newer-version, not corrupt', () {
     final json = {
-      'formatVersion': 3,
+      'formatVersion': 4,
       'pieces': [
         {'kind': 'score'},
       ],
@@ -285,7 +330,7 @@ void main() {
     ((_song(json)['tracks']! as List)[0] as Map)['gain'] = 0.8;
     final decoded = PackageManifestJson.decode(_bytes(json))
         .when(success: (v) => v, failure: (f) => fail(f.code));
-    expect(decoded.$1, 2);
+    expect(decoded.$1, 3);
     expect(decoded.$2.name, 'Ave Verum Corpus');
     expect(decoded.$2.tracks, hasLength(3));
   });

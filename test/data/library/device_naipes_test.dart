@@ -58,4 +58,20 @@ void main() {
     expect(mapped.playbackTrack?.isPlayback, isTrue);
     expect(mapped.playbackTrack?.id, 't-pb');
   });
+  // DIV-20: matching the device naipes keeps each track division.
+  test('a Soprano 2 track keeps its division', () {
+    const song = Song(
+      id: 'ave',
+      name: 'Ave',
+      author: 'A',
+      tracks: [
+        SongTrack(
+            id: 's2',
+            filePath: '/lib/s2.mp3',
+            naipe: Naipe.soprano,
+            division: 2),
+      ],
+    );
+    expect(withDeviceNaipes(song, const []).tracks.single.division, 2);
+  });
 }

@@ -49,6 +49,7 @@ abstract final class PackageManifestFactory {
         trackId: track.id,
         naipe: track.naipe,
         customNaipeName: track.customNaipe?.name,
+        division: track.division,
         startDelayMs: track.startDelayMs,
         isPlayback: track.isPlayback,
         sha256: info.sha256,

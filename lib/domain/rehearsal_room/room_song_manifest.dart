@@ -4,6 +4,7 @@ import 'package:cantae/domain/entities/metronome_config.dart';
 import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/library/audio_file_check.dart';
+import 'package:cantae/domain/library/song_rules.dart';
 import 'package:cantae/domain/rehearsal_room/room_failure.dart';
 import 'package:cantae/domain/transfer/chunk_planner.dart';
 
@@ -14,6 +15,9 @@ final class ManifestTrack {
 
   /// The name of the custom naipe when [naipe] is [Naipe.custom].
   final String? customNaipeName;
+
+  /// 1 or 2 for a division of a standard naipe; null for the whole naipe.
+  final int? division;
   final int startDelayMs;
   final bool isPlayback;
 
@@ -30,6 +34,7 @@ final class ManifestTrack {
     required this.trackId,
     required this.naipe,
     this.customNaipeName,
+    this.division,
     required this.startDelayMs,
     required this.isPlayback,
     required this.sha256,
@@ -106,6 +111,15 @@ final class RoomSongManifest {
         manifest.tracks.map((t) => t.trackId).toSet().length ==
             manifest.tracks.length &&
         manifest.tracks.every(_trackIsValid) &&
+        divisionRuleCode([
+              for (final t in manifest.tracks)
+                (
+                  naipe: t.naipe,
+                  division: t.division,
+                  isPlayback: t.isPlayback
+                ),
+            ]) ==
+            null &&
         (manifest.tempo?._isValid ?? true);
     return valid
         ? Result.success(manifest)

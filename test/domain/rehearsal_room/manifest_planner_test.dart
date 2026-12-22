@@ -152,6 +152,32 @@ void main() {
       expect(contralto.fileSizeBytes, equals(3000000));
     });
 
+    // DIV-20: an imported or received track keeps its division.
+    test('keeps the track division', () {
+      final m = RoomSongManifest(
+        songId: 'ave',
+        songRevision: 0,
+        name: 'Ave',
+        author: 'A',
+        version: '',
+        tracks: [
+          ManifestTrack(
+            trackId: 't-s',
+            naipe: Naipe.soprano,
+            division: 2,
+            startDelayMs: 0,
+            isPlayback: false,
+            sha256: 'a' * 64,
+            sizeBytes: 10,
+            extension: 'mp3',
+          ),
+        ],
+        lyrics: const [],
+      );
+      final song = ok(ManifestPlanner.toSong(m, paths));
+      expect(song.tracks.single.division, 2);
+    });
+
     test('keeps the custom naipe name', () {
       final song = ok(ManifestPlanner.toSong(_full, paths));
       final solo = song.tracks[2];

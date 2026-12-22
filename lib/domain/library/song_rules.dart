@@ -70,6 +70,20 @@ Result<String, ValidationFailure> validateCustomNaipeName(
 /// on a standard naipe track that is not the playback, and never next to the
 /// whole naipe.
 Result<void, ValidationFailure> validateSongTracks(List<SongTrack> tracks) {
+  final code = divisionRuleCode([
+    for (final t in tracks)
+      (naipe: t.naipe, division: t.division, isPlayback: t.isPlayback),
+  ]);
+  return code == null
+      ? const Result.success(null)
+      : Result.failure(ValidationFailure(code: code));
+}
+
+/// The rule of [validateSongTracks] for tracks in any shape (a package or
+/// room manifest): null when the divisions are valid, else the failure code.
+String? divisionRuleCode(
+  Iterable<({Naipe naipe, int? division, bool isPlayback})> tracks,
+) {
   final whole = <Naipe>{};
   final divided = <Naipe>{};
   for (final track in tracks) {
@@ -81,13 +95,9 @@ Result<void, ValidationFailure> validateSongTracks(List<SongTrack> tracks) {
     if ((division != 1 && division != 2) ||
         track.isPlayback ||
         !standardNaipes.contains(track.naipe)) {
-      return Result.failure(ValidationFailure(code: 'track_division_invalid'));
+      return 'track_division_invalid';
     }
     divided.add(track.naipe);
   }
-  if (whole.any(divided.contains)) {
-    return Result.failure(
-        ValidationFailure(code: 'track_naipe_whole_and_divided'));
-  }
-  return const Result.success(null);
+  return whole.any(divided.contains) ? 'track_naipe_whole_and_divided' : null;
 }

@@ -80,6 +80,7 @@ abstract final class ManifestPlanner {
           ? null
           : CustomNaipe(id: customNaipeNameKey(customName), name: customName),
       fileSizeBytes: entry.sizeBytes,
+      division: entry.division,
     );
   }
 }

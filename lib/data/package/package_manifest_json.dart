@@ -41,6 +41,7 @@ abstract final class PackageManifestJson {
                   'id': t.trackId,
                   'naipe': t.naipe.name,
                   'customNaipeName': t.customNaipeName,
+                  'division': t.division,
                   'startDelayMs': t.startDelayMs,
                   'isPlayback': t.isPlayback,
                   'sha256': t.sha256,
@@ -58,7 +59,8 @@ abstract final class PackageManifestJson {
   // SPEC_DEVIATION: a version above the current one fails here with `newer-version` instead
   // of returning `(2, manifest)`.
   // Reason: a newer body may not parse, so there is no manifest to return.
-  // Version 1 is version 2 without the new naipes, so one parser reads both.
+  // Versions 1 and 2 are version 3 without the new naipes or divisions, so
+  // one parser reads all three.
   static Result<(int, RoomSongManifest), PackageFailure> decode(
     Uint8List bytes,
   ) {
@@ -120,6 +122,7 @@ abstract final class PackageManifestJson {
         trackId: json['id'] as String,
         naipe: Naipe.values.byName(json['naipe'] as String),
         customNaipeName: json['customNaipeName'] as String?,
+        division: json['division'] as int?,
         startDelayMs: json['startDelayMs'] as int,
         isPlayback: json['isPlayback'] as bool,
         sha256: json['sha256'] as String,

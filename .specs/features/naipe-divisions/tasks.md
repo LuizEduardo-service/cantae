@@ -97,7 +97,7 @@ T10
 
 ---
 
-### T3: Package format version 3 [ ]
+### T3: Package format version 3 [x]
 
 **What**: `formatVersion` 3, `oldestFormatVersion` stays 1; manifest track carries `division`; import refuses bad divisions (DIV-22) as corrupt; the conflict rule keys tracks by naipe + division.
 **Where**: `lib/domain/package/*`, `lib/data/package/*`
@@ -106,9 +106,9 @@ T10
 
 **Done when**:
 
-- [ ] Export writes 3 and division; versions 1 and 2 still import with null division; version 4 reads newer-version
-- [ ] Division 3, division on an extra, or S with S1 in the same package is refused as corrupt
-- [ ] Conflict comparison treats S1, S2 and S as different tracks
+- [x] Export writes 3 and division; versions 1 and 2 still import with null division; version 4 reads newer-version
+- [x] Division 3, division on an extra, or S with S1 in the same package is refused as corrupt
+- [x] Conflict comparison treats S1, S2 and S as different tracks
 
 **Tests**: unit
 **Gate**: quick
