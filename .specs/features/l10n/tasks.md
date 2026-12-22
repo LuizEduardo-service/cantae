@@ -95,7 +95,7 @@ T15
 
 ---
 
-### T3: Guard test against UI literals [ ]
+### T3: Guard test against UI literals [x]
 
 **What**: a test that scans `lib/presentation/**.dart` and fails on UI literals with file:line. Two lists: `redesign` (#14 files, permanent) and `pending` (files not yet migrated, emptied by Phase 2). Fails on a listed file that is missing or has no literal left.
 **Where**: `test/presentation/l10n/ui_literal_guard.dart`, `test/presentation/l10n/ui_literal_guard_test.dart`
@@ -104,10 +104,12 @@ T15
 
 **Done when**:
 
-- [ ] Self-tests: a literal in a non-listed source fails with file:line (L10N-11)
-- [ ] Self-tests, one per clause: `'Abc'`, `'água'`, `'two words'` flagged; import, comment, annotation, `// l10n-ignore`, `'snake_key'`, `'/route'` not flagged (L10N-12)
-- [ ] Self-tests: a listed path that does not exist fails (L10N-13); a listed file with no literal fails (L10N-14)
-- [ ] The real scan passes with the current lists
+- [x] Self-tests: a literal in a non-listed source fails with file:line (L10N-11)
+- [x] Self-tests, one per clause: `'Abc'`, `'água'`, `'two words'` flagged; import, comment, annotation, `// l10n-ignore`, `'snake_key'`, `'/route'` not flagged (L10N-12)
+- [x] Self-tests: a listed path that does not exist fails (L10N-13); a listed file with no literal fails (L10N-14)
+- [x] The real scan passes with the current lists
+
+**Note (T3):** the scan found 62 files: 12 of the #14 screens and notifiers in `redesign`, 50 in `pending`. `assert` messages are developer text and get `// l10n-ignore` (L10N-16). A capital counts only at the start of a word, so camelCase keys are not text.
 
 **Tests**: unit
 **Gate**: build
