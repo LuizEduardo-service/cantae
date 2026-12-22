@@ -563,8 +563,9 @@ void main() {
       expect(find.text('route:lyrics-editor:s1'), findsOneWidget);
     });
 
-    // l10n L10N-08/09: the line count reads "1 linha", "2 linhas".
+    // l10n L10N-08/09: no lines keeps the old label; then "1 linha", "2 linhas".
     for (final (count, text) in [
+      (0, 'Sincronizar letra · Letra não sincronizada'),
       (1, 'Sincronizar letra · 1 linha'),
       (2, 'Sincronizar letra · 2 linhas'),
     ]) {

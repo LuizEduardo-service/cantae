@@ -51,7 +51,7 @@ O `AGENTS.md` §3 exige "Toda string vem do arquivo de localização; nada hardc
 
 **Acceptance Criteria**:
 
-1. The `CantaeApp` SHALL declarar `locale` pt-BR, `supportedLocales` só com pt-BR e os delegates de `AppLocalizations` e `GlobalMaterialLocalizations`. <!-- L10N-01 -->
+1. The `CantaeApp` SHALL declarar `locale` `Locale('pt')` (no Flutter, `pt` é o português do Brasil; Portugal é `pt_PT`), `supportedLocales` só com ele e os delegates de `AppLocalizations` e `GlobalMaterialLocalizations`. <!-- L10N-01 -->
 2. WHEN o `CantaeApp` real é montado THEN `AppLocalizations.of(context)` SHALL retornar uma instância (não nula) e `MaterialLocalizations.of(context).backButtonTooltip` SHALL estar em português ("Voltar"). <!-- L10N-02 -->
 3. WHEN um widget usa `context.l10n` sem delegate registrado THEN a extensão SHALL devolver os textos pt-BR do ARB. <!-- L10N-03 -->
 4. The `l10nProvider` SHALL devolver os textos pt-BR do ARB para os notifiers. <!-- L10N-04 -->
@@ -70,7 +70,7 @@ O `AGENTS.md` §3 exige "Toda string vem do arquivo de localização; nada hardc
 
 1. The arquivos de `lib/presentation/widgets/`, `lib/presentation/formatting/`, `lib/presentation/routing/` e das telas e notifiers fora do redesenho SHALL obter todo texto de interface do ARB. <!-- L10N-05 -->
 2. WHEN uma frase é migrada THEN o texto mostrado SHALL ser idêntico ao de antes (os testes de widget existentes que procuram o texto continuam passando sem mudar a frase esperada). <!-- L10N-06 -->
-3. WHEN um texto tem parte variável (nome, número, tempo) THEN o ARB SHALL usar placeholder, e números continuam em `MonoNumbersText` / Geist Mono onde já estavam. <!-- L10N-07 -->
+3. WHEN um texto tem parte variável (nome, número, tempo) THEN o ARB SHALL usar placeholder, e números continuam em `MonoNumbersText` / Geist Mono onde já estavam (conferido no diff e pelo ui-reviewer; sem teste próprio). <!-- L10N-07 -->
 
 **Independent Test**: A suíte inteira passa sem mudar nenhuma frase esperada nos testes.
 

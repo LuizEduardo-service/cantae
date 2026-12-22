@@ -38,6 +38,19 @@ void main() {
     expect(l10nPtBr.loopCount(8), '8 loops');
   });
 
+  // L10N-15: quotes inside ARB texts survive generation.
+  test('texts with quotes read word for word', () {
+    expect(
+      l10nPtBr.onboardingRoomsHint,
+      'Desligado, o Mestre vê "Cantor sem nome" quando você pede para '
+      'entrar. Dá para mudar depois no Perfil.',
+    );
+    expect(
+      l10nPtBr.historyDeleteSongBody('Ave Maria'),
+      'Os ensaios de "Ave Maria" vão sumir. Isso não pode ser desfeito.',
+    );
+  });
+
   test('every plural in the ARB has a =0 branch', () {
     final arb = jsonDecode(File('lib/l10n/app_pt.arb').readAsStringSync())
         as Map<String, dynamic>;
