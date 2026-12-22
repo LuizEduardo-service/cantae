@@ -328,7 +328,7 @@ Verifier iteration 1 (`validation.md`): FAIL, no product bug; 4 of 18 mutants su
 
 ---
 
-### T14: Spec LAY-11 matches the tappable components
+### T14: Spec LAY-11 matches the tappable components [x]
 
 **What**: remove `StatusPill` and `RoomPersonRow` from LAY-11 (neither is tappable; T-phase scope note), keep `StatusPill` in LAY-12.
 **Where**: `.specs/features/layout-base/spec.md`
