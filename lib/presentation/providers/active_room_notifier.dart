@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/l10n.dart';
 import '../../data/rehearsal_room/received_song_store.dart';
 import '../../data/rehearsal_room/rehearsal_host.dart';
 import '../../data/rehearsal_room/rehearsal_member.dart';
@@ -459,7 +460,7 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
       member: member,
       listening: room.listening,
     ));
-    _onRoleNotice?.call('${handover.newMasterName} agora é o Mestre.');
+    _onRoleNotice?.call(l10nPtBr.roleNoticeNewMaster(handover.newMasterName));
     return const Result.success(Unit());
   }
 
@@ -538,7 +539,7 @@ class ActiveRoomNotifier extends StateNotifier<ActiveRoom?> {
       root: root,
       cancels: cancels,
     );
-    _onRoleNotice?.call('Você agora é o Mestre.');
+    _onRoleNotice?.call(l10nPtBr.roleNoticeYouAreMaster);
     await answered;
   }
 

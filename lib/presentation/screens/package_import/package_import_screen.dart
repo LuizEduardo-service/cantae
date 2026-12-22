@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../providers/package_import_notifier.dart';
 import '../../theme/cantae_colors.dart';
 import '../../theme/cantae_spacing.dart';
@@ -36,14 +37,12 @@ class _PackageImportScreenState extends ConsumerState<PackageImportScreen> {
   void _leave(ImportFinished end) {
     final toast = switch (end.outcome) {
       PackageImportOutcome.cancelled => null,
-      PackageImportOutcome.pickFailed =>
-        'Não deu para abrir o seletor de arquivos.',
-      PackageImportOutcome.imported => 'Música importada.',
-      PackageImportOutcome.alreadyHave => 'Você já tem esta música.',
-      PackageImportOutcome.ignored => 'Pacote ignorado.',
-      PackageImportOutcome.replaced => 'Música substituída.',
-      PackageImportOutcome.saveFailed =>
-        'Não deu para importar a música. Tente de novo.',
+      PackageImportOutcome.pickFailed => context.l10n.pickerOpenFailed,
+      PackageImportOutcome.imported => context.l10n.songImported,
+      PackageImportOutcome.alreadyHave => context.l10n.visitorOwnSong,
+      PackageImportOutcome.ignored => context.l10n.packageIgnored,
+      PackageImportOutcome.replaced => context.l10n.songReplaced,
+      PackageImportOutcome.saveFailed => context.l10n.importFailedTryAgain,
     };
     if (toast != null) Toast.show(context, toast);
     final songId = end.songId;
@@ -78,7 +77,7 @@ class _PackageImportScreenState extends ConsumerState<PackageImportScreen> {
         CantaeScaffold(
           topLeft: NavPill(
             variant: NavPillVariant.back,
-            label: 'Biblioteca',
+            label: context.l10n.library,
             onTap: _back,
           ),
           body: switch (state) {
@@ -88,13 +87,13 @@ class _PackageImportScreenState extends ConsumerState<PackageImportScreen> {
                 liveRegion: true,
                 child: EmptyState(
                   icon: Icons.error_outline,
-                  title: 'Não deu para importar',
+                  title: context.l10n.importFailedTitle,
                   message: error == PackageImportError.newerVersion
-                      ? 'Este pacote é de uma versão mais nova do Cantaê.'
-                      : 'Este pacote está corrompido ou foi alterado.',
-                  primaryLabel: 'Escolher outro pacote',
+                      ? context.l10n.packageNewer
+                      : context.l10n.packageCorrupt,
+                  primaryLabel: context.l10n.chooseOtherPackage,
                   onPrimary: notifier.retry,
-                  secondaryLabel: 'Voltar à Biblioteca',
+                  secondaryLabel: context.l10n.backToLibrary,
                   onSecondary: notifier.cancel,
                 ),
               ),
@@ -143,7 +142,7 @@ class _Verifying extends StatelessWidget {
             ),
             const SizedBox(height: CantaeSpacing.space4),
             Text(
-              'Verificando pacote…',
+              context.l10n.verifyingPackage,
               textAlign: TextAlign.center,
               style: CantaeTypography.body.copyWith(color: colors.text),
             ),

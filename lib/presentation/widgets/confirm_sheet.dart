@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
@@ -27,10 +28,11 @@ class ConfirmSheet {
     String? typedConfirmation,
     bool caseSensitive = false,
   }) async {
-    assert(steps == 1 || steps == 2, 'ConfirmSheet supports 1 or 2 steps');
+    assert(steps == 1 || steps == 2,
+        'ConfirmSheet supports 1 or 2 steps'); // l10n-ignore
     assert(
       steps != 2 || typedConfirmation != null,
-      'steps: 2 requires typedConfirmation',
+      'steps: 2 requires typedConfirmation', // l10n-ignore
     );
 
     final colors = Theme.of(context).extension<CantaeColors>()!;
@@ -136,7 +138,8 @@ class _ConfirmSheetBodyState extends State<_ConfirmSheetBody> {
                     onChanged: (value) => setState(() => _typedText = value),
                     style: CantaeTypography.body.copyWith(color: colors.text),
                     decoration: InputDecoration(
-                      labelText: 'Digite ${widget.typedConfirmation}',
+                      labelText: context.l10n
+                          .confirmTypeHint(widget.typedConfirmation!),
                       labelStyle:
                           CantaeTypography.body.copyWith(color: colors.text2),
                       filled: true,

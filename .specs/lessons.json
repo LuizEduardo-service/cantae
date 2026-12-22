@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 60,
+  "next_id": 64,
   "lessons": [
     {
       "id": "L-003",
@@ -1032,6 +1032,78 @@
       ],
       "created": "2026-12-22T02:23:23Z",
       "last_seen": "2026-12-22T02:23:23Z"
+    },
+    {
+      "id": "L-060",
+      "key": "surviving_mutant::map each clause of a compound acceptance criterion to its own assertion before marking it covered",
+      "text": "Map each clause of a compound acceptance criterion to its own assertion before marking it covered",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "l10n"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M7 / L10N-09 / test/presentation/screens/song_detail/song_detail_screen_test.dart:567 (tests)"
+      ],
+      "created": "2026-12-22T12:59:08Z",
+      "last_seen": "2026-12-22T12:59:08Z"
+    },
+    {
+      "id": "L-061",
+      "key": "surviving_mutant::back every spec edge case with a test that asserts the rendered value correct generated code alone does not guard it",
+      "text": "Back every spec edge case with a test that asserts the rendered value; correct generated code alone does not guard it",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "l10n"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M8 / L10N-15 / lib/l10n/app_pt.arb:371 (tests)"
+      ],
+      "created": "2026-12-22T12:59:09Z",
+      "last_seen": "2026-12-22T12:59:09Z"
+    },
+    {
+      "id": "L-062",
+      "key": "spec_precision_gap::write locale requirements as the exact flutter locale the app sets flutter pt is brazilian portuguese and pt pt is portugal",
+      "text": "Write locale requirements as the exact Flutter Locale the app sets; Flutter pt is Brazilian Portuguese and pt_PT is Portugal",
+      "signal": "spec_precision_gap",
+      "scope": "l10n",
+      "status": "candidate",
+      "features": [
+        "l10n"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "L10N-01 / test/presentation/l10n/l10n_test.dart:42 (l10n)"
+      ],
+      "created": "2026-12-22T12:59:09Z",
+      "last_seen": "2026-12-22T12:59:09Z"
+    },
+    {
+      "id": "L-063",
+      "key": "spec_precision_gap::give every pt plural in a gen l10n arb an 0 branch gen l10n maps 1 to the cldr one category which in pt also covers 0",
+      "text": "Give every pt plural in a gen-l10n ARB an =0 branch; gen-l10n maps =1 to the CLDR one category, which in pt also covers 0",
+      "signal": "spec_precision_gap",
+      "scope": "l10n",
+      "status": "candidate",
+      "features": [
+        "l10n"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "tasks.md T13 / test/presentation/l10n/l10n_access_test.dart:80 (l10n)"
+      ],
+      "created": "2026-12-22T12:59:10Z",
+      "last_seen": "2026-12-22T12:59:10Z"
     }
   ]
 }

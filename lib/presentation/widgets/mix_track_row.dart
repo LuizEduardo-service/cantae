@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entities/custom_naipe.dart';
 import '../../domain/entities/naipe.dart';
+import '../../l10n/l10n.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
@@ -68,7 +69,7 @@ class MixTrackRow extends StatelessWidget {
             ),
             MuteSoloToggle(
               label: 'M',
-              semanticLabel: 'Mudo',
+              semanticLabel: context.l10n.mute,
               active: muted,
               onTap: onMuteToggled,
             ),
@@ -76,7 +77,7 @@ class MixTrackRow extends StatelessWidget {
               const SizedBox(width: CantaeSpacing.space1),
               MuteSoloToggle(
                 label: 'S',
-                semanticLabel: 'Solo',
+                semanticLabel: context.l10n.solo,
                 active: solo,
                 onTap: onSoloToggled,
               ),
@@ -88,7 +89,7 @@ class MixTrackRow extends StatelessWidget {
             showValueIndicator: ShowValueIndicator.never,
           ),
           child: Slider(
-            label: 'Volume do $label',
+            label: context.l10n.trackVolume(label),
             value: volume.clamp(0.0, 1.0),
             activeColor: colors.accent,
             inactiveColor: colors.fillSecondary,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../l10n/l10n.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
@@ -13,16 +14,17 @@ class RoomCodeDisplay extends StatelessWidget {
   const RoomCodeDisplay({
     super.key,
     required this.code,
-    this.instruction =
-        'Mostre este código para quem vai cantar. Ele aparece só nesta tela.',
+    this.instruction,
   });
 
   final String code;
-  final String instruction;
+
+  /// Defaults to the "Mostre este código…" line.
+  final String? instruction;
 
   Future<void> _copy(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: code));
-    if (context.mounted) Toast.show(context, 'Código copiado');
+    if (context.mounted) Toast.show(context, context.l10n.roomCodeCopied);
   }
 
   @override
@@ -38,12 +40,12 @@ class RoomCodeDisplay extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Semantics(
-            label: 'Código da sala ${code.split('').join(' ')}',
+            label: context.l10n.roomCodeSpoken(code.split('').join(' ')),
             excludeSemantics: true,
             child: Column(
               children: [
                 Text(
-                  'Código da sala',
+                  context.l10n.roomCodeLabel,
                   style: CantaeTypography.caption.copyWith(color: colors.text2),
                 ),
                 const SizedBox(height: CantaeSpacing.space2),
@@ -59,10 +61,13 @@ class RoomCodeDisplay extends StatelessWidget {
             ),
           ),
           const SizedBox(height: CantaeSpacing.space3),
-          TonalButton(label: 'Copiar', onPressed: () => _copy(context)),
+          TonalButton(
+            label: context.l10n.copy,
+            onPressed: () => _copy(context),
+          ),
           const SizedBox(height: CantaeSpacing.space3),
           Text(
-            instruction,
+            instruction ?? context.l10n.roomCodeInstruction,
             textAlign: TextAlign.center,
             style: CantaeTypography.bodySmall.copyWith(color: colors.text2),
           ),

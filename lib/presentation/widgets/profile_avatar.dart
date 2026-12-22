@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
@@ -55,7 +56,9 @@ class ProfileAvatar extends StatelessWidget {
 
     return Semantics(
       image: true,
-      label: trimmed.isEmpty ? 'Foto de perfil' : 'Foto de perfil de $trimmed',
+      label: trimmed.isEmpty
+          ? context.l10n.profilePhoto
+          : context.l10n.profilePhotoOf(trimmed),
       excludeSemantics: true,
       child: Container(
         width: size,

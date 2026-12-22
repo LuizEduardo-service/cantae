@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../domain/entities/custom_naipe.dart';
 import '../../../domain/entities/naipe.dart';
 import '../../../domain/studio/studio_draft.dart';
@@ -54,16 +55,19 @@ abstract final class SegmentTargetSheet {
                 padding: const EdgeInsets.all(CantaeSpacing.space5),
                 children: [
                   Text(
-                    'Destino do trecho',
+                    context.l10n.segmentTargetTitle,
                     style: CantaeTypography.titleSheet
                         .copyWith(color: colors.text),
                   ),
                   const SizedBox(height: CantaeSpacing.space3),
                   for (final n in _standard)
-                    tile(naipeDisplayName(n), SegmentTarget.naipe(n), naipe: n),
+                    tile(naipeDisplayName(context.l10n, n),
+                        SegmentTarget.naipe(n),
+                        naipe: n),
                   for (final c in customNaipes)
                     tile(c.name, SegmentTarget.custom(c.id)),
-                  tile('Playback', const SegmentTarget.playback()),
+                  tile(context.l10n.trackPlayback,
+                      const SegmentTarget.playback()),
                 ],
               ),
             ),

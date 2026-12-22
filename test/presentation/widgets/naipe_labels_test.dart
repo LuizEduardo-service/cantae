@@ -1,6 +1,7 @@
 import 'package:cantae/domain/entities/custom_naipe.dart';
 import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song_track.dart';
+import 'package:cantae/l10n/l10n.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/theme/voice_part_colors.dart';
 import 'package:cantae/presentation/widgets/naipe_labels.dart';
@@ -30,22 +31,24 @@ Widget _wrap(Widget child, ThemeData theme) =>
 
 void main() {
   test('standard tracks show the pt-BR naipe name', () {
-    expect(trackDisplayName(track(Naipe.soprano)), 'Soprano');
-    expect(trackDisplayName(track(Naipe.contralto)), 'Contralto');
-    expect(trackDisplayName(track(Naipe.tenor)), 'Tenor');
-    expect(trackDisplayName(track(Naipe.bass)), 'Baixo');
+    expect(trackDisplayName(l10nPtBr, track(Naipe.soprano)), 'Soprano');
+    expect(trackDisplayName(l10nPtBr, track(Naipe.contralto)), 'Contralto');
+    expect(trackDisplayName(l10nPtBr, track(Naipe.tenor)), 'Tenor');
+    expect(trackDisplayName(l10nPtBr, track(Naipe.bass)), 'Baixo');
   });
 
   test('a custom naipe track shows its own name', () {
-    expect(trackDisplayName(track(Naipe.custom, custom: solista)), 'solista');
+    expect(trackDisplayName(l10nPtBr, track(Naipe.custom, custom: solista)),
+        'solista');
   });
 
   test('a nameless custom track is "Outro naipe"', () {
-    expect(trackDisplayName(track(Naipe.custom)), 'Outro naipe');
+    expect(trackDisplayName(l10nPtBr, track(Naipe.custom)), 'Outro naipe');
   });
 
   test('the Playback track is "Playback"', () {
-    expect(trackDisplayName(track(Naipe.custom, playback: true)), 'Playback');
+    expect(trackDisplayName(l10nPtBr, track(Naipe.custom, playback: true)),
+        'Playback');
   });
 
   for (final theme in [AppTheme.light, AppTheme.dark]) {

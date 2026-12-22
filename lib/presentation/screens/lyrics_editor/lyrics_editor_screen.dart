@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../domain/entities/song.dart';
 import '../../providers/lyrics_editor_notifier.dart';
 import '../../theme/cantae_colors.dart';
@@ -64,10 +65,10 @@ class LyricsEditorScreen extends ConsumerWidget {
     if (state.hasUnsavedChanges) {
       final confirmed = await ConfirmSheet.show(
         context,
-        title: 'Descartar alterações?',
-        message: 'A letra editada ainda não foi salva.',
-        safeLabel: 'Continuar editando',
-        destructiveLabel: 'Descartar alterações',
+        title: context.l10n.discardChangesTitle,
+        message: context.l10n.lyricsUnsavedBody,
+        safeLabel: context.l10n.keepEditing,
+        destructiveLabel: context.l10n.discardChanges,
       );
       if (!confirmed) return;
     }
@@ -80,7 +81,7 @@ class LyricsEditorScreen extends ConsumerWidget {
     await ref.read(lyricsEditorProvider(songId).notifier).save();
     if (!context.mounted) return;
     if (ref.read(lyricsEditorProvider(songId)).saveError == null) {
-      Toast.show(context, 'Letra salva');
+      Toast.show(context, context.l10n.lyricsSaved);
     }
   }
 
@@ -88,7 +89,7 @@ class LyricsEditorScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final view = ref.watch(lyricsEditorProvider(songId).select(_viewOf));
     final notifier = ref.read(lyricsEditorProvider(songId).notifier);
-    final backLabel = view.song?.name ?? 'Voltar';
+    final backLabel = view.song?.name ?? context.l10n.back;
 
     switch (view.status) {
       case LyricsEditorStatus.loading:
@@ -99,7 +100,7 @@ class LyricsEditorScreen extends ConsumerWidget {
         );
       case LyricsEditorStatus.notFound:
         return _StateScaffold(
-          backLabel: 'Biblioteca',
+          backLabel: context.l10n.library,
           onBack: () => context.goNamed('library'),
           body: const _NotFoundBody(),
         );
@@ -168,10 +169,9 @@ class _NotFoundBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return EmptyState(
       icon: Icons.search_off,
-      title: 'Música não encontrada',
-      message:
-          'Essa música não existe mais ou nunca existiu na sua biblioteca.',
-      primaryLabel: 'Voltar à Biblioteca',
+      title: context.l10n.songNotFoundTitle,
+      message: context.l10n.songNotFoundBody,
+      primaryLabel: context.l10n.backToLibrary,
       onPrimary: () => context.goNamed('library'),
     );
   }
@@ -187,9 +187,9 @@ class _ErrorBody extends StatelessWidget {
     return Center(
       child: InlineBanner(
         variant: InlineBannerVariant.error,
-        title: 'Não foi possível abrir a letra',
-        message: 'A música não pôde ser lida neste aparelho. Tente de novo.',
-        actionLabel: 'Tentar de novo',
+        title: context.l10n.lyricsOpenFailedTitle,
+        message: context.l10n.songUnreadableTryAgain,
+        actionLabel: context.l10n.tryAgain,
         onAction: onRetry,
       ),
     );
@@ -224,7 +224,9 @@ class _LoadedScaffold extends StatelessWidget {
       ),
       topRight: NavPill(
         variant: NavPillVariant.action,
-        label: view.previewing ? 'Parar de ouvir' : 'Ouvir com a letra',
+        label: view.previewing
+            ? context.l10n.stopListening
+            : context.l10n.listenWithLyrics,
         onTap: hasTracks ? notifier.togglePreview : null,
       ),
       body: ListView(
@@ -235,10 +237,9 @@ class _LoadedScaffold extends StatelessWidget {
           if (!hasTracks) ...[
             InlineBanner(
               variant: InlineBannerVariant.warning,
-              title: 'Sem faixas para ouvir',
-              message: 'Cadastre e alinhe as faixas desta música para marcar '
-                  'os tempos. Você já pode digitar a letra.',
-              actionLabel: 'Alinhar faixas',
+              title: context.l10n.noTracksToListenTitle,
+              message: context.l10n.noTracksToListenBody,
+              actionLabel: context.l10n.alignTracks,
               onAction: () => context.goNamed(
                 'track-align',
                 pathParameters: {'id': songId},
@@ -249,7 +250,7 @@ class _LoadedScaffold extends StatelessWidget {
           if (view.previewError != null) ...[
             InlineBanner(
               variant: InlineBannerVariant.error,
-              title: 'Não foi possível ouvir',
+              title: context.l10n.listenFailedTitle,
               message: view.previewError,
             ),
             const SizedBox(height: CantaeSpacing.space3),
@@ -257,7 +258,7 @@ class _LoadedScaffold extends StatelessWidget {
           if (view.saveError != null) ...[
             InlineBanner(
               variant: InlineBannerVariant.error,
-              title: 'Não foi possível salvar',
+              title: context.l10n.saveFailedTitle,
               message: view.saveError,
             ),
             const SizedBox(height: CantaeSpacing.space3),
@@ -265,10 +266,9 @@ class _LoadedScaffold extends StatelessWidget {
           if (view.lines.isEmpty)
             EmptyState(
               icon: Icons.subject,
-              title: 'Nenhuma linha ainda',
-              message: 'Acrescente as linhas da letra para marcar o tempo de '
-                  'cada uma.',
-              primaryLabel: 'Acrescentar linha',
+              title: context.l10n.noLinesTitle,
+              message: context.l10n.noLinesBody,
+              primaryLabel: context.l10n.addLine,
               onPrimary: notifier.addLine,
             )
           else ...[
@@ -291,17 +291,17 @@ class _LoadedScaffold extends StatelessWidget {
           const SizedBox(height: CantaeSpacing.space4),
         ],
       ),
-      footer: _footer(),
+      footer: _footer(context),
     );
   }
 
   /// No footer with no lines (spec AC13: the empty state's "Acrescentar
   /// linha" is the only primary action then).
-  Widget? _footer() {
+  Widget? _footer(BuildContext context) {
     if (view.lines.isEmpty) return null;
     if (!view.previewing) {
       return PrimaryButton(
-        label: 'Salvar letra',
+        label: context.l10n.saveLyrics,
         loading: view.saving,
         onPressed: onSave,
       );
@@ -330,7 +330,7 @@ class _Header extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Letra',
+          context.l10n.lyricsTitle,
           style: CantaeTypography.titlePage.copyWith(color: colors.text),
         ),
         const SizedBox(height: CantaeSpacing.space1),
@@ -375,7 +375,7 @@ class _AddLineButton extends StatelessWidget {
               Icon(Icons.add, color: colors.text),
               const SizedBox(width: CantaeSpacing.space2),
               Text(
-                'Acrescentar linha',
+                context.l10n.addLine,
                 style: CantaeTypography.label.copyWith(color: colors.text),
               ),
             ],
@@ -420,14 +420,14 @@ class _MarkingFooter extends StatelessWidget {
             liveRegion: true,
             child: InlineBanner(
               variant: InlineBannerVariant.error,
-              title: 'Marcação recusada',
+              title: context.l10n.markRefused,
               message: view.markError,
             ),
           ),
         ],
         const SizedBox(height: CantaeSpacing.space3),
         PrimaryButton(
-          label: 'Marcar agora',
+          label: context.l10n.markNow,
           onPressed: canMark ? notifier.markNow : null,
         ),
         const SizedBox(height: CantaeSpacing.space3),
@@ -435,14 +435,16 @@ class _MarkingFooter extends StatelessWidget {
           children: [
             Expanded(
               child: SecondaryButton(
-                label: view.playing ? 'Pausar' : 'Continuar',
+                label: view.playing
+                    ? context.l10n.pause
+                    : context.l10n.continueAction,
                 onPressed: notifier.togglePause,
               ),
             ),
             const SizedBox(width: CantaeSpacing.space3),
             Expanded(
               child: SecondaryButton(
-                label: 'Salvar letra',
+                label: context.l10n.saveLyrics,
                 onPressed: view.saving ? null : onSave,
               ),
             ),
@@ -466,8 +468,10 @@ class _NextCard extends StatelessWidget {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final line = nextLine;
     final label = line == null
-        ? 'Todas as linhas marcadas'
-        : 'Próxima: ${line.hasText ? line.text : 'Linha sem texto'}';
+        ? context.l10n.allLinesMarked
+        : context.l10n.nextLine(
+            line.hasText ? line.text : context.l10n.lyricLineEmpty,
+          );
 
     return Container(
       padding: const EdgeInsets.all(CantaeSpacing.space3),

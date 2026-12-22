@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/l10n.dart';
 import '../../domain/core/failures.dart';
 import '../../domain/core/result.dart';
 import '../../domain/core/unit.dart';
@@ -7,8 +8,7 @@ import '../../domain/entities/rehearsal_log.dart';
 import 'rehearsal_providers.dart';
 import 'song_repository_provider.dart';
 
-const String deleteRehearsalsFailedMessage =
-    'Não foi possível apagar os ensaios.';
+String get deleteRehearsalsFailedMessage => l10nPtBr.deleteRehearsalsFailed;
 
 enum RehearsalHistoryStatus { loading, notFound, error, ready }
 

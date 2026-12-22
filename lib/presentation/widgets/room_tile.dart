@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
@@ -29,13 +30,13 @@ class RoomTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final enabled = onTap != null;
-    final song = songName ?? 'Sem música escolhida';
+    final song = songName ?? context.l10n.noSongChosen;
     final radius = BorderRadius.circular(CantaeRadii.radiusLg);
     return Semantics(
       button: true,
       enabled: enabled,
       selected: selected,
-      label: 'Sala de $masterName, $song',
+      label: context.l10n.roomOfWithSong(masterName, song),
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
@@ -64,7 +65,7 @@ class RoomTile extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'Sala de $masterName',
+                          context.l10n.roomOf(masterName),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: CantaeTypography.listTitle.copyWith(

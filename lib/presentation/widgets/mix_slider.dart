@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/rehearsal_room/room_mix_plan.dart';
+import '../../l10n/l10n.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
 
 /// The words for a [MixLabel] (REH-32).
-String mixLabelText(MixLabel label) => switch (label) {
-      MixLabel.moreYou => 'mais você',
-      MixLabel.even => 'meio a meio',
-      MixLabel.moreChoir => 'mais coro',
+String mixLabelText(AppLocalizations l10n, MixLabel label) => switch (label) {
+      MixLabel.moreYou => l10n.mixMoreYou,
+      MixLabel.even => l10n.mixEven,
+      MixLabel.moreChoir => l10n.mixMoreChoir,
     };
 
 /// "Minha voz" ↔ "Coro" (COMPONENTS.md `MixSlider`). [mix] is the share of
@@ -35,21 +36,21 @@ class MixSlider extends StatelessWidget {
         ExcludeSemantics(
           child: Row(
             children: [
-              Text('Minha voz', style: side),
+              Text(context.l10n.mixMyVoice, style: side),
               Expanded(
                 child: Text(
-                  mixLabelText(RoomMixPlan.label(mix)),
+                  mixLabelText(context.l10n, RoomMixPlan.label(mix)),
                   textAlign: TextAlign.center,
                   style: CantaeTypography.label.copyWith(color: colors.text),
                 ),
               ),
-              Text('Coro', style: side),
+              Text(context.l10n.mixChoir, style: side),
             ],
           ),
         ),
         MergeSemantics(
           child: Semantics(
-            label: 'Minha voz e coro',
+            label: context.l10n.mixSliderLabel,
             child: SizedBox(
               height: CantaeSpacing.minTouchTarget,
               child: Slider(
@@ -57,7 +58,7 @@ class MixSlider extends StatelessWidget {
                 activeColor: colors.accent,
                 inactiveColor: colors.fillMuted,
                 semanticFormatterCallback: (v) =>
-                    mixLabelText(RoomMixPlan.label(1 - v)),
+                    mixLabelText(context.l10n, RoomMixPlan.label(1 - v)),
                 onChanged: (v) => onChanged(1 - v),
               ),
             ),

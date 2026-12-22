@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../formatting/file_size_format.dart';
 import '../../providers/personal_data_export_notifier.dart';
 import '../../providers/profile_notifier.dart';
@@ -39,7 +40,7 @@ class _YourDataScreenState extends ConsumerState<YourDataScreen> {
     _exportFailures =
         ref.read(personalDataExportProvider.notifier).failures.listen((_) {
       if (mounted) {
-        Toast.show(context, 'Não deu para exportar seus dados. Tente de novo.');
+        Toast.show(context, context.l10n.personalExportFailed);
       }
     });
   }
@@ -51,28 +52,22 @@ class _YourDataScreenState extends ConsumerState<YourDataScreen> {
   }
 
   Future<void> _erase() async {
+    final t = context.l10n;
     final go = await ConfirmSheet.show(
       context,
-      title: 'Apagar tudo deste aparelho?',
-      message: 'Seu perfil, suas músicas e tudo que o Cantaê guardou neste '
-          'aparelho vão sumir. Não dá para desfazer.',
-      safeLabel: 'Cancelar',
-      destructiveLabel: 'Continuar',
+      title: t.eraseAllTitle,
+      message: t.eraseAllBody,
+      safeLabel: t.cancel,
+      destructiveLabel: t.continueAction,
     );
     if (!go || !mounted) return;
     final sure = await ConfirmSheet.show(
       context,
-      title: 'Última confirmação',
-      message: 'Isto some deste aparelho:\n'
-          '• Perfil e foto\n'
-          '• Preferências\n'
-          '• Músicas e faixas\n'
-          '• Letras\n'
-          '• Histórico de ensaios\n'
-          '• Temporários',
-      safeLabel: 'Cancelar',
-      destructiveLabel: 'Apagar definitivamente',
-      typedConfirmation: 'APAGAR',
+      title: t.eraseLastTitle,
+      message: t.eraseLastBody,
+      safeLabel: t.cancel,
+      destructiveLabel: t.deletePermanently,
+      typedConfirmation: t.eraseConfirmWord,
       caseSensitive: true,
     );
     if (!sure || !mounted) return;
@@ -81,7 +76,7 @@ class _YourDataScreenState extends ConsumerState<YourDataScreen> {
     if (!mounted) return;
     setState(() => _erasing = false);
     if (failed != null) {
-      Toast.show(context, 'Não deu para apagar tudo. Tente de novo.');
+      Toast.show(context, t.eraseFailed);
     }
   }
 
@@ -92,18 +87,19 @@ class _YourDataScreenState extends ConsumerState<YourDataScreen> {
     final note = CantaeTypography.body.copyWith(color: colors.text2);
     final exporting = ref.watch(personalDataExportProvider) ==
         PersonalDataExportStatus.exporting;
+    final t = context.l10n;
 
     return CantaeScaffold(
       topLeft: NavPill(
         variant: NavPillVariant.back,
-        label: 'Perfil',
+        label: t.profile,
         onTap: () => context.goNamed('profile'),
       ),
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: CantaeSpacing.space4),
         children: [
           Text(
-            'Seus dados',
+            t.yourDataTitle,
             style: CantaeTypography.titlePage.copyWith(color: colors.text),
           ),
           const SizedBox(height: CantaeSpacing.space5),
@@ -116,14 +112,13 @@ class _YourDataScreenState extends ConsumerState<YourDataScreen> {
             child: Semantics(
               liveRegion: true,
               child: usage.when(
-                loading: () => Text('Calculando…', style: note),
-                error: (_, __) =>
-                    Text('Não deu para calcular o espaço.', style: note),
+                loading: () => Text(t.calculating, style: note),
+                error: (_, __) => Text(t.storageError, style: note),
                 data: (u) => Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Espaço usado',
+                      t.storageUsed,
                       style: CantaeTypography.caption.copyWith(
                         color: colors.text2,
                         fontWeight: FontWeight.w600,
@@ -138,11 +133,12 @@ class _YourDataScreenState extends ConsumerState<YourDataScreen> {
                     const SizedBox(height: CantaeSpacing.space4),
                     StorageBar(segments: [
                       StorageSegment(
-                          label: 'Faixas de áudio', bytes: u.tracksBytes),
+                          label: t.storageTracks, bytes: u.tracksBytes),
                       StorageSegment(
-                          label: 'Letras e histórico', bytes: u.databaseBytes),
-                      StorageSegment(label: 'Foto', bytes: u.photoBytes),
-                      StorageSegment(label: 'Temporários', bytes: u.tempBytes),
+                          label: t.storageDatabase, bytes: u.databaseBytes),
+                      StorageSegment(
+                          label: t.storagePhoto, bytes: u.photoBytes),
+                      StorageSegment(label: t.storageTemp, bytes: u.tempBytes),
                     ]),
                   ],
                 ),
@@ -153,9 +149,7 @@ class _YourDataScreenState extends ConsumerState<YourDataScreen> {
           Semantics(
             liveRegion: _erasing,
             child: DestructiveButton(
-              label: _erasing
-                  ? 'Apagando…'
-                  : 'Apagar perfil e tudo deste aparelho',
+              label: _erasing ? t.erasing : t.eraseEverything,
               onPressed: _erasing ? null : _erase,
             ),
           ),
@@ -164,7 +158,7 @@ class _YourDataScreenState extends ConsumerState<YourDataScreen> {
           Semantics(
             liveRegion: exporting,
             child: TonalButton(
-              label: exporting ? 'Exportando…' : 'Exportar meus dados',
+              label: exporting ? t.exporting : t.exportMyData,
               onPressed: exporting
                   ? null
                   : ref.read(personalDataExportProvider.notifier).export,

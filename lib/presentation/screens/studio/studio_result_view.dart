@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../domain/entities/custom_naipe.dart';
 import '../../../domain/studio/studio_draft.dart';
 import '../../../domain/studio/time_code.dart';
@@ -54,39 +55,42 @@ class StudioResultView extends StatelessWidget {
                 Semantics(
                   liveRegion: true,
                   child: Text(
-                    'Nenhuma faixa foi criada.',
+                    context.l10n.noTrackCreated,
                     style:
                         CantaeTypography.listTitle.copyWith(color: colors.text),
                   ),
                 ),
                 const SizedBox(height: CantaeSpacing.space3),
-                SecondaryButton(label: 'Tentar de novo', onPressed: onRetry),
+                SecondaryButton(
+                  label: context.l10n.tryAgain,
+                  onPressed: onRetry,
+                ),
               ] else ...[
-                Text('Faixas criadas', style: heading()),
+                Text(context.l10n.tracksCreated, style: heading()),
                 const SizedBox(height: CantaeSpacing.space2),
                 for (final s in created) _Row(s, customNaipes),
               ],
               if (failed.isNotEmpty) ...[
                 const SizedBox(height: CantaeSpacing.space6),
-                Text('Trechos que falharam', style: heading()),
+                Text(context.l10n.segmentsFailed, style: heading()),
                 const SizedBox(height: CantaeSpacing.space2),
                 for (final s in failed) _Row(s, customNaipes),
               ],
               if (created.isNotEmpty && sourceKept == null) ...[
                 const SizedBox(height: CantaeSpacing.space6),
                 Text(
-                  'O que fazer com o arquivo-fonte?',
+                  context.l10n.sourceFileQuestion,
                   style:
                       CantaeTypography.listTitle.copyWith(color: colors.text),
                 ),
                 const SizedBox(height: CantaeSpacing.space3),
                 SecondaryButton(
-                  label: 'Guardar para recortar depois',
+                  label: context.l10n.keepSourceForLater,
                   onPressed: onKeepSource,
                 ),
                 const SizedBox(height: CantaeSpacing.space2),
                 DestructiveButton(
-                  label: 'Apagar arquivo-fonte',
+                  label: context.l10n.deleteSourceFile,
                   onPressed: onDeleteSource,
                 ),
               ],
@@ -94,7 +98,7 @@ class StudioResultView extends StatelessWidget {
             ],
           ),
         ),
-        PrimaryButton(label: 'Alinhar entradas', onPressed: onAlign),
+        PrimaryButton(label: context.l10n.alignEntries, onPressed: onAlign),
       ],
     );
   }
@@ -109,7 +113,8 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
-    final target = describeSegmentTarget(segment.target, customNaipes);
+    final target =
+        describeSegmentTarget(context.l10n, segment.target, customNaipes);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: CantaeSpacing.space2),
       child: Row(

@@ -53,7 +53,7 @@ Se houver conflito: **PRD de requisitos > UI_SPEC > UI_GUIDELINES > DESIGN_SYSTE
 - Rótulos de botão = verbo + objeto ("Criar sala", "Salvar atrasos").
 - Sem jargão técnico na UI (mDNS, RTT, hash, sessionId).
 - Sem clichês de marketing ("potencialize", "desbloqueie", "inteligente") e sem nomes de teste (Jane Doe, Acme). Use dados plausíveis do domínio (músicas de coral em domínio público, nomes brasileiros comuns).
-- Toda string vem do arquivo de localização; nada hardcoded.
+- Toda string vem do arquivo de localização; nada hardcoded. Textos ficam em `lib/l10n/app_pt.arb` (rode `flutter gen-l10n` e versione os arquivos gerados). Widget lê com `context.l10n.chave`; notifier com `ref.read(l10nProvider)`; código sem `context` nem `ref` usa `l10nPtBr`. Todo plural tem `=0{...}` (em pt, `one` também cobre 0). O teste `test/presentation/l10n/ui_literal_guard_test.dart` reprova texto de UI literal em `lib/presentation`; `assert` leva `// l10n-ignore`.
 
 ## 4. Estrutura sugerida da camada de apresentação
 

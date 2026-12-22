@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../domain/entities/rehearsal_log.dart';
 import '../../formatting/rehearsal_format.dart';
 import '../../providers/rehearsal_history_notifier.dart';
@@ -33,30 +34,30 @@ class RehearsalHistoryScreen extends ConsumerWidget {
 
     switch (state.status) {
       case RehearsalHistoryStatus.loading:
-        return _Shell(label: 'Voltar', onBack: back, body: const _Loading());
+        return _Shell(
+            label: context.l10n.back, onBack: back, body: const _Loading());
       case RehearsalHistoryStatus.notFound:
         return _Shell(
-          label: 'Biblioteca',
+          label: context.l10n.library,
           onBack: () => context.goNamed('library'),
           body: EmptyState(
             icon: Icons.search_off,
-            title: 'Música não encontrada',
-            message:
-                'Essa música não existe mais ou nunca existiu na sua biblioteca.',
-            primaryLabel: 'Voltar à Biblioteca',
+            title: context.l10n.songNotFoundTitle,
+            message: context.l10n.songNotFoundBody,
+            primaryLabel: context.l10n.backToLibrary,
             onPrimary: () => context.goNamed('library'),
           ),
         );
       case RehearsalHistoryStatus.error:
         return _Shell(
-          label: 'Voltar',
+          label: context.l10n.back,
           onBack: back,
           body: Center(
             child: InlineBanner(
               variant: InlineBannerVariant.error,
-              title: 'Não foi possível carregar os ensaios',
-              message: 'Os ensaios não puderam ser lidos neste aparelho.',
-              actionLabel: 'Tentar de novo',
+              title: context.l10n.historyLoadErrorTitle,
+              message: context.l10n.historyLoadErrorBody,
+              actionLabel: context.l10n.tryAgain,
               onAction: notifier.retry,
             ),
           ),
@@ -114,22 +115,21 @@ class _Ready extends StatelessWidget {
   final VoidCallback onBack;
 
   Future<void> _confirmDelete(BuildContext context, {required bool all}) async {
+    final t = context.l10n;
     final confirmed = await ConfirmSheet.show(
       context,
-      title:
-          all ? 'Apagar todos os ensaios?' : 'Apagar os ensaios desta música?',
+      title: all ? t.historyDeleteAllTitle : t.historyDeleteSongTitle,
       message: all
-          ? 'Os ensaios de todas as músicas deste aparelho vão sumir. '
-              'Isso não pode ser desfeito.'
-          : 'Os ensaios de "${state.songName}" vão sumir. '
-              'Isso não pode ser desfeito.',
-      safeLabel: 'Cancelar',
-      destructiveLabel: all ? 'Apagar todos' : 'Apagar ensaios',
+          ? t.historyDeleteAllBody
+          : t.historyDeleteSongBody(state.songName),
+      safeLabel: t.cancel,
+      destructiveLabel:
+          all ? t.historyDeleteAllAction : t.historyDeleteSongAction,
     );
     if (!confirmed) return;
     final deleted =
         all ? await notifier.deleteAll() : await notifier.deleteForSong();
-    if (deleted && context.mounted) Toast.show(context, 'Ensaios apagados');
+    if (deleted && context.mounted) Toast.show(context, t.historyDeleted);
   }
 
   @override
@@ -137,23 +137,24 @@ class _Ready extends StatelessWidget {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final hasLogs = state.logs.isNotEmpty;
     final deleteError = state.deleteError;
+    final t = context.l10n;
 
     final header = <Widget>[
       const SizedBox(height: CantaeSpacing.space4),
       Text(
-        'Ensaios',
+        t.rehearsalsHeading,
         style: CantaeTypography.titlePage.copyWith(color: colors.text),
       ),
       const SizedBox(height: CantaeSpacing.space1),
       Text(
-        'Registrados só neste aparelho.',
+        t.historySubtitle,
         style: CantaeTypography.bodySmall.copyWith(color: colors.text2),
       ),
       const SizedBox(height: CantaeSpacing.space5),
       if (deleteError != null) ...[
         InlineBanner(
           variant: InlineBannerVariant.error,
-          title: 'Ensaios não apagados',
+          title: t.historyDeleteErrorTitle,
           message: deleteError,
         ),
         const SizedBox(height: CantaeSpacing.space4),
@@ -185,10 +186,9 @@ class _Ready extends StatelessWidget {
                 Consumer(
                   builder: (context, ref, _) => EmptyState(
                     icon: Icons.history,
-                    title: 'Nenhum ensaio registrado ainda',
-                    message: 'Ensaios no Modo solo com pelo menos 1 minuto '
-                        'de música tocando aparecem aqui.',
-                    primaryLabel: 'Ensaiar agora',
+                    title: t.historyEmptyTitle,
+                    message: t.historyEmptyBody,
+                    primaryLabel: t.rehearseNow,
                     onPrimary: () => openSoloPlayer(context, ref, songId),
                   ),
                 ),
@@ -200,14 +200,14 @@ class _Ready extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 DestructiveButton(
-                  label: 'Apagar desta música',
+                  label: t.deleteFromSong,
                   onPressed: state.deleting
                       ? null
                       : () => _confirmDelete(context, all: false),
                 ),
                 const SizedBox(height: CantaeSpacing.space2),
                 SecondaryButton(
-                  label: 'Apagar tudo',
+                  label: t.deleteAll,
                   onPressed: state.deleting
                       ? null
                       : () => _confirmDelete(context, all: true),
@@ -229,28 +229,26 @@ class _Summary extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: StatTile(value: '${state.count}', caption: 'ensaios'),
+            child: StatTile(
+                value: '${state.count}',
+                caption: context.l10n.historyStatRehearsals),
           ),
           const SizedBox(width: CantaeSpacing.space2),
           Expanded(
             child: StatTile(
               value: formatDuration(state.totalDurationMs),
-              caption: 'tempo',
+              caption: context.l10n.historyStatTime,
             ),
           ),
           const SizedBox(width: CantaeSpacing.space2),
           Expanded(
-            child: StatTile(value: '${state.totalLoops}', caption: 'loops'),
+            child: StatTile(
+                value: '${state.totalLoops}',
+                caption: context.l10n.historyStatLoops),
           ),
         ],
       );
 }
-
-String _loopsLabel(int loops) => switch (loops) {
-      0 => 'sem loops',
-      1 => '1 loop',
-      _ => '$loops loops',
-    };
 
 class _RehearsalRow extends StatelessWidget {
   const _RehearsalRow({required this.log});
@@ -277,12 +275,12 @@ class _RehearsalRow extends StatelessWidget {
               TextSpan(
                 style: meta,
                 children: [
-                  const TextSpan(text: 'Modo solo · '),
+                  TextSpan(text: '${context.l10n.soloSubtitle} · '),
                   TextSpan(
                     text: formatDuration(log.durationMs),
                     style: CantaeTypography.mono.copyWith(color: colors.text2),
                   ),
-                  TextSpan(text: ' · ${_loopsLabel(log.loopCount)}'),
+                  TextSpan(text: ' · ${context.l10n.loopCount(log.loopCount)}'),
                 ],
               ),
             ),

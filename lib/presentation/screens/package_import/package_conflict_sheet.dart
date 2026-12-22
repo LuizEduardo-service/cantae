@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../domain/entities/song.dart';
 import '../../../domain/package/package_conflict_rule.dart';
 import '../../../domain/rehearsal_room/room_song_manifest.dart';
@@ -35,15 +36,16 @@ class PackageConflictSheet extends StatelessWidget {
   final VoidCallback onConfirm;
   final VoidCallback onCancel;
 
-  static const _options = [
-    (PackageChoice.keepBoth, 'Manter as duas'),
-    (PackageChoice.ignore, 'Ignorar o pacote'),
-    (PackageChoice.replace, 'Substituir a minha'),
-  ];
+  static List<(PackageChoice, String)> _options(AppLocalizations t) => [
+        (PackageChoice.keepBoth, t.keepBoth),
+        (PackageChoice.ignore, t.ignoreThePackage),
+        (PackageChoice.replace, t.replaceMine),
+      ];
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
+    final l10n = context.l10n;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surface,
@@ -63,15 +65,15 @@ class PackageConflictSheet extends StatelessWidget {
                 style: CantaeTypography.mono.copyWith(color: colors.text2),
               ),
               const SizedBox(height: CantaeSpacing.space2),
-              const InlineBanner(
+              InlineBanner(
                 variant: InlineBannerVariant.success,
-                title: '✓ Pacote íntegro',
+                title: l10n.packageIntact,
               ),
               const SizedBox(height: CantaeSpacing.space4),
               Semantics(
                 header: true,
                 child: Text(
-                  'Você já tem esta música',
+                  l10n.alreadyHaveSong,
                   style: CantaeTypography.titleSheet.copyWith(
                     color: colors.text,
                   ),
@@ -83,7 +85,7 @@ class PackageConflictSheet extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _Summary(
-                      title: 'Sua versão',
+                      title: l10n.yourVersion,
                       version: yours.version,
                       tracks: yours.tracks.length +
                           (yours.playbackTrack == null ? 0 : 1),
@@ -93,7 +95,7 @@ class PackageConflictSheet extends StatelessWidget {
                   const SizedBox(width: CantaeSpacing.space3),
                   Expanded(
                     child: _Summary(
-                      title: 'Do pacote',
+                      title: l10n.fromPackage,
                       version: incoming.version,
                       tracks: incoming.tracks.length,
                       lines: incoming.lyrics.length,
@@ -102,7 +104,7 @@ class PackageConflictSheet extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: CantaeSpacing.space4),
-              for (final (option, label) in _options) ...[
+              for (final (option, label) in _options(l10n)) ...[
                 ChoiceTile(
                   label: label,
                   selected: choice == option,
@@ -116,17 +118,16 @@ class PackageConflictSheet extends StatelessWidget {
                 const SizedBox(height: CantaeSpacing.space2),
                 Semantics(
                   liveRegion: true,
-                  child: const InlineBanner(
+                  child: InlineBanner(
                     variant: InlineBannerVariant.warning,
-                    title: 'Suas faixas, alinhamento e letra desta música '
-                        'serão trocados pelos do pacote.',
+                    title: l10n.replaceWarning,
                   ),
                 ),
               ],
               const SizedBox(height: CantaeSpacing.space4),
-              _confirmButton(),
+              _confirmButton(l10n),
               const SizedBox(height: CantaeSpacing.space2),
-              SecondaryButton(label: 'Cancelar', onPressed: onCancel),
+              SecondaryButton(label: l10n.cancel, onPressed: onCancel),
             ],
           ),
         ),
@@ -134,15 +135,15 @@ class PackageConflictSheet extends StatelessWidget {
     );
   }
 
-  Widget _confirmButton() => switch (choice) {
+  Widget _confirmButton(AppLocalizations l10n) => switch (choice) {
         // The disabled button says why it cannot be used yet (AGENTS.md).
-        null => const PrimaryButton(label: 'Escolha uma opção'),
+        null => PrimaryButton(label: l10n.chooseOption),
         PackageChoice.keepBoth =>
-          PrimaryButton(label: 'Importar como cópia', onPressed: onConfirm),
+          PrimaryButton(label: l10n.importAsCopy, onPressed: onConfirm),
         PackageChoice.ignore =>
-          PrimaryButton(label: 'Ignorar pacote', onPressed: onConfirm),
+          PrimaryButton(label: l10n.ignorePackage, onPressed: onConfirm),
         PackageChoice.replace => DestructiveButton(
-            label: 'Substituir minha música',
+            label: l10n.replaceMySong,
             variant: DestructiveButtonVariant.solid,
             onPressed: onConfirm,
           ),
@@ -176,12 +177,13 @@ class _Summary extends StatelessWidget {
         ),
         const SizedBox(height: CantaeSpacing.space1),
         MonoNumbersText(
-          version.isEmpty ? 'Sem versão' : 'Versão $version',
+          version.isEmpty
+              ? context.l10n.noVersion
+              : context.l10n.versionLabel(version),
           style: style,
         ),
-        MonoNumbersText(tracks == 1 ? '1 faixa' : '$tracks faixas',
-            style: style),
-        MonoNumbersText(lines == 1 ? '1 linha' : '$lines linhas', style: style),
+        MonoNumbersText(context.l10n.trackCount(tracks), style: style),
+        MonoNumbersText(context.l10n.lineCount(lines), style: style),
       ],
     );
   }

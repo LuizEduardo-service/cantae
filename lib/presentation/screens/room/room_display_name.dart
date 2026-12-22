@@ -1,5 +1,6 @@
 import '../../../domain/entities/local_profile.dart';
 import '../../../domain/profile/profile_rules.dart';
+import '../../../l10n/l10n.dart';
 
 /// The name a room gets from this device (PRF-23..25): the saved name with
 /// "Meu nome" on, otherwise "Mestre sem nome" for the master (the room
@@ -8,5 +9,6 @@ import '../../../domain/profile/profile_rules.dart';
 String roomDisplayName(LocalProfile profile, {required bool asMaster}) =>
     switch (roomIdentity(profile)) {
       NamedRoomIdentity(:final name) => name,
-      HiddenRoomIdentity() => asMaster ? 'Mestre sem nome' : 'Cantor sem nome',
+      HiddenRoomIdentity() =>
+        asMaster ? l10nPtBr.unnamedMaster : l10nPtBr.unnamedSinger,
     };

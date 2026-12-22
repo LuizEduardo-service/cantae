@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../domain/entities/naipe.dart';
 import '../../providers/song_editor_notifier.dart';
 import '../../theme/cantae_colors.dart';
@@ -79,21 +80,21 @@ class _AddNaipeBodyState extends ConsumerState<_AddNaipeBody> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Adicionar naipe',
+                  context.l10n.addNaipe,
                   style:
                       CantaeTypography.titleSheet.copyWith(color: colors.text),
                 ),
                 if (addable.isNotEmpty) ...[
                   const SizedBox(height: CantaeSpacing.space4),
                   Text(
-                    'Naipes já criados',
+                    context.l10n.existingNaipes,
                     style:
                         CantaeTypography.caption.copyWith(color: colors.text2),
                   ),
                   for (final naipe in addable)
                     Semantics(
                       button: true,
-                      label: 'Adicionar ${naipe.name}',
+                      label: context.l10n.addNamed(naipe.name),
                       excludeSemantics: true,
                       child: InkWell(
                         onTap: () {
@@ -131,7 +132,7 @@ class _AddNaipeBodyState extends ConsumerState<_AddNaipeBody> {
                   onSubmitted: (_) => _create(),
                   style: CantaeTypography.body.copyWith(color: colors.text),
                   decoration: InputDecoration(
-                    labelText: 'Novo naipe',
+                    labelText: context.l10n.newNaipe,
                     labelStyle:
                         CantaeTypography.body.copyWith(color: colors.text2),
                     errorText: _error,
@@ -160,7 +161,8 @@ class _AddNaipeBodyState extends ConsumerState<_AddNaipeBody> {
                   ),
                 ),
                 const SizedBox(height: CantaeSpacing.space4),
-                PrimaryButton(label: 'Criar naipe', onPressed: _create),
+                PrimaryButton(
+                    label: context.l10n.createNaipe, onPressed: _create),
               ],
             ),
           ),

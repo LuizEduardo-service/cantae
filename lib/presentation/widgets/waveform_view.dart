@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../domain/studio/time_code.dart';
 import '../providers/studio_notifier.dart' show SegmentEdge;
 import '../theme/cantae_colors.dart';
@@ -127,8 +128,8 @@ class WaveformView extends StatelessWidget {
                   ),
                 ),
                 for (final r in regions) ...[
-                  _handleFor(r, SegmentEdge.start, xOf, msAt, colors),
-                  _handleFor(r, SegmentEdge.end, xOf, msAt, colors),
+                  _handleFor(context, r, SegmentEdge.start, xOf, msAt, colors),
+                  _handleFor(context, r, SegmentEdge.end, xOf, msAt, colors),
                 ],
               ],
             ),
@@ -157,6 +158,7 @@ class WaveformView extends StatelessWidget {
   }
 
   Widget _handleFor(
+    BuildContext context,
     WaveformRegion r,
     SegmentEdge edge,
     double Function(int) xOf,
@@ -172,7 +174,9 @@ class WaveformView extends StatelessWidget {
       bottom: 0,
       width: _handle,
       child: _Handle(
-        label: '${edge == SegmentEdge.start ? 'Início' : 'Fim'} de ${r.name}',
+        label: edge == SegmentEdge.start
+            ? context.l10n.handleStartOf(r.name)
+            : context.l10n.handleEndOf(r.name),
         ms: ms,
         maxMs: durationMs,
         x: left + _handle / 2,

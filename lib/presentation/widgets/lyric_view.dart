@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../domain/audio/lyric_cursor.dart';
 import '../../domain/entities/lyric_line.dart';
 import '../../domain/entities/naipe.dart';
+import '../../l10n/l10n.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
@@ -90,7 +91,7 @@ class _NextLabel extends StatelessWidget {
           ).background
         : fallback;
     return Text(
-      mine ? 'Próxima é sua' : 'Próxima',
+      mine ? context.l10n.lyricNextIsYours : context.l10n.lyricNext,
       style: CantaeTypography.caption.copyWith(color: color),
     );
   }
@@ -108,16 +109,19 @@ class _ActiveLine extends StatelessWidget {
     final dynamics = line.dynamics;
     final String? detail;
     if (naipe != null && dynamics != null) {
-      detail = '${naipeDisplayName(naipe)} · $dynamics';
+      detail = context.l10n.naipeWithDynamics(
+        naipeDisplayName(context.l10n, naipe),
+        dynamics,
+      );
     } else if (naipe != null) {
-      detail = naipeDisplayName(naipe);
+      detail = naipeDisplayName(context.l10n, naipe);
     } else {
       detail = dynamics;
     }
 
     return Semantics(
       liveRegion: true,
-      label: 'Linha atual',
+      label: context.l10n.lyricCurrentLine,
       child: Container(
         padding: const EdgeInsets.all(CantaeSpacing.space4),
         decoration: BoxDecoration(

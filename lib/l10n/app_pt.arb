@@ -1,0 +1,846 @@
+{
+  "@@locale": "pt",
+  "appTitle": "Cantaê",
+  "@appTitle": {
+    "description": "App name, shown by the system (task switcher)."
+  },
+  "naipeSoprano": "Soprano",
+  "naipeContralto": "Contralto",
+  "naipeTenor": "Tenor",
+  "naipeBass": "Baixo",
+  "naipeOther": "Outro naipe",
+  "naipeNone": "Nenhum",
+  "naipeHeading": "Naipe",
+  "trackPlayback": "Playback",
+  "naipeWithDynamics": "{naipe} · {dynamics}",
+  "@naipeWithDynamics": {
+    "placeholders": {
+      "naipe": {
+        "type": "String"
+      },
+      "dynamics": {
+        "type": "String"
+      }
+    }
+  },
+  "roomCodeLabel": "Código da sala",
+  "confirmTypeHint": "Digite {phrase}",
+  "@confirmTypeHint": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "joinRequestAsVisitor": "quer entrar como Visitante",
+  "joinRequestAsSinger": "quer entrar como Cantor",
+  "reject": "Recusar",
+  "rejectPerson": "Recusar {name}",
+  "@rejectPerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "approve": "Aprovar",
+  "approvePerson": "Aprovar {name}",
+  "@approvePerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "approveAsVisitor": "Aprovar como visitante",
+  "approvePersonAsVisitor": "Aprovar {name} como visitante",
+  "@approvePersonAsVisitor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roomFullCount": "Sala cheia: 8 de 8.",
+  "lyricCurrentLine": "Linha atual",
+  "lyricLineTextHint": "Texto da linha",
+  "lyricDynamicsHint": "Dinâmica (opcional)",
+  "lyricLineEmpty": "Linha sem texto",
+  "done": "Concluir",
+  "edit": "Editar",
+  "lyricNextIsYours": "Próxima é sua",
+  "lyricNext": "Próxima",
+  "mixMoreYou": "mais você",
+  "mixEven": "meio a meio",
+  "mixMoreChoir": "mais coro",
+  "mixMyVoice": "Minha voz",
+  "mixChoir": "Coro",
+  "mixSliderLabel": "Minha voz e coro",
+  "mute": "Mudo",
+  "solo": "Solo",
+  "trackVolume": "Volume do {track}",
+  "@trackVolume": {
+    "placeholders": {
+      "track": {
+        "type": "String"
+      }
+    }
+  },
+  "roomNaipeToast": "Naipe: {naipe}",
+  "@roomNaipeToast": {
+    "placeholders": {
+      "naipe": {
+        "type": "String"
+      }
+    }
+  },
+  "roomAudioSilenced": "Áudio silenciado",
+  "roomAudioBack": "Áudio de volta",
+  "roleVisitor": "Visitante",
+  "participantOffline": "sem rede",
+  "participantReady": "pronto",
+  "participantNoAudio": "sem áudio",
+  "participantAskedAudio": "pediu áudio",
+  "participantLoading": "carregando",
+  "participantFailed": "falha ao carregar",
+  "latencyMs": "{ms} ms",
+  "@latencyMs": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "connectionWeak": "conexão fraca",
+  "refuseAudioFor": "Recusar áudio para {name}",
+  "@refuseAudioFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "grantAudio": "Liberar áudio",
+  "grantAudioFor": "Liberar áudio para {name}",
+  "@grantAudioFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "passMaster": "Passar mestre",
+  "nameWithNaipe": "{name}, {naipe}",
+  "@nameWithNaipe": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "naipe": {
+        "type": "String"
+      }
+    }
+  },
+  "songPosition": "Posição da música",
+  "profilePhoto": "Foto de perfil",
+  "profilePhotoOf": "Foto de perfil de {name}",
+  "@profilePhotoOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roomCodeInstruction": "Mostre este código para quem vai cantar. Ele aparece só nesta tela.",
+  "roomCodeCopied": "Código copiado",
+  "roomCodeSpoken": "Código da sala {digits}",
+  "@roomCodeSpoken": {
+    "placeholders": {
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
+  "copy": "Copiar",
+  "noSongChosen": "Sem música escolhida",
+  "roomOf": "Sala de {name}",
+  "@roomOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roomOfWithSong": "Sala de {name}, {song}",
+  "@roomOfWithSong": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "song": {
+        "type": "String"
+      }
+    }
+  },
+  "searchSongOrAuthor": "Buscar música ou autor",
+  "segmentChooseNaipe": "Escolher naipe",
+  "segmentIssueNoTarget": "Escolha o naipe deste trecho.",
+  "segmentIssueTooShort": "Trecho curto demais (mínimo 0,5 s).",
+  "segmentIssueDuplicate": "Dois trechos para {name}. Mude o destino de um deles.",
+  "@segmentIssueDuplicate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invalidTime": "Tempo inválido.",
+  "segmentIssueOverlap": "Trechos sobrepostos",
+  "segmentTarget": "Destino: {name}",
+  "@segmentTarget": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "durationSpoken": "Duração {time}",
+  "@durationSpoken": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "segmentStart": "Início",
+  "segmentEnd": "Fim",
+  "stop": "Parar",
+  "listen": "Ouvir",
+  "stopSegmentOf": "Parar trecho de {name}",
+  "@stopSegmentOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "listenSegmentOf": "Ouvir trecho de {name}",
+  "@listenSegmentOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remove": "Remover",
+  "removeSegmentOf": "Remover trecho de {name}",
+  "@removeSegmentOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "songMissingNaipe": "Falta {naipe}",
+  "@songMissingNaipe": {
+    "placeholders": {
+      "naipe": {
+        "type": "String"
+      }
+    }
+  },
+  "songMissingNaipes": "Faltam {count} naipes",
+  "@songMissingNaipes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tempoTitle": "Andamento",
+  "tempoBpmRange": "Entre 30 e 300",
+  "tempoBeatsLabel": "Tempos por compasso",
+  "tempoBeatsRange": "Entre 2 e 16",
+  "tempoAccentOn": "Com acento",
+  "tempoAccentOff": "Sem acento",
+  "tempoNotSaved": "Andamento não salvo",
+  "tempoSave": "Salvar andamento",
+  "naipeAll": "Todos",
+  "handleStartOf": "Início de {name}",
+  "@handleStartOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handleEndOf": "Fim de {name}",
+  "@handleEndOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "soloLeaveRoomFirst": "Saia da sala para usar o Modo solo.",
+  "roleNoticeNewMaster": "{name} agora é o Mestre.",
+  "@roleNoticeNewMaster": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roleNoticeYouAreMaster": "Você agora é o Mestre.",
+  "roomIdleClosed": "A sala fechou depois de 30 min sem atividade.",
+  "roomEndedByMaster": "O Mestre encerrou a sala.",
+  "roomRejoinFailed": "Não deu para voltar à sala.",
+  "connectionWeakTitle": "Conexão fraca",
+  "statusOffline": "× Sem rede",
+  "waitingMasterSong": "Aguardando o Mestre escolher a música",
+  "roomPlayingAt": "Sala de {name} · tocando {time}",
+  "@roomPlayingAt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "roomPausedAt": "Sala de {name} · pausado {time}",
+  "@roomPausedAt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "roomStopped": "Sala de {name} · parado",
+  "@roomStopped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loopRepeating": "Repetindo trecho {start}–{end}",
+  "@loopRepeating": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "visitorNoAudio": "Você está sem áudio",
+  "visitorRequestSent": "Pedido enviado",
+  "visitorAudioGranted": "Áudio liberado",
+  "songLoadFailed": "Não deu para carregar a música.",
+  "songLoading": "Carregando a música…",
+  "visitorOwnSong": "Você já tem esta música.",
+  "noSyncedLyrics": "Esta música não tem letra sincronizada.",
+  "visitorAudioRefused": "{name} não liberou o áudio.",
+  "@visitorAudioRefused": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "visitorApproved": "{name} aprovou você como Visitante.",
+  "@visitorApproved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saveFailedTryAgain": "Não deu para salvar. Tente de novo.",
+  "onboardingLocalTitle": "Tudo fica neste aparelho",
+  "onboardingLocalBody": "Você não precisa de conta nem de nuvem. Suas músicas e seu perfil ficam só neste celular, e a sua foto não sai dele.",
+  "onboardingNameTitle": "Como o grupo vai te chamar?",
+  "onboardingRoomsTitle": "Nas salas",
+  "showNameInRooms": "Mostrar meu nome nas salas",
+  "onboardingRoomsHint": "Desligado, o Mestre vê \"Cantor sem nome\" quando você pede para entrar. Dá para mudar depois no Perfil.",
+  "continueAction": "Continuar",
+  "start": "Começar",
+  "back": "Voltar",
+  "onboardingStep": "Passo {step} de 3",
+  "@onboardingStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "comingSoonTitle": "Em breve",
+  "comingSoonBody": "Essa tela ainda está sendo construída.",
+  "displayNameTooLong": "Use até {max} caracteres.",
+  "@displayNameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "displayNameSaveFailed": "Não foi possível salvar o nome.",
+  "displayNameTitle": "Como você quer aparecer na sala?",
+  "displayNameHint": "O Mestre vê esse nome quando você pede para entrar.",
+  "yourName": "Seu nome",
+  "saveName": "Salvar nome",
+  "unnamedMaster": "Mestre sem nome",
+  "unnamedSinger": "Cantor sem nome",
+  "leaveRoomTitle": "Sair da sala?",
+  "visitorLeaveBody": "Você deixa de acompanhar o ensaio.",
+  "stayInRoom": "Continuar na sala",
+  "leaveRoom": "Sair da sala",
+  "leave": "Sair",
+  "requestAudio": "Pedir áudio",
+  "cancelRequest": "Cancelar pedido",
+  "audioBack": "Voltar o áudio",
+  "silence": "Silenciar",
+  "checkWifiAndSpace": "Confira o Wi‑Fi e o espaço livre no aparelho.",
+  "tryAgain": "Tentar de novo",
+  "visitorFooter": "Visitantes acompanham a letra. Só o Mestre controla a sala.",
+  "megabytes": "{size} MB",
+  "@megabytes": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteSongTitle": "Apagar música",
+  "cannotBeUndone": "Essa ação não pode ser desfeita.",
+  "cancel": "Cancelar",
+  "deletePermanently": "Apagar definitivamente",
+  "deleteSongFailed": "Não foi possível apagar a música.",
+  "library": "Biblioteca",
+  "songNotFoundTitle": "Música não encontrada",
+  "songNotFoundBody": "Essa música não existe mais ou nunca existiu na sua biblioteca.",
+  "backToLibrary": "Voltar à Biblioteca",
+  "songOpenFailedTitle": "Não foi possível abrir a música",
+  "songOpenFailedBody": "Verifique sua conexão com o armazenamento e tente de novo.",
+  "songOriginReceived": "Recebida",
+  "songOriginCreated": "Criada por você",
+  "songIncompleteSuffix": " · Incompleta",
+  "naipesHeading": "Naipes",
+  "prepareHeading": "Preparar",
+  "cutInStudio": "Cortar áudio no Studio",
+  "alignEntries": "Alinhar entradas",
+  "syncLyricsNone": "Sincronizar letra · Letra não sincronizada",
+  "syncLyricsLines": "Sincronizar letra · {count, plural, =0{0 linhas} =1{1 linha} other{{count} linhas}}",
+  "@syncLyricsLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rehearsalsHeading": "Ensaios",
+  "deleteFailedTitle": "Não foi possível apagar",
+  "deleteFromSong": "Apagar desta música",
+  "rehearseAlone": "Ensaiar só",
+  "rehearseGroup": "Ensaiar em grupo",
+  "exportNeedsTrack": "Adicione uma faixa antes de exportar.",
+  "exportFailed": "Não deu para criar o pacote. Tente de novo.",
+  "exportPreparing": "Preparando pacote…",
+  "export": "Exportar",
+  "discardCutTitle": "Descartar corte?",
+  "discardCutBody": "O áudio e os trechos deste corte serão apagados. As faixas da música não mudam.",
+  "discard": "Descartar",
+  "cutInProgress": "Você tem um corte em andamento.",
+  "resumeCut": "Retomar corte",
+  "uploadTrackOf": "Enviar faixa de {naipe}",
+  "@uploadTrackOf": {
+    "placeholders": {
+      "naipe": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadTrack": "Enviar faixa",
+  "pastRehearsals": "Ensaios anteriores",
+  "pastRehearsalsCount": "Ensaios anteriores ({count})",
+  "@pastRehearsalsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "songNameEmpty": "Informe o nome da música.",
+  "useUpTo80": "Use até 80 caracteres.",
+  "trackFileUnsupported": "Este arquivo não é um áudio aceito (MP3, M4A ou WAV).",
+  "trackFileTooLarge": "Arquivo maior que 100 MB.",
+  "pickerFailed": "Não foi possível abrir os arquivos.",
+  "naipeNameEmpty": "Informe o nome do naipe.",
+  "useUpTo24": "Use até 24 caracteres.",
+  "naipeNameReserved": "Esse nome é de um naipe padrão.",
+  "naipeNameDuplicate": "Já existe um naipe com esse nome.",
+  "fileReadFailed": "Não foi possível ler este arquivo.",
+  "songSaveFailed": "Não foi possível salvar a música. Tente de novo.",
+  "customNaipeLimit": "Até 4 naipes extras por música.",
+  "addNaipe": "Adicionar naipe",
+  "existingNaipes": "Naipes já criados",
+  "addNamed": "Adicionar {name}",
+  "@addNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newNaipe": "Novo naipe",
+  "createNaipe": "Criar naipe",
+  "discardChangesTitle": "Descartar alterações?",
+  "discardChangesBody": "As mudanças nesta música ainda não foram salvas.",
+  "keepEditing": "Continuar editando",
+  "discardChanges": "Descartar alterações",
+  "songLoadFailedTitle": "Não foi possível carregar a música",
+  "songUnreadable": "A música não pôde ser lida neste aparelho.",
+  "saveSong": "Salvar música",
+  "newSong": "Nova música",
+  "tracksTitle": "Faixas",
+  "readOnly": "Só leitura",
+  "readOnlyReceivedBody": "Músicas recebidas de uma sala não podem ter as faixas trocadas.",
+  "nameLabel": "Nome",
+  "authorOptional": "Autor (opcional)",
+  "filesUnavailable": "Arquivos indisponíveis",
+  "extraNaipes": "Naipes extras",
+  "songNotSaved": "Música não salva",
+  "checkingFile": "Conferindo arquivo…",
+  "noTrack": "Sem faixa",
+  "trackSaved": "Faixa salva",
+  "fileWithSize": "{name} · {size}",
+  "@fileWithSize": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceTrackOfTitle": "Trocar a faixa de {name}?",
+  "@replaceTrackOfTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceTrackBody": "A faixa nova entra com atraso zero quando você salvar.",
+  "replaceTrack": "Trocar faixa",
+  "removeTrackOfTitle": "Remover a faixa de {name}?",
+  "@removeTrackOfTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeTrackBody": "A faixa sai desta música quando você salvar.",
+  "removeTrack": "Remover faixa",
+  "dropNaipeTitle": "Tirar {name} desta música?",
+  "@dropNaipeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dropNaipeBody": "A faixa deste naipe sai da música quando você salvar. O naipe continua disponível para outras músicas.",
+  "dropNaipe": "Tirar naipe",
+  "playbackOptional": "Playback (opcional)",
+  "chooseFile": "Escolher arquivo",
+  "chooseFileOf": "Escolher arquivo de {name}",
+  "@chooseFileOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "replace": "Trocar",
+  "replaceTrackOf": "Trocar faixa de {name}",
+  "@replaceTrackOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeTrackOf": "Remover faixa de {name}",
+  "@removeTrackOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dropNaipeOf": "Tirar {name} desta música",
+  "@dropNaipeOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lyricsUnsavedBody": "A letra editada ainda não foi salva.",
+  "lyricsSaved": "Letra salva",
+  "lyricsOpenFailedTitle": "Não foi possível abrir a letra",
+  "songUnreadableTryAgain": "A música não pôde ser lida neste aparelho. Tente de novo.",
+  "stopListening": "Parar de ouvir",
+  "listenWithLyrics": "Ouvir com a letra",
+  "noTracksToListenTitle": "Sem faixas para ouvir",
+  "noTracksToListenBody": "Cadastre e alinhe as faixas desta música para marcar os tempos. Você já pode digitar a letra.",
+  "alignTracks": "Alinhar faixas",
+  "listenFailedTitle": "Não foi possível ouvir",
+  "saveFailedTitle": "Não foi possível salvar",
+  "noLinesTitle": "Nenhuma linha ainda",
+  "noLinesBody": "Acrescente as linhas da letra para marcar o tempo de cada uma.",
+  "addLine": "Acrescentar linha",
+  "saveLyrics": "Salvar letra",
+  "lyricsTitle": "Letra",
+  "markRefused": "Marcação recusada",
+  "markNow": "Marcar agora",
+  "pause": "Pausar",
+  "allLinesMarked": "Todas as linhas marcadas",
+  "nextLine": "Próxima: {text}",
+  "@nextLine": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "lyricsPlayFailed": "Não foi possível tocar as faixas desta música.",
+  "markBeforePrevious": "Esse momento vem antes da linha anterior.",
+  "lyricsSaveFailed": "Não foi possível salvar a letra.",
+  "delaysUnsavedBody": "Os atrasos editados ainda não foram salvos.",
+  "delaysSaved": "Atrasos salvos",
+  "noTracksTitle": "Sem faixas",
+  "noTracksAlignBody": "Grave ou envie pelo menos uma faixa antes de alinhar entradas.",
+  "audioLoadFailedTitle": "Não foi possível carregar o áudio",
+  "checkTrackFiles": "Verifique os arquivos das faixas e tente de novo.",
+  "alignIntro": "Ajuste o atraso de entrada de cada naipe e teste com mudo, solo e loop.",
+  "testSegment": "Testar trecho",
+  "listenInLoop": "Ouvir em loop",
+  "saveDelays": "Salvar atrasos",
+  "delaysSaveFailed": "Não foi possível salvar os atrasos.",
+  "studioUnreadable": "Não deu para ler este áudio. Use MP3, M4A ou WAV.",
+  "studioTooLarge": "Este áudio é grande demais para o Studio.",
+  "studioNoSpace": "Falta espaço no celular para extrair as faixas.",
+  "leaveStudioTitle": "Sair do Studio?",
+  "leaveStudioBody": "Guarde o rascunho para continuar o corte depois.",
+  "keepDraft": "Guardar rascunho",
+  "discardDraft": "Descartar rascunho",
+  "discardDraftTitle": "Descartar rascunho?",
+  "discardDraftBody": "Os trechos deste corte serão apagados. A música não muda.",
+  "overlapTitle": "Há trechos sobrepostos",
+  "overlapBody": "Parte do áudio vai entrar em mais de uma faixa.",
+  "extractAnyway": "Extrair assim mesmo",
+  "replaceTracksTitle": "Substituir faixas?",
+  "replaceTracksBody": "Estes naipes já têm faixa: {names}. As faixas novas entram no lugar delas.",
+  "@replaceTracksBody": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceTracks": "Substituir faixas",
+  "songFallback": "Música",
+  "readingAudio": "Lendo o áudio…",
+  "noAudioTitle": "Nenhum áudio ainda",
+  "noAudioBody": "Importe o áudio com os naipes em sequência.",
+  "importAudio": "Importar áudio",
+  "audioUnavailableTitle": "Áudio indisponível",
+  "audioUnavailableBody": "O áudio deste corte não está mais disponível.",
+  "importOtherAudio": "Importar outro áudio",
+  "extractTracks": "Extrair faixas",
+  "cancelExtraction": "Cancelar extração",
+  "studioTitle": "Studio",
+  "durationLabel": "Duração {time}",
+  "@durationLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waveformFailed": "Não deu para desenhar a forma de onda.",
+  "segmentsHeading": "Trechos",
+  "addSegment": "Adicionar trecho",
+  "maxSegments": "Máximo de 16 trechos.",
+  "extractingTracks": "Extraindo faixas…",
+  "extractingSegment": "{name}: {percent} %",
+  "@extractingSegment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "segmentTargetTitle": "Destino do trecho",
+  "noTrackCreated": "Nenhuma faixa foi criada.",
+  "tracksCreated": "Faixas criadas",
+  "segmentsFailed": "Trechos que falharam",
+  "sourceFileQuestion": "O que fazer com o arquivo-fonte?",
+  "keepSourceForLater": "Guardar para recortar depois",
+  "deleteSourceFile": "Apagar arquivo-fonte",
+  "loopEndBeforeStart": "O fim do trecho precisa vir depois do início.",
+  "metronomeFailed": "Não foi possível preparar o metrônomo.",
+  "tempoSaveFailed": "Não foi possível salvar o andamento.",
+  "soloSubtitle": "Modo solo",
+  "tempoSaved": "Andamento salvo",
+  "playFailedTitle": "Não foi possível tocar",
+  "pausedOtherAudio": "Música pausada: outro áudio começou",
+  "pausedHeadphones": "Música pausada: fone desconectado",
+  "worksOffline": "Funciona offline",
+  "songNoTracksTitle": "Esta música ainda não tem faixas",
+  "songNoTracksBody": "Envie ao menos uma faixa para ensaiar esta música.",
+  "noSyncedLyricsYet": "Esta música ainda não tem letra sincronizada",
+  "mixByNaipe": "Mix por naipe",
+  "metronome": "Metrônomo",
+  "tempoSummary": "{bpm} BPM · {beats} tempos",
+  "@tempoSummary": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      },
+      "beats": {
+        "type": "int"
+      }
+    }
+  },
+  "adjustTempo": "Ajustar andamento",
+  "loopRefused": "Trecho recusado",
+  "metronomeOff": "Metrônomo desligado",
+  "receivedNoTempo": "Música recebida: só quem criou pode definir o andamento.",
+  "play": "Tocar",
+  "metronomeBpm": "Metrônomo ♩ {bpm}",
+  "@metronomeBpm": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "loopOff": "Desligar loop",
+  "markLoopEnd": "Marcar fim do loop",
+  "markLoopStart": "Marcar início do loop",
+  "keepBoth": "Manter as duas",
+  "ignoreThePackage": "Ignorar o pacote",
+  "replaceMine": "Substituir a minha",
+  "packageIntact": "✓ Pacote íntegro",
+  "alreadyHaveSong": "Você já tem esta música",
+  "yourVersion": "Sua versão",
+  "fromPackage": "Do pacote",
+  "replaceWarning": "Suas faixas, alinhamento e letra desta música serão trocados pelos do pacote.",
+  "chooseOption": "Escolha uma opção",
+  "importAsCopy": "Importar como cópia",
+  "ignorePackage": "Ignorar pacote",
+  "replaceMySong": "Substituir minha música",
+  "noVersion": "Sem versão",
+  "versionLabel": "Versão {version}",
+  "@versionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "trackCount": "{count, plural, =0{0 faixas} =1{1 faixa} other{{count} faixas}}",
+  "@trackCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lineCount": "{count, plural, =0{0 linhas} =1{1 linha} other{{count} linhas}}",
+  "@lineCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickerOpenFailed": "Não deu para abrir o seletor de arquivos.",
+  "songImported": "Música importada.",
+  "packageIgnored": "Pacote ignorado.",
+  "songReplaced": "Música substituída.",
+  "importFailedTryAgain": "Não deu para importar a música. Tente de novo.",
+  "importFailedTitle": "Não deu para importar",
+  "packageNewer": "Este pacote é de uma versão mais nova do Cantaê.",
+  "packageCorrupt": "Este pacote está corrompido ou foi alterado.",
+  "chooseOtherPackage": "Escolher outro pacote",
+  "verifyingPackage": "Verificando pacote…",
+  "historyLoadErrorTitle": "Não foi possível carregar os ensaios",
+  "historyLoadErrorBody": "Os ensaios não puderam ser lidos neste aparelho.",
+  "historyDeleteAllTitle": "Apagar todos os ensaios?",
+  "historyDeleteSongTitle": "Apagar os ensaios desta música?",
+  "historyDeleteAllBody": "Os ensaios de todas as músicas deste aparelho vão sumir. Isso não pode ser desfeito.",
+  "historyDeleteSongBody": "Os ensaios de \"{song}\" vão sumir. Isso não pode ser desfeito.",
+  "@historyDeleteSongBody": {
+    "placeholders": {
+      "song": {
+        "type": "String"
+      }
+    }
+  },
+  "historyDeleteAllAction": "Apagar todos",
+  "historyDeleteSongAction": "Apagar ensaios",
+  "historyDeleted": "Ensaios apagados",
+  "historySubtitle": "Registrados só neste aparelho.",
+  "historyDeleteErrorTitle": "Ensaios não apagados",
+  "historyEmptyTitle": "Nenhum ensaio registrado ainda",
+  "historyEmptyBody": "Ensaios no Modo solo com pelo menos 1 minuto de música tocando aparecem aqui.",
+  "rehearseNow": "Ensaiar agora",
+  "deleteAll": "Apagar tudo",
+  "historyStatRehearsals": "ensaios",
+  "historyStatTime": "tempo",
+  "historyStatLoops": "loops",
+  "loopCount": "{count, plural, =0{sem loops} =1{1 loop} other{{count} loops}}",
+  "@loopCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteRehearsalsFailed": "Não foi possível apagar os ensaios.",
+  "personalExportFailed": "Não deu para exportar seus dados. Tente de novo.",
+  "eraseAllTitle": "Apagar tudo deste aparelho?",
+  "eraseAllBody": "Seu perfil, suas músicas e tudo que o Cantaê guardou neste aparelho vão sumir. Não dá para desfazer.",
+  "eraseLastTitle": "Última confirmação",
+  "eraseLastBody": "Isto some deste aparelho:\n• Perfil e foto\n• Preferências\n• Músicas e faixas\n• Letras\n• Histórico de ensaios\n• Temporários",
+  "eraseConfirmWord": "APAGAR",
+  "eraseFailed": "Não deu para apagar tudo. Tente de novo.",
+  "profile": "Perfil",
+  "yourDataTitle": "Seus dados",
+  "calculating": "Calculando…",
+  "storageError": "Não deu para calcular o espaço.",
+  "storageUsed": "Espaço usado",
+  "storageTracks": "Faixas de áudio",
+  "storageDatabase": "Letras e histórico",
+  "storagePhoto": "Foto",
+  "storageTemp": "Temporários",
+  "erasing": "Apagando…",
+  "eraseEverything": "Apagar perfil e tudo deste aparelho",
+  "exporting": "Exportando…",
+  "exportMyData": "Exportar meus dados"
+}

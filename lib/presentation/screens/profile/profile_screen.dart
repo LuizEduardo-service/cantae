@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../domain/entities/local_profile.dart';
 import '../../formatting/file_size_format.dart';
 import '../../providers/profile_notifier.dart';
@@ -271,7 +272,8 @@ class _NaipeLine extends StatelessWidget {
           ),
         ),
         const SizedBox(width: CantaeSpacing.space2),
-        Flexible(child: Text(naipeDisplayName(naipe), style: style)),
+        Flexible(
+            child: Text(naipeDisplayName(context.l10n, naipe), style: style)),
       ],
     );
   }

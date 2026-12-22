@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../domain/entities/naipe.dart';
 import '../../../domain/session/room_entry_rules.dart';
 import '../../providers/profile_notifier.dart';
@@ -58,26 +59,26 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       return;
     }
     setState(() => _saving = false);
-    Toast.show(context, 'Não deu para salvar. Tente de novo.');
+    Toast.show(context, context.l10n.saveFailedTryAgain);
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final title = CantaeTypography.titlePage.copyWith(color: colors.text);
+    final l10n = context.l10n;
 
     final content = switch (_step) {
       1 => [
-          Text('Tudo fica neste aparelho', style: title),
+          Text(l10n.onboardingLocalTitle, style: title),
           const SizedBox(height: CantaeSpacing.space3),
           Text(
-            'Você não precisa de conta nem de nuvem. Suas músicas e seu '
-            'perfil ficam só neste celular, e a sua foto não sai dele.',
+            l10n.onboardingLocalBody,
             style: CantaeTypography.body.copyWith(color: colors.textBody),
           ),
         ],
       2 => [
-          Text('Como o grupo vai te chamar?', style: title),
+          Text(l10n.onboardingNameTitle, style: title),
           const SizedBox(height: CantaeSpacing.space5),
           ProfileForm(
             name: _name,
@@ -88,7 +89,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
         ],
       _ => [
-          Text('Nas salas', style: title),
+          Text(l10n.onboardingRoomsTitle, style: title),
           const SizedBox(height: CantaeSpacing.space5),
           Container(
             padding: const EdgeInsets.symmetric(
@@ -100,15 +101,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               borderRadius: BorderRadius.circular(CantaeRadii.radiusLg),
             ),
             child: CantaeSwitch(
-              label: 'Mostrar meu nome nas salas',
+              label: l10n.showNameInRooms,
               value: _showName,
               onChanged: (v) => setState(() => _showName = v),
             ),
           ),
           const SizedBox(height: CantaeSpacing.space3),
           Text(
-            'Desligado, o Mestre vê "Cantor sem nome" quando você pede para '
-            'entrar. Dá para mudar depois no Perfil.',
+            l10n.onboardingRoomsHint,
             style: CantaeTypography.bodySmall.copyWith(color: colors.text2),
           ),
         ],
@@ -144,18 +144,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget _footer(String name) {
     if (_step == 1) {
       return PrimaryButton(
-        label: 'Continuar',
+        label: context.l10n.continueAction,
         onPressed: () => setState(() => _step = 2),
       );
     }
     final primary = _step == 2
         ? PrimaryButton(
-            label: 'Continuar',
+            label: context.l10n.continueAction,
             onPressed:
                 name.trim().isEmpty ? null : () => setState(() => _step = 3),
           )
         : PrimaryButton(
-            label: 'Começar',
+            label: context.l10n.start,
             loading: _saving,
             onPressed: _start,
           );
@@ -163,7 +163,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       children: [
         Expanded(
           child: SecondaryButton(
-            label: 'Voltar',
+            label: context.l10n.back,
             onPressed: _saving ? null : () => setState(() => _step--),
           ),
         ),
@@ -208,7 +208,7 @@ class _Progress extends StatelessWidget {
         ),
         const SizedBox(height: CantaeSpacing.space2),
         MonoNumbersText(
-          'Passo $step de 3',
+          context.l10n.onboardingStep(step),
           style: CantaeTypography.caption.copyWith(
             color: colors.text2,
             fontWeight: FontWeight.w600,

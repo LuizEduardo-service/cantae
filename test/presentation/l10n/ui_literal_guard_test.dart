@@ -1,0 +1,132 @@
+// No UI text in code outside the ARB (L10N-11..14). Artifact: on failure,
+// every offending file:line is printed in the reason.
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'ui_literal_guard.dart';
+
+/// Screens the redesign (#14) rewrites; they migrate there.
+const redesign = <String>[
+  'lib/presentation/providers/master_loop_control.dart',
+  'lib/presentation/providers/master_room_notifier.dart',
+  'lib/presentation/providers/singer_room_notifier.dart',
+  'lib/presentation/screens/library/library_screen.dart',
+  'lib/presentation/screens/profile/profile_edit_screen.dart',
+  'lib/presentation/screens/profile/profile_form.dart',
+  'lib/presentation/screens/profile/profile_screen.dart',
+  'lib/presentation/screens/room_create/room_create_screen.dart',
+  'lib/presentation/screens/room_create/song_choice_sheet.dart',
+  'lib/presentation/screens/room_join/room_join_screen.dart',
+  'lib/presentation/screens/room_master/master_room_screen.dart',
+  'lib/presentation/screens/room_singer/singer_room_screen.dart',
+];
+
+Map<String, List<UiLiteral>> _scan() {
+  final result = <String, List<UiLiteral>>{};
+  final files = Directory('lib/presentation')
+      .listSync(recursive: true)
+      .whereType<File>()
+      .where((f) => f.path.endsWith('.dart'));
+  for (final file in files) {
+    final path = file.path.replaceAll(r'\', '/');
+    if (path.startsWith('lib/presentation/theme/')) continue;
+    result[path] = findUiLiterals(file.readAsStringSync());
+  }
+  return result;
+}
+
+void main() {
+  group('looksLikeUiText (L10N-12)', () {
+    for (final text in [
+      'Abc',
+      'Salvar',
+      'água',
+      'two words',
+      r'$count linhas',
+      r'${song.lyrics.length} linhas',
+      'Sala de x',
+    ]) {
+      test('flags "$text"', () => expect(looksLikeUiText(text), isTrue));
+    }
+    for (final text in [
+      'snake_key',
+      'songDetail',
+      '/songs/detail',
+      'assets/fonts/geist/Geist-Regular.ttf',
+      'MB',
+      r'$minutes:${_two(seconds)}',
+      '',
+    ]) {
+      test('ignores "$text"', () => expect(looksLikeUiText(text), isFalse));
+    }
+  });
+
+  group('findUiLiterals (L10N-11, 12)', () {
+    test('reports the line of each UI literal', () {
+      const source = "final a = 1;\nText('Salvar atrasos');\n"
+          "Text(\"Começar\", key: Key('row_key'));\n";
+      expect(findUiLiterals(source).map((l) => '$l'),
+          ['2: Salvar atrasos', '3: Começar']);
+    });
+
+    test('finds literals nested in an interpolation', () {
+      const source =
+          r"Text('${song.author} · ${ro ? 'Recebida' : 'Criada por você'}');";
+      expect(
+        findUiLiterals(source).map((l) => l.text),
+        containsAll(['Recebida', 'Criada por você']),
+      );
+    });
+
+    test('keeps an escaped quote inside the literal', () {
+      expect(findUiLiterals(r"Text('Ana\'s Coro');").single.text, "Ana's Coro");
+    });
+
+    for (final (what, source) in [
+      ('an import', "import 'package:cantae/Some Name.dart';"),
+      ('an annotation', "@Deprecated('Use outra coisa')"),
+      ('a doc comment', "/// Shows 'Salvar atrasos' at the bottom."),
+      ('a line comment', "// Text('Salvar atrasos')"),
+      ('a trailing comment', "final a = 1; // 'Salvar atrasos'"),
+      ('an l10n-ignore line', "Text('Geist Mono'); // l10n-ignore"),
+    ]) {
+      test('skips $what', () => expect(findUiLiterals(source), isEmpty));
+    }
+  });
+
+  group('staleEntries (L10N-13, 14)', () {
+    final literals = {
+      'lib/a.dart': [const UiLiteral(1, 'Salvar')],
+      'lib/b.dart': <UiLiteral>[],
+    };
+
+    test('a listed file that does not exist is reported', () {
+      expect(staleEntries(['lib/gone.dart'], literals).single,
+          contains('not found'));
+    });
+
+    test('a listed file with no literal left is reported', () {
+      expect(staleEntries(['lib/b.dart'], literals).single,
+          contains('no UI literal left'));
+    });
+
+    test('a listed file that still has literals is fine', () {
+      expect(staleEntries(['lib/a.dart'], literals), isEmpty);
+    });
+  });
+
+  test('lib/presentation has UI text only in the ARB (L10N-11, 13, 14)', () {
+    final scan = _scan();
+    final allowed = redesign.toSet();
+    final offenders = [
+      for (final MapEntry(key: path, value: found) in scan.entries)
+        if (!allowed.contains(path))
+          for (final literal in found) '$path:$literal',
+    ];
+    expect(offenders, isEmpty,
+        reason: 'Move these texts to lib/l10n/app_pt.arb:\n'
+            '${offenders.join('\n')}');
+    expect(staleEntries(allowed, scan), isEmpty);
+  });
+}

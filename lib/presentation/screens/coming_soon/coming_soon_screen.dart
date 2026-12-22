@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../theme/cantae_colors.dart';
 import '../../theme/cantae_spacing.dart';
 import '../../theme/cantae_typography.dart';
@@ -22,7 +23,7 @@ class ComingSoonScreen extends StatelessWidget {
     return CantaeScaffold(
       topLeft: NavPill(
         variant: NavPillVariant.back,
-        label: 'Voltar',
+        label: context.l10n.back,
         onTap: () => Navigator.of(context).maybePop(),
       ),
       body: Column(
@@ -36,9 +37,9 @@ class ComingSoonScreen extends StatelessWidget {
           Expanded(
             child: EmptyState(
               icon: Icons.hourglass_top,
-              title: 'Em breve',
-              message: 'Essa tela ainda está sendo construída.',
-              primaryLabel: 'Voltar',
+              title: context.l10n.comingSoonTitle,
+              message: context.l10n.comingSoonBody,
+              primaryLabel: context.l10n.back,
               onPrimary: () => Navigator.of(context).maybePop(),
             ),
           ),

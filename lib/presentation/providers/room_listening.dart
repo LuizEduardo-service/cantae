@@ -5,6 +5,7 @@ import '../../domain/audio/click_track_builder.dart';
 import '../../domain/entities/song.dart';
 import '../../domain/entities/song_track.dart';
 import '../../domain/rehearsal_room/room_mix_plan.dart';
+import '../../l10n/l10n.dart';
 import '../widgets/naipe_labels.dart';
 
 /// What this device hears of the room's song.
@@ -65,9 +66,12 @@ class RoomListeningState {
 /// the master and the singer rooms (the master sings too, D4). Also the
 /// room click's volume here (CTL-18/20); one instance per room.
 class RoomListening {
-  RoomListening({required AudioPlaybackEngine engine}) : _engine = engine;
+  RoomListening({required AudioPlaybackEngine engine, AppLocalizations? l10n})
+      : _engine = engine,
+        _l10n = l10n ?? l10nPtBr;
 
   final AudioPlaybackEngine _engine;
+  final AppLocalizations _l10n;
   final _toasts = StreamController<String>.broadcast();
 
   RoomListeningState _state = const RoomListeningState();
@@ -98,7 +102,9 @@ class RoomListening {
     final song = _song;
     if (song == null || !RoomMixPlan.options(song).contains(key)) return;
     _state = _state._with(naipe: () => key);
-    _toast('Naipe: ${key.customName ?? naipeDisplayName(key.naipe)}');
+    _toast(_l10n.roomNaipeToast(
+      key.customName ?? naipeDisplayName(_l10n, key.naipe),
+    ));
     await _apply();
   }
 
@@ -112,7 +118,7 @@ class RoomListening {
   Future<void> setSilenced(bool silenced) async {
     if (silenced == _state.silenced) return;
     _state = _state._with(silenced: silenced);
-    _toast(silenced ? 'Áudio silenciado' : 'Áudio de volta');
+    _toast(silenced ? _l10n.roomAudioSilenced : _l10n.roomAudioBack);
     await _apply();
   }
 

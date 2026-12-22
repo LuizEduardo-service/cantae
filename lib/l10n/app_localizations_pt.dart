@@ -1,0 +1,1413 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Portuguese (`pt`).
+class AppLocalizationsPt extends AppLocalizations {
+  AppLocalizationsPt([String locale = 'pt']) : super(locale);
+
+  @override
+  String get appTitle => 'Cantaê';
+
+  @override
+  String get naipeSoprano => 'Soprano';
+
+  @override
+  String get naipeContralto => 'Contralto';
+
+  @override
+  String get naipeTenor => 'Tenor';
+
+  @override
+  String get naipeBass => 'Baixo';
+
+  @override
+  String get naipeOther => 'Outro naipe';
+
+  @override
+  String get naipeNone => 'Nenhum';
+
+  @override
+  String get naipeHeading => 'Naipe';
+
+  @override
+  String get trackPlayback => 'Playback';
+
+  @override
+  String naipeWithDynamics(String naipe, String dynamics) {
+    return '$naipe · $dynamics';
+  }
+
+  @override
+  String get roomCodeLabel => 'Código da sala';
+
+  @override
+  String confirmTypeHint(String phrase) {
+    return 'Digite $phrase';
+  }
+
+  @override
+  String get joinRequestAsVisitor => 'quer entrar como Visitante';
+
+  @override
+  String get joinRequestAsSinger => 'quer entrar como Cantor';
+
+  @override
+  String get reject => 'Recusar';
+
+  @override
+  String rejectPerson(String name) {
+    return 'Recusar $name';
+  }
+
+  @override
+  String get approve => 'Aprovar';
+
+  @override
+  String approvePerson(String name) {
+    return 'Aprovar $name';
+  }
+
+  @override
+  String get approveAsVisitor => 'Aprovar como visitante';
+
+  @override
+  String approvePersonAsVisitor(String name) {
+    return 'Aprovar $name como visitante';
+  }
+
+  @override
+  String get roomFullCount => 'Sala cheia: 8 de 8.';
+
+  @override
+  String get lyricCurrentLine => 'Linha atual';
+
+  @override
+  String get lyricLineTextHint => 'Texto da linha';
+
+  @override
+  String get lyricDynamicsHint => 'Dinâmica (opcional)';
+
+  @override
+  String get lyricLineEmpty => 'Linha sem texto';
+
+  @override
+  String get done => 'Concluir';
+
+  @override
+  String get edit => 'Editar';
+
+  @override
+  String get lyricNextIsYours => 'Próxima é sua';
+
+  @override
+  String get lyricNext => 'Próxima';
+
+  @override
+  String get mixMoreYou => 'mais você';
+
+  @override
+  String get mixEven => 'meio a meio';
+
+  @override
+  String get mixMoreChoir => 'mais coro';
+
+  @override
+  String get mixMyVoice => 'Minha voz';
+
+  @override
+  String get mixChoir => 'Coro';
+
+  @override
+  String get mixSliderLabel => 'Minha voz e coro';
+
+  @override
+  String get mute => 'Mudo';
+
+  @override
+  String get solo => 'Solo';
+
+  @override
+  String trackVolume(String track) {
+    return 'Volume do $track';
+  }
+
+  @override
+  String roomNaipeToast(String naipe) {
+    return 'Naipe: $naipe';
+  }
+
+  @override
+  String get roomAudioSilenced => 'Áudio silenciado';
+
+  @override
+  String get roomAudioBack => 'Áudio de volta';
+
+  @override
+  String get roleVisitor => 'Visitante';
+
+  @override
+  String get participantOffline => 'sem rede';
+
+  @override
+  String get participantReady => 'pronto';
+
+  @override
+  String get participantNoAudio => 'sem áudio';
+
+  @override
+  String get participantAskedAudio => 'pediu áudio';
+
+  @override
+  String get participantLoading => 'carregando';
+
+  @override
+  String get participantFailed => 'falha ao carregar';
+
+  @override
+  String latencyMs(int ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get connectionWeak => 'conexão fraca';
+
+  @override
+  String refuseAudioFor(String name) {
+    return 'Recusar áudio para $name';
+  }
+
+  @override
+  String get grantAudio => 'Liberar áudio';
+
+  @override
+  String grantAudioFor(String name) {
+    return 'Liberar áudio para $name';
+  }
+
+  @override
+  String get passMaster => 'Passar mestre';
+
+  @override
+  String nameWithNaipe(String name, String naipe) {
+    return '$name, $naipe';
+  }
+
+  @override
+  String get songPosition => 'Posição da música';
+
+  @override
+  String get profilePhoto => 'Foto de perfil';
+
+  @override
+  String profilePhotoOf(String name) {
+    return 'Foto de perfil de $name';
+  }
+
+  @override
+  String get roomCodeInstruction =>
+      'Mostre este código para quem vai cantar. Ele aparece só nesta tela.';
+
+  @override
+  String get roomCodeCopied => 'Código copiado';
+
+  @override
+  String roomCodeSpoken(String digits) {
+    return 'Código da sala $digits';
+  }
+
+  @override
+  String get copy => 'Copiar';
+
+  @override
+  String get noSongChosen => 'Sem música escolhida';
+
+  @override
+  String roomOf(String name) {
+    return 'Sala de $name';
+  }
+
+  @override
+  String roomOfWithSong(String name, String song) {
+    return 'Sala de $name, $song';
+  }
+
+  @override
+  String get searchSongOrAuthor => 'Buscar música ou autor';
+
+  @override
+  String get segmentChooseNaipe => 'Escolher naipe';
+
+  @override
+  String get segmentIssueNoTarget => 'Escolha o naipe deste trecho.';
+
+  @override
+  String get segmentIssueTooShort => 'Trecho curto demais (mínimo 0,5 s).';
+
+  @override
+  String segmentIssueDuplicate(String name) {
+    return 'Dois trechos para $name. Mude o destino de um deles.';
+  }
+
+  @override
+  String get invalidTime => 'Tempo inválido.';
+
+  @override
+  String get segmentIssueOverlap => 'Trechos sobrepostos';
+
+  @override
+  String segmentTarget(String name) {
+    return 'Destino: $name';
+  }
+
+  @override
+  String durationSpoken(String time) {
+    return 'Duração $time';
+  }
+
+  @override
+  String get segmentStart => 'Início';
+
+  @override
+  String get segmentEnd => 'Fim';
+
+  @override
+  String get stop => 'Parar';
+
+  @override
+  String get listen => 'Ouvir';
+
+  @override
+  String stopSegmentOf(String name) {
+    return 'Parar trecho de $name';
+  }
+
+  @override
+  String listenSegmentOf(String name) {
+    return 'Ouvir trecho de $name';
+  }
+
+  @override
+  String get remove => 'Remover';
+
+  @override
+  String removeSegmentOf(String name) {
+    return 'Remover trecho de $name';
+  }
+
+  @override
+  String songMissingNaipe(String naipe) {
+    return 'Falta $naipe';
+  }
+
+  @override
+  String songMissingNaipes(int count) {
+    return 'Faltam $count naipes';
+  }
+
+  @override
+  String get tempoTitle => 'Andamento';
+
+  @override
+  String get tempoBpmRange => 'Entre 30 e 300';
+
+  @override
+  String get tempoBeatsLabel => 'Tempos por compasso';
+
+  @override
+  String get tempoBeatsRange => 'Entre 2 e 16';
+
+  @override
+  String get tempoAccentOn => 'Com acento';
+
+  @override
+  String get tempoAccentOff => 'Sem acento';
+
+  @override
+  String get tempoNotSaved => 'Andamento não salvo';
+
+  @override
+  String get tempoSave => 'Salvar andamento';
+
+  @override
+  String get naipeAll => 'Todos';
+
+  @override
+  String handleStartOf(String name) {
+    return 'Início de $name';
+  }
+
+  @override
+  String handleEndOf(String name) {
+    return 'Fim de $name';
+  }
+
+  @override
+  String get soloLeaveRoomFirst => 'Saia da sala para usar o Modo solo.';
+
+  @override
+  String roleNoticeNewMaster(String name) {
+    return '$name agora é o Mestre.';
+  }
+
+  @override
+  String get roleNoticeYouAreMaster => 'Você agora é o Mestre.';
+
+  @override
+  String get roomIdleClosed => 'A sala fechou depois de 30 min sem atividade.';
+
+  @override
+  String get roomEndedByMaster => 'O Mestre encerrou a sala.';
+
+  @override
+  String get roomRejoinFailed => 'Não deu para voltar à sala.';
+
+  @override
+  String get connectionWeakTitle => 'Conexão fraca';
+
+  @override
+  String get statusOffline => '× Sem rede';
+
+  @override
+  String get waitingMasterSong => 'Aguardando o Mestre escolher a música';
+
+  @override
+  String roomPlayingAt(String name, String time) {
+    return 'Sala de $name · tocando $time';
+  }
+
+  @override
+  String roomPausedAt(String name, String time) {
+    return 'Sala de $name · pausado $time';
+  }
+
+  @override
+  String roomStopped(String name) {
+    return 'Sala de $name · parado';
+  }
+
+  @override
+  String loopRepeating(String start, String end) {
+    return 'Repetindo trecho $start–$end';
+  }
+
+  @override
+  String get visitorNoAudio => 'Você está sem áudio';
+
+  @override
+  String get visitorRequestSent => 'Pedido enviado';
+
+  @override
+  String get visitorAudioGranted => 'Áudio liberado';
+
+  @override
+  String get songLoadFailed => 'Não deu para carregar a música.';
+
+  @override
+  String get songLoading => 'Carregando a música…';
+
+  @override
+  String get visitorOwnSong => 'Você já tem esta música.';
+
+  @override
+  String get noSyncedLyrics => 'Esta música não tem letra sincronizada.';
+
+  @override
+  String visitorAudioRefused(String name) {
+    return '$name não liberou o áudio.';
+  }
+
+  @override
+  String visitorApproved(String name) {
+    return '$name aprovou você como Visitante.';
+  }
+
+  @override
+  String get saveFailedTryAgain => 'Não deu para salvar. Tente de novo.';
+
+  @override
+  String get onboardingLocalTitle => 'Tudo fica neste aparelho';
+
+  @override
+  String get onboardingLocalBody =>
+      'Você não precisa de conta nem de nuvem. Suas músicas e seu perfil ficam só neste celular, e a sua foto não sai dele.';
+
+  @override
+  String get onboardingNameTitle => 'Como o grupo vai te chamar?';
+
+  @override
+  String get onboardingRoomsTitle => 'Nas salas';
+
+  @override
+  String get showNameInRooms => 'Mostrar meu nome nas salas';
+
+  @override
+  String get onboardingRoomsHint =>
+      'Desligado, o Mestre vê \"Cantor sem nome\" quando você pede para entrar. Dá para mudar depois no Perfil.';
+
+  @override
+  String get continueAction => 'Continuar';
+
+  @override
+  String get start => 'Começar';
+
+  @override
+  String get back => 'Voltar';
+
+  @override
+  String onboardingStep(int step) {
+    return 'Passo $step de 3';
+  }
+
+  @override
+  String get comingSoonTitle => 'Em breve';
+
+  @override
+  String get comingSoonBody => 'Essa tela ainda está sendo construída.';
+
+  @override
+  String displayNameTooLong(int max) {
+    return 'Use até $max caracteres.';
+  }
+
+  @override
+  String get displayNameSaveFailed => 'Não foi possível salvar o nome.';
+
+  @override
+  String get displayNameTitle => 'Como você quer aparecer na sala?';
+
+  @override
+  String get displayNameHint =>
+      'O Mestre vê esse nome quando você pede para entrar.';
+
+  @override
+  String get yourName => 'Seu nome';
+
+  @override
+  String get saveName => 'Salvar nome';
+
+  @override
+  String get unnamedMaster => 'Mestre sem nome';
+
+  @override
+  String get unnamedSinger => 'Cantor sem nome';
+
+  @override
+  String get leaveRoomTitle => 'Sair da sala?';
+
+  @override
+  String get visitorLeaveBody => 'Você deixa de acompanhar o ensaio.';
+
+  @override
+  String get stayInRoom => 'Continuar na sala';
+
+  @override
+  String get leaveRoom => 'Sair da sala';
+
+  @override
+  String get leave => 'Sair';
+
+  @override
+  String get requestAudio => 'Pedir áudio';
+
+  @override
+  String get cancelRequest => 'Cancelar pedido';
+
+  @override
+  String get audioBack => 'Voltar o áudio';
+
+  @override
+  String get silence => 'Silenciar';
+
+  @override
+  String get checkWifiAndSpace =>
+      'Confira o Wi‑Fi e o espaço livre no aparelho.';
+
+  @override
+  String get tryAgain => 'Tentar de novo';
+
+  @override
+  String get visitorFooter =>
+      'Visitantes acompanham a letra. Só o Mestre controla a sala.';
+
+  @override
+  String megabytes(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String get deleteSongTitle => 'Apagar música';
+
+  @override
+  String get cannotBeUndone => 'Essa ação não pode ser desfeita.';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get deletePermanently => 'Apagar definitivamente';
+
+  @override
+  String get deleteSongFailed => 'Não foi possível apagar a música.';
+
+  @override
+  String get library => 'Biblioteca';
+
+  @override
+  String get songNotFoundTitle => 'Música não encontrada';
+
+  @override
+  String get songNotFoundBody =>
+      'Essa música não existe mais ou nunca existiu na sua biblioteca.';
+
+  @override
+  String get backToLibrary => 'Voltar à Biblioteca';
+
+  @override
+  String get songOpenFailedTitle => 'Não foi possível abrir a música';
+
+  @override
+  String get songOpenFailedBody =>
+      'Verifique sua conexão com o armazenamento e tente de novo.';
+
+  @override
+  String get songOriginReceived => 'Recebida';
+
+  @override
+  String get songOriginCreated => 'Criada por você';
+
+  @override
+  String get songIncompleteSuffix => ' · Incompleta';
+
+  @override
+  String get naipesHeading => 'Naipes';
+
+  @override
+  String get prepareHeading => 'Preparar';
+
+  @override
+  String get cutInStudio => 'Cortar áudio no Studio';
+
+  @override
+  String get alignEntries => 'Alinhar entradas';
+
+  @override
+  String get syncLyricsNone => 'Sincronizar letra · Letra não sincronizada';
+
+  @override
+  String syncLyricsLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linhas',
+      one: '1 linha',
+      zero: '0 linhas',
+    );
+    return 'Sincronizar letra · $_temp0';
+  }
+
+  @override
+  String get rehearsalsHeading => 'Ensaios';
+
+  @override
+  String get deleteFailedTitle => 'Não foi possível apagar';
+
+  @override
+  String get deleteFromSong => 'Apagar desta música';
+
+  @override
+  String get rehearseAlone => 'Ensaiar só';
+
+  @override
+  String get rehearseGroup => 'Ensaiar em grupo';
+
+  @override
+  String get exportNeedsTrack => 'Adicione uma faixa antes de exportar.';
+
+  @override
+  String get exportFailed => 'Não deu para criar o pacote. Tente de novo.';
+
+  @override
+  String get exportPreparing => 'Preparando pacote…';
+
+  @override
+  String get export => 'Exportar';
+
+  @override
+  String get discardCutTitle => 'Descartar corte?';
+
+  @override
+  String get discardCutBody =>
+      'O áudio e os trechos deste corte serão apagados. As faixas da música não mudam.';
+
+  @override
+  String get discard => 'Descartar';
+
+  @override
+  String get cutInProgress => 'Você tem um corte em andamento.';
+
+  @override
+  String get resumeCut => 'Retomar corte';
+
+  @override
+  String uploadTrackOf(String naipe) {
+    return 'Enviar faixa de $naipe';
+  }
+
+  @override
+  String get uploadTrack => 'Enviar faixa';
+
+  @override
+  String get pastRehearsals => 'Ensaios anteriores';
+
+  @override
+  String pastRehearsalsCount(int count) {
+    return 'Ensaios anteriores ($count)';
+  }
+
+  @override
+  String get songNameEmpty => 'Informe o nome da música.';
+
+  @override
+  String get useUpTo80 => 'Use até 80 caracteres.';
+
+  @override
+  String get trackFileUnsupported =>
+      'Este arquivo não é um áudio aceito (MP3, M4A ou WAV).';
+
+  @override
+  String get trackFileTooLarge => 'Arquivo maior que 100 MB.';
+
+  @override
+  String get pickerFailed => 'Não foi possível abrir os arquivos.';
+
+  @override
+  String get naipeNameEmpty => 'Informe o nome do naipe.';
+
+  @override
+  String get useUpTo24 => 'Use até 24 caracteres.';
+
+  @override
+  String get naipeNameReserved => 'Esse nome é de um naipe padrão.';
+
+  @override
+  String get naipeNameDuplicate => 'Já existe um naipe com esse nome.';
+
+  @override
+  String get fileReadFailed => 'Não foi possível ler este arquivo.';
+
+  @override
+  String get songSaveFailed =>
+      'Não foi possível salvar a música. Tente de novo.';
+
+  @override
+  String get customNaipeLimit => 'Até 4 naipes extras por música.';
+
+  @override
+  String get addNaipe => 'Adicionar naipe';
+
+  @override
+  String get existingNaipes => 'Naipes já criados';
+
+  @override
+  String addNamed(String name) {
+    return 'Adicionar $name';
+  }
+
+  @override
+  String get newNaipe => 'Novo naipe';
+
+  @override
+  String get createNaipe => 'Criar naipe';
+
+  @override
+  String get discardChangesTitle => 'Descartar alterações?';
+
+  @override
+  String get discardChangesBody =>
+      'As mudanças nesta música ainda não foram salvas.';
+
+  @override
+  String get keepEditing => 'Continuar editando';
+
+  @override
+  String get discardChanges => 'Descartar alterações';
+
+  @override
+  String get songLoadFailedTitle => 'Não foi possível carregar a música';
+
+  @override
+  String get songUnreadable => 'A música não pôde ser lida neste aparelho.';
+
+  @override
+  String get saveSong => 'Salvar música';
+
+  @override
+  String get newSong => 'Nova música';
+
+  @override
+  String get tracksTitle => 'Faixas';
+
+  @override
+  String get readOnly => 'Só leitura';
+
+  @override
+  String get readOnlyReceivedBody =>
+      'Músicas recebidas de uma sala não podem ter as faixas trocadas.';
+
+  @override
+  String get nameLabel => 'Nome';
+
+  @override
+  String get authorOptional => 'Autor (opcional)';
+
+  @override
+  String get filesUnavailable => 'Arquivos indisponíveis';
+
+  @override
+  String get extraNaipes => 'Naipes extras';
+
+  @override
+  String get songNotSaved => 'Música não salva';
+
+  @override
+  String get checkingFile => 'Conferindo arquivo…';
+
+  @override
+  String get noTrack => 'Sem faixa';
+
+  @override
+  String get trackSaved => 'Faixa salva';
+
+  @override
+  String fileWithSize(String name, String size) {
+    return '$name · $size';
+  }
+
+  @override
+  String replaceTrackOfTitle(String name) {
+    return 'Trocar a faixa de $name?';
+  }
+
+  @override
+  String get replaceTrackBody =>
+      'A faixa nova entra com atraso zero quando você salvar.';
+
+  @override
+  String get replaceTrack => 'Trocar faixa';
+
+  @override
+  String removeTrackOfTitle(String name) {
+    return 'Remover a faixa de $name?';
+  }
+
+  @override
+  String get removeTrackBody => 'A faixa sai desta música quando você salvar.';
+
+  @override
+  String get removeTrack => 'Remover faixa';
+
+  @override
+  String dropNaipeTitle(String name) {
+    return 'Tirar $name desta música?';
+  }
+
+  @override
+  String get dropNaipeBody =>
+      'A faixa deste naipe sai da música quando você salvar. O naipe continua disponível para outras músicas.';
+
+  @override
+  String get dropNaipe => 'Tirar naipe';
+
+  @override
+  String get playbackOptional => 'Playback (opcional)';
+
+  @override
+  String get chooseFile => 'Escolher arquivo';
+
+  @override
+  String chooseFileOf(String name) {
+    return 'Escolher arquivo de $name';
+  }
+
+  @override
+  String get replace => 'Trocar';
+
+  @override
+  String replaceTrackOf(String name) {
+    return 'Trocar faixa de $name';
+  }
+
+  @override
+  String removeTrackOf(String name) {
+    return 'Remover faixa de $name';
+  }
+
+  @override
+  String dropNaipeOf(String name) {
+    return 'Tirar $name desta música';
+  }
+
+  @override
+  String get lyricsUnsavedBody => 'A letra editada ainda não foi salva.';
+
+  @override
+  String get lyricsSaved => 'Letra salva';
+
+  @override
+  String get lyricsOpenFailedTitle => 'Não foi possível abrir a letra';
+
+  @override
+  String get songUnreadableTryAgain =>
+      'A música não pôde ser lida neste aparelho. Tente de novo.';
+
+  @override
+  String get stopListening => 'Parar de ouvir';
+
+  @override
+  String get listenWithLyrics => 'Ouvir com a letra';
+
+  @override
+  String get noTracksToListenTitle => 'Sem faixas para ouvir';
+
+  @override
+  String get noTracksToListenBody =>
+      'Cadastre e alinhe as faixas desta música para marcar os tempos. Você já pode digitar a letra.';
+
+  @override
+  String get alignTracks => 'Alinhar faixas';
+
+  @override
+  String get listenFailedTitle => 'Não foi possível ouvir';
+
+  @override
+  String get saveFailedTitle => 'Não foi possível salvar';
+
+  @override
+  String get noLinesTitle => 'Nenhuma linha ainda';
+
+  @override
+  String get noLinesBody =>
+      'Acrescente as linhas da letra para marcar o tempo de cada uma.';
+
+  @override
+  String get addLine => 'Acrescentar linha';
+
+  @override
+  String get saveLyrics => 'Salvar letra';
+
+  @override
+  String get lyricsTitle => 'Letra';
+
+  @override
+  String get markRefused => 'Marcação recusada';
+
+  @override
+  String get markNow => 'Marcar agora';
+
+  @override
+  String get pause => 'Pausar';
+
+  @override
+  String get allLinesMarked => 'Todas as linhas marcadas';
+
+  @override
+  String nextLine(String text) {
+    return 'Próxima: $text';
+  }
+
+  @override
+  String get lyricsPlayFailed =>
+      'Não foi possível tocar as faixas desta música.';
+
+  @override
+  String get markBeforePrevious => 'Esse momento vem antes da linha anterior.';
+
+  @override
+  String get lyricsSaveFailed => 'Não foi possível salvar a letra.';
+
+  @override
+  String get delaysUnsavedBody => 'Os atrasos editados ainda não foram salvos.';
+
+  @override
+  String get delaysSaved => 'Atrasos salvos';
+
+  @override
+  String get noTracksTitle => 'Sem faixas';
+
+  @override
+  String get noTracksAlignBody =>
+      'Grave ou envie pelo menos uma faixa antes de alinhar entradas.';
+
+  @override
+  String get audioLoadFailedTitle => 'Não foi possível carregar o áudio';
+
+  @override
+  String get checkTrackFiles =>
+      'Verifique os arquivos das faixas e tente de novo.';
+
+  @override
+  String get alignIntro =>
+      'Ajuste o atraso de entrada de cada naipe e teste com mudo, solo e loop.';
+
+  @override
+  String get testSegment => 'Testar trecho';
+
+  @override
+  String get listenInLoop => 'Ouvir em loop';
+
+  @override
+  String get saveDelays => 'Salvar atrasos';
+
+  @override
+  String get delaysSaveFailed => 'Não foi possível salvar os atrasos.';
+
+  @override
+  String get studioUnreadable =>
+      'Não deu para ler este áudio. Use MP3, M4A ou WAV.';
+
+  @override
+  String get studioTooLarge => 'Este áudio é grande demais para o Studio.';
+
+  @override
+  String get studioNoSpace => 'Falta espaço no celular para extrair as faixas.';
+
+  @override
+  String get leaveStudioTitle => 'Sair do Studio?';
+
+  @override
+  String get leaveStudioBody =>
+      'Guarde o rascunho para continuar o corte depois.';
+
+  @override
+  String get keepDraft => 'Guardar rascunho';
+
+  @override
+  String get discardDraft => 'Descartar rascunho';
+
+  @override
+  String get discardDraftTitle => 'Descartar rascunho?';
+
+  @override
+  String get discardDraftBody =>
+      'Os trechos deste corte serão apagados. A música não muda.';
+
+  @override
+  String get overlapTitle => 'Há trechos sobrepostos';
+
+  @override
+  String get overlapBody => 'Parte do áudio vai entrar em mais de uma faixa.';
+
+  @override
+  String get extractAnyway => 'Extrair assim mesmo';
+
+  @override
+  String get replaceTracksTitle => 'Substituir faixas?';
+
+  @override
+  String replaceTracksBody(String names) {
+    return 'Estes naipes já têm faixa: $names. As faixas novas entram no lugar delas.';
+  }
+
+  @override
+  String get replaceTracks => 'Substituir faixas';
+
+  @override
+  String get songFallback => 'Música';
+
+  @override
+  String get readingAudio => 'Lendo o áudio…';
+
+  @override
+  String get noAudioTitle => 'Nenhum áudio ainda';
+
+  @override
+  String get noAudioBody => 'Importe o áudio com os naipes em sequência.';
+
+  @override
+  String get importAudio => 'Importar áudio';
+
+  @override
+  String get audioUnavailableTitle => 'Áudio indisponível';
+
+  @override
+  String get audioUnavailableBody =>
+      'O áudio deste corte não está mais disponível.';
+
+  @override
+  String get importOtherAudio => 'Importar outro áudio';
+
+  @override
+  String get extractTracks => 'Extrair faixas';
+
+  @override
+  String get cancelExtraction => 'Cancelar extração';
+
+  @override
+  String get studioTitle => 'Studio';
+
+  @override
+  String durationLabel(String time) {
+    return 'Duração $time';
+  }
+
+  @override
+  String get waveformFailed => 'Não deu para desenhar a forma de onda.';
+
+  @override
+  String get segmentsHeading => 'Trechos';
+
+  @override
+  String get addSegment => 'Adicionar trecho';
+
+  @override
+  String get maxSegments => 'Máximo de 16 trechos.';
+
+  @override
+  String get extractingTracks => 'Extraindo faixas…';
+
+  @override
+  String extractingSegment(String name, int percent) {
+    return '$name: $percent %';
+  }
+
+  @override
+  String get segmentTargetTitle => 'Destino do trecho';
+
+  @override
+  String get noTrackCreated => 'Nenhuma faixa foi criada.';
+
+  @override
+  String get tracksCreated => 'Faixas criadas';
+
+  @override
+  String get segmentsFailed => 'Trechos que falharam';
+
+  @override
+  String get sourceFileQuestion => 'O que fazer com o arquivo-fonte?';
+
+  @override
+  String get keepSourceForLater => 'Guardar para recortar depois';
+
+  @override
+  String get deleteSourceFile => 'Apagar arquivo-fonte';
+
+  @override
+  String get loopEndBeforeStart =>
+      'O fim do trecho precisa vir depois do início.';
+
+  @override
+  String get metronomeFailed => 'Não foi possível preparar o metrônomo.';
+
+  @override
+  String get tempoSaveFailed => 'Não foi possível salvar o andamento.';
+
+  @override
+  String get soloSubtitle => 'Modo solo';
+
+  @override
+  String get tempoSaved => 'Andamento salvo';
+
+  @override
+  String get playFailedTitle => 'Não foi possível tocar';
+
+  @override
+  String get pausedOtherAudio => 'Música pausada: outro áudio começou';
+
+  @override
+  String get pausedHeadphones => 'Música pausada: fone desconectado';
+
+  @override
+  String get worksOffline => 'Funciona offline';
+
+  @override
+  String get songNoTracksTitle => 'Esta música ainda não tem faixas';
+
+  @override
+  String get songNoTracksBody =>
+      'Envie ao menos uma faixa para ensaiar esta música.';
+
+  @override
+  String get noSyncedLyricsYet =>
+      'Esta música ainda não tem letra sincronizada';
+
+  @override
+  String get mixByNaipe => 'Mix por naipe';
+
+  @override
+  String get metronome => 'Metrônomo';
+
+  @override
+  String tempoSummary(int bpm, int beats) {
+    return '$bpm BPM · $beats tempos';
+  }
+
+  @override
+  String get adjustTempo => 'Ajustar andamento';
+
+  @override
+  String get loopRefused => 'Trecho recusado';
+
+  @override
+  String get metronomeOff => 'Metrônomo desligado';
+
+  @override
+  String get receivedNoTempo =>
+      'Música recebida: só quem criou pode definir o andamento.';
+
+  @override
+  String get play => 'Tocar';
+
+  @override
+  String metronomeBpm(int bpm) {
+    return 'Metrônomo ♩ $bpm';
+  }
+
+  @override
+  String get loopOff => 'Desligar loop';
+
+  @override
+  String get markLoopEnd => 'Marcar fim do loop';
+
+  @override
+  String get markLoopStart => 'Marcar início do loop';
+
+  @override
+  String get keepBoth => 'Manter as duas';
+
+  @override
+  String get ignoreThePackage => 'Ignorar o pacote';
+
+  @override
+  String get replaceMine => 'Substituir a minha';
+
+  @override
+  String get packageIntact => '✓ Pacote íntegro';
+
+  @override
+  String get alreadyHaveSong => 'Você já tem esta música';
+
+  @override
+  String get yourVersion => 'Sua versão';
+
+  @override
+  String get fromPackage => 'Do pacote';
+
+  @override
+  String get replaceWarning =>
+      'Suas faixas, alinhamento e letra desta música serão trocados pelos do pacote.';
+
+  @override
+  String get chooseOption => 'Escolha uma opção';
+
+  @override
+  String get importAsCopy => 'Importar como cópia';
+
+  @override
+  String get ignorePackage => 'Ignorar pacote';
+
+  @override
+  String get replaceMySong => 'Substituir minha música';
+
+  @override
+  String get noVersion => 'Sem versão';
+
+  @override
+  String versionLabel(String version) {
+    return 'Versão $version';
+  }
+
+  @override
+  String trackCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count faixas',
+      one: '1 faixa',
+      zero: '0 faixas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linhas',
+      one: '1 linha',
+      zero: '0 linhas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pickerOpenFailed => 'Não deu para abrir o seletor de arquivos.';
+
+  @override
+  String get songImported => 'Música importada.';
+
+  @override
+  String get packageIgnored => 'Pacote ignorado.';
+
+  @override
+  String get songReplaced => 'Música substituída.';
+
+  @override
+  String get importFailedTryAgain =>
+      'Não deu para importar a música. Tente de novo.';
+
+  @override
+  String get importFailedTitle => 'Não deu para importar';
+
+  @override
+  String get packageNewer => 'Este pacote é de uma versão mais nova do Cantaê.';
+
+  @override
+  String get packageCorrupt => 'Este pacote está corrompido ou foi alterado.';
+
+  @override
+  String get chooseOtherPackage => 'Escolher outro pacote';
+
+  @override
+  String get verifyingPackage => 'Verificando pacote…';
+
+  @override
+  String get historyLoadErrorTitle => 'Não foi possível carregar os ensaios';
+
+  @override
+  String get historyLoadErrorBody =>
+      'Os ensaios não puderam ser lidos neste aparelho.';
+
+  @override
+  String get historyDeleteAllTitle => 'Apagar todos os ensaios?';
+
+  @override
+  String get historyDeleteSongTitle => 'Apagar os ensaios desta música?';
+
+  @override
+  String get historyDeleteAllBody =>
+      'Os ensaios de todas as músicas deste aparelho vão sumir. Isso não pode ser desfeito.';
+
+  @override
+  String historyDeleteSongBody(String song) {
+    return 'Os ensaios de \"$song\" vão sumir. Isso não pode ser desfeito.';
+  }
+
+  @override
+  String get historyDeleteAllAction => 'Apagar todos';
+
+  @override
+  String get historyDeleteSongAction => 'Apagar ensaios';
+
+  @override
+  String get historyDeleted => 'Ensaios apagados';
+
+  @override
+  String get historySubtitle => 'Registrados só neste aparelho.';
+
+  @override
+  String get historyDeleteErrorTitle => 'Ensaios não apagados';
+
+  @override
+  String get historyEmptyTitle => 'Nenhum ensaio registrado ainda';
+
+  @override
+  String get historyEmptyBody =>
+      'Ensaios no Modo solo com pelo menos 1 minuto de música tocando aparecem aqui.';
+
+  @override
+  String get rehearseNow => 'Ensaiar agora';
+
+  @override
+  String get deleteAll => 'Apagar tudo';
+
+  @override
+  String get historyStatRehearsals => 'ensaios';
+
+  @override
+  String get historyStatTime => 'tempo';
+
+  @override
+  String get historyStatLoops => 'loops';
+
+  @override
+  String loopCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count loops',
+      one: '1 loop',
+      zero: 'sem loops',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteRehearsalsFailed => 'Não foi possível apagar os ensaios.';
+
+  @override
+  String get personalExportFailed =>
+      'Não deu para exportar seus dados. Tente de novo.';
+
+  @override
+  String get eraseAllTitle => 'Apagar tudo deste aparelho?';
+
+  @override
+  String get eraseAllBody =>
+      'Seu perfil, suas músicas e tudo que o Cantaê guardou neste aparelho vão sumir. Não dá para desfazer.';
+
+  @override
+  String get eraseLastTitle => 'Última confirmação';
+
+  @override
+  String get eraseLastBody =>
+      'Isto some deste aparelho:\n• Perfil e foto\n• Preferências\n• Músicas e faixas\n• Letras\n• Histórico de ensaios\n• Temporários';
+
+  @override
+  String get eraseConfirmWord => 'APAGAR';
+
+  @override
+  String get eraseFailed => 'Não deu para apagar tudo. Tente de novo.';
+
+  @override
+  String get profile => 'Perfil';
+
+  @override
+  String get yourDataTitle => 'Seus dados';
+
+  @override
+  String get calculating => 'Calculando…';
+
+  @override
+  String get storageError => 'Não deu para calcular o espaço.';
+
+  @override
+  String get storageUsed => 'Espaço usado';
+
+  @override
+  String get storageTracks => 'Faixas de áudio';
+
+  @override
+  String get storageDatabase => 'Letras e histórico';
+
+  @override
+  String get storagePhoto => 'Foto';
+
+  @override
+  String get storageTemp => 'Temporários';
+
+  @override
+  String get erasing => 'Apagando…';
+
+  @override
+  String get eraseEverything => 'Apagar perfil e tudo deste aparelho';
+
+  @override
+  String get exporting => 'Exportando…';
+
+  @override
+  String get exportMyData => 'Exportar meus dados';
+}

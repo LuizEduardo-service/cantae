@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/l10n.dart';
 import '../../domain/audio/audio_playback_engine.dart';
 import '../../domain/audio/loop_controller.dart';
 import '../../domain/core/failures.dart';
@@ -291,7 +292,7 @@ class TrackAlignNotifier extends StateNotifier<TrackAlignState> {
       failure: (_) {
         state = state.copyWith(
           saving: false,
-          saveError: 'Não foi possível salvar os atrasos.',
+          saveError: _ref.read(l10nProvider).delaysSaveFailed,
         );
       },
     );

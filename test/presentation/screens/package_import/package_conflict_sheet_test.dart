@@ -70,6 +70,7 @@ class _Calls {
 Future<_Calls> _pump(
   WidgetTester tester, {
   PackageChoice? choice,
+  Song yours = _yours,
   ThemeData? theme,
   double textScale = 1,
   Size size = const Size(400, 1600),
@@ -90,7 +91,7 @@ Future<_Calls> _pump(
           alignment: Alignment.bottomCenter,
           child: PackageConflictSheet(
             fileName: 'Ave Verum.cantae',
-            yours: _yours,
+            yours: yours,
             incoming: _incoming,
             choice: choice,
             onChoose: calls.chosen.add,
@@ -105,6 +106,24 @@ Future<_Calls> _pump(
 }
 
 void main() {
+  // L10N-10: the singular comes from the ARB plural, not a hand-made "1 …s".
+  testWidgets('one track reads "1 faixa"', (tester) async {
+    await _pump(
+      tester,
+      yours: const Song(
+        id: 's1',
+        name: 'Ave Verum',
+        author: 'W. A. Mozart',
+        version: '1',
+        tracks: [
+          SongTrack(id: 't1', filePath: '/l/a.mp3', naipe: Naipe.soprano),
+        ],
+      ),
+    );
+    expect(find.text('1 faixa', findRichText: true), findsOneWidget);
+    expect(find.text('0 linhas', findRichText: true), findsOneWidget);
+  });
+
   testWidgets(
       'shows the file, the badge, the title and the comparison '
       '(PKG-20)', (tester) async {

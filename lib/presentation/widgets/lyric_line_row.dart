@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/naipe.dart';
+import '../../l10n/l10n.dart';
 import '../providers/lyrics_editor_notifier.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
@@ -12,17 +13,29 @@ import 'naipe_labels.dart';
 
 /// Naipe options: the badge letters, read out by full name. Full names do
 /// not fit five segments on a 360 dp phone.
-const List<SegmentedOption<Naipe?>> _naipeOptions = [
-  SegmentedOption(label: 'S', value: Naipe.soprano, semanticLabel: 'Soprano'),
-  SegmentedOption(
-    label: 'C',
-    value: Naipe.contralto,
-    semanticLabel: 'Contralto',
-  ),
-  SegmentedOption(label: 'T', value: Naipe.tenor, semanticLabel: 'Tenor'),
-  SegmentedOption(label: 'B', value: Naipe.bass, semanticLabel: 'Baixo'),
-  SegmentedOption(label: '—', value: null, semanticLabel: 'Nenhum'),
-];
+List<SegmentedOption<Naipe?>> _naipeOptions(AppLocalizations l10n) => [
+      SegmentedOption(
+        label: 'S',
+        value: Naipe.soprano,
+        semanticLabel: l10n.naipeSoprano,
+      ),
+      SegmentedOption(
+        label: 'C',
+        value: Naipe.contralto,
+        semanticLabel: l10n.naipeContralto,
+      ),
+      SegmentedOption(
+        label: 'T',
+        value: Naipe.tenor,
+        semanticLabel: l10n.naipeTenor,
+      ),
+      SegmentedOption(
+        label: 'B',
+        value: Naipe.bass,
+        semanticLabel: l10n.naipeBass,
+      ),
+      SegmentedOption(label: '—', value: null, semanticLabel: l10n.naipeNone),
+    ];
 
 /// One line in the lyrics editor: collapsed (tempo, texto, selo + dinâmica,
 /// "Editar") or expanded inline (texto, naipe, dinâmica). Invalid text or
@@ -133,7 +146,7 @@ class _LyricLineRowState extends State<LyricLineRow> {
 
     return Semantics(
       container: true,
-      label: widget.isCurrent ? 'Linha atual' : null,
+      label: widget.isCurrent ? context.l10n.lyricCurrentLine : null,
       child: Container(
         key: const ValueKey('lyric-line-card'),
         decoration: BoxDecoration(
@@ -159,17 +172,17 @@ class _LyricLineRowState extends State<LyricLineRow> {
               _Field(
                 controller: _textController,
                 focusNode: _textFocus,
-                hint: 'Texto da linha',
+                hint: context.l10n.lyricLineTextHint,
                 onChanged: _handleTextChanged,
               ),
               const SizedBox(height: CantaeSpacing.space3),
               Text(
-                'Naipe',
+                context.l10n.naipeHeading,
                 style: CantaeTypography.caption.copyWith(color: colors.text2),
               ),
               const SizedBox(height: CantaeSpacing.space1),
               SegmentedControl<Naipe?>(
-                options: _naipeOptions,
+                options: _naipeOptions(context.l10n),
                 selected: widget.line.naipe,
                 onChanged: widget.onNaipeChanged,
               ),
@@ -177,7 +190,7 @@ class _LyricLineRowState extends State<LyricLineRow> {
               _Field(
                 controller: _dynamicsController,
                 focusNode: _dynamicsFocus,
-                hint: 'Dinâmica (opcional)',
+                hint: context.l10n.lyricDynamicsHint,
                 onChanged: _handleDynamicsChanged,
               ),
             ],
@@ -228,7 +241,7 @@ class _Header extends StatelessWidget {
                 )
               else
                 Text(
-                  'Linha sem texto',
+                  context.l10n.lyricLineEmpty,
                   style: CantaeTypography.body.copyWith(color: colors.text3),
                 ),
               _NaipeLine(naipe: line.naipe, dynamics: line.dynamics),
@@ -237,7 +250,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(width: CantaeSpacing.space2),
         _EditButton(
-          label: expanded ? 'Concluir' : 'Editar',
+          label: expanded ? context.l10n.done : context.l10n.edit,
           onTap: onToggleExpanded,
         ),
       ],
@@ -279,7 +292,10 @@ class _NaipeLine extends StatelessWidget {
               child: Text(
                 naipe == null
                     ? dynamics
-                    : '${naipeDisplayName(naipe)} · $dynamics',
+                    : context.l10n.naipeWithDynamics(
+                        naipeDisplayName(context.l10n, naipe),
+                        dynamics,
+                      ),
                 style: style,
               ),
             ),

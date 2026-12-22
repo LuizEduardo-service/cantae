@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
@@ -84,7 +85,7 @@ class _PlaybackProgressState extends State<PlaybackProgress> {
             ),
           ),
           child: Slider(
-            label: 'Posição da música',
+            label: context.l10n.songPosition,
             value: shownMs,
             max: _maxMs,
             activeColor: colors.accent,

@@ -9,6 +9,7 @@ import 'package:cantae/domain/core/failures.dart';
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/core/unit.dart';
 import 'package:cantae/domain/entities/custom_naipe.dart';
+import 'package:cantae/domain/entities/lyric_line.dart';
 import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/rehearsal_log.dart';
 import 'package:cantae/domain/entities/song.dart';
@@ -561,6 +562,38 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('route:lyrics-editor:s1'), findsOneWidget);
     });
+
+    // l10n L10N-08/09: no lines keeps the old label; then "1 linha", "2 linhas".
+    for (final (count, text) in [
+      (0, 'Sincronizar letra · Letra não sincronizada'),
+      (1, 'Sincronizar letra · 1 linha'),
+      (2, 'Sincronizar letra · 2 linhas'),
+    ]) {
+      testWidgets('$count lyric line(s) read "$text"', (tester) async {
+        final song = _completeSong();
+        final repo = _FakeSongRepository(
+          getById: (_) async => Result.success(Song(
+            id: song.id,
+            name: song.name,
+            author: song.author,
+            origin: song.origin,
+            tracks: song.tracks,
+            lyrics: [
+              for (var i = 0; i < count; i++)
+                LyricLine(text: 'Ave Maria $i', onsetMs: i * 1000),
+            ],
+          )),
+        );
+        await tester.pumpWidget(_wrap(repo));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.textContaining('Sincronizar letra'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text(text), findsOneWidget);
+      });
+    }
 
     // rehearsal-history HIST-08: the row shows the count and opens this
     // song's history (the route now carries the song id).

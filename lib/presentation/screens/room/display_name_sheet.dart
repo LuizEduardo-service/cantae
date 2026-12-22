@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../domain/entities/local_profile.dart';
 import '../../../domain/session/room_entry_rules.dart';
 import '../../providers/profile_notifier.dart';
@@ -72,7 +73,7 @@ class _DisplayNameBodyState extends ConsumerState<_DisplayNameBody> {
   }
 
   String? get _lengthError => _name.text.trim().length > displayNameMaxLength
-      ? 'Use até $displayNameMaxLength caracteres.'
+      ? context.l10n.displayNameTooLong(displayNameMaxLength)
       : null;
 
   bool get _valid => validateDisplayName(_name.text).isSuccess;
@@ -92,7 +93,7 @@ class _DisplayNameBodyState extends ConsumerState<_DisplayNameBody> {
       },
       failure: (_) => setState(() {
         _saving = false;
-        _saveError = 'Não foi possível salvar o nome.';
+        _saveError = context.l10n.displayNameSaveFailed;
       }),
     );
   }
@@ -124,13 +125,13 @@ class _DisplayNameBodyState extends ConsumerState<_DisplayNameBody> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Como você quer aparecer na sala?',
+                  context.l10n.displayNameTitle,
                   style:
                       CantaeTypography.titleSheet.copyWith(color: colors.text),
                 ),
                 const SizedBox(height: CantaeSpacing.space2),
                 Text(
-                  'O Mestre vê esse nome quando você pede para entrar.',
+                  context.l10n.displayNameHint,
                   style:
                       CantaeTypography.bodySmall.copyWith(color: colors.text2),
                 ),
@@ -142,7 +143,7 @@ class _DisplayNameBodyState extends ConsumerState<_DisplayNameBody> {
                   onSubmitted: (_) => _save(),
                   style: CantaeTypography.body.copyWith(color: colors.text),
                   decoration: InputDecoration(
-                    labelText: 'Seu nome',
+                    labelText: context.l10n.yourName,
                     labelStyle:
                         CantaeTypography.body.copyWith(color: colors.text2),
                     errorText: error,
@@ -161,7 +162,7 @@ class _DisplayNameBodyState extends ConsumerState<_DisplayNameBody> {
                 ),
                 const SizedBox(height: CantaeSpacing.space4),
                 PrimaryButton(
-                  label: 'Salvar nome',
+                  label: context.l10n.saveName,
                   loading: _saving,
                   onPressed: _valid && !_saving ? _save : null,
                 ),

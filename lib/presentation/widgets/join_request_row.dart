@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/session/participant_session.dart';
+import '../../l10n/l10n.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
@@ -55,8 +56,8 @@ class JoinRequestRow extends StatelessWidget {
             container: true,
             child: Text(
               memberRole == MemberRole.visitor
-                  ? 'quer entrar como Visitante'
-                  : 'quer entrar como Cantor',
+                  ? context.l10n.joinRequestAsVisitor
+                  : context.l10n.joinRequestAsSinger,
               style: CantaeTypography.bodySmall.copyWith(color: colors.text2),
             ),
           ),
@@ -67,8 +68,8 @@ class JoinRequestRow extends StatelessWidget {
                 child: Semantics(
                   container: true,
                   child: TonalButton(
-                    label: 'Recusar',
-                    semanticLabel: 'Recusar $name',
+                    label: context.l10n.reject,
+                    semanticLabel: context.l10n.rejectPerson(name),
                     onPressed: onReject,
                   ),
                 ),
@@ -78,8 +79,8 @@ class JoinRequestRow extends StatelessWidget {
                 child: Semantics(
                   container: true,
                   child: TonalButton(
-                    label: 'Aprovar',
-                    semanticLabel: 'Aprovar $name',
+                    label: context.l10n.approve,
+                    semanticLabel: context.l10n.approvePerson(name),
                     positive: true,
                     onPressed: roomFull ? null : onApprove,
                   ),
@@ -92,8 +93,8 @@ class JoinRequestRow extends StatelessWidget {
             Semantics(
               container: true,
               child: TonalButton(
-                label: 'Aprovar como visitante',
-                semanticLabel: 'Aprovar $name como visitante',
+                label: context.l10n.approveAsVisitor,
+                semanticLabel: context.l10n.approvePersonAsVisitor(name),
                 onPressed: roomFull ? null : asVisitor,
               ),
             ),
@@ -104,7 +105,7 @@ class JoinRequestRow extends StatelessWidget {
               container: true,
               liveRegion: true,
               child: Text(
-                'Sala cheia: 8 de 8.',
+                context.l10n.roomFullCount,
                 style: CantaeTypography.bodySmall.copyWith(color: colors.text2),
               ),
             ),

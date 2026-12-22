@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../domain/entities/custom_naipe.dart';
 import '../../domain/entities/naipe.dart';
 import '../theme/cantae_colors.dart';
@@ -148,7 +149,8 @@ class _TrackAlignRowState extends State<TrackAlignRow> {
               const SizedBox(width: CantaeSpacing.space2),
               Expanded(
                 child: Text(
-                  naipeLabel(widget.naipe, customNaipe: widget.customNaipe),
+                  naipeLabel(context.l10n, widget.naipe,
+                      customNaipe: widget.customNaipe),
                   style: CantaeTypography.body.copyWith(color: colors.text),
                 ),
               ),
@@ -170,14 +172,14 @@ class _TrackAlignRowState extends State<TrackAlignRow> {
               const SizedBox(width: CantaeSpacing.space2),
               MuteSoloToggle(
                 label: 'M',
-                semanticLabel: 'Mudo',
+                semanticLabel: context.l10n.mute,
                 active: widget.muted,
                 onTap: () => widget.onMuteChanged(!widget.muted),
               ),
               const SizedBox(width: CantaeSpacing.space1),
               MuteSoloToggle(
                 label: 'S',
-                semanticLabel: 'Solo',
+                semanticLabel: context.l10n.solo,
                 active: widget.solo,
                 onTap: () => widget.onSoloChanged(!widget.solo),
               ),

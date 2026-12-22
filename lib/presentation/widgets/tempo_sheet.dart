@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../l10n/l10n.dart';
 import '../../domain/entities/metronome_config.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
@@ -126,7 +127,7 @@ class _TempoSheetBodyState extends State<_TempoSheetBody> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Andamento',
+                  context.l10n.tempoTitle,
                   style: CantaeTypography.titleSheet.copyWith(
                     color: colors.text,
                   ),
@@ -135,21 +136,28 @@ class _TempoSheetBodyState extends State<_TempoSheetBody> {
                 _NumberField(
                   controller: _bpm,
                   label: 'BPM',
-                  error: _bpmValue == null ? 'Entre 30 e 300' : null,
+                  error: _bpmValue == null ? context.l10n.tempoBpmRange : null,
                   onChanged: () => setState(() {}),
                 ),
                 const SizedBox(height: CantaeSpacing.space3),
                 _NumberField(
                   controller: _beats,
-                  label: 'Tempos por compasso',
-                  error: _beatsValue == null ? 'Entre 2 e 16' : null,
+                  label: context.l10n.tempoBeatsLabel,
+                  error:
+                      _beatsValue == null ? context.l10n.tempoBeatsRange : null,
                   onChanged: () => setState(() {}),
                 ),
                 const SizedBox(height: CantaeSpacing.space3),
                 SegmentedControl<bool>(
-                  options: const [
-                    SegmentedOption(label: 'Com acento', value: true),
-                    SegmentedOption(label: 'Sem acento', value: false),
+                  options: [
+                    SegmentedOption(
+                      label: context.l10n.tempoAccentOn,
+                      value: true,
+                    ),
+                    SegmentedOption(
+                      label: context.l10n.tempoAccentOff,
+                      value: false,
+                    ),
                   ],
                   selected: _accent,
                   onChanged: (value) => setState(() => _accent = value),
@@ -160,14 +168,14 @@ class _TempoSheetBodyState extends State<_TempoSheetBody> {
                     liveRegion: true,
                     child: InlineBanner(
                       variant: InlineBannerVariant.error,
-                      title: 'Andamento não salvo',
+                      title: context.l10n.tempoNotSaved,
                       message: _error,
                     ),
                   ),
                 ],
                 const SizedBox(height: CantaeSpacing.space4),
                 PrimaryButton(
-                  label: 'Salvar andamento',
+                  label: context.l10n.tempoSave,
                   loading: _saving,
                   onPressed: valid ? _save : null,
                 ),

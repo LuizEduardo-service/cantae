@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/rehearsal_room/rehearsal_member.dart';
 import '../../domain/audio/playback_remote.dart';
 import '../../domain/rehearsal_room/room_playback_state.dart';
+import '../../l10n/l10n.dart';
 import 'active_room_notifier.dart';
 import 'background_audio_providers.dart';
 import 'master_room_notifier.dart';
@@ -74,7 +75,7 @@ class RoomNowPlayingBridge {
       _show(
         NowPlaying(
           title: view.song!.name,
-          subtitle: 'Sala de ${s.masterName}',
+          subtitle: _ref.read(l10nProvider).roomOf(s.masterName),
           durationMs: view.durationMs,
           playing: view.state.phase == RoomPhase.playing,
           positionMs: notifier.position.value,
@@ -115,7 +116,7 @@ class RoomNowPlayingBridge {
       _show(
         NowPlaying(
           title: name,
-          subtitle: 'Sala de ${s.masterName}',
+          subtitle: _ref.read(l10nProvider).roomOf(s.masterName),
           durationMs: view.durationMs,
           playing: s.phase == RoomPhase.playing && !s.listening.silenced,
           positionMs: notifier.position.value,
@@ -156,7 +157,7 @@ class RoomNowPlayingBridge {
       _show(
         NowPlaying(
           title: name,
-          subtitle: 'Sala de ${s.masterName}',
+          subtitle: _ref.read(l10nProvider).roomOf(s.masterName),
           durationMs: view.durationMs,
           playing: s.phase == RoomPhase.playing && !s.listening.silenced,
           positionMs: notifier.position.value,

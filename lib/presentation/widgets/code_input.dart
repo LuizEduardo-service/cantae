@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../l10n/l10n.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
@@ -38,7 +39,7 @@ class CodeInput extends StatelessWidget {
     final idle =
         hasError ? border(colors.dangerSolid, 2) : border(colors.divider, 1);
     return Semantics(
-      label: 'Código da sala',
+      label: context.l10n.roomCodeLabel,
       textField: true,
       child: TextField(
         controller: controller,

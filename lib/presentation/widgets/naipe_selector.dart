@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../domain/rehearsal_room/room_mix_plan.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
@@ -29,12 +30,12 @@ class NaipeSelector extends StatelessWidget {
   final NaipeKey? selected;
   final ValueChanged<NaipeKey> onChanged;
 
-  static String nameOf(NaipeKey key) =>
-      key.customName ?? naipeDisplayName(key.naipe);
+  static String nameOf(AppLocalizations l10n, NaipeKey key) =>
+      key.customName ?? naipeDisplayName(l10n, key.naipe);
 
   /// "S", "C", "T", "B" or the custom naipe's initial.
-  static String _letterOf(NaipeKey key) =>
-      nameOf(key).trim().characters.first.toUpperCase();
+  static String _letterOf(AppLocalizations l10n, NaipeKey key) =>
+      nameOf(l10n, key).trim().characters.first.toUpperCase();
 
   bool _namesFit(BuildContext context, double width) {
     if (options.isEmpty) return true;
@@ -42,7 +43,8 @@ class NaipeSelector extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     for (final key in options) {
       final painter = TextPainter(
-        text: TextSpan(text: nameOf(key), style: CantaeTypography.label),
+        text: TextSpan(
+            text: nameOf(context.l10n, key), style: CantaeTypography.label),
         textDirection: TextDirection.ltr,
         textScaler: scaler,
         maxLines: 1,
@@ -63,9 +65,11 @@ class NaipeSelector extends StatelessWidget {
           options: [
             for (final key in options)
               SegmentedOption(
-                label: names ? nameOf(key) : _letterOf(key),
+                label: names
+                    ? nameOf(context.l10n, key)
+                    : _letterOf(context.l10n, key),
                 value: key,
-                semanticLabel: names ? null : nameOf(key),
+                semanticLabel: names ? null : nameOf(context.l10n, key),
               ),
           ],
           selected: selected,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../domain/entities/naipe.dart';
 import '../../domain/rehearsal_room/room_access_rules.dart';
 import '../../domain/rehearsal_room/room_mix_plan.dart';
@@ -43,12 +44,14 @@ class ParticipantRow extends StatelessWidget {
     this.weak = false,
     this.onGrantAudio,
     this.onRefuseAudio,
-  })  : role = 'Visitante',
+  })  : role = null,
         visitor = true,
         naipe = null;
 
   final String name;
-  final String role;
+
+  /// The role shown; `null` reads "Visitante".
+  final String? role;
   final ParticipantState state;
   final NaipeKey? naipe;
   final int? latencyMs;
@@ -63,24 +66,25 @@ class ParticipantRow extends StatelessWidget {
 
   // A Visitante playing a song it already had is ready without a grant
   // (VIS-47).
-  String get _word => switch (state) {
-        ParticipantState.offline => 'sem rede',
-        ParticipantState.ready => 'pronto',
-        _ when audio == AudioAccess.none => 'sem áudio',
-        _ when audio == AudioAccess.requested => 'pediu áudio',
-        ParticipantState.loading => 'carregando',
-        ParticipantState.failed => 'falha ao carregar',
+  String _word(AppLocalizations l10n) => switch (state) {
+        ParticipantState.offline => l10n.participantOffline,
+        ParticipantState.ready => l10n.participantReady,
+        _ when audio == AudioAccess.none => l10n.participantNoAudio,
+        _ when audio == AudioAccess.requested => l10n.participantAskedAudio,
+        ParticipantState.loading => l10n.participantLoading,
+        ParticipantState.failed => l10n.participantFailed,
       };
 
-  String get _semanticsLabel {
+  String _semanticsLabel(AppLocalizations l10n) {
     final key = naipe;
+    final latency = latencyMs;
     return [
       name,
-      if (key != null) key.customName ?? naipeDisplayName(key.naipe),
-      role,
-      _word,
-      if (latencyMs != null) '$latencyMs ms',
-      if (weak) 'conexão fraca',
+      if (key != null) key.customName ?? naipeDisplayName(l10n, key.naipe),
+      role ?? l10n.roleVisitor,
+      _word(l10n),
+      if (latency != null) l10n.latencyMs(latency),
+      if (weak) l10n.connectionWeak,
     ].join(', ');
   }
 
@@ -97,7 +101,7 @@ class ParticipantRow extends StatelessWidget {
 
     final row = Semantics(
       container: true,
-      label: _semanticsLabel,
+      label: _semanticsLabel(context.l10n),
       excludeSemantics: true,
       child: ConstrainedBox(
         constraints:
@@ -125,9 +129,10 @@ class ParticipantRow extends StatelessWidget {
                       style: CantaeTypography.bodySmall
                           .copyWith(color: colors.text2),
                       children: [
-                        TextSpan(text: '$role · '),
                         TextSpan(
-                          text: _word,
+                            text: '${role ?? context.l10n.roleVisitor} · '),
+                        TextSpan(
+                          text: _word(context.l10n),
                           style: TextStyle(color: stateColor),
                         ),
                       ],
@@ -139,7 +144,7 @@ class ParticipantRow extends StatelessWidget {
             if (latency != null) ...[
               const SizedBox(width: CantaeSpacing.space3),
               Text(
-                '$latency ms',
+                context.l10n.latencyMs(latency),
                 style: weak
                     ? CantaeTypography.mono.copyWith(
                         color: colors.warningInline,
@@ -164,8 +169,8 @@ class ParticipantRow extends StatelessWidget {
               child: Semantics(
                 container: true,
                 child: TonalButton(
-                  label: 'Recusar',
-                  semanticLabel: 'Recusar áudio para $name',
+                  label: context.l10n.reject,
+                  semanticLabel: context.l10n.refuseAudioFor(name),
                   onPressed: onRefuseAudio,
                 ),
               ),
@@ -175,8 +180,8 @@ class ParticipantRow extends StatelessWidget {
               child: Semantics(
                 container: true,
                 child: TonalButton(
-                  label: 'Liberar áudio',
-                  semanticLabel: 'Liberar áudio para $name',
+                  label: context.l10n.grantAudio,
+                  semanticLabel: context.l10n.grantAudioFor(name),
                   positive: true,
                   onPressed: onGrantAudio,
                 ),
