@@ -549,6 +549,13 @@ void main() {
 
       expect(find.text('Solista'), findsOneWidget);
       expect(find.text('S'), findsNWidgets(2));
+      // NAI-08: standard naipes, then extras, then "Enviar faixa".
+      final ys = [
+        for (final t in ['Soprano', 'Solista', 'Enviar faixa'])
+          tester.getTopLeft(find.text(t)).dy,
+      ];
+      expect(ys[0], lessThan(ys[1]));
+      expect(ys[1], lessThan(ys[2]));
     });
 
     testWidgets('Preparar rows navigate to their own placeholder routes', (

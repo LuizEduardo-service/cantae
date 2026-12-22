@@ -484,7 +484,10 @@ void main() {
     // NAI-12: the limit is for extras; the standard naipes stay addable.
     testWidgets('after 4 extras the sheet offers only the standard naipes',
         (tester) async {
-      final env = await _open(tester);
+      // An unused device naipe, so the sheet must hide "Naipes já criados"
+      // too, not only the new-naipe field.
+      final env = await _open(tester,
+          device: const [CustomNaipe(id: 'n-coro', name: 'Coro')]);
       for (final name in ['Solista', 'Mezzo', 'Baixo II', 'Descante']) {
         await _tapText(tester, 'Adicionar naipe');
         await tester.enterText(
@@ -500,6 +503,8 @@ void main() {
 
       await _tapText(tester, 'Adicionar naipe');
       expect(find.widgetWithText(TextField, 'Novo naipe'), findsNothing);
+      expect(find.text('Naipes já criados'), findsNothing);
+      expect(find.text('Coro'), findsNothing);
       expect(find.text('Até 4 naipes extras por música.'), findsNWidgets(2));
       env.picker.next('soprano.mp3');
       await _tapText(tester, 'Soprano');
