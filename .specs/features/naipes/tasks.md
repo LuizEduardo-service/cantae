@@ -196,7 +196,7 @@ T9
 
 ---
 
-### T9: Docs [ ]
+### T9: Docs [x]
 
 **What**: `UI_SPEC.md` §6.3, §6.4, §6.5, §6.6; `DESIGN_SYSTEM.md` §2.3 (two new rows and the Mz / Br letters); `COMPONENTS.md` for `NaipeSelector`, `LyricLineRow` and the badge.
 **Where**: `docs/design/`
@@ -205,7 +205,7 @@ T9
 
 **Done when**:
 
-- [ ] Docs describe the new behavior; build gate green
+- [x] Docs describe the new behavior; build gate green
 
 **Tests**: none (docs only)
 **Gate**: build

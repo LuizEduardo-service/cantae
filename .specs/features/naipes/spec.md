@@ -143,29 +143,29 @@ O app conhece 4 naipes padrão (`lib/domain/entities/naipe.dart`). Coros com Mez
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| NAI-01 | P1: Seis naipes | - | Pending |
-| NAI-02 | P1: Seis naipes | - | Pending |
-| NAI-03 | P1: Seis naipes | - | Pending |
-| NAI-04 | P1: Seis naipes | - | Pending |
-| NAI-05 | P1: Seis naipes | - | Pending |
-| NAI-06 | P1: Completa | - | Pending |
-| NAI-07 | P1: Completa | - | Pending |
-| NAI-08 | P1: Só com faixa | T7 | Pending |
-| NAI-09 | P1: Só com faixa | - | Pending |
-| NAI-10 | P1: Só com faixa | - | Pending |
-| NAI-11 | P1: Só com faixa | - | Pending |
-| NAI-12 | P1: Só com faixa | - | Pending |
-| NAI-13 | P1: Só com faixa | - | Pending |
-| NAI-14 | P1: Letra | - | Pending |
-| NAI-15 | P1: Letra | - | Pending |
-| NAI-16 | P1: Letra | - | Pending |
-| NAI-17 | P2: Compatibilidade | - | Pending |
-| NAI-18 | P2: Compatibilidade | - | Pending |
-| NAI-19 | Edge | - | Pending |
-| NAI-20 | Edge | - | Pending |
-| NAI-21 | Edge | - | Pending |
-| NAI-22 | Edge | T2 | Pending |
-| NAI-23 | Edge | T6 | Pending |
+| NAI-01 | P1: Seis naipes | T1 | Implemented |
+| NAI-02 | P1: Seis naipes | T3 | Implemented |
+| NAI-03 | P1: Seis naipes | T1 | Implemented |
+| NAI-04 | P1: Seis naipes | T3 | Implemented |
+| NAI-05 | P1: Seis naipes | T1 | Implemented |
+| NAI-06 | P1: Completa | T2 | Implemented |
+| NAI-07 | P1: Completa | T2 | Implemented |
+| NAI-08 | P1: Só com faixa | T7 | Implemented |
+| NAI-09 | P1: Só com faixa | T6 | Implemented |
+| NAI-10 | P1: Só com faixa | T6 | Implemented |
+| NAI-11 | P1: Só com faixa | T6 | Implemented |
+| NAI-12 | P1: Só com faixa | T6 | Implemented |
+| NAI-13 | P1: Só com faixa | T6 | Implemented |
+| NAI-14 | P1: Letra | T8 | Implemented |
+| NAI-15 | P1: Letra | T8 | Implemented |
+| NAI-16 | P1: Letra | T8 | Implemented |
+| NAI-17 | P2: Compatibilidade | T4 | Implemented |
+| NAI-18 | P2: Compatibilidade | T5 | Implemented |
+| NAI-19 | Edge | T3 | Implemented |
+| NAI-20 | Edge | T5 | Implemented |
+| NAI-21 | Edge | T3 | Implemented |
+| NAI-22 | Edge | T2 | Implemented |
+| NAI-23 | Edge | T6 | Implemented |
 
 **Coverage:** 23 total
 

@@ -89,13 +89,15 @@ Quase preto **esverdeado** — nunca azul‑marinho ou roxo.
 
 ### 2.3 Cores de naipe
 
-Sempre acompanhadas da **letra** (S, C, T, B) ou do **nome**.
+Sempre acompanhadas da **letra** (S, Mz, C, T, Br, B) ou do **nome**.
 
 | Naipe | Claro (texto `#FFFFFF`) | Escuro (texto `#121413`) |
 |---|---|---|
 | Soprano — S | `#B4512A` | `#E59B78` |
+| Mezzo-soprano — Mz | `#A13A4A` | `#E8919D` |
 | Contralto — C | `#8E3B66` | `#D98BB8` |
 | Tenor — T | `#2F5F92` | `#8DB6E6` |
+| Barítono — Br | `#2B6670` | `#85C1C9` |
 | Baixo — B | `#3C6B47` | `#8FC79C` |
 | Todos | `#1B1B1B` | `#EDEDEA` |
 | Naipe sem faixa | contorno tracejado 1,5 px `text2`, letra `text2`, fundo transparente | idem |
