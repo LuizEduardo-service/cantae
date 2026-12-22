@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/layout-base/spec.md`
 **Design**: inline (no new pattern: `Scaffold` in place of `Material`, `minHeight` in place of fixed height)
 **Branch**: `feature/layout-base`
-**Status**: In Progress
+**Status**: Implemented, awaiting Verifier
 
 **Scope note (Tasks phase):** `RoomPersonRow` has no tap target of its own (its actions are `TonalButton`s passed in), and `StatusPill` is never tappable. Both stay out of LAY-11; `StatusPill` is still covered by LAY-12 (grows with the font).
 
@@ -269,7 +269,7 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 ---
 
-### T11: VoicePartBadge scales with the font [ ]
+### T11: VoicePartBadge scales with the font [x]
 
 **Where**: `lib/presentation/widgets/voice_part_badge.dart`
 **What**: Badge size follows the system text scale so the letter stays inside it.
@@ -278,8 +278,8 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] At scale 2.0 the badge is ≥ 2× its 1.0 size and the letter's box is inside the badge; passes the T1 matrix
-- [ ] Build gate passes
+- [x] At scale 2.0 the badge is ≥ 2× its 1.0 size and the letter's box is inside the badge; passes the T1 matrix
+- [x] Build gate passes
 
 **Tests**: widget
 **Gate**: build

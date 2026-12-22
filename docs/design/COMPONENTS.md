@@ -127,7 +127,7 @@ Linha da Biblioteca.
 - Item em destaque (último ensaio) com fundo `surface`.
 
 ### `VoicePartBadge`
-- Tamanhos: 18, 22, 26. Raio 6–8. Letra Geist Mono.
+- Tamanhos: 18, 22, 26 em fonte 100%; o lado acompanha a escala da fonte do sistema (44 em 200% no tamanho 22), para a letra caber inteira. Raio 6–8. Letra Geist Mono.
 - Variantes: `filled` (cor do naipe), `missing` (tracejado), `visitor` (contorno sólido, "V"), `all` (tinta, "Todos").
 - `custom`: naipe extra ("Solista"), cores neutras de `all` com a inicial do nome. O nome sempre aparece ao lado do selo.
 - `NaipeBadge` (`naipe_labels.dart`) escolhe a variante a partir do naipe da faixa. `naipe_labels.dart` é o único lugar que converte naipe em nome ("Baixo", "Playback", o nome do naipe extra).

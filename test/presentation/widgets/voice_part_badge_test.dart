@@ -4,6 +4,8 @@ import 'package:cantae/presentation/widgets/voice_part_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/layout_matrix.dart';
+
 Widget _wrap(Widget child, {required ThemeData theme}) {
   return MaterialApp(theme: theme, home: Scaffold(body: Center(child: child)));
 }
@@ -124,6 +126,83 @@ void main() {
       );
 
       expect(find.text('C'), findsOneWidget);
+    });
+  });
+
+  group('font scale (LAY-12, LAY-13)', () {
+    Future<Size> badgeAt(WidgetTester tester, double scale) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
+          home: const Scaffold(
+            body: Center(
+              child: VoicePartBadge(
+                variant: VoicePartBadgeVariant.filled,
+                part: VoicePart.soprano,
+              ),
+            ),
+          ),
+        ),
+      );
+      return tester.getSize(find.byType(VoicePartBadge));
+    }
+
+    testWidgets('at 200 % the badge is at least twice its 100 % size',
+        (tester) async {
+      final normal = await badgeAt(tester, 1.0);
+      final large = await badgeAt(tester, 2.0);
+      expect(large.width, greaterThanOrEqualTo(normal.width * 2));
+      expect(large.height, greaterThanOrEqualTo(normal.height * 2));
+    });
+
+    testWidgets('at 200 % the letter stays whole inside the badge',
+        (tester) async {
+      await badgeAt(tester, 2.0);
+      final badge = tester.getRect(find.byType(VoicePartBadge));
+      final letter = tester.getRect(find.text('S'));
+      expect(badge.contains(letter.topLeft), isTrue);
+      expect(
+          badge.contains(letter.bottomRight - const Offset(0.1, 0.1)), isTrue);
+      expectTextNotCut(tester, find.text('S'));
+    });
+
+    testWidgets('every naipe variant fits the size and scale matrix',
+        (tester) async {
+      await expectLayoutMatrix(
+        tester,
+        (_) => const Scaffold(
+          body: Center(
+            child: Wrap(
+              spacing: 8,
+              children: [
+                VoicePartBadge(
+                  variant: VoicePartBadgeVariant.filled,
+                  part: VoicePart.tenor,
+                ),
+                VoicePartBadge(
+                  variant: VoicePartBadgeVariant.missing,
+                  part: VoicePart.baixo,
+                ),
+                VoicePartBadge(variant: VoicePartBadgeVariant.visitor),
+                VoicePartBadge(
+                  variant: VoicePartBadgeVariant.custom,
+                  glyph: 'M',
+                ),
+              ],
+            ),
+          ),
+        ),
+        verify: (_) {
+          for (final glyph in ['T', 'B', 'V', 'M']) {
+            expectTextNotCut(tester, find.text(glyph));
+          }
+        },
+      );
     });
   });
 }

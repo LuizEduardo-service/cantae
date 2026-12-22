@@ -104,10 +104,12 @@ class VoicePartBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
     final colors = VoicePartColors.of(_colorKey, brightness);
+    // The letter follows the system font, so the square follows it too.
+    final side = MediaQuery.textScalerOf(context).scale(size);
 
     return SizedBox(
-      width: size,
-      height: size,
+      width: side,
+      height: side,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: colors.outlined ? null : colors.background,

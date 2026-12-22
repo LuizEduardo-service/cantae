@@ -127,28 +127,28 @@ O `CantaeScaffold` usa `Material` + `SafeArea`: o teclado cobre os campos e o ro
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| LAY-01 | P1: Teclado | Tasks | Pending |
-| LAY-02 | P1: Teclado | Tasks | Pending |
-| LAY-03 | P1: Teclado | Tasks | Pending |
-| LAY-04 | P1: Teclado | Tasks | Pending |
-| LAY-05 | P1: Título | Tasks | Pending |
-| LAY-06 | P1: Título | Tasks | Pending |
-| LAY-07 | P1: Título | Tasks | Pending |
-| LAY-08 | P1: Título | Tasks | Pending |
-| LAY-09 | P1: Título | Tasks | Pending |
-| LAY-10 | P1: Alvos 48 dp | Tasks | Pending |
-| LAY-11 | P1: Alvos 48 dp | Tasks | Pending |
-| LAY-12 | P1: Alvos 48 dp | Tasks | Pending |
-| LAY-13 | P1: Alvos 48 dp | Tasks | Pending |
-| LAY-14 | P2: Matriz | Tasks | Pending |
-| LAY-15 | P2: Matriz | Tasks | Pending |
-| LAY-16 | P2: Matriz | Tasks | Pending |
-| LAY-17 | P2: Matriz | Tasks | Pending |
-| LAY-18 | Edge | Tasks | Pending |
-| LAY-19 | Edge | Tasks | Pending |
-| LAY-20 | Edge | Tasks | Pending |
+| LAY-01 | P1: Teclado | T1–T11 | Implementing |
+| LAY-02 | P1: Teclado | T1–T11 | Implementing |
+| LAY-03 | P1: Teclado | T1–T11 | Implementing |
+| LAY-04 | P1: Teclado | T1–T11 | Implementing |
+| LAY-05 | P1: Título | T1–T11 | Implementing |
+| LAY-06 | P1: Título | T1–T11 | Implementing |
+| LAY-07 | P1: Título | T1–T11 | Implementing |
+| LAY-08 | P1: Título | T1–T11 | Implementing |
+| LAY-09 | P1: Título | T1–T11 | Implementing |
+| LAY-10 | P1: Alvos 48 dp | T1–T11 | Implementing |
+| LAY-11 | P1: Alvos 48 dp | T1–T11 | Implementing |
+| LAY-12 | P1: Alvos 48 dp | T1–T11 | Implementing |
+| LAY-13 | P1: Alvos 48 dp | T1–T11 | Implementing |
+| LAY-14 | P2: Matriz | T1–T11 | Implementing |
+| LAY-15 | P2: Matriz | T1–T11 | Implementing |
+| LAY-16 | P2: Matriz | T1–T11 | Implementing |
+| LAY-17 | P2: Matriz | T1–T11 | Implementing |
+| LAY-18 | Edge | T1–T11 | Implementing |
+| LAY-19 | Edge | T1–T11 | Implementing |
+| LAY-20 | Edge | T1–T11 | Implementing |
 
-**Coverage:** 20 total, 0 mapped to tasks, 20 unmapped (tasks pending approval)
+**Coverage:** 20 total, 20 mapped to tasks, 0 unmapped
 
 ---
 
