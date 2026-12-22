@@ -116,32 +116,35 @@ T15
 
 ---
 
-### T4: Shared widgets, A–M [ ]
+### T4: Shared widgets [x]
 
-**What**: migrate `lib/presentation/widgets/` files `buttons.dart` through `mute_solo_toggle.dart` (alphabetical).
-**Where**: `lib/presentation/widgets/`, `lib/l10n/app_pt.arb`
+**What**: migrate every file of `lib/presentation/widgets/`. Context-free helpers (`naipeDisplayName`, `naipeLabel`, `trackDisplayName`, `mixLabelText`, `describeSegmentTarget`, `NaipeSelector.nameOf`) take `AppLocalizations` as first argument; their callers in screens pass `context.l10n`. `RoomListening` (uses `naipeDisplayName`) is migrated here too, with an optional `l10n` defaulting to `l10nPtBr`.
+**Where**: `lib/presentation/widgets/`, `lib/presentation/providers/room_listening.dart`, helper call sites, `lib/l10n/app_pt.arb`
 **Depends on**: None (phase order)
 **Requirement**: L10N-05, L10N-06, L10N-07, L10N-15, L10N-16
 
 **Done when**:
 
-- [ ] Files out of `pending`; guard and `test/presentation/widgets` green unchanged
+- [x] Files out of `pending`; guard and full suite green (2701), the only test edit is `naipe_labels_test` passing `l10nPtBr` to `trackDisplayName`
+- [x] `assert` messages marked `// l10n-ignore` (L10N-16)
+
+**Note (T4):** widgets A–M and N–Z were one task in the end: the helper signature change reached every widget that names a naipe.
 
 **Tests**: widget
-**Gate**: quick
+**Gate**: build
 
 ---
 
-### T5: Shared widgets, N–Z, formatting and routing [ ]
+### T5: Routing [ ]
 
-**What**: the rest of `lib/presentation/widgets/`, `lib/presentation/formatting/`, `lib/presentation/routing/`.
-**Where**: those folders, `lib/l10n/app_pt.arb`
+**What**: `lib/presentation/routing/open_solo_player.dart` (`lib/presentation/formatting/` has no UI literal).
+**Where**: that file, `lib/l10n/app_pt.arb`
 **Depends on**: T4
 **Requirement**: L10N-05, L10N-06, L10N-07
 
 **Done when**:
 
-- [ ] Files out of `pending`; guard and their tests green unchanged
+- [ ] File out of `pending`; guard and its tests green unchanged
 
 **Tests**: widget
 **Gate**: quick

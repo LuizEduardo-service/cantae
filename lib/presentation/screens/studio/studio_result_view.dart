@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../domain/entities/custom_naipe.dart';
 import '../../../domain/studio/studio_draft.dart';
 import '../../../domain/studio/time_code.dart';
@@ -109,7 +110,8 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
-    final target = describeSegmentTarget(segment.target, customNaipes);
+    final target =
+        describeSegmentTarget(context.l10n, segment.target, customNaipes);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: CantaeSpacing.space2),
       child: Row(

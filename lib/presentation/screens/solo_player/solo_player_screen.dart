@@ -3,6 +3,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../domain/audio/lyric_cursor.dart';
 import '../../../domain/audio/loop_controller.dart';
 import '../../../domain/entities/lyric_line.dart';
@@ -368,7 +369,7 @@ class _ReadyScaffold extends StatelessWidget {
           ),
           const SizedBox(height: CantaeSpacing.space2),
           for (final track in tracks) ...[
-            _mixRow(track),
+            _mixRow(context, track),
             const SizedBox(height: CantaeSpacing.space3),
           ],
           if (view.metronomeOn) ...[
@@ -406,13 +407,13 @@ class _ReadyScaffold extends StatelessWidget {
     );
   }
 
-  Widget _mixRow(SongTrack track) {
+  Widget _mixRow(BuildContext context, SongTrack track) {
     final mix = view.mix[track.id] ?? const TrackMix();
     return MixTrackRow(
       key: ValueKey('mix-${track.id}'),
       naipe: track.isPlayback ? null : track.naipe,
       customNaipe: track.customNaipe,
-      label: trackDisplayName(track),
+      label: trackDisplayName(context.l10n, track),
       volume: mix.volume,
       muted: mix.muted,
       solo: view.soloTrackId == track.id,

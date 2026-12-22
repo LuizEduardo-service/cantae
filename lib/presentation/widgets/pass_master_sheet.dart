@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../domain/rehearsal_room/room_mix_plan.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
@@ -15,10 +16,13 @@ class PassMasterChoice<T> {
 
   const PassMasterChoice({required this.value, required this.name, this.naipe});
 
-  String get _semanticsLabel {
+  String _semanticsLabel(AppLocalizations l10n) {
     final key = naipe;
     if (key == null) return name;
-    return '$name, ${key.customName ?? naipeDisplayName(key.naipe)}';
+    return l10n.nameWithNaipe(
+      name,
+      key.customName ?? naipeDisplayName(l10n, key.naipe),
+    );
   }
 }
 
@@ -71,7 +75,7 @@ class _PassMasterBody<T> extends StatelessWidget {
               Semantics(
                 header: true,
                 child: Text(
-                  'Passar mestre',
+                  context.l10n.passMaster,
                   style:
                       CantaeTypography.titleSheet.copyWith(color: colors.text),
                 ),
@@ -109,7 +113,7 @@ class _PersonRow<T> extends StatelessWidget {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     return Semantics(
       button: true,
-      label: person._semanticsLabel,
+      label: person._semanticsLabel(context.l10n),
       excludeSemantics: true,
       onTap: onTap,
       child: InkWell(

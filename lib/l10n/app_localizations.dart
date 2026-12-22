@@ -99,6 +99,570 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Cantaê'**
   String get appTitle;
+
+  /// No description provided for @naipeSoprano.
+  ///
+  /// In pt, this message translates to:
+  /// **'Soprano'**
+  String get naipeSoprano;
+
+  /// No description provided for @naipeContralto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contralto'**
+  String get naipeContralto;
+
+  /// No description provided for @naipeTenor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tenor'**
+  String get naipeTenor;
+
+  /// No description provided for @naipeBass.
+  ///
+  /// In pt, this message translates to:
+  /// **'Baixo'**
+  String get naipeBass;
+
+  /// No description provided for @naipeOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outro naipe'**
+  String get naipeOther;
+
+  /// No description provided for @naipeNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum'**
+  String get naipeNone;
+
+  /// No description provided for @naipeHeading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Naipe'**
+  String get naipeHeading;
+
+  /// No description provided for @trackPlayback.
+  ///
+  /// In pt, this message translates to:
+  /// **'Playback'**
+  String get trackPlayback;
+
+  /// No description provided for @naipeWithDynamics.
+  ///
+  /// In pt, this message translates to:
+  /// **'{naipe} · {dynamics}'**
+  String naipeWithDynamics(String naipe, String dynamics);
+
+  /// No description provided for @roomCodeLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código da sala'**
+  String get roomCodeLabel;
+
+  /// No description provided for @confirmTypeHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digite {phrase}'**
+  String confirmTypeHint(String phrase);
+
+  /// No description provided for @joinRequestAsVisitor.
+  ///
+  /// In pt, this message translates to:
+  /// **'quer entrar como Visitante'**
+  String get joinRequestAsVisitor;
+
+  /// No description provided for @joinRequestAsSinger.
+  ///
+  /// In pt, this message translates to:
+  /// **'quer entrar como Cantor'**
+  String get joinRequestAsSinger;
+
+  /// No description provided for @reject.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recusar'**
+  String get reject;
+
+  /// No description provided for @rejectPerson.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recusar {name}'**
+  String rejectPerson(String name);
+
+  /// No description provided for @approve.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aprovar'**
+  String get approve;
+
+  /// No description provided for @approvePerson.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aprovar {name}'**
+  String approvePerson(String name);
+
+  /// No description provided for @approveAsVisitor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aprovar como visitante'**
+  String get approveAsVisitor;
+
+  /// No description provided for @approvePersonAsVisitor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aprovar {name} como visitante'**
+  String approvePersonAsVisitor(String name);
+
+  /// No description provided for @roomFullCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sala cheia: 8 de 8.'**
+  String get roomFullCount;
+
+  /// No description provided for @lyricCurrentLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Linha atual'**
+  String get lyricCurrentLine;
+
+  /// No description provided for @lyricLineTextHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Texto da linha'**
+  String get lyricLineTextHint;
+
+  /// No description provided for @lyricDynamicsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dinâmica (opcional)'**
+  String get lyricDynamicsHint;
+
+  /// No description provided for @lyricLineEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Linha sem texto'**
+  String get lyricLineEmpty;
+
+  /// No description provided for @done.
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluir'**
+  String get done;
+
+  /// No description provided for @edit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar'**
+  String get edit;
+
+  /// No description provided for @lyricNextIsYours.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próxima é sua'**
+  String get lyricNextIsYours;
+
+  /// No description provided for @lyricNext.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próxima'**
+  String get lyricNext;
+
+  /// No description provided for @mixMoreYou.
+  ///
+  /// In pt, this message translates to:
+  /// **'mais você'**
+  String get mixMoreYou;
+
+  /// No description provided for @mixEven.
+  ///
+  /// In pt, this message translates to:
+  /// **'meio a meio'**
+  String get mixEven;
+
+  /// No description provided for @mixMoreChoir.
+  ///
+  /// In pt, this message translates to:
+  /// **'mais coro'**
+  String get mixMoreChoir;
+
+  /// No description provided for @mixMyVoice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Minha voz'**
+  String get mixMyVoice;
+
+  /// No description provided for @mixChoir.
+  ///
+  /// In pt, this message translates to:
+  /// **'Coro'**
+  String get mixChoir;
+
+  /// No description provided for @mixSliderLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Minha voz e coro'**
+  String get mixSliderLabel;
+
+  /// No description provided for @mute.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudo'**
+  String get mute;
+
+  /// No description provided for @solo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Solo'**
+  String get solo;
+
+  /// No description provided for @trackVolume.
+  ///
+  /// In pt, this message translates to:
+  /// **'Volume do {track}'**
+  String trackVolume(String track);
+
+  /// No description provided for @roomNaipeToast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Naipe: {naipe}'**
+  String roomNaipeToast(String naipe);
+
+  /// No description provided for @roomAudioSilenced.
+  ///
+  /// In pt, this message translates to:
+  /// **'Áudio silenciado'**
+  String get roomAudioSilenced;
+
+  /// No description provided for @roomAudioBack.
+  ///
+  /// In pt, this message translates to:
+  /// **'Áudio de volta'**
+  String get roomAudioBack;
+
+  /// No description provided for @roleVisitor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Visitante'**
+  String get roleVisitor;
+
+  /// No description provided for @participantOffline.
+  ///
+  /// In pt, this message translates to:
+  /// **'sem rede'**
+  String get participantOffline;
+
+  /// No description provided for @participantReady.
+  ///
+  /// In pt, this message translates to:
+  /// **'pronto'**
+  String get participantReady;
+
+  /// No description provided for @participantNoAudio.
+  ///
+  /// In pt, this message translates to:
+  /// **'sem áudio'**
+  String get participantNoAudio;
+
+  /// No description provided for @participantAskedAudio.
+  ///
+  /// In pt, this message translates to:
+  /// **'pediu áudio'**
+  String get participantAskedAudio;
+
+  /// No description provided for @participantLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'carregando'**
+  String get participantLoading;
+
+  /// No description provided for @participantFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'falha ao carregar'**
+  String get participantFailed;
+
+  /// No description provided for @latencyMs.
+  ///
+  /// In pt, this message translates to:
+  /// **'{ms} ms'**
+  String latencyMs(int ms);
+
+  /// No description provided for @connectionWeak.
+  ///
+  /// In pt, this message translates to:
+  /// **'conexão fraca'**
+  String get connectionWeak;
+
+  /// No description provided for @refuseAudioFor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recusar áudio para {name}'**
+  String refuseAudioFor(String name);
+
+  /// No description provided for @grantAudio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Liberar áudio'**
+  String get grantAudio;
+
+  /// No description provided for @grantAudioFor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Liberar áudio para {name}'**
+  String grantAudioFor(String name);
+
+  /// No description provided for @passMaster.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passar mestre'**
+  String get passMaster;
+
+  /// No description provided for @nameWithNaipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name}, {naipe}'**
+  String nameWithNaipe(String name, String naipe);
+
+  /// No description provided for @songPosition.
+  ///
+  /// In pt, this message translates to:
+  /// **'Posição da música'**
+  String get songPosition;
+
+  /// No description provided for @profilePhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto de perfil'**
+  String get profilePhoto;
+
+  /// No description provided for @profilePhotoOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto de perfil de {name}'**
+  String profilePhotoOf(String name);
+
+  /// No description provided for @roomCodeInstruction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostre este código para quem vai cantar. Ele aparece só nesta tela.'**
+  String get roomCodeInstruction;
+
+  /// No description provided for @roomCodeCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código copiado'**
+  String get roomCodeCopied;
+
+  /// No description provided for @roomCodeSpoken.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código da sala {digits}'**
+  String roomCodeSpoken(String digits);
+
+  /// No description provided for @copy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiar'**
+  String get copy;
+
+  /// No description provided for @noSongChosen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem música escolhida'**
+  String get noSongChosen;
+
+  /// No description provided for @roomOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sala de {name}'**
+  String roomOf(String name);
+
+  /// No description provided for @roomOfWithSong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sala de {name}, {song}'**
+  String roomOfWithSong(String name, String song);
+
+  /// No description provided for @searchSongOrAuthor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar música ou autor'**
+  String get searchSongOrAuthor;
+
+  /// No description provided for @segmentChooseNaipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher naipe'**
+  String get segmentChooseNaipe;
+
+  /// No description provided for @segmentIssueNoTarget.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha o naipe deste trecho.'**
+  String get segmentIssueNoTarget;
+
+  /// No description provided for @segmentIssueTooShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trecho curto demais (mínimo 0,5 s).'**
+  String get segmentIssueTooShort;
+
+  /// No description provided for @segmentIssueDuplicate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dois trechos para {name}. Mude o destino de um deles.'**
+  String segmentIssueDuplicate(String name);
+
+  /// No description provided for @invalidTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tempo inválido.'**
+  String get invalidTime;
+
+  /// No description provided for @segmentIssueOverlap.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trechos sobrepostos'**
+  String get segmentIssueOverlap;
+
+  /// No description provided for @segmentTarget.
+  ///
+  /// In pt, this message translates to:
+  /// **'Destino: {name}'**
+  String segmentTarget(String name);
+
+  /// No description provided for @durationSpoken.
+  ///
+  /// In pt, this message translates to:
+  /// **'Duração {time}'**
+  String durationSpoken(String time);
+
+  /// No description provided for @segmentStart.
+  ///
+  /// In pt, this message translates to:
+  /// **'Início'**
+  String get segmentStart;
+
+  /// No description provided for @segmentEnd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fim'**
+  String get segmentEnd;
+
+  /// No description provided for @stop.
+  ///
+  /// In pt, this message translates to:
+  /// **'Parar'**
+  String get stop;
+
+  /// No description provided for @listen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ouvir'**
+  String get listen;
+
+  /// No description provided for @stopSegmentOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Parar trecho de {name}'**
+  String stopSegmentOf(String name);
+
+  /// No description provided for @listenSegmentOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ouvir trecho de {name}'**
+  String listenSegmentOf(String name);
+
+  /// No description provided for @remove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover'**
+  String get remove;
+
+  /// No description provided for @removeSegmentOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover trecho de {name}'**
+  String removeSegmentOf(String name);
+
+  /// No description provided for @songMissingNaipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falta {naipe}'**
+  String songMissingNaipe(String naipe);
+
+  /// No description provided for @songMissingNaipes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faltam {count} naipes'**
+  String songMissingNaipes(int count);
+
+  /// No description provided for @tempoTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Andamento'**
+  String get tempoTitle;
+
+  /// No description provided for @tempoBpmRange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entre 30 e 300'**
+  String get tempoBpmRange;
+
+  /// No description provided for @tempoBeatsLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tempos por compasso'**
+  String get tempoBeatsLabel;
+
+  /// No description provided for @tempoBeatsRange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entre 2 e 16'**
+  String get tempoBeatsRange;
+
+  /// No description provided for @tempoAccentOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com acento'**
+  String get tempoAccentOn;
+
+  /// No description provided for @tempoAccentOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem acento'**
+  String get tempoAccentOff;
+
+  /// No description provided for @tempoNotSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Andamento não salvo'**
+  String get tempoNotSaved;
+
+  /// No description provided for @tempoSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar andamento'**
+  String get tempoSave;
+
+  /// No description provided for @naipeAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos'**
+  String get naipeAll;
+
+  /// No description provided for @handleStartOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Início de {name}'**
+  String handleStartOf(String name);
+
+  /// No description provided for @handleEndOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fim de {name}'**
+  String handleEndOf(String name);
 }
 
 class _AppLocalizationsDelegate

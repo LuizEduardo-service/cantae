@@ -10,4 +10,337 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get appTitle => 'Cantaê';
+
+  @override
+  String get naipeSoprano => 'Soprano';
+
+  @override
+  String get naipeContralto => 'Contralto';
+
+  @override
+  String get naipeTenor => 'Tenor';
+
+  @override
+  String get naipeBass => 'Baixo';
+
+  @override
+  String get naipeOther => 'Outro naipe';
+
+  @override
+  String get naipeNone => 'Nenhum';
+
+  @override
+  String get naipeHeading => 'Naipe';
+
+  @override
+  String get trackPlayback => 'Playback';
+
+  @override
+  String naipeWithDynamics(String naipe, String dynamics) {
+    return '$naipe · $dynamics';
+  }
+
+  @override
+  String get roomCodeLabel => 'Código da sala';
+
+  @override
+  String confirmTypeHint(String phrase) {
+    return 'Digite $phrase';
+  }
+
+  @override
+  String get joinRequestAsVisitor => 'quer entrar como Visitante';
+
+  @override
+  String get joinRequestAsSinger => 'quer entrar como Cantor';
+
+  @override
+  String get reject => 'Recusar';
+
+  @override
+  String rejectPerson(String name) {
+    return 'Recusar $name';
+  }
+
+  @override
+  String get approve => 'Aprovar';
+
+  @override
+  String approvePerson(String name) {
+    return 'Aprovar $name';
+  }
+
+  @override
+  String get approveAsVisitor => 'Aprovar como visitante';
+
+  @override
+  String approvePersonAsVisitor(String name) {
+    return 'Aprovar $name como visitante';
+  }
+
+  @override
+  String get roomFullCount => 'Sala cheia: 8 de 8.';
+
+  @override
+  String get lyricCurrentLine => 'Linha atual';
+
+  @override
+  String get lyricLineTextHint => 'Texto da linha';
+
+  @override
+  String get lyricDynamicsHint => 'Dinâmica (opcional)';
+
+  @override
+  String get lyricLineEmpty => 'Linha sem texto';
+
+  @override
+  String get done => 'Concluir';
+
+  @override
+  String get edit => 'Editar';
+
+  @override
+  String get lyricNextIsYours => 'Próxima é sua';
+
+  @override
+  String get lyricNext => 'Próxima';
+
+  @override
+  String get mixMoreYou => 'mais você';
+
+  @override
+  String get mixEven => 'meio a meio';
+
+  @override
+  String get mixMoreChoir => 'mais coro';
+
+  @override
+  String get mixMyVoice => 'Minha voz';
+
+  @override
+  String get mixChoir => 'Coro';
+
+  @override
+  String get mixSliderLabel => 'Minha voz e coro';
+
+  @override
+  String get mute => 'Mudo';
+
+  @override
+  String get solo => 'Solo';
+
+  @override
+  String trackVolume(String track) {
+    return 'Volume do $track';
+  }
+
+  @override
+  String roomNaipeToast(String naipe) {
+    return 'Naipe: $naipe';
+  }
+
+  @override
+  String get roomAudioSilenced => 'Áudio silenciado';
+
+  @override
+  String get roomAudioBack => 'Áudio de volta';
+
+  @override
+  String get roleVisitor => 'Visitante';
+
+  @override
+  String get participantOffline => 'sem rede';
+
+  @override
+  String get participantReady => 'pronto';
+
+  @override
+  String get participantNoAudio => 'sem áudio';
+
+  @override
+  String get participantAskedAudio => 'pediu áudio';
+
+  @override
+  String get participantLoading => 'carregando';
+
+  @override
+  String get participantFailed => 'falha ao carregar';
+
+  @override
+  String latencyMs(int ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get connectionWeak => 'conexão fraca';
+
+  @override
+  String refuseAudioFor(String name) {
+    return 'Recusar áudio para $name';
+  }
+
+  @override
+  String get grantAudio => 'Liberar áudio';
+
+  @override
+  String grantAudioFor(String name) {
+    return 'Liberar áudio para $name';
+  }
+
+  @override
+  String get passMaster => 'Passar mestre';
+
+  @override
+  String nameWithNaipe(String name, String naipe) {
+    return '$name, $naipe';
+  }
+
+  @override
+  String get songPosition => 'Posição da música';
+
+  @override
+  String get profilePhoto => 'Foto de perfil';
+
+  @override
+  String profilePhotoOf(String name) {
+    return 'Foto de perfil de $name';
+  }
+
+  @override
+  String get roomCodeInstruction =>
+      'Mostre este código para quem vai cantar. Ele aparece só nesta tela.';
+
+  @override
+  String get roomCodeCopied => 'Código copiado';
+
+  @override
+  String roomCodeSpoken(String digits) {
+    return 'Código da sala $digits';
+  }
+
+  @override
+  String get copy => 'Copiar';
+
+  @override
+  String get noSongChosen => 'Sem música escolhida';
+
+  @override
+  String roomOf(String name) {
+    return 'Sala de $name';
+  }
+
+  @override
+  String roomOfWithSong(String name, String song) {
+    return 'Sala de $name, $song';
+  }
+
+  @override
+  String get searchSongOrAuthor => 'Buscar música ou autor';
+
+  @override
+  String get segmentChooseNaipe => 'Escolher naipe';
+
+  @override
+  String get segmentIssueNoTarget => 'Escolha o naipe deste trecho.';
+
+  @override
+  String get segmentIssueTooShort => 'Trecho curto demais (mínimo 0,5 s).';
+
+  @override
+  String segmentIssueDuplicate(String name) {
+    return 'Dois trechos para $name. Mude o destino de um deles.';
+  }
+
+  @override
+  String get invalidTime => 'Tempo inválido.';
+
+  @override
+  String get segmentIssueOverlap => 'Trechos sobrepostos';
+
+  @override
+  String segmentTarget(String name) {
+    return 'Destino: $name';
+  }
+
+  @override
+  String durationSpoken(String time) {
+    return 'Duração $time';
+  }
+
+  @override
+  String get segmentStart => 'Início';
+
+  @override
+  String get segmentEnd => 'Fim';
+
+  @override
+  String get stop => 'Parar';
+
+  @override
+  String get listen => 'Ouvir';
+
+  @override
+  String stopSegmentOf(String name) {
+    return 'Parar trecho de $name';
+  }
+
+  @override
+  String listenSegmentOf(String name) {
+    return 'Ouvir trecho de $name';
+  }
+
+  @override
+  String get remove => 'Remover';
+
+  @override
+  String removeSegmentOf(String name) {
+    return 'Remover trecho de $name';
+  }
+
+  @override
+  String songMissingNaipe(String naipe) {
+    return 'Falta $naipe';
+  }
+
+  @override
+  String songMissingNaipes(int count) {
+    return 'Faltam $count naipes';
+  }
+
+  @override
+  String get tempoTitle => 'Andamento';
+
+  @override
+  String get tempoBpmRange => 'Entre 30 e 300';
+
+  @override
+  String get tempoBeatsLabel => 'Tempos por compasso';
+
+  @override
+  String get tempoBeatsRange => 'Entre 2 e 16';
+
+  @override
+  String get tempoAccentOn => 'Com acento';
+
+  @override
+  String get tempoAccentOff => 'Sem acento';
+
+  @override
+  String get tempoNotSaved => 'Andamento não salvo';
+
+  @override
+  String get tempoSave => 'Salvar andamento';
+
+  @override
+  String get naipeAll => 'Todos';
+
+  @override
+  String handleStartOf(String name) {
+    return 'Início de $name';
+  }
+
+  @override
+  String handleEndOf(String name) {
+    return 'Fim de $name';
+  }
 }

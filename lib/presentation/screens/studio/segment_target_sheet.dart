@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../domain/entities/custom_naipe.dart';
 import '../../../domain/entities/naipe.dart';
 import '../../../domain/studio/studio_draft.dart';
@@ -60,7 +61,9 @@ abstract final class SegmentTargetSheet {
                   ),
                   const SizedBox(height: CantaeSpacing.space3),
                   for (final n in _standard)
-                    tile(naipeDisplayName(n), SegmentTarget.naipe(n), naipe: n),
+                    tile(naipeDisplayName(context.l10n, n),
+                        SegmentTarget.naipe(n),
+                        naipe: n),
                   for (final c in customNaipes)
                     tile(c.name, SegmentTarget.custom(c.id)),
                   tile('Playback', const SegmentTarget.playback()),

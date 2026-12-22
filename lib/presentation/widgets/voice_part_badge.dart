@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
 import '../theme/voice_part_colors.dart';
@@ -39,11 +40,11 @@ class VoicePartBadge extends StatelessWidget {
           variant != VoicePartBadgeVariant.filled &&
                   variant != VoicePartBadgeVariant.missing ||
               part != null,
-          'filled/missing badges need a part to pick the right letter',
+          'filled/missing badges need a part to pick the right letter', // l10n-ignore
         ),
         assert(
           variant != VoicePartBadgeVariant.custom || glyph != null,
-          'a custom badge needs the custom naipe initial',
+          'a custom badge needs the custom naipe initial', // l10n-ignore
         );
 
   final VoicePartBadgeVariant variant;
@@ -59,14 +60,14 @@ class VoicePartBadge extends StatelessWidget {
   /// The letter of a [VoicePartBadgeVariant.custom] badge.
   final String? glyph;
 
-  String get _glyph {
+  String _glyph(AppLocalizations l10n) {
     switch (variant) {
       case VoicePartBadgeVariant.custom:
         return glyph!;
       case VoicePartBadgeVariant.visitor:
         return 'V';
       case VoicePartBadgeVariant.all:
-        return 'Todos';
+        return l10n.naipeAll;
       case VoicePartBadgeVariant.filled:
       case VoicePartBadgeVariant.missing:
         switch (part!) {
@@ -122,22 +123,26 @@ class VoicePartBadge extends StatelessWidget {
                     color: colors.textColor,
                     radius: CantaeRadii.radiusXs,
                   ),
-                  child: _glyphText(colors.textColor),
+                  child: _glyphText(context, colors.textColor),
                 )
-              : _glyphText(colors.textColor),
+              : _glyphText(context, colors.textColor),
         ),
       ),
     );
   }
 
-  Widget _glyphText(Color color) {
+  Widget _glyphText(BuildContext context, Color color) {
     final style = CantaeTypography.mono.copyWith(
       color: color,
       fontSize: size >= 24 ? 13 : 11,
     );
     return Padding(
       padding: const EdgeInsets.all(CantaeSpacing.space1 / 2),
-      child: Text(_glyph, style: style, textAlign: TextAlign.center),
+      child: Text(
+        _glyph(context.l10n),
+        style: style,
+        textAlign: TextAlign.center,
+      ),
     );
   }
 }

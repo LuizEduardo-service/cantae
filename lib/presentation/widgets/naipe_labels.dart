@@ -3,35 +3,34 @@ import 'package:flutter/widgets.dart';
 import '../../domain/entities/custom_naipe.dart';
 import '../../domain/entities/naipe.dart';
 import '../../domain/entities/song_track.dart';
+import '../../l10n/l10n.dart';
 import 'voice_part_badge.dart';
 
 /// pt-BR display name of a naipe ("Baixo", not "bass"). A `custom` naipe
 /// without a name (the metronome click) reads "Outro naipe".
 ///
 /// The app's only naipe → name mapping (track-upload T9).
-String naipeDisplayName(Naipe naipe) {
-  switch (naipe) {
-    case Naipe.soprano:
-      return 'Soprano';
-    case Naipe.contralto:
-      return 'Contralto';
-    case Naipe.tenor:
-      return 'Tenor';
-    case Naipe.bass:
-      return 'Baixo';
-    case Naipe.custom:
-      return 'Outro naipe';
-  }
-}
+String naipeDisplayName(AppLocalizations l10n, Naipe naipe) => switch (naipe) {
+      Naipe.soprano => l10n.naipeSoprano,
+      Naipe.contralto => l10n.naipeContralto,
+      Naipe.tenor => l10n.naipeTenor,
+      Naipe.bass => l10n.naipeBass,
+      Naipe.custom => l10n.naipeOther,
+    };
 
 /// A naipe's name, preferring the custom naipe's own name.
-String naipeLabel(Naipe naipe, {CustomNaipe? customNaipe}) =>
-    customNaipe?.name ?? naipeDisplayName(naipe);
+String naipeLabel(
+  AppLocalizations l10n,
+  Naipe naipe, {
+  CustomNaipe? customNaipe,
+}) =>
+    customNaipe?.name ?? naipeDisplayName(l10n, naipe);
 
 /// A track's name: "Playback", the custom naipe's name or the naipe's.
-String trackDisplayName(SongTrack track) => track.isPlayback
-    ? 'Playback'
-    : naipeLabel(track.naipe, customNaipe: track.customNaipe);
+String trackDisplayName(AppLocalizations l10n, SongTrack track) =>
+    track.isPlayback
+        ? l10n.trackPlayback
+        : naipeLabel(l10n, track.naipe, customNaipe: track.customNaipe);
 
 /// The [VoicePart] whose color and letter a [VoicePartBadge] shows.
 VoicePart voicePartForNaipe(Naipe naipe) {

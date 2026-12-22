@@ -2,6 +2,7 @@ import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
@@ -39,18 +40,20 @@ class SongRow extends StatelessWidget {
   }
 
   /// `null` when the song is complete (no status text is shown).
-  String? get _statusText {
+  String? _statusText(AppLocalizations l10n) {
     if (song.isComplete) return null;
     final missing = _missingNaipes;
-    if (missing.length == 1) return 'Falta ${naipeDisplayName(missing.first)}';
-    return 'Faltam ${missing.length} naipes';
+    if (missing.length == 1) {
+      return l10n.songMissingNaipe(naipeDisplayName(l10n, missing.first));
+    }
+    return l10n.songMissingNaipes(missing.length);
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final covered = _coveredNaipes;
-    final status = _statusText;
+    final status = _statusText(context.l10n);
 
     return Semantics(
       button: true,

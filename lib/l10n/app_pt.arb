@@ -3,5 +3,283 @@
   "appTitle": "Cantaê",
   "@appTitle": {
     "description": "App name, shown by the system (task switcher)."
+  },
+  "naipeSoprano": "Soprano",
+  "naipeContralto": "Contralto",
+  "naipeTenor": "Tenor",
+  "naipeBass": "Baixo",
+  "naipeOther": "Outro naipe",
+  "naipeNone": "Nenhum",
+  "naipeHeading": "Naipe",
+  "trackPlayback": "Playback",
+  "naipeWithDynamics": "{naipe} · {dynamics}",
+  "@naipeWithDynamics": {
+    "placeholders": {
+      "naipe": {
+        "type": "String"
+      },
+      "dynamics": {
+        "type": "String"
+      }
+    }
+  },
+  "roomCodeLabel": "Código da sala",
+  "confirmTypeHint": "Digite {phrase}",
+  "@confirmTypeHint": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "joinRequestAsVisitor": "quer entrar como Visitante",
+  "joinRequestAsSinger": "quer entrar como Cantor",
+  "reject": "Recusar",
+  "rejectPerson": "Recusar {name}",
+  "@rejectPerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "approve": "Aprovar",
+  "approvePerson": "Aprovar {name}",
+  "@approvePerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "approveAsVisitor": "Aprovar como visitante",
+  "approvePersonAsVisitor": "Aprovar {name} como visitante",
+  "@approvePersonAsVisitor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roomFullCount": "Sala cheia: 8 de 8.",
+  "lyricCurrentLine": "Linha atual",
+  "lyricLineTextHint": "Texto da linha",
+  "lyricDynamicsHint": "Dinâmica (opcional)",
+  "lyricLineEmpty": "Linha sem texto",
+  "done": "Concluir",
+  "edit": "Editar",
+  "lyricNextIsYours": "Próxima é sua",
+  "lyricNext": "Próxima",
+  "mixMoreYou": "mais você",
+  "mixEven": "meio a meio",
+  "mixMoreChoir": "mais coro",
+  "mixMyVoice": "Minha voz",
+  "mixChoir": "Coro",
+  "mixSliderLabel": "Minha voz e coro",
+  "mute": "Mudo",
+  "solo": "Solo",
+  "trackVolume": "Volume do {track}",
+  "@trackVolume": {
+    "placeholders": {
+      "track": {
+        "type": "String"
+      }
+    }
+  },
+  "roomNaipeToast": "Naipe: {naipe}",
+  "@roomNaipeToast": {
+    "placeholders": {
+      "naipe": {
+        "type": "String"
+      }
+    }
+  },
+  "roomAudioSilenced": "Áudio silenciado",
+  "roomAudioBack": "Áudio de volta",
+  "roleVisitor": "Visitante",
+  "participantOffline": "sem rede",
+  "participantReady": "pronto",
+  "participantNoAudio": "sem áudio",
+  "participantAskedAudio": "pediu áudio",
+  "participantLoading": "carregando",
+  "participantFailed": "falha ao carregar",
+  "latencyMs": "{ms} ms",
+  "@latencyMs": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "connectionWeak": "conexão fraca",
+  "refuseAudioFor": "Recusar áudio para {name}",
+  "@refuseAudioFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "grantAudio": "Liberar áudio",
+  "grantAudioFor": "Liberar áudio para {name}",
+  "@grantAudioFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "passMaster": "Passar mestre",
+  "nameWithNaipe": "{name}, {naipe}",
+  "@nameWithNaipe": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "naipe": {
+        "type": "String"
+      }
+    }
+  },
+  "songPosition": "Posição da música",
+  "profilePhoto": "Foto de perfil",
+  "profilePhotoOf": "Foto de perfil de {name}",
+  "@profilePhotoOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roomCodeInstruction": "Mostre este código para quem vai cantar. Ele aparece só nesta tela.",
+  "roomCodeCopied": "Código copiado",
+  "roomCodeSpoken": "Código da sala {digits}",
+  "@roomCodeSpoken": {
+    "placeholders": {
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
+  "copy": "Copiar",
+  "noSongChosen": "Sem música escolhida",
+  "roomOf": "Sala de {name}",
+  "@roomOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roomOfWithSong": "Sala de {name}, {song}",
+  "@roomOfWithSong": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "song": {
+        "type": "String"
+      }
+    }
+  },
+  "searchSongOrAuthor": "Buscar música ou autor",
+  "segmentChooseNaipe": "Escolher naipe",
+  "segmentIssueNoTarget": "Escolha o naipe deste trecho.",
+  "segmentIssueTooShort": "Trecho curto demais (mínimo 0,5 s).",
+  "segmentIssueDuplicate": "Dois trechos para {name}. Mude o destino de um deles.",
+  "@segmentIssueDuplicate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invalidTime": "Tempo inválido.",
+  "segmentIssueOverlap": "Trechos sobrepostos",
+  "segmentTarget": "Destino: {name}",
+  "@segmentTarget": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "durationSpoken": "Duração {time}",
+  "@durationSpoken": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "segmentStart": "Início",
+  "segmentEnd": "Fim",
+  "stop": "Parar",
+  "listen": "Ouvir",
+  "stopSegmentOf": "Parar trecho de {name}",
+  "@stopSegmentOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "listenSegmentOf": "Ouvir trecho de {name}",
+  "@listenSegmentOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remove": "Remover",
+  "removeSegmentOf": "Remover trecho de {name}",
+  "@removeSegmentOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "songMissingNaipe": "Falta {naipe}",
+  "@songMissingNaipe": {
+    "placeholders": {
+      "naipe": {
+        "type": "String"
+      }
+    }
+  },
+  "songMissingNaipes": "Faltam {count} naipes",
+  "@songMissingNaipes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tempoTitle": "Andamento",
+  "tempoBpmRange": "Entre 30 e 300",
+  "tempoBeatsLabel": "Tempos por compasso",
+  "tempoBeatsRange": "Entre 2 e 16",
+  "tempoAccentOn": "Com acento",
+  "tempoAccentOff": "Sem acento",
+  "tempoNotSaved": "Andamento não salvo",
+  "tempoSave": "Salvar andamento",
+  "naipeAll": "Todos",
+  "handleStartOf": "Início de {name}",
+  "@handleStartOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handleEndOf": "Fim de {name}",
+  "@handleEndOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

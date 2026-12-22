@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../domain/entities/naipe.dart';
 import '../../../domain/session/room_entry_rules.dart';
 import '../../providers/profile_notifier.dart';
@@ -180,7 +181,7 @@ class ProfileForm extends ConsumerWidget {
               children: [
                 for (var col = 0; col < 2; col++) ...[
                   if (col > 0) const SizedBox(width: CantaeSpacing.space2),
-                  Expanded(child: _tile(_naipes[row * 2 + col])),
+                  Expanded(child: _tile(context, _naipes[row * 2 + col])),
                 ],
               ],
             ),
@@ -190,8 +191,8 @@ class ProfileForm extends ConsumerWidget {
     );
   }
 
-  Widget _tile(Naipe n) => ChoiceTile(
-        label: naipeDisplayName(n),
+  Widget _tile(BuildContext context, Naipe n) => ChoiceTile(
+        label: naipeDisplayName(context.l10n, n),
         voicePart: voicePartForNaipe(n),
         selected: naipe == n,
         onChanged: (on) => onNaipeChanged(on ? n : null),

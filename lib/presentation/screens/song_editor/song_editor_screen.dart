@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../domain/entities/naipe.dart';
 import '../../../domain/entities/song_track.dart';
 import '../../formatting/file_size_format.dart';
@@ -385,9 +386,9 @@ String _slotKey(TrackSlotState s) {
   return s.slot.naipe.name;
 }
 
-String _slotName(TrackSlotState s) {
-  if (s.slot.isPlayback) return 'Playback';
-  return naipeLabel(s.slot.naipe, customNaipe: s.slot.customNaipe);
+String _slotName(AppLocalizations l10n, TrackSlotState s) {
+  if (s.slot.isPlayback) return l10n.trackPlayback;
+  return naipeLabel(l10n, s.slot.naipe, customNaipe: s.slot.customNaipe);
 }
 
 class _SlotRow extends StatelessWidget {
@@ -423,7 +424,7 @@ class _SlotRow extends StatelessWidget {
     if (slot.saved != null && slot.chosen == null && !slot.removed) {
       final confirmed = await ConfirmSheet.show(
         context,
-        title: 'Trocar a faixa de ${_slotName(slot)}?',
+        title: 'Trocar a faixa de ${_slotName(context.l10n, slot)}?',
         message: 'A faixa nova entra com atraso zero quando você salvar.',
         safeLabel: 'Cancelar',
         destructiveLabel: 'Trocar faixa',
@@ -437,7 +438,7 @@ class _SlotRow extends StatelessWidget {
     if (slot.saved != null && slot.chosen == null) {
       final confirmed = await ConfirmSheet.show(
         context,
-        title: 'Remover a faixa de ${_slotName(slot)}?',
+        title: 'Remover a faixa de ${_slotName(context.l10n, slot)}?',
         message: 'A faixa sai desta música quando você salvar.',
         safeLabel: 'Cancelar',
         destructiveLabel: 'Remover faixa',
@@ -451,7 +452,7 @@ class _SlotRow extends StatelessWidget {
     if (slot.saved != null && !slot.removed) {
       final confirmed = await ConfirmSheet.show(
         context,
-        title: 'Tirar ${_slotName(slot)} desta música?',
+        title: 'Tirar ${_slotName(context.l10n, slot)} desta música?',
         message: 'A faixa deste naipe sai da música quando você salvar. '
             'O naipe continua disponível para outras músicas.',
         safeLabel: 'Cancelar',
@@ -466,7 +467,7 @@ class _SlotRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final key = _slotKey(slot);
-    final name = _slotName(slot);
+    final name = _slotName(context.l10n, slot);
     final error = slot.error;
     final hasFile = slot.current != null;
     final isCustom = slot.slot.customNaipe != null;

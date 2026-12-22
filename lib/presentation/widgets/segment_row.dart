@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../domain/entities/custom_naipe.dart';
 import '../../domain/studio/segment_rules.dart';
 import '../../domain/studio/studio_draft.dart';
@@ -15,20 +16,21 @@ import 'voice_part_badge.dart';
 /// How a segment's target reads: the color key, the letter and the name.
 /// A segment without target reads "Escolher naipe" with a "?" badge.
 ({VoicePart part, String glyph, String name}) describeSegmentTarget(
+  AppLocalizations l10n,
   SegmentTarget? target,
   List<CustomNaipe> customNaipes,
 ) {
   switch (target?.kind) {
     case null:
-      return (part: VoicePart.todos, glyph: '?', name: 'Escolher naipe');
+      return (part: VoicePart.todos, glyph: '?', name: l10n.segmentChooseNaipe);
     case SegmentTargetKind.playback:
-      return (part: VoicePart.todos, glyph: 'P', name: 'Playback');
+      return (part: VoicePart.todos, glyph: 'P', name: l10n.trackPlayback);
     case SegmentTargetKind.custom:
       final name = customNaipes
               .where((c) => c.id == target!.customNaipeId)
               .firstOrNull
               ?.name ??
-          'Outro naipe';
+          l10n.naipeOther;
       return (
         part: VoicePart.todos,
         glyph: name.characters.first.toUpperCase(),
@@ -39,8 +41,8 @@ import 'voice_part_badge.dart';
       final part = voicePartForNaipe(naipe);
       return (
         part: part,
-        glyph: naipeDisplayName(naipe).characters.first,
-        name: naipeDisplayName(naipe),
+        glyph: naipeDisplayName(l10n, naipe).characters.first,
+        name: naipeDisplayName(l10n, naipe),
       );
   }
 }
@@ -59,7 +61,7 @@ class SegmentTargetBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = describeSegmentTarget(target, customNaipes);
+    final t = describeSegmentTarget(context.l10n, target, customNaipes);
     final standard = t.part != VoicePart.todos;
     return VoicePartBadge(
       variant: standard
@@ -103,19 +105,20 @@ class SegmentRow extends StatelessWidget {
   final VoidCallback onStop;
   final VoidCallback onRemove;
 
-  String _message(SegmentIssue issue, String name) => switch (issue) {
-        SegmentIssue.noTarget => 'Escolha o naipe deste trecho.',
-        SegmentIssue.tooShort => 'Trecho curto demais (mínimo 0,5 s).',
-        SegmentIssue.duplicateTarget =>
-          'Dois trechos para $name. Mude o destino de um deles.',
-        SegmentIssue.outOfBounds => 'Tempo inválido.',
-        SegmentIssue.overlap => 'Trechos sobrepostos',
+  String _message(AppLocalizations l10n, SegmentIssue issue, String name) =>
+      switch (issue) {
+        SegmentIssue.noTarget => l10n.segmentIssueNoTarget,
+        SegmentIssue.tooShort => l10n.segmentIssueTooShort,
+        SegmentIssue.duplicateTarget => l10n.segmentIssueDuplicate(name),
+        SegmentIssue.outOfBounds => l10n.invalidTime,
+        SegmentIssue.overlap => l10n.segmentIssueOverlap,
       };
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
-    final target = describeSegmentTarget(segment.target, customNaipes);
+    final target =
+        describeSegmentTarget(context.l10n, segment.target, customNaipes);
 
     return Container(
       padding: const EdgeInsets.all(CantaeSpacing.space3),
@@ -131,7 +134,7 @@ class SegmentRow extends StatelessWidget {
               Expanded(
                 child: Semantics(
                   button: true,
-                  label: 'Destino: ${target.name}',
+                  label: context.l10n.segmentTarget(target.name),
                   excludeSemantics: true,
                   child: InkWell(
                     onTap: onTarget,
@@ -162,8 +165,9 @@ class SegmentRow extends StatelessWidget {
               const SizedBox(width: CantaeSpacing.space2),
               Text(
                 TimeCode.format(segment.endMs - segment.startMs),
-                semanticsLabel:
-                    'Duração ${TimeCode.format(segment.endMs - segment.startMs)}',
+                semanticsLabel: context.l10n.durationSpoken(
+                  TimeCode.format(segment.endMs - segment.startMs),
+                ),
                 style: CantaeTypography.mono.copyWith(color: colors.text2),
               ),
             ],
@@ -175,7 +179,7 @@ class SegmentRow extends StatelessWidget {
               Expanded(
                 child: _TimeField(
                   key: ValueKey('${segment.id}-start'),
-                  label: 'Início',
+                  label: context.l10n.segmentStart,
                   ms: segment.startMs,
                   invalid: startInvalid,
                   onSubmit: (text) => onType(SegmentEdge.start, text),
@@ -185,7 +189,7 @@ class SegmentRow extends StatelessWidget {
               Expanded(
                 child: _TimeField(
                   key: ValueKey('${segment.id}-end'),
-                  label: 'Fim',
+                  label: context.l10n.segmentEnd,
                   ms: segment.endMs,
                   invalid: endInvalid,
                   onSubmit: (text) => onType(SegmentEdge.end, text),
@@ -196,7 +200,7 @@ class SegmentRow extends StatelessWidget {
           for (final issue in issues) ...[
             const SizedBox(height: CantaeSpacing.space1),
             Text(
-              _message(issue, target.name),
+              _message(context.l10n, issue, target.name),
               style: CantaeTypography.bodySmall.copyWith(
                 color: issue == SegmentIssue.overlap
                     ? colors.warningInline
@@ -210,15 +214,16 @@ class SegmentRow extends StatelessWidget {
             runSpacing: CantaeSpacing.space2,
             children: [
               TonalButton(
-                label: playing ? 'Parar' : 'Ouvir',
-                semanticLabel:
-                    '${playing ? 'Parar' : 'Ouvir'} trecho de ${target.name}',
+                label: playing ? context.l10n.stop : context.l10n.listen,
+                semanticLabel: playing
+                    ? context.l10n.stopSegmentOf(target.name)
+                    : context.l10n.listenSegmentOf(target.name),
                 positive: playing,
                 onPressed: playing ? onStop : onPreview,
               ),
               TonalButton(
-                label: 'Remover',
-                semanticLabel: 'Remover trecho de ${target.name}',
+                label: context.l10n.remove,
+                semanticLabel: context.l10n.removeSegmentOf(target.name),
                 onPressed: onRemove,
               ),
             ],
@@ -301,7 +306,7 @@ class _TimeFieldState extends State<_TimeField> {
       decoration: InputDecoration(
         labelText: widget.label,
         labelStyle: CantaeTypography.body.copyWith(color: colors.text2),
-        errorText: widget.invalid ? 'Tempo inválido.' : null,
+        errorText: widget.invalid ? context.l10n.invalidTime : null,
         errorStyle: CantaeTypography.caption.copyWith(color: colors.onDanger),
         filled: true,
         fillColor: colors.fillField,

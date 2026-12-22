@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../domain/core/failures.dart';
 import '../../../domain/entities/custom_naipe.dart';
 import '../../../domain/entities/song.dart';
@@ -109,7 +110,8 @@ class _StudioScreenState extends ConsumerState<StudioScreen> {
     if (plan == null || !mounted) return;
     if (plan.replaced.isNotEmpty) {
       final names = plan.replaced
-          .map((t) => describeSegmentTarget(t, _customNaipes(_song)).name)
+          .map((t) =>
+              describeSegmentTarget(context.l10n, t, _customNaipes(_song)).name)
           .join(', ');
       final replace = await ConfirmSheet.show(
         context,
@@ -351,7 +353,7 @@ class _EditingBody extends StatelessWidget {
           playheadMs: editing.playheadMs,
           regions: [
             for (final s in editing.segments)
-              _region(s.id, s.startMs, s.endMs, s.target),
+              _region(context.l10n, s.id, s.startMs, s.endMs, s.target),
           ],
           onMove: notifier.move,
           onSeek: notifier.setPlayhead,
@@ -395,8 +397,14 @@ class _EditingBody extends StatelessWidget {
     );
   }
 
-  WaveformRegion _region(String id, int start, int end, SegmentTarget? target) {
-    final t = describeSegmentTarget(target, customNaipes);
+  WaveformRegion _region(
+    AppLocalizations l10n,
+    String id,
+    int start,
+    int end,
+    SegmentTarget? target,
+  ) {
+    final t = describeSegmentTarget(l10n, target, customNaipes);
     return WaveformRegion(
       id: id,
       startMs: start,
@@ -426,7 +434,7 @@ class _ExtractingBody extends StatelessWidget {
         .firstOrNull;
     final text = segment == null
         ? 'Extraindo faixas…'
-        : '${describeSegmentTarget(segment.target, customNaipes).name}: '
+        : '${describeSegmentTarget(context.l10n, segment.target, customNaipes).name}: '
             '${extracting.percent} %';
     return Center(
       child: Semantics(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
@@ -48,7 +49,7 @@ class SearchField extends StatelessWidget {
               textAlignVertical: TextAlignVertical.center,
               style: CantaeTypography.body.copyWith(color: colors.text),
               decoration: InputDecoration(
-                hintText: 'Buscar música ou autor',
+                hintText: context.l10n.searchSongOrAuthor,
                 // With a large font the placeholder wraps instead of being cut.
                 hintMaxLines: 3,
                 hintStyle: CantaeTypography.body.copyWith(color: colors.text2),

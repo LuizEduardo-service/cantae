@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../domain/core/failures.dart';
 import '../../../domain/entities/naipe.dart';
 import '../../../domain/entities/song_track.dart';
@@ -461,7 +462,7 @@ class _NaipeRow extends StatelessWidget {
           const SizedBox(width: CantaeSpacing.space3),
           Expanded(
             child: Text(
-              naipeDisplayName(naipe),
+              naipeDisplayName(context.l10n, naipe),
               style: CantaeTypography.body.copyWith(color: colors.text),
             ),
           ),
@@ -469,7 +470,7 @@ class _NaipeRow extends StatelessWidget {
             Semantics(
               container: true,
               button: true,
-              label: 'Enviar faixa de ${naipeDisplayName(naipe)}',
+              label: 'Enviar faixa de ${naipeDisplayName(context.l10n, naipe)}',
               child: InkWell(
                 onTap: onUpload,
                 child: ConstrainedBox(
@@ -513,7 +514,7 @@ class _CustomNaipeRow extends StatelessWidget {
           const SizedBox(width: CantaeSpacing.space3),
           Expanded(
             child: Text(
-              trackDisplayName(track),
+              trackDisplayName(context.l10n, track),
               style: CantaeTypography.body.copyWith(color: colors.text),
             ),
           ),
