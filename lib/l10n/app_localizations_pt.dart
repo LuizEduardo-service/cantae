@@ -1409,4 +1409,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String naipeOfLine(String name) {
     return 'Naipe: $name';
   }
+
+  @override
+  String naipeDivision(String naipe, int number) {
+    return '$naipe $number';
+  }
 }

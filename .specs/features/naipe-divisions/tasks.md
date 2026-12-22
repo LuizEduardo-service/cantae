@@ -133,17 +133,17 @@ T10
 
 ---
 
-### T5: Division name and badge [ ]
+### T5: Division name and badge [x]
 
-**What**: `naipe_labels.dart` names a division "<Naipe> <n>"; `VoicePartBadge` takes an optional division, shows letter + number ("S2", "Mz1") in the naipe color, and widens to fit 3 characters; `NaipeBadge` passes the division.
+**What**: `naipe_labels.dart` names a division "<Naipe> <n>"; `VoicePartBadge` takes an optional division, shows letter + number ("S2", "Mz1") in the naipe color, and widens to fit 3 characters (the glyph line height is 1, which also fixes the letter cut at the bottom of an 18 dp badge); `NaipeBadge` passes the division.
 **Where**: `lib/presentation/widgets/naipe_labels.dart`, `lib/presentation/widgets/voice_part_badge.dart`, `lib/l10n/app_pt.arb`
 **Depends on**: None (phase order)
 **Requirement**: DIV-09, DIV-10
 
 **Done when**:
 
-- [ ] Names "Soprano 1", "Mezzo-soprano 2"; badges "S1", "Mz2", "Br1" in the naipe color
-- [ ] `expectLayoutMatrix` with "Mz2" and "Br2" at every badge size: text not cut
+- [x] Names "Soprano 1", "Mezzo-soprano 2"; badges "S1", "Mz2", "Br1" in the naipe color
+- [x] `expectLayoutMatrix` with "Mz2" and "Br2" at every badge size: text not cut
 
 **Tests**: widget
 **Gate**: quick

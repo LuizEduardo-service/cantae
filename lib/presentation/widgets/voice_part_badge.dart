@@ -36,6 +36,7 @@ class VoicePartBadge extends StatelessWidget {
     this.part,
     this.size = defaultSize,
     this.glyph,
+    this.division,
   })  : assert(
           variant != VoicePartBadgeVariant.filled &&
                   variant != VoicePartBadgeVariant.missing ||
@@ -63,6 +64,9 @@ class VoicePartBadge extends StatelessWidget {
   /// The letter of a [VoicePartBadgeVariant.custom] badge.
   final String? glyph;
 
+  /// 1 or 2 after the letter of a filled or missing badge ("S2", DIV-09).
+  final int? division;
+
   String _glyph(AppLocalizations l10n) {
     switch (variant) {
       case VoicePartBadgeVariant.custom:
@@ -73,7 +77,7 @@ class VoicePartBadge extends StatelessWidget {
         return l10n.naipeAll;
       case VoicePartBadgeVariant.filled:
       case VoicePartBadgeVariant.missing:
-        return letterOf(part!);
+        return '${letterOf(part!)}${division ?? ''}';
     }
   }
 
@@ -109,24 +113,30 @@ class VoicePartBadge extends StatelessWidget {
     // The letter follows the system font, so the square follows it too.
     final side = MediaQuery.textScalerOf(context).scale(size);
 
-    return SizedBox(
-      width: side,
-      height: side,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.outlined ? null : colors.background,
-          borderRadius: BorderRadius.circular(CantaeRadii.radiusXs),
-        ),
-        child: Center(
-          child: colors.outlined
-              ? CustomPaint(
-                  painter: _DashedRoundedBorderPainter(
-                    color: colors.textColor,
-                    radius: CantaeRadii.radiusXs,
-                  ),
-                  child: _glyphText(context, colors.textColor),
-                )
-              : _glyphText(context, colors.textColor),
+    // At least square; a longer glyph ("Mz2") widens it (DIV-10).
+    return IntrinsicWidth(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minWidth: side, minHeight: side),
+        child: SizedBox(
+          height: side,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.outlined ? null : colors.background,
+              borderRadius: BorderRadius.circular(CantaeRadii.radiusXs),
+            ),
+            child: Center(
+              widthFactor: 1,
+              child: colors.outlined
+                  ? CustomPaint(
+                      painter: _DashedRoundedBorderPainter(
+                        color: colors.textColor,
+                        radius: CantaeRadii.radiusXs,
+                      ),
+                      child: _glyphText(context, colors.textColor),
+                    )
+                  : _glyphText(context, colors.textColor),
+            ),
+          ),
         ),
       ),
     );
@@ -136,6 +146,8 @@ class VoicePartBadge extends StatelessWidget {
     final style = CantaeTypography.mono.copyWith(
       color: color,
       fontSize: size >= 24 ? 13 : 11,
+      // One line of glyph: the font's line gap would not fit an 18 dp badge.
+      height: 1,
     );
     return Padding(
       padding: const EdgeInsets.all(CantaeSpacing.space1 / 2),

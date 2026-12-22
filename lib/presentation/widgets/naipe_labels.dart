@@ -20,19 +20,24 @@ String naipeDisplayName(AppLocalizations l10n, Naipe naipe) => switch (naipe) {
       Naipe.custom => l10n.naipeOther,
     };
 
-/// A naipe's name, preferring the custom naipe's own name.
+/// A naipe's name, preferring the custom naipe's own name; a division reads
+/// "Soprano 2" (DIV-09).
 String naipeLabel(
   AppLocalizations l10n,
   Naipe naipe, {
   CustomNaipe? customNaipe,
-}) =>
-    customNaipe?.name ?? naipeDisplayName(l10n, naipe);
+  int? division,
+}) {
+  final name = customNaipe?.name ?? naipeDisplayName(l10n, naipe);
+  return division == null ? name : l10n.naipeDivision(name, division);
+}
 
 /// A track's name: "Playback", the custom naipe's name or the naipe's.
 String trackDisplayName(AppLocalizations l10n, SongTrack track) =>
     track.isPlayback
         ? l10n.trackPlayback
-        : naipeLabel(l10n, track.naipe, customNaipe: track.customNaipe);
+        : naipeLabel(l10n, track.naipe,
+            customNaipe: track.customNaipe, division: track.division);
 
 /// The [VoicePart] whose color and letter a [VoicePartBadge] shows.
 VoicePart voicePartForNaipe(Naipe naipe) {
@@ -61,12 +66,16 @@ class NaipeBadge extends StatelessWidget {
     super.key,
     required this.naipe,
     this.customNaipe,
+    this.division,
     this.missing = false,
     this.size = 22,
   });
 
   final Naipe naipe;
   final CustomNaipe? customNaipe;
+
+  /// 1 or 2 adds the number to the letter ("S2").
+  final int? division;
 
   /// Dashed "no track yet" outline (standard naipes only).
   final bool missing;
@@ -87,6 +96,7 @@ class NaipeBadge extends StatelessWidget {
           ? VoicePartBadgeVariant.missing
           : VoicePartBadgeVariant.filled,
       part: voicePartForNaipe(naipe),
+      division: division,
       size: size,
     );
   }

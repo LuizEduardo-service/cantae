@@ -829,5 +829,17 @@
         "type": "String"
       }
     }
+  },
+  "naipeDivision": "{naipe} {number}",
+  "@naipeDivision": {
+    "description": "A division of a naipe: Soprano 2.",
+    "placeholders": {
+      "naipe": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
   }
 }

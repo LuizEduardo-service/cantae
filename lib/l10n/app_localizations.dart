@@ -2541,6 +2541,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Naipe: {name}'**
   String naipeOfLine(String name);
+
+  /// A division of a naipe: Soprano 2.
+  ///
+  /// In pt, this message translates to:
+  /// **'{naipe} {number}'**
+  String naipeDivision(String naipe, int number);
 }
 
 class _AppLocalizationsDelegate

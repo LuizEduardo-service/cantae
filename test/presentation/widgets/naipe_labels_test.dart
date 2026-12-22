@@ -110,4 +110,40 @@ void main() {
       });
     }
   }
+  // DIV-09: "<Naipe> <n>", the naipe color and the letter with the number.
+  test('a division track is named "<Naipe> <n>"', () {
+    SongTrack divided(Naipe naipe, int division) => SongTrack(
+        id: 't', filePath: '/f.mp3', naipe: naipe, division: division);
+    expect(trackDisplayName(l10nPtBr, divided(Naipe.soprano, 2)), 'Soprano 2');
+    expect(trackDisplayName(l10nPtBr, divided(Naipe.mezzoSoprano, 1)),
+        'Mezzo-soprano 1');
+    expect(naipeLabel(l10nPtBr, Naipe.baritone, division: 2), 'Barítono 2');
+    expect(naipeLabel(l10nPtBr, Naipe.tenor), 'Tenor');
+  });
+
+  for (final (naipe, division, glyph, part) in [
+    (Naipe.soprano, 1, 'S1', VoicePart.soprano),
+    (Naipe.mezzoSoprano, 2, 'Mz2', VoicePart.mezzo),
+    (Naipe.baritone, 1, 'Br1', VoicePart.baritono),
+  ]) {
+    for (final theme in [AppTheme.light, AppTheme.dark]) {
+      testWidgets(
+          'division badge reads "$glyph" in the $naipe color '
+          '(${theme.brightness.name})', (tester) async {
+        await tester.pumpWidget(
+            _wrap(NaipeBadge(naipe: naipe, division: division), theme));
+
+        final color = VoicePartColors.of(part, theme.brightness);
+        expect(tester.widget<Text>(find.text(glyph)).style!.color,
+            color.textColor);
+        final box = tester.widget<DecoratedBox>(
+          find.descendant(
+            of: find.byType(VoicePartBadge),
+            matching: find.byType(DecoratedBox),
+          ),
+        );
+        expect((box.decoration as BoxDecoration).color, color.background);
+      });
+    }
+  }
 }
