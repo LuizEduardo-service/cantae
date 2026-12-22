@@ -33,6 +33,9 @@ void main() {
     expect(l10nPtBr.trackCount(0), '0 faixas');
     expect(l10nPtBr.lineCount(1), '1 linha');
     expect(l10nPtBr.trackCount(3), '3 faixas');
+    expect(l10nPtBr.loopCount(0), 'sem loops');
+    expect(l10nPtBr.loopCount(1), '1 loop');
+    expect(l10nPtBr.loopCount(8), '8 loops');
   });
 
   test('every plural in the ARB has a =0 branch', () {

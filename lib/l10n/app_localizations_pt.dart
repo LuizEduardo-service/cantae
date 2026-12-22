@@ -1273,4 +1273,141 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get verifyingPackage => 'Verificando pacote…';
+
+  @override
+  String get historyLoadErrorTitle => 'Não foi possível carregar os ensaios';
+
+  @override
+  String get historyLoadErrorBody =>
+      'Os ensaios não puderam ser lidos neste aparelho.';
+
+  @override
+  String get historyDeleteAllTitle => 'Apagar todos os ensaios?';
+
+  @override
+  String get historyDeleteSongTitle => 'Apagar os ensaios desta música?';
+
+  @override
+  String get historyDeleteAllBody =>
+      'Os ensaios de todas as músicas deste aparelho vão sumir. Isso não pode ser desfeito.';
+
+  @override
+  String historyDeleteSongBody(String song) {
+    return 'Os ensaios de \"$song\" vão sumir. Isso não pode ser desfeito.';
+  }
+
+  @override
+  String get historyDeleteAllAction => 'Apagar todos';
+
+  @override
+  String get historyDeleteSongAction => 'Apagar ensaios';
+
+  @override
+  String get historyDeleted => 'Ensaios apagados';
+
+  @override
+  String get historySubtitle => 'Registrados só neste aparelho.';
+
+  @override
+  String get historyDeleteErrorTitle => 'Ensaios não apagados';
+
+  @override
+  String get historyEmptyTitle => 'Nenhum ensaio registrado ainda';
+
+  @override
+  String get historyEmptyBody =>
+      'Ensaios no Modo solo com pelo menos 1 minuto de música tocando aparecem aqui.';
+
+  @override
+  String get rehearseNow => 'Ensaiar agora';
+
+  @override
+  String get deleteAll => 'Apagar tudo';
+
+  @override
+  String get historyStatRehearsals => 'ensaios';
+
+  @override
+  String get historyStatTime => 'tempo';
+
+  @override
+  String get historyStatLoops => 'loops';
+
+  @override
+  String loopCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count loops',
+      one: '1 loop',
+      zero: 'sem loops',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteRehearsalsFailed => 'Não foi possível apagar os ensaios.';
+
+  @override
+  String get personalExportFailed =>
+      'Não deu para exportar seus dados. Tente de novo.';
+
+  @override
+  String get eraseAllTitle => 'Apagar tudo deste aparelho?';
+
+  @override
+  String get eraseAllBody =>
+      'Seu perfil, suas músicas e tudo que o Cantaê guardou neste aparelho vão sumir. Não dá para desfazer.';
+
+  @override
+  String get eraseLastTitle => 'Última confirmação';
+
+  @override
+  String get eraseLastBody =>
+      'Isto some deste aparelho:\n• Perfil e foto\n• Preferências\n• Músicas e faixas\n• Letras\n• Histórico de ensaios\n• Temporários';
+
+  @override
+  String get eraseConfirmWord => 'APAGAR';
+
+  @override
+  String get eraseFailed => 'Não deu para apagar tudo. Tente de novo.';
+
+  @override
+  String get profile => 'Perfil';
+
+  @override
+  String get yourDataTitle => 'Seus dados';
+
+  @override
+  String get calculating => 'Calculando…';
+
+  @override
+  String get storageError => 'Não deu para calcular o espaço.';
+
+  @override
+  String get storageUsed => 'Espaço usado';
+
+  @override
+  String get storageTracks => 'Faixas de áudio';
+
+  @override
+  String get storageDatabase => 'Letras e histórico';
+
+  @override
+  String get storagePhoto => 'Foto';
+
+  @override
+  String get storageTemp => 'Temporários';
+
+  @override
+  String get erasing => 'Apagando…';
+
+  @override
+  String get eraseEverything => 'Apagar perfil e tudo deste aparelho';
+
+  @override
+  String get exporting => 'Exportando…';
+
+  @override
+  String get exportMyData => 'Exportar meus dados';
 }

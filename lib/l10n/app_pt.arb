@@ -788,5 +788,59 @@
   "packageNewer": "Este pacote é de uma versão mais nova do Cantaê.",
   "packageCorrupt": "Este pacote está corrompido ou foi alterado.",
   "chooseOtherPackage": "Escolher outro pacote",
-  "verifyingPackage": "Verificando pacote…"
+  "verifyingPackage": "Verificando pacote…",
+  "historyLoadErrorTitle": "Não foi possível carregar os ensaios",
+  "historyLoadErrorBody": "Os ensaios não puderam ser lidos neste aparelho.",
+  "historyDeleteAllTitle": "Apagar todos os ensaios?",
+  "historyDeleteSongTitle": "Apagar os ensaios desta música?",
+  "historyDeleteAllBody": "Os ensaios de todas as músicas deste aparelho vão sumir. Isso não pode ser desfeito.",
+  "historyDeleteSongBody": "Os ensaios de \"{song}\" vão sumir. Isso não pode ser desfeito.",
+  "@historyDeleteSongBody": {
+    "placeholders": {
+      "song": {
+        "type": "String"
+      }
+    }
+  },
+  "historyDeleteAllAction": "Apagar todos",
+  "historyDeleteSongAction": "Apagar ensaios",
+  "historyDeleted": "Ensaios apagados",
+  "historySubtitle": "Registrados só neste aparelho.",
+  "historyDeleteErrorTitle": "Ensaios não apagados",
+  "historyEmptyTitle": "Nenhum ensaio registrado ainda",
+  "historyEmptyBody": "Ensaios no Modo solo com pelo menos 1 minuto de música tocando aparecem aqui.",
+  "rehearseNow": "Ensaiar agora",
+  "deleteAll": "Apagar tudo",
+  "historyStatRehearsals": "ensaios",
+  "historyStatTime": "tempo",
+  "historyStatLoops": "loops",
+  "loopCount": "{count, plural, =0{sem loops} =1{1 loop} other{{count} loops}}",
+  "@loopCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteRehearsalsFailed": "Não foi possível apagar os ensaios.",
+  "personalExportFailed": "Não deu para exportar seus dados. Tente de novo.",
+  "eraseAllTitle": "Apagar tudo deste aparelho?",
+  "eraseAllBody": "Seu perfil, suas músicas e tudo que o Cantaê guardou neste aparelho vão sumir. Não dá para desfazer.",
+  "eraseLastTitle": "Última confirmação",
+  "eraseLastBody": "Isto some deste aparelho:\n• Perfil e foto\n• Preferências\n• Músicas e faixas\n• Letras\n• Histórico de ensaios\n• Temporários",
+  "eraseConfirmWord": "APAGAR",
+  "eraseFailed": "Não deu para apagar tudo. Tente de novo.",
+  "profile": "Perfil",
+  "yourDataTitle": "Seus dados",
+  "calculating": "Calculando…",
+  "storageError": "Não deu para calcular o espaço.",
+  "storageUsed": "Espaço usado",
+  "storageTracks": "Faixas de áudio",
+  "storageDatabase": "Letras e histórico",
+  "storagePhoto": "Foto",
+  "storageTemp": "Temporários",
+  "erasing": "Apagando…",
+  "eraseEverything": "Apagar perfil e tudo deste aparelho",
+  "exporting": "Exportando…",
+  "exportMyData": "Exportar meus dados"
 }

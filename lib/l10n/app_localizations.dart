@@ -2295,6 +2295,246 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Verificando pacote…'**
   String get verifyingPackage;
+
+  /// No description provided for @historyLoadErrorTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar os ensaios'**
+  String get historyLoadErrorTitle;
+
+  /// No description provided for @historyLoadErrorBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os ensaios não puderam ser lidos neste aparelho.'**
+  String get historyLoadErrorBody;
+
+  /// No description provided for @historyDeleteAllTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar todos os ensaios?'**
+  String get historyDeleteAllTitle;
+
+  /// No description provided for @historyDeleteSongTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar os ensaios desta música?'**
+  String get historyDeleteSongTitle;
+
+  /// No description provided for @historyDeleteAllBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os ensaios de todas as músicas deste aparelho vão sumir. Isso não pode ser desfeito.'**
+  String get historyDeleteAllBody;
+
+  /// No description provided for @historyDeleteSongBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os ensaios de \"{song}\" vão sumir. Isso não pode ser desfeito.'**
+  String historyDeleteSongBody(String song);
+
+  /// No description provided for @historyDeleteAllAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar todos'**
+  String get historyDeleteAllAction;
+
+  /// No description provided for @historyDeleteSongAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar ensaios'**
+  String get historyDeleteSongAction;
+
+  /// No description provided for @historyDeleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ensaios apagados'**
+  String get historyDeleted;
+
+  /// No description provided for @historySubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Registrados só neste aparelho.'**
+  String get historySubtitle;
+
+  /// No description provided for @historyDeleteErrorTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ensaios não apagados'**
+  String get historyDeleteErrorTitle;
+
+  /// No description provided for @historyEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum ensaio registrado ainda'**
+  String get historyEmptyTitle;
+
+  /// No description provided for @historyEmptyBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ensaios no Modo solo com pelo menos 1 minuto de música tocando aparecem aqui.'**
+  String get historyEmptyBody;
+
+  /// No description provided for @rehearseNow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ensaiar agora'**
+  String get rehearseNow;
+
+  /// No description provided for @deleteAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar tudo'**
+  String get deleteAll;
+
+  /// No description provided for @historyStatRehearsals.
+  ///
+  /// In pt, this message translates to:
+  /// **'ensaios'**
+  String get historyStatRehearsals;
+
+  /// No description provided for @historyStatTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'tempo'**
+  String get historyStatTime;
+
+  /// No description provided for @historyStatLoops.
+  ///
+  /// In pt, this message translates to:
+  /// **'loops'**
+  String get historyStatLoops;
+
+  /// No description provided for @loopCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{sem loops} =1{1 loop} other{{count} loops}}'**
+  String loopCount(int count);
+
+  /// No description provided for @deleteRehearsalsFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível apagar os ensaios.'**
+  String get deleteRehearsalsFailed;
+
+  /// No description provided for @personalExportFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para exportar seus dados. Tente de novo.'**
+  String get personalExportFailed;
+
+  /// No description provided for @eraseAllTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar tudo deste aparelho?'**
+  String get eraseAllTitle;
+
+  /// No description provided for @eraseAllBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu perfil, suas músicas e tudo que o Cantaê guardou neste aparelho vão sumir. Não dá para desfazer.'**
+  String get eraseAllBody;
+
+  /// No description provided for @eraseLastTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Última confirmação'**
+  String get eraseLastTitle;
+
+  /// No description provided for @eraseLastBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Isto some deste aparelho:\n• Perfil e foto\n• Preferências\n• Músicas e faixas\n• Letras\n• Histórico de ensaios\n• Temporários'**
+  String get eraseLastBody;
+
+  /// No description provided for @eraseConfirmWord.
+  ///
+  /// In pt, this message translates to:
+  /// **'APAGAR'**
+  String get eraseConfirmWord;
+
+  /// No description provided for @eraseFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para apagar tudo. Tente de novo.'**
+  String get eraseFailed;
+
+  /// No description provided for @profile.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perfil'**
+  String get profile;
+
+  /// No description provided for @yourDataTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus dados'**
+  String get yourDataTitle;
+
+  /// No description provided for @calculating.
+  ///
+  /// In pt, this message translates to:
+  /// **'Calculando…'**
+  String get calculating;
+
+  /// No description provided for @storageError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para calcular o espaço.'**
+  String get storageError;
+
+  /// No description provided for @storageUsed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Espaço usado'**
+  String get storageUsed;
+
+  /// No description provided for @storageTracks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faixas de áudio'**
+  String get storageTracks;
+
+  /// No description provided for @storageDatabase.
+  ///
+  /// In pt, this message translates to:
+  /// **'Letras e histórico'**
+  String get storageDatabase;
+
+  /// No description provided for @storagePhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto'**
+  String get storagePhoto;
+
+  /// No description provided for @storageTemp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Temporários'**
+  String get storageTemp;
+
+  /// No description provided for @erasing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagando…'**
+  String get erasing;
+
+  /// No description provided for @eraseEverything.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar perfil e tudo deste aparelho'**
+  String get eraseEverything;
+
+  /// No description provided for @exporting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportando…'**
+  String get exporting;
+
+  /// No description provided for @exportMyData.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar meus dados'**
+  String get exportMyData;
 }
 
 class _AppLocalizationsDelegate

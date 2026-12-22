@@ -23,11 +23,7 @@ const redesign = <String>[
 ];
 
 /// Files not migrated yet; emptied by the l10n tasks T4–T14.
-const pending = <String>[
-  'lib/presentation/providers/rehearsal_history_notifier.dart',
-  'lib/presentation/screens/history/rehearsal_history_screen.dart',
-  'lib/presentation/screens/privacy/your_data_screen.dart',
-];
+const pending = <String>[];
 
 Map<String, List<UiLiteral>> _scan() {
   final result = <String, List<UiLiteral>>{};

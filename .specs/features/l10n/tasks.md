@@ -285,7 +285,7 @@ T15
 
 ---
 
-### T14: History and your data [ ]
+### T14: History and your data [x]
 
 **What**: `history` and `privacy` screens, `rehearsal_history_notifier`, `personal_data_export_notifier`, `rehearsal_providers`.
 **Where**: those files, `lib/l10n/app_pt.arb`
@@ -294,7 +294,7 @@ T15
 
 **Done when**:
 
-- [ ] Files out of `pending`; guard and their tests green unchanged
+- [x] Files out of `pending`; guard and their tests green unchanged
 
 **Tests**: widget
 **Gate**: build
