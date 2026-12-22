@@ -85,7 +85,7 @@ O `AGENTS.md` §3 exige "Toda string vem do arquivo de localização; nada hardc
 **Acceptance Criteria**:
 
 1. WHEN o Detalhe da música mostra a contagem de linhas da letra com 1 linha THEN o botão SHALL dizer "Sincronizar letra · 1 linha". <!-- L10N-08 -->
-2. WHEN a contagem é 0 ou ≥ 2 THEN o texto SHALL usar o plural ("2 linhas"). <!-- L10N-09 -->
+2. WHEN a contagem é ≥ 2 THEN o texto SHALL usar o plural ("2 linhas"); sem linhas continua "Sincronizar letra · Letra não sincronizada", como hoje. <!-- L10N-09 -->
 3. The contagens de faixas e linhas no aviso de conflito do pacote SHALL vir de mensagens plurais do ARB, com o mesmo texto de hoje ("1 faixa", "3 faixas"). <!-- L10N-10 -->
 
 **Independent Test**: Teste de widget do Detalhe da música com 1 e 2 linhas.

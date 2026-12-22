@@ -169,7 +169,7 @@ T15
 
 ---
 
-### T7: Song detail, with the line-count plural [ ]
+### T7: Song detail, with the line-count plural [x]
 
 **What**: `song_detail` screen and `song_detail_providers`; "Sincronizar letra · {count} linha(s)" becomes an ICU plural.
 **Where**: those files, `lib/l10n/app_pt.arb`
@@ -178,8 +178,8 @@ T15
 
 **Done when**:
 
-- [ ] New test: 1 line shows "Sincronizar letra · 1 linha"; 2 lines show "2 linhas"; 0 shows "0 linhas" (red first)
-- [ ] Files out of `pending`; existing tests green unchanged
+- [x] New test: 1 line shows "Sincronizar letra · 1 linha"; 2 lines show "2 linhas" (red first). With no line the screen already reads "Letra não sincronizada"; L10N-09 corrected to ≥ 2
+- [x] Files out of `pending`; existing tests green unchanged
 
 **Tests**: widget
 **Gate**: quick

@@ -56,17 +56,17 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
   Future<void> _handleDelete(BuildContext context, Song song) async {
     final confirmed = await ConfirmSheet.show(
       context,
-      title: 'Apagar música',
-      message: 'Essa ação não pode ser desfeita.',
-      safeLabel: 'Cancelar',
-      destructiveLabel: 'Apagar definitivamente',
+      title: context.l10n.deleteSongTitle,
+      message: context.l10n.cannotBeUndone,
+      safeLabel: context.l10n.cancel,
+      destructiveLabel: context.l10n.deletePermanently,
     );
     if (!confirmed) return;
 
     final repository = ref.read(songRepositoryProvider);
     final result = await repository.delete(song.id);
     if (result.isFailure) {
-      setState(() => _deleteError = 'Não foi possível apagar a música.');
+      setState(() => _deleteError = context.l10n.deleteSongFailed);
       return;
     }
     // The rows cascade with the song; the draft folder does not (STU-54).
@@ -121,7 +121,7 @@ class _StateScaffold extends StatelessWidget {
     return CantaeScaffold(
       topLeft: NavPill(
         variant: NavPillVariant.back,
-        label: 'Biblioteca',
+        label: context.l10n.library,
         onTap: () => context.goNamed('library'),
       ),
       body: body,
@@ -152,10 +152,9 @@ class _NotFoundBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return EmptyState(
       icon: Icons.search_off,
-      title: 'Música não encontrada',
-      message:
-          'Essa música não existe mais ou nunca existiu na sua biblioteca.',
-      primaryLabel: 'Voltar à Biblioteca',
+      title: context.l10n.songNotFoundTitle,
+      message: context.l10n.songNotFoundBody,
+      primaryLabel: context.l10n.backToLibrary,
       onPrimary: () => context.goNamed('library'),
     );
   }
@@ -171,9 +170,9 @@ class _ErrorBody extends StatelessWidget {
     return Center(
       child: InlineBanner(
         variant: InlineBannerVariant.error,
-        title: 'Não foi possível abrir a música',
-        message: 'Verifique sua conexão com o armazenamento e tente de novo.',
-        actionLabel: 'Tentar de novo',
+        title: context.l10n.songOpenFailedTitle,
+        message: context.l10n.songOpenFailedBody,
+        actionLabel: context.l10n.tryAgain,
         onAction: onRetry,
       ),
     );
@@ -205,7 +204,7 @@ class _HubScaffold extends StatelessWidget {
     return CantaeScaffold(
       topLeft: NavPill(
         variant: NavPillVariant.back,
-        label: 'Biblioteca',
+        label: context.l10n.library,
         onTap: () => context.goNamed('library'),
       ),
       topRight: _ExportPill(song: song),
@@ -219,13 +218,13 @@ class _HubScaffold extends StatelessWidget {
           const SizedBox(height: CantaeSpacing.space1),
           Text(
             '${song.author} · '
-            '${isReadOnly ? 'Recebida' : 'Criada por você'}'
-            '${song.isComplete ? '' : ' · Incompleta'}',
+            '${isReadOnly ? context.l10n.songOriginReceived : context.l10n.songOriginCreated}'
+            '${song.isComplete ? '' : context.l10n.songIncompleteSuffix}',
             style: CantaeTypography.bodySmall.copyWith(color: colors.text2),
           ),
           _DraftBanner(songId: song.id),
           const SizedBox(height: CantaeSpacing.space6),
-          const _SectionLabel('Naipes'),
+          _SectionLabel(context.l10n.naipesHeading),
           const SizedBox(height: CantaeSpacing.space2),
           for (final naipe in _standardNaipes)
             _NaipeRow(
@@ -243,17 +242,17 @@ class _HubScaffold extends StatelessWidget {
             _CustomNaipeRow(track: track),
           if (!isReadOnly) ...[
             const SizedBox(height: CantaeSpacing.space6),
-            const _SectionLabel('Preparar'),
+            _SectionLabel(context.l10n.prepareHeading),
             const SizedBox(height: CantaeSpacing.space2),
             _PreparaRow(
-              label: 'Cortar áudio no Studio',
+              label: context.l10n.cutInStudio,
               onTap: () => context.goNamed(
                 'studio',
                 pathParameters: {'id': song.id},
               ),
             ),
             _PreparaRow(
-              label: 'Alinhar entradas',
+              label: context.l10n.alignEntries,
               onTap: () => context.goNamed(
                 'track-align',
                 pathParameters: {'id': song.id},
@@ -261,8 +260,8 @@ class _HubScaffold extends StatelessWidget {
             ),
             _PreparaRow(
               label: song.lyrics.isEmpty
-                  ? 'Sincronizar letra · Letra não sincronizada'
-                  : 'Sincronizar letra · ${song.lyrics.length} linhas',
+                  ? context.l10n.syncLyricsNone
+                  : context.l10n.syncLyricsLines(song.lyrics.length),
               onTap: () => context.goNamed(
                 'lyrics-editor',
                 pathParameters: {'id': song.id},
@@ -274,7 +273,7 @@ class _HubScaffold extends StatelessWidget {
           // keeps it even though "Preparar" is hidden.
           if (isReadOnly) ...[
             const SizedBox(height: CantaeSpacing.space6),
-            const _SectionLabel('Ensaios'),
+            _SectionLabel(context.l10n.rehearsalsHeading),
             const SizedBox(height: CantaeSpacing.space2),
             _HistoryRow(songId: song.id),
           ],
@@ -282,12 +281,15 @@ class _HubScaffold extends StatelessWidget {
           if (deleteError != null) ...[
             InlineBanner(
               variant: InlineBannerVariant.error,
-              title: 'Não foi possível apagar',
+              title: context.l10n.deleteFailedTitle,
               message: deleteError,
             ),
             const SizedBox(height: CantaeSpacing.space3),
           ],
-          DestructiveButton(label: 'Apagar desta música', onPressed: onDelete),
+          DestructiveButton(
+            label: context.l10n.deleteFromSong,
+            onPressed: onDelete,
+          ),
           const SizedBox(height: CantaeSpacing.space4),
         ],
       ),
@@ -296,7 +298,7 @@ class _HubScaffold extends StatelessWidget {
           Expanded(
             child: Consumer(
               builder: (context, ref, _) => SecondaryButton(
-                label: 'Ensaiar só',
+                label: context.l10n.rehearseAlone,
                 onPressed: () => openSoloPlayer(context, ref, song.id),
               ),
             ),
@@ -304,7 +306,7 @@ class _HubScaffold extends StatelessWidget {
           const SizedBox(width: CantaeSpacing.space3),
           Expanded(
             child: PrimaryButton(
-              label: 'Ensaiar em grupo',
+              label: context.l10n.rehearseGroup,
               onPressed: () => context.goNamed(
                 'room-create',
                 queryParameters: {'songId': song.id},
@@ -344,8 +346,8 @@ class _ExportPillState extends ConsumerState<_ExportPill> {
 
   void _onEvent(SongExportEvent event) {
     final message = switch (event) {
-      SongExportEvent.noTracks => 'Adicione uma faixa antes de exportar.',
-      SongExportEvent.failed => 'Não deu para criar o pacote. Tente de novo.',
+      SongExportEvent.noTracks => context.l10n.exportNeedsTrack,
+      SongExportEvent.failed => context.l10n.exportFailed,
       SongExportEvent.dismissed || SongExportEvent.done => null,
     };
     if (message != null && mounted) Toast.show(context, message);
@@ -365,7 +367,7 @@ class _ExportPillState extends ConsumerState<_ExportPill> {
       liveRegion: preparing,
       child: NavPill(
         variant: NavPillVariant.action,
-        label: preparing ? 'Preparando pacote…' : 'Exportar',
+        label: preparing ? context.l10n.exportPreparing : context.l10n.export,
         onTap: preparing
             ? null
             : () => ref
@@ -387,11 +389,10 @@ class _DraftBanner extends ConsumerWidget {
   Future<void> _discard(BuildContext context, WidgetRef ref) async {
     final confirmed = await ConfirmSheet.show(
       context,
-      title: 'Descartar corte?',
-      message: 'O áudio e os trechos deste corte serão apagados. As faixas da '
-          'música não mudam.',
-      safeLabel: 'Cancelar',
-      destructiveLabel: 'Descartar',
+      title: context.l10n.discardCutTitle,
+      message: context.l10n.discardCutBody,
+      safeLabel: context.l10n.cancel,
+      destructiveLabel: context.l10n.discard,
     );
     if (!confirmed) return;
     await ref.read(studioDraftRepositoryProvider).discard(songId);
@@ -407,11 +408,11 @@ class _DraftBanner extends ConsumerWidget {
       padding: const EdgeInsets.only(top: CantaeSpacing.space4),
       child: InlineBanner(
         variant: InlineBannerVariant.warning,
-        title: 'Você tem um corte em andamento.',
-        actionLabel: 'Retomar corte',
+        title: context.l10n.cutInProgress,
+        actionLabel: context.l10n.resumeCut,
         onAction: () =>
             context.goNamed('studio', pathParameters: {'id': songId}),
-        secondaryActionLabel: 'Descartar',
+        secondaryActionLabel: context.l10n.discard,
         onSecondaryAction: () => unawaited(_discard(context, ref)),
       ),
     );
@@ -470,7 +471,9 @@ class _NaipeRow extends StatelessWidget {
             Semantics(
               container: true,
               button: true,
-              label: 'Enviar faixa de ${naipeDisplayName(context.l10n, naipe)}',
+              label: context.l10n.uploadTrackOf(
+                naipeDisplayName(context.l10n, naipe),
+              ),
               child: InkWell(
                 onTap: onUpload,
                 child: ConstrainedBox(
@@ -483,7 +486,7 @@ class _NaipeRow extends StatelessWidget {
                     heightFactor: 1,
                     child: ExcludeSemantics(
                       child: Text(
-                        'Enviar faixa',
+                        context.l10n.uploadTrack,
                         style: CantaeTypography.label
                             .copyWith(color: colors.accent),
                       ),
@@ -538,8 +541,8 @@ class _HistoryRow extends ConsumerWidget {
         );
     return _PreparaRow(
       label: count == null || count == 0
-          ? 'Ensaios anteriores'
-          : 'Ensaios anteriores ($count)',
+          ? context.l10n.pastRehearsals
+          : context.l10n.pastRehearsalsCount(count),
       onTap: () => context.goNamed(
         'song-history',
         pathParameters: {'id': songId},

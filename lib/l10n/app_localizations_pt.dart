@@ -536,4 +536,133 @@ class AppLocalizationsPt extends AppLocalizations {
   String megabytes(String size) {
     return '$size MB';
   }
+
+  @override
+  String get deleteSongTitle => 'Apagar música';
+
+  @override
+  String get cannotBeUndone => 'Essa ação não pode ser desfeita.';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get deletePermanently => 'Apagar definitivamente';
+
+  @override
+  String get deleteSongFailed => 'Não foi possível apagar a música.';
+
+  @override
+  String get library => 'Biblioteca';
+
+  @override
+  String get songNotFoundTitle => 'Música não encontrada';
+
+  @override
+  String get songNotFoundBody =>
+      'Essa música não existe mais ou nunca existiu na sua biblioteca.';
+
+  @override
+  String get backToLibrary => 'Voltar à Biblioteca';
+
+  @override
+  String get songOpenFailedTitle => 'Não foi possível abrir a música';
+
+  @override
+  String get songOpenFailedBody =>
+      'Verifique sua conexão com o armazenamento e tente de novo.';
+
+  @override
+  String get songOriginReceived => 'Recebida';
+
+  @override
+  String get songOriginCreated => 'Criada por você';
+
+  @override
+  String get songIncompleteSuffix => ' · Incompleta';
+
+  @override
+  String get naipesHeading => 'Naipes';
+
+  @override
+  String get prepareHeading => 'Preparar';
+
+  @override
+  String get cutInStudio => 'Cortar áudio no Studio';
+
+  @override
+  String get alignEntries => 'Alinhar entradas';
+
+  @override
+  String get syncLyricsNone => 'Sincronizar letra · Letra não sincronizada';
+
+  @override
+  String syncLyricsLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linhas',
+      one: '1 linha',
+    );
+    return 'Sincronizar letra · $_temp0';
+  }
+
+  @override
+  String get rehearsalsHeading => 'Ensaios';
+
+  @override
+  String get deleteFailedTitle => 'Não foi possível apagar';
+
+  @override
+  String get deleteFromSong => 'Apagar desta música';
+
+  @override
+  String get rehearseAlone => 'Ensaiar só';
+
+  @override
+  String get rehearseGroup => 'Ensaiar em grupo';
+
+  @override
+  String get exportNeedsTrack => 'Adicione uma faixa antes de exportar.';
+
+  @override
+  String get exportFailed => 'Não deu para criar o pacote. Tente de novo.';
+
+  @override
+  String get exportPreparing => 'Preparando pacote…';
+
+  @override
+  String get export => 'Exportar';
+
+  @override
+  String get discardCutTitle => 'Descartar corte?';
+
+  @override
+  String get discardCutBody =>
+      'O áudio e os trechos deste corte serão apagados. As faixas da música não mudam.';
+
+  @override
+  String get discard => 'Descartar';
+
+  @override
+  String get cutInProgress => 'Você tem um corte em andamento.';
+
+  @override
+  String get resumeCut => 'Retomar corte';
+
+  @override
+  String uploadTrackOf(String naipe) {
+    return 'Enviar faixa de $naipe';
+  }
+
+  @override
+  String get uploadTrack => 'Enviar faixa';
+
+  @override
+  String get pastRehearsals => 'Ensaios anteriores';
+
+  @override
+  String pastRehearsalsCount(int count) {
+    return 'Ensaios anteriores ($count)';
+  }
 }

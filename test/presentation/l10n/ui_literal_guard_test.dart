@@ -35,7 +35,6 @@ const pending = <String>[
   'lib/presentation/screens/package_import/package_import_screen.dart',
   'lib/presentation/screens/privacy/your_data_screen.dart',
   'lib/presentation/screens/solo_player/solo_player_screen.dart',
-  'lib/presentation/screens/song_detail/song_detail_screen.dart',
   'lib/presentation/screens/song_editor/add_naipe_sheet.dart',
   'lib/presentation/screens/song_editor/song_editor_screen.dart',
   'lib/presentation/screens/studio/segment_target_sheet.dart',

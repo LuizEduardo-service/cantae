@@ -416,5 +416,64 @@
         "type": "String"
       }
     }
+  },
+  "deleteSongTitle": "Apagar música",
+  "cannotBeUndone": "Essa ação não pode ser desfeita.",
+  "cancel": "Cancelar",
+  "deletePermanently": "Apagar definitivamente",
+  "deleteSongFailed": "Não foi possível apagar a música.",
+  "library": "Biblioteca",
+  "songNotFoundTitle": "Música não encontrada",
+  "songNotFoundBody": "Essa música não existe mais ou nunca existiu na sua biblioteca.",
+  "backToLibrary": "Voltar à Biblioteca",
+  "songOpenFailedTitle": "Não foi possível abrir a música",
+  "songOpenFailedBody": "Verifique sua conexão com o armazenamento e tente de novo.",
+  "songOriginReceived": "Recebida",
+  "songOriginCreated": "Criada por você",
+  "songIncompleteSuffix": " · Incompleta",
+  "naipesHeading": "Naipes",
+  "prepareHeading": "Preparar",
+  "cutInStudio": "Cortar áudio no Studio",
+  "alignEntries": "Alinhar entradas",
+  "syncLyricsNone": "Sincronizar letra · Letra não sincronizada",
+  "syncLyricsLines": "Sincronizar letra · {count, plural, =1{1 linha} other{{count} linhas}}",
+  "@syncLyricsLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rehearsalsHeading": "Ensaios",
+  "deleteFailedTitle": "Não foi possível apagar",
+  "deleteFromSong": "Apagar desta música",
+  "rehearseAlone": "Ensaiar só",
+  "rehearseGroup": "Ensaiar em grupo",
+  "exportNeedsTrack": "Adicione uma faixa antes de exportar.",
+  "exportFailed": "Não deu para criar o pacote. Tente de novo.",
+  "exportPreparing": "Preparando pacote…",
+  "export": "Exportar",
+  "discardCutTitle": "Descartar corte?",
+  "discardCutBody": "O áudio e os trechos deste corte serão apagados. As faixas da música não mudam.",
+  "discard": "Descartar",
+  "cutInProgress": "Você tem um corte em andamento.",
+  "resumeCut": "Retomar corte",
+  "uploadTrackOf": "Enviar faixa de {naipe}",
+  "@uploadTrackOf": {
+    "placeholders": {
+      "naipe": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadTrack": "Enviar faixa",
+  "pastRehearsals": "Ensaios anteriores",
+  "pastRehearsalsCount": "Ensaios anteriores ({count})",
+  "@pastRehearsalsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

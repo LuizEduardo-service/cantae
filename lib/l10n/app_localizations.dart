@@ -999,6 +999,234 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{size} MB'**
   String megabytes(String size);
+
+  /// No description provided for @deleteSongTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar música'**
+  String get deleteSongTitle;
+
+  /// No description provided for @cannotBeUndone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Essa ação não pode ser desfeita.'**
+  String get cannotBeUndone;
+
+  /// No description provided for @cancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get cancel;
+
+  /// No description provided for @deletePermanently.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar definitivamente'**
+  String get deletePermanently;
+
+  /// No description provided for @deleteSongFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível apagar a música.'**
+  String get deleteSongFailed;
+
+  /// No description provided for @library.
+  ///
+  /// In pt, this message translates to:
+  /// **'Biblioteca'**
+  String get library;
+
+  /// No description provided for @songNotFoundTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Música não encontrada'**
+  String get songNotFoundTitle;
+
+  /// No description provided for @songNotFoundBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Essa música não existe mais ou nunca existiu na sua biblioteca.'**
+  String get songNotFoundBody;
+
+  /// No description provided for @backToLibrary.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar à Biblioteca'**
+  String get backToLibrary;
+
+  /// No description provided for @songOpenFailedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir a música'**
+  String get songOpenFailedTitle;
+
+  /// No description provided for @songOpenFailedBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verifique sua conexão com o armazenamento e tente de novo.'**
+  String get songOpenFailedBody;
+
+  /// No description provided for @songOriginReceived.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recebida'**
+  String get songOriginReceived;
+
+  /// No description provided for @songOriginCreated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criada por você'**
+  String get songOriginCreated;
+
+  /// No description provided for @songIncompleteSuffix.
+  ///
+  /// In pt, this message translates to:
+  /// **' · Incompleta'**
+  String get songIncompleteSuffix;
+
+  /// No description provided for @naipesHeading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Naipes'**
+  String get naipesHeading;
+
+  /// No description provided for @prepareHeading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preparar'**
+  String get prepareHeading;
+
+  /// No description provided for @cutInStudio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cortar áudio no Studio'**
+  String get cutInStudio;
+
+  /// No description provided for @alignEntries.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alinhar entradas'**
+  String get alignEntries;
+
+  /// No description provided for @syncLyricsNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sincronizar letra · Letra não sincronizada'**
+  String get syncLyricsNone;
+
+  /// No description provided for @syncLyricsLines.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sincronizar letra · {count, plural, =1{1 linha} other{{count} linhas}}'**
+  String syncLyricsLines(int count);
+
+  /// No description provided for @rehearsalsHeading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ensaios'**
+  String get rehearsalsHeading;
+
+  /// No description provided for @deleteFailedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível apagar'**
+  String get deleteFailedTitle;
+
+  /// No description provided for @deleteFromSong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar desta música'**
+  String get deleteFromSong;
+
+  /// No description provided for @rehearseAlone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ensaiar só'**
+  String get rehearseAlone;
+
+  /// No description provided for @rehearseGroup.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ensaiar em grupo'**
+  String get rehearseGroup;
+
+  /// No description provided for @exportNeedsTrack.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicione uma faixa antes de exportar.'**
+  String get exportNeedsTrack;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para criar o pacote. Tente de novo.'**
+  String get exportFailed;
+
+  /// No description provided for @exportPreparing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preparando pacote…'**
+  String get exportPreparing;
+
+  /// No description provided for @export.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar'**
+  String get export;
+
+  /// No description provided for @discardCutTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar corte?'**
+  String get discardCutTitle;
+
+  /// No description provided for @discardCutBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'O áudio e os trechos deste corte serão apagados. As faixas da música não mudam.'**
+  String get discardCutBody;
+
+  /// No description provided for @discard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar'**
+  String get discard;
+
+  /// No description provided for @cutInProgress.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você tem um corte em andamento.'**
+  String get cutInProgress;
+
+  /// No description provided for @resumeCut.
+  ///
+  /// In pt, this message translates to:
+  /// **'Retomar corte'**
+  String get resumeCut;
+
+  /// No description provided for @uploadTrackOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar faixa de {naipe}'**
+  String uploadTrackOf(String naipe);
+
+  /// No description provided for @uploadTrack.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar faixa'**
+  String get uploadTrack;
+
+  /// No description provided for @pastRehearsals.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ensaios anteriores'**
+  String get pastRehearsals;
+
+  /// No description provided for @pastRehearsalsCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ensaios anteriores ({count})'**
+  String pastRehearsalsCount(int count);
 }
 
 class _AppLocalizationsDelegate
