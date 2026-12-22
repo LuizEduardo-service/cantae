@@ -1117,7 +1117,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncLyricsLines.
   ///
   /// In pt, this message translates to:
-  /// **'Sincronizar letra · {count, plural, =1{1 linha} other{{count} linhas}}'**
+  /// **'Sincronizar letra · {count, plural, =0{0 linhas} =1{1 linha} other{{count} linhas}}'**
   String syncLyricsLines(int count);
 
   /// No description provided for @rehearsalsHeading.
@@ -2139,6 +2139,162 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Marcar início do loop'**
   String get markLoopStart;
+
+  /// No description provided for @keepBoth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter as duas'**
+  String get keepBoth;
+
+  /// No description provided for @ignoreThePackage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ignorar o pacote'**
+  String get ignoreThePackage;
+
+  /// No description provided for @replaceMine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Substituir a minha'**
+  String get replaceMine;
+
+  /// No description provided for @packageIntact.
+  ///
+  /// In pt, this message translates to:
+  /// **'✓ Pacote íntegro'**
+  String get packageIntact;
+
+  /// No description provided for @alreadyHaveSong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já tem esta música'**
+  String get alreadyHaveSong;
+
+  /// No description provided for @yourVersion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua versão'**
+  String get yourVersion;
+
+  /// No description provided for @fromPackage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Do pacote'**
+  String get fromPackage;
+
+  /// No description provided for @replaceWarning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Suas faixas, alinhamento e letra desta música serão trocados pelos do pacote.'**
+  String get replaceWarning;
+
+  /// No description provided for @chooseOption.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha uma opção'**
+  String get chooseOption;
+
+  /// No description provided for @importAsCopy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Importar como cópia'**
+  String get importAsCopy;
+
+  /// No description provided for @ignorePackage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ignorar pacote'**
+  String get ignorePackage;
+
+  /// No description provided for @replaceMySong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Substituir minha música'**
+  String get replaceMySong;
+
+  /// No description provided for @noVersion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem versão'**
+  String get noVersion;
+
+  /// No description provided for @versionLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Versão {version}'**
+  String versionLabel(String version);
+
+  /// No description provided for @trackCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{0 faixas} =1{1 faixa} other{{count} faixas}}'**
+  String trackCount(int count);
+
+  /// No description provided for @lineCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{0 linhas} =1{1 linha} other{{count} linhas}}'**
+  String lineCount(int count);
+
+  /// No description provided for @pickerOpenFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir o seletor de arquivos.'**
+  String get pickerOpenFailed;
+
+  /// No description provided for @songImported.
+  ///
+  /// In pt, this message translates to:
+  /// **'Música importada.'**
+  String get songImported;
+
+  /// No description provided for @packageIgnored.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pacote ignorado.'**
+  String get packageIgnored;
+
+  /// No description provided for @songReplaced.
+  ///
+  /// In pt, this message translates to:
+  /// **'Música substituída.'**
+  String get songReplaced;
+
+  /// No description provided for @importFailedTryAgain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para importar a música. Tente de novo.'**
+  String get importFailedTryAgain;
+
+  /// No description provided for @importFailedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para importar'**
+  String get importFailedTitle;
+
+  /// No description provided for @packageNewer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este pacote é de uma versão mais nova do Cantaê.'**
+  String get packageNewer;
+
+  /// No description provided for @packageCorrupt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este pacote está corrompido ou foi alterado.'**
+  String get packageCorrupt;
+
+  /// No description provided for @chooseOtherPackage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher outro pacote'**
+  String get chooseOtherPackage;
+
+  /// No description provided for @verifyingPackage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verificando pacote…'**
+  String get verifyingPackage;
 }
 
 class _AppLocalizationsDelegate

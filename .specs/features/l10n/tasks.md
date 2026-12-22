@@ -266,7 +266,7 @@ T15
 
 ---
 
-### T13: Package import, with track and line plurals [ ]
+### T13: Package import, with track and line plurals [x]
 
 **What**: `package_import` screen and conflict sheet, `package_import_notifier`, `song_export_notifier`; the "1 faixa / N faixas" and "1 linha / N linhas" counts become ICU plurals.
 **Where**: those files, `lib/l10n/app_pt.arb`
@@ -275,8 +275,10 @@ T15
 
 **Done when**:
 
-- [ ] Existing conflict-sheet tests for "1 faixa" and plural counts green unchanged; add one if a count is untested
-- [ ] Files out of `pending`
+- [x] Existing conflict-sheet tests green unchanged; new test for "1 faixa" / "0 linhas"
+- [x] Files out of `pending`
+
+**Note (T13):** the new "0 linhas" case caught a bug: gen-l10n turns `=1` into the `one` case, and pt's CLDR `one` covers 0, so zero read "1 linha". Every plural now has `=0`, and `l10n_access_test` fails on a plural without it.
 
 **Tests**: widget
 **Gate**: quick

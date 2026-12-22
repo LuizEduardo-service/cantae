@@ -603,6 +603,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count linhas',
       one: '1 linha',
+      zero: '0 linhas',
     );
     return 'Sincronizar letra · $_temp0';
   }
@@ -1172,4 +1173,104 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get markLoopStart => 'Marcar início do loop';
+
+  @override
+  String get keepBoth => 'Manter as duas';
+
+  @override
+  String get ignoreThePackage => 'Ignorar o pacote';
+
+  @override
+  String get replaceMine => 'Substituir a minha';
+
+  @override
+  String get packageIntact => '✓ Pacote íntegro';
+
+  @override
+  String get alreadyHaveSong => 'Você já tem esta música';
+
+  @override
+  String get yourVersion => 'Sua versão';
+
+  @override
+  String get fromPackage => 'Do pacote';
+
+  @override
+  String get replaceWarning =>
+      'Suas faixas, alinhamento e letra desta música serão trocados pelos do pacote.';
+
+  @override
+  String get chooseOption => 'Escolha uma opção';
+
+  @override
+  String get importAsCopy => 'Importar como cópia';
+
+  @override
+  String get ignorePackage => 'Ignorar pacote';
+
+  @override
+  String get replaceMySong => 'Substituir minha música';
+
+  @override
+  String get noVersion => 'Sem versão';
+
+  @override
+  String versionLabel(String version) {
+    return 'Versão $version';
+  }
+
+  @override
+  String trackCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count faixas',
+      one: '1 faixa',
+      zero: '0 faixas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linhas',
+      one: '1 linha',
+      zero: '0 linhas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pickerOpenFailed => 'Não deu para abrir o seletor de arquivos.';
+
+  @override
+  String get songImported => 'Música importada.';
+
+  @override
+  String get packageIgnored => 'Pacote ignorado.';
+
+  @override
+  String get songReplaced => 'Música substituída.';
+
+  @override
+  String get importFailedTryAgain =>
+      'Não deu para importar a música. Tente de novo.';
+
+  @override
+  String get importFailedTitle => 'Não deu para importar';
+
+  @override
+  String get packageNewer => 'Este pacote é de uma versão mais nova do Cantaê.';
+
+  @override
+  String get packageCorrupt => 'Este pacote está corrompido ou foi alterado.';
+
+  @override
+  String get chooseOtherPackage => 'Escolher outro pacote';
+
+  @override
+  String get verifyingPackage => 'Verificando pacote…';
 }

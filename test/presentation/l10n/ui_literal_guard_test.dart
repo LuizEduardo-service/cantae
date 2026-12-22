@@ -26,8 +26,6 @@ const redesign = <String>[
 const pending = <String>[
   'lib/presentation/providers/rehearsal_history_notifier.dart',
   'lib/presentation/screens/history/rehearsal_history_screen.dart',
-  'lib/presentation/screens/package_import/package_conflict_sheet.dart',
-  'lib/presentation/screens/package_import/package_import_screen.dart',
   'lib/presentation/screens/privacy/your_data_screen.dart',
 ];
 

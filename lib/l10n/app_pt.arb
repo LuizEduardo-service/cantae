@@ -436,7 +436,7 @@
   "cutInStudio": "Cortar áudio no Studio",
   "alignEntries": "Alinhar entradas",
   "syncLyricsNone": "Sincronizar letra · Letra não sincronizada",
-  "syncLyricsLines": "Sincronizar letra · {count, plural, =1{1 linha} other{{count} linhas}}",
+  "syncLyricsLines": "Sincronizar letra · {count, plural, =0{0 linhas} =1{1 linha} other{{count} linhas}}",
   "@syncLyricsLines": {
     "placeholders": {
       "count": {
@@ -741,5 +741,52 @@
   },
   "loopOff": "Desligar loop",
   "markLoopEnd": "Marcar fim do loop",
-  "markLoopStart": "Marcar início do loop"
+  "markLoopStart": "Marcar início do loop",
+  "keepBoth": "Manter as duas",
+  "ignoreThePackage": "Ignorar o pacote",
+  "replaceMine": "Substituir a minha",
+  "packageIntact": "✓ Pacote íntegro",
+  "alreadyHaveSong": "Você já tem esta música",
+  "yourVersion": "Sua versão",
+  "fromPackage": "Do pacote",
+  "replaceWarning": "Suas faixas, alinhamento e letra desta música serão trocados pelos do pacote.",
+  "chooseOption": "Escolha uma opção",
+  "importAsCopy": "Importar como cópia",
+  "ignorePackage": "Ignorar pacote",
+  "replaceMySong": "Substituir minha música",
+  "noVersion": "Sem versão",
+  "versionLabel": "Versão {version}",
+  "@versionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "trackCount": "{count, plural, =0{0 faixas} =1{1 faixa} other{{count} faixas}}",
+  "@trackCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lineCount": "{count, plural, =0{0 linhas} =1{1 linha} other{{count} linhas}}",
+  "@lineCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickerOpenFailed": "Não deu para abrir o seletor de arquivos.",
+  "songImported": "Música importada.",
+  "packageIgnored": "Pacote ignorado.",
+  "songReplaced": "Música substituída.",
+  "importFailedTryAgain": "Não deu para importar a música. Tente de novo.",
+  "importFailedTitle": "Não deu para importar",
+  "packageNewer": "Este pacote é de uma versão mais nova do Cantaê.",
+  "packageCorrupt": "Este pacote está corrompido ou foi alterado.",
+  "chooseOtherPackage": "Escolher outro pacote",
+  "verifyingPackage": "Verificando pacote…"
 }

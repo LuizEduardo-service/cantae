@@ -1,4 +1,7 @@
 // Widgets and notifiers read the ARB without a delegate (L10N-03, 04).
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:cantae/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,5 +24,27 @@ void main() {
     final container = ProviderContainer();
     addTearDown(container.dispose);
     expect(container.read(l10nProvider).appTitle, 'Cantaê');
+  });
+
+  // In pt the CLDR "one" case covers 0 too, and gen-l10n turns "=1" into
+  // "one": without "=0", zero read "1 linha" (L10N-10).
+  test('zero reads as plural, never "1 linha"', () {
+    expect(l10nPtBr.lineCount(0), '0 linhas');
+    expect(l10nPtBr.trackCount(0), '0 faixas');
+    expect(l10nPtBr.lineCount(1), '1 linha');
+    expect(l10nPtBr.trackCount(3), '3 faixas');
+  });
+
+  test('every plural in the ARB has a =0 branch', () {
+    final arb = jsonDecode(File('lib/l10n/app_pt.arb').readAsStringSync())
+        as Map<String, dynamic>;
+    final missing = [
+      for (final MapEntry(:key, :value) in arb.entries)
+        if (value is String &&
+            value.contains(', plural,') &&
+            !value.contains('=0{'))
+          key,
+    ];
+    expect(missing, isEmpty);
   });
 }
