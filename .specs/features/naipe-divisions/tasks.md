@@ -220,7 +220,7 @@ T10
 
 ---
 
-### T10: Docs [ ]
+### T10: Docs [x]
 
 **What**: `UI_SPEC.md` §6.3–6.5, §6.9/6.10 (naipe choice), §6.18 (Studio); `COMPONENTS.md` (`VoicePartBadge` with number, `NaipeSelector`, editor row actions); `DESIGN_SYSTEM.md` §2.3 (division badge); AD entry in `.specs/STATE.md` for the division model.
 **Where**: `docs/design/`, `.specs/STATE.md`
@@ -229,7 +229,7 @@ T10
 
 **Done when**:
 
-- [ ] Docs describe the new behavior; build gate green
+- [x] Docs describe the new behavior; build gate green
 
 **Tests**: none (docs only)
 **Gate**: build
