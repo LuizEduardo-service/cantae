@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/layout-base/spec.md`
 **Design**: inline (no new pattern: `Scaffold` in place of `Material`, `minHeight` in place of fixed height)
 **Branch**: `feature/layout-base`
-**Status**: Implemented, awaiting Verifier
+**Status**: Verifier iteration 1 FAIL - fix tasks T12-T14
 
 **Scope note (Tasks phase):** `RoomPersonRow` has no tap target of its own (its actions are `TonalButton`s passed in), and `StatusPill` is never tappable. Both stay out of LAY-11; `StatusPill` is still covered by LAY-12 (grows with the font).
 
@@ -282,6 +282,59 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 - [x] Build gate passes
 
 **Tests**: widget
+**Gate**: build
+
+---
+
+## Verifier iteration 1 fix tasks
+
+Verifier iteration 1 (`validation.md`): FAIL, no product bug; 4 of 18 mutants survived (M10, M11, M16, M18).
+
+### T12: Self-test that the matrix names labeledTapTarget [ ]
+
+**What**: a 48×48 tappable without a label makes `expectLayoutMatrix` fail naming `labeledTapTarget` (kills M11). M10 (dropping `iOSTapTarget`) is recorded as redundant: a target under 44 dp always fails the 48 dp Android check first.
+**Where**: `test/helpers/layout_matrix_test.dart`
+**Depends on**: None
+**Requirement**: LAY-16
+
+**Done when**:
+
+- [ ] Test fails with `labeledTapTarget` removed from the helper, passes with it
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T13: Scaffold tests pin the safe area, the keyboard edge and the title ceiling at 1.3
+
+**What**: LAY-04 with a 34 dp bottom safe area (kills M18); LAY-02 asserts the field ends above the keyboard (kills M16 alone); LAY-03 asserts the footer sits right above the keyboard; LAY-06 also at 1.3.
+**Where**: `test/presentation/widgets/cantae_scaffold_test.dart`
+**Depends on**: T12
+**Requirement**: LAY-02, LAY-03, LAY-04, LAY-06
+
+**Done when**:
+
+- [ ] Each strengthened test fails on its mutant and passes on the real code
+- [ ] Quick gate passes
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T14: Spec LAY-11 matches the tappable components
+
+**What**: remove `StatusPill` and `RoomPersonRow` from LAY-11 (neither is tappable; T-phase scope note), keep `StatusPill` in LAY-12.
+**Where**: `.specs/features/layout-base/spec.md`
+**Depends on**: T13
+**Requirement**: LAY-11
+
+**Done when**:
+
+- [ ] `validate_spec.py` passes
+
+**Tests**: none
 **Gate**: build
 
 ---
