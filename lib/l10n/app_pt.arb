@@ -475,5 +475,124 @@
         "type": "int"
       }
     }
+  },
+  "songNameEmpty": "Informe o nome da música.",
+  "useUpTo80": "Use até 80 caracteres.",
+  "trackFileUnsupported": "Este arquivo não é um áudio aceito (MP3, M4A ou WAV).",
+  "trackFileTooLarge": "Arquivo maior que 100 MB.",
+  "pickerFailed": "Não foi possível abrir os arquivos.",
+  "naipeNameEmpty": "Informe o nome do naipe.",
+  "useUpTo24": "Use até 24 caracteres.",
+  "naipeNameReserved": "Esse nome é de um naipe padrão.",
+  "naipeNameDuplicate": "Já existe um naipe com esse nome.",
+  "fileReadFailed": "Não foi possível ler este arquivo.",
+  "songSaveFailed": "Não foi possível salvar a música. Tente de novo.",
+  "customNaipeLimit": "Até 4 naipes extras por música.",
+  "addNaipe": "Adicionar naipe",
+  "existingNaipes": "Naipes já criados",
+  "addNamed": "Adicionar {name}",
+  "@addNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newNaipe": "Novo naipe",
+  "createNaipe": "Criar naipe",
+  "discardChangesTitle": "Descartar alterações?",
+  "discardChangesBody": "As mudanças nesta música ainda não foram salvas.",
+  "keepEditing": "Continuar editando",
+  "discardChanges": "Descartar alterações",
+  "songLoadFailedTitle": "Não foi possível carregar a música",
+  "songUnreadable": "A música não pôde ser lida neste aparelho.",
+  "saveSong": "Salvar música",
+  "newSong": "Nova música",
+  "tracksTitle": "Faixas",
+  "readOnly": "Só leitura",
+  "readOnlyReceivedBody": "Músicas recebidas de uma sala não podem ter as faixas trocadas.",
+  "nameLabel": "Nome",
+  "authorOptional": "Autor (opcional)",
+  "filesUnavailable": "Arquivos indisponíveis",
+  "extraNaipes": "Naipes extras",
+  "songNotSaved": "Música não salva",
+  "checkingFile": "Conferindo arquivo…",
+  "noTrack": "Sem faixa",
+  "trackSaved": "Faixa salva",
+  "fileWithSize": "{name} · {size}",
+  "@fileWithSize": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceTrackOfTitle": "Trocar a faixa de {name}?",
+  "@replaceTrackOfTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceTrackBody": "A faixa nova entra com atraso zero quando você salvar.",
+  "replaceTrack": "Trocar faixa",
+  "removeTrackOfTitle": "Remover a faixa de {name}?",
+  "@removeTrackOfTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeTrackBody": "A faixa sai desta música quando você salvar.",
+  "removeTrack": "Remover faixa",
+  "dropNaipeTitle": "Tirar {name} desta música?",
+  "@dropNaipeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dropNaipeBody": "A faixa deste naipe sai da música quando você salvar. O naipe continua disponível para outras músicas.",
+  "dropNaipe": "Tirar naipe",
+  "playbackOptional": "Playback (opcional)",
+  "chooseFile": "Escolher arquivo",
+  "chooseFileOf": "Escolher arquivo de {name}",
+  "@chooseFileOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "replace": "Trocar",
+  "replaceTrackOf": "Trocar faixa de {name}",
+  "@replaceTrackOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeTrackOf": "Remover faixa de {name}",
+  "@removeTrackOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dropNaipeOf": "Tirar {name} desta música",
+  "@dropNaipeOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

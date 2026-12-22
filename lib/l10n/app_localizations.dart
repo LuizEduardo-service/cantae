@@ -1227,6 +1227,324 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ensaios anteriores ({count})'**
   String pastRehearsalsCount(int count);
+
+  /// No description provided for @songNameEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Informe o nome da música.'**
+  String get songNameEmpty;
+
+  /// No description provided for @useUpTo80.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use até 80 caracteres.'**
+  String get useUpTo80;
+
+  /// No description provided for @trackFileUnsupported.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este arquivo não é um áudio aceito (MP3, M4A ou WAV).'**
+  String get trackFileUnsupported;
+
+  /// No description provided for @trackFileTooLarge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Arquivo maior que 100 MB.'**
+  String get trackFileTooLarge;
+
+  /// No description provided for @pickerFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir os arquivos.'**
+  String get pickerFailed;
+
+  /// No description provided for @naipeNameEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Informe o nome do naipe.'**
+  String get naipeNameEmpty;
+
+  /// No description provided for @useUpTo24.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use até 24 caracteres.'**
+  String get useUpTo24;
+
+  /// No description provided for @naipeNameReserved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse nome é de um naipe padrão.'**
+  String get naipeNameReserved;
+
+  /// No description provided for @naipeNameDuplicate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Já existe um naipe com esse nome.'**
+  String get naipeNameDuplicate;
+
+  /// No description provided for @fileReadFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível ler este arquivo.'**
+  String get fileReadFailed;
+
+  /// No description provided for @songSaveFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível salvar a música. Tente de novo.'**
+  String get songSaveFailed;
+
+  /// No description provided for @customNaipeLimit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Até 4 naipes extras por música.'**
+  String get customNaipeLimit;
+
+  /// No description provided for @addNaipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar naipe'**
+  String get addNaipe;
+
+  /// No description provided for @existingNaipes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Naipes já criados'**
+  String get existingNaipes;
+
+  /// No description provided for @addNamed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar {name}'**
+  String addNamed(String name);
+
+  /// No description provided for @newNaipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo naipe'**
+  String get newNaipe;
+
+  /// No description provided for @createNaipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar naipe'**
+  String get createNaipe;
+
+  /// No description provided for @discardChangesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar alterações?'**
+  String get discardChangesTitle;
+
+  /// No description provided for @discardChangesBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'As mudanças nesta música ainda não foram salvas.'**
+  String get discardChangesBody;
+
+  /// No description provided for @keepEditing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar editando'**
+  String get keepEditing;
+
+  /// No description provided for @discardChanges.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar alterações'**
+  String get discardChanges;
+
+  /// No description provided for @songLoadFailedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar a música'**
+  String get songLoadFailedTitle;
+
+  /// No description provided for @songUnreadable.
+  ///
+  /// In pt, this message translates to:
+  /// **'A música não pôde ser lida neste aparelho.'**
+  String get songUnreadable;
+
+  /// No description provided for @saveSong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar música'**
+  String get saveSong;
+
+  /// No description provided for @newSong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova música'**
+  String get newSong;
+
+  /// No description provided for @tracksTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faixas'**
+  String get tracksTitle;
+
+  /// No description provided for @readOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só leitura'**
+  String get readOnly;
+
+  /// No description provided for @readOnlyReceivedBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Músicas recebidas de uma sala não podem ter as faixas trocadas.'**
+  String get readOnlyReceivedBody;
+
+  /// No description provided for @nameLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome'**
+  String get nameLabel;
+
+  /// No description provided for @authorOptional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Autor (opcional)'**
+  String get authorOptional;
+
+  /// No description provided for @filesUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Arquivos indisponíveis'**
+  String get filesUnavailable;
+
+  /// No description provided for @extraNaipes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Naipes extras'**
+  String get extraNaipes;
+
+  /// No description provided for @songNotSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Música não salva'**
+  String get songNotSaved;
+
+  /// No description provided for @checkingFile.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conferindo arquivo…'**
+  String get checkingFile;
+
+  /// No description provided for @noTrack.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem faixa'**
+  String get noTrack;
+
+  /// No description provided for @trackSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faixa salva'**
+  String get trackSaved;
+
+  /// No description provided for @fileWithSize.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} · {size}'**
+  String fileWithSize(String name, String size);
+
+  /// No description provided for @replaceTrackOfTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar a faixa de {name}?'**
+  String replaceTrackOfTitle(String name);
+
+  /// No description provided for @replaceTrackBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'A faixa nova entra com atraso zero quando você salvar.'**
+  String get replaceTrackBody;
+
+  /// No description provided for @replaceTrack.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar faixa'**
+  String get replaceTrack;
+
+  /// No description provided for @removeTrackOfTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover a faixa de {name}?'**
+  String removeTrackOfTitle(String name);
+
+  /// No description provided for @removeTrackBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'A faixa sai desta música quando você salvar.'**
+  String get removeTrackBody;
+
+  /// No description provided for @removeTrack.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover faixa'**
+  String get removeTrack;
+
+  /// No description provided for @dropNaipeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar {name} desta música?'**
+  String dropNaipeTitle(String name);
+
+  /// No description provided for @dropNaipeBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'A faixa deste naipe sai da música quando você salvar. O naipe continua disponível para outras músicas.'**
+  String get dropNaipeBody;
+
+  /// No description provided for @dropNaipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar naipe'**
+  String get dropNaipe;
+
+  /// No description provided for @playbackOptional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Playback (opcional)'**
+  String get playbackOptional;
+
+  /// No description provided for @chooseFile.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher arquivo'**
+  String get chooseFile;
+
+  /// No description provided for @chooseFileOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher arquivo de {name}'**
+  String chooseFileOf(String name);
+
+  /// No description provided for @replace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar'**
+  String get replace;
+
+  /// No description provided for @replaceTrackOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar faixa de {name}'**
+  String replaceTrackOf(String name);
+
+  /// No description provided for @removeTrackOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover faixa de {name}'**
+  String removeTrackOf(String name);
+
+  /// No description provided for @dropNaipeOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar {name} desta música'**
+  String dropNaipeOf(String name);
 }
 
 class _AppLocalizationsDelegate

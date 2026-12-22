@@ -665,4 +665,187 @@ class AppLocalizationsPt extends AppLocalizations {
   String pastRehearsalsCount(int count) {
     return 'Ensaios anteriores ($count)';
   }
+
+  @override
+  String get songNameEmpty => 'Informe o nome da música.';
+
+  @override
+  String get useUpTo80 => 'Use até 80 caracteres.';
+
+  @override
+  String get trackFileUnsupported =>
+      'Este arquivo não é um áudio aceito (MP3, M4A ou WAV).';
+
+  @override
+  String get trackFileTooLarge => 'Arquivo maior que 100 MB.';
+
+  @override
+  String get pickerFailed => 'Não foi possível abrir os arquivos.';
+
+  @override
+  String get naipeNameEmpty => 'Informe o nome do naipe.';
+
+  @override
+  String get useUpTo24 => 'Use até 24 caracteres.';
+
+  @override
+  String get naipeNameReserved => 'Esse nome é de um naipe padrão.';
+
+  @override
+  String get naipeNameDuplicate => 'Já existe um naipe com esse nome.';
+
+  @override
+  String get fileReadFailed => 'Não foi possível ler este arquivo.';
+
+  @override
+  String get songSaveFailed =>
+      'Não foi possível salvar a música. Tente de novo.';
+
+  @override
+  String get customNaipeLimit => 'Até 4 naipes extras por música.';
+
+  @override
+  String get addNaipe => 'Adicionar naipe';
+
+  @override
+  String get existingNaipes => 'Naipes já criados';
+
+  @override
+  String addNamed(String name) {
+    return 'Adicionar $name';
+  }
+
+  @override
+  String get newNaipe => 'Novo naipe';
+
+  @override
+  String get createNaipe => 'Criar naipe';
+
+  @override
+  String get discardChangesTitle => 'Descartar alterações?';
+
+  @override
+  String get discardChangesBody =>
+      'As mudanças nesta música ainda não foram salvas.';
+
+  @override
+  String get keepEditing => 'Continuar editando';
+
+  @override
+  String get discardChanges => 'Descartar alterações';
+
+  @override
+  String get songLoadFailedTitle => 'Não foi possível carregar a música';
+
+  @override
+  String get songUnreadable => 'A música não pôde ser lida neste aparelho.';
+
+  @override
+  String get saveSong => 'Salvar música';
+
+  @override
+  String get newSong => 'Nova música';
+
+  @override
+  String get tracksTitle => 'Faixas';
+
+  @override
+  String get readOnly => 'Só leitura';
+
+  @override
+  String get readOnlyReceivedBody =>
+      'Músicas recebidas de uma sala não podem ter as faixas trocadas.';
+
+  @override
+  String get nameLabel => 'Nome';
+
+  @override
+  String get authorOptional => 'Autor (opcional)';
+
+  @override
+  String get filesUnavailable => 'Arquivos indisponíveis';
+
+  @override
+  String get extraNaipes => 'Naipes extras';
+
+  @override
+  String get songNotSaved => 'Música não salva';
+
+  @override
+  String get checkingFile => 'Conferindo arquivo…';
+
+  @override
+  String get noTrack => 'Sem faixa';
+
+  @override
+  String get trackSaved => 'Faixa salva';
+
+  @override
+  String fileWithSize(String name, String size) {
+    return '$name · $size';
+  }
+
+  @override
+  String replaceTrackOfTitle(String name) {
+    return 'Trocar a faixa de $name?';
+  }
+
+  @override
+  String get replaceTrackBody =>
+      'A faixa nova entra com atraso zero quando você salvar.';
+
+  @override
+  String get replaceTrack => 'Trocar faixa';
+
+  @override
+  String removeTrackOfTitle(String name) {
+    return 'Remover a faixa de $name?';
+  }
+
+  @override
+  String get removeTrackBody => 'A faixa sai desta música quando você salvar.';
+
+  @override
+  String get removeTrack => 'Remover faixa';
+
+  @override
+  String dropNaipeTitle(String name) {
+    return 'Tirar $name desta música?';
+  }
+
+  @override
+  String get dropNaipeBody =>
+      'A faixa deste naipe sai da música quando você salvar. O naipe continua disponível para outras músicas.';
+
+  @override
+  String get dropNaipe => 'Tirar naipe';
+
+  @override
+  String get playbackOptional => 'Playback (opcional)';
+
+  @override
+  String get chooseFile => 'Escolher arquivo';
+
+  @override
+  String chooseFileOf(String name) {
+    return 'Escolher arquivo de $name';
+  }
+
+  @override
+  String get replace => 'Trocar';
+
+  @override
+  String replaceTrackOf(String name) {
+    return 'Trocar faixa de $name';
+  }
+
+  @override
+  String removeTrackOf(String name) {
+    return 'Remover faixa de $name';
+  }
+
+  @override
+  String dropNaipeOf(String name) {
+    return 'Tirar $name desta música';
+  }
 }

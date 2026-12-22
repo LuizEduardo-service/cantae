@@ -186,7 +186,7 @@ T15
 
 ---
 
-### T8: Song editor [ ]
+### T8: Song editor [x]
 
 **What**: `song_editor` screens and sheets, `song_editor_notifier`, `track_upload_providers`.
 **Where**: those files, `lib/l10n/app_pt.arb`
@@ -195,7 +195,7 @@ T15
 
 **Done when**:
 
-- [ ] Files out of `pending`; guard and their tests green unchanged
+- [x] Files out of `pending`; guard and their tests green unchanged
 
 **Tests**: widget
 **Gate**: quick

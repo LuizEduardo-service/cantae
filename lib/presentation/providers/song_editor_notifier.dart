@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/l10n.dart';
 import '../../data/library/song_tracks_saver.dart';
 import '../../data/library/track_file_inspector.dart';
 import '../../domain/core/failures.dart';
@@ -185,23 +186,19 @@ class SongEditorState {
 }
 
 /// pt-BR text for each failure code (the domain never knows the language).
-String _message(String code) => switch (code) {
-      'song_name_empty' => 'Informe o nome da música.',
-      'song_name_too_long' => 'Use até 80 caracteres.',
-      'song_author_too_long' => 'Use até 80 caracteres.',
-      'track_file_unsupported' =>
-        'Este arquivo não é um áudio aceito (MP3, M4A ou WAV).',
-      'track_file_too_large' => 'Arquivo maior que 100 MB.',
-      'picker_failed' => 'Não foi possível abrir os arquivos.',
-      'naipe_name_empty' => 'Informe o nome do naipe.',
-      'naipe_name_too_long' => 'Use até 24 caracteres.',
-      'naipe_name_reserved' => 'Esse nome é de um naipe padrão.',
-      'naipe_name_duplicate' => 'Já existe um naipe com esse nome.',
-      _ => 'Não foi possível ler este arquivo.',
+String _messageFor(AppLocalizations t, String code) => switch (code) {
+      'song_name_empty' => t.songNameEmpty,
+      'song_name_too_long' => t.useUpTo80,
+      'song_author_too_long' => t.useUpTo80,
+      'track_file_unsupported' => t.trackFileUnsupported,
+      'track_file_too_large' => t.trackFileTooLarge,
+      'picker_failed' => t.pickerFailed,
+      'naipe_name_empty' => t.naipeNameEmpty,
+      'naipe_name_too_long' => t.useUpTo24,
+      'naipe_name_reserved' => t.naipeNameReserved,
+      'naipe_name_duplicate' => t.naipeNameDuplicate,
+      _ => t.fileReadFailed,
     };
-
-const _saveFailedMessage = 'Não foi possível salvar a música. Tente de novo.';
-const _customLimitMessage = 'Até 4 naipes extras por música.';
 
 const _standardOrder = [
   Naipe.soprano,
@@ -237,6 +234,8 @@ class SongEditorNotifier extends StateNotifier<SongEditorState> {
   }
 
   final Ref _ref;
+
+  String _message(String code) => _messageFor(_ref.read(l10nProvider), code);
   final String? _songId;
   Song? _base;
 
@@ -380,7 +379,9 @@ class SongEditorNotifier extends StateNotifier<SongEditorState> {
 
   /// Creates a custom naipe for this song; returns why not, or null.
   String? createCustomNaipe(String raw) {
-    if (!state.canAddCustomNaipe) return _customLimitMessage;
+    if (!state.canAddCustomNaipe) {
+      return _ref.read(l10nProvider).customNaipeLimit;
+    }
     final known = {
       ...state.deviceCustomNaipes,
       for (final s in state.customSlots) s.slot.customNaipe!,
@@ -446,7 +447,8 @@ class SongEditorNotifier extends StateNotifier<SongEditorState> {
     final result = await _ref.read(songTracksSaverProvider).save(request);
     if (!mounted) return null;
     if (result.isFailure) {
-      state = state.copyWith(saving: false, saveError: _saveFailedMessage);
+      state = state.copyWith(
+          saving: false, saveError: _ref.read(l10nProvider).songSaveFailed);
       return null;
     }
     _ref.invalidate(songsProvider);

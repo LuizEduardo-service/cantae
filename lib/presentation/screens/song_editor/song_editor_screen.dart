@@ -90,10 +90,10 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     if (state.isDirty) {
       final confirmed = await ConfirmSheet.show(
         context,
-        title: 'Descartar alterações?',
-        message: 'As mudanças nesta música ainda não foram salvas.',
-        safeLabel: 'Continuar editando',
-        destructiveLabel: 'Descartar alterações',
+        title: context.l10n.discardChangesTitle,
+        message: context.l10n.discardChangesBody,
+        safeLabel: context.l10n.keepEditing,
+        destructiveLabel: context.l10n.discardChanges,
       );
       if (!confirmed) return;
     }
@@ -111,8 +111,8 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(songEditorProvider(widget.songId));
     final backLabel = widget.songId == null
-        ? 'Biblioteca'
-        : (state.songName.isEmpty ? 'Voltar' : state.songName);
+        ? context.l10n.library
+        : (state.songName.isEmpty ? context.l10n.back : state.songName);
 
     final Widget body;
     Widget? footer;
@@ -123,15 +123,14 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
         return CantaeScaffold(
           topLeft: NavPill(
             variant: NavPillVariant.back,
-            label: 'Biblioteca',
+            label: context.l10n.library,
             onTap: () => context.goNamed('library'),
           ),
           body: EmptyState(
             icon: Icons.search_off,
-            title: 'Música não encontrada',
-            message:
-                'Essa música não existe mais ou nunca existiu na sua biblioteca.',
-            primaryLabel: 'Voltar à Biblioteca',
+            title: context.l10n.songNotFoundTitle,
+            message: context.l10n.songNotFoundBody,
+            primaryLabel: context.l10n.backToLibrary,
             onPrimary: () => context.goNamed('library'),
           ),
         );
@@ -139,9 +138,9 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
         body = Center(
           child: InlineBanner(
             variant: InlineBannerVariant.error,
-            title: 'Não foi possível carregar a música',
-            message: 'A música não pôde ser lida neste aparelho.',
-            actionLabel: 'Tentar de novo',
+            title: context.l10n.songLoadFailedTitle,
+            message: context.l10n.songUnreadable,
+            actionLabel: context.l10n.tryAgain,
             onAction: _notifier.retry,
           ),
         );
@@ -158,7 +157,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
         );
         if (!readOnly) {
           footer = PrimaryButton(
-            label: 'Salvar música',
+            label: context.l10n.saveSong,
             loading: state.saving,
             onPressed: state.canSave ? _save : null,
           );
@@ -226,22 +225,21 @@ class _Form extends StatelessWidget {
       children: [
         const SizedBox(height: CantaeSpacing.space4),
         Text(
-          state.isNew ? 'Nova música' : 'Faixas',
+          state.isNew ? context.l10n.newSong : context.l10n.tracksTitle,
           style: CantaeTypography.titlePage.copyWith(color: colors.text),
         ),
         const SizedBox(height: CantaeSpacing.space5),
         if (readOnly) ...[
-          const InlineBanner(
+          InlineBanner(
             variant: InlineBannerVariant.info,
-            title: 'Só leitura',
-            message: 'Músicas recebidas de uma sala não podem ter as faixas '
-                'trocadas.',
+            title: context.l10n.readOnly,
+            message: context.l10n.readOnlyReceivedBody,
           ),
           const SizedBox(height: CantaeSpacing.space4),
         ],
         _Field(
           controller: name,
-          label: 'Nome',
+          label: context.l10n.nameLabel,
           error: state.nameError,
           enabled: !readOnly,
           onChanged: notifier.setName,
@@ -249,7 +247,7 @@ class _Form extends StatelessWidget {
         const SizedBox(height: CantaeSpacing.space3),
         _Field(
           controller: author,
-          label: 'Autor (opcional)',
+          label: context.l10n.authorOptional,
           error: state.authorError,
           enabled: !readOnly,
           onChanged: notifier.setAuthor,
@@ -260,24 +258,24 @@ class _Form extends StatelessWidget {
             liveRegion: true,
             child: InlineBanner(
               variant: InlineBannerVariant.error,
-              title: 'Arquivos indisponíveis',
+              title: context.l10n.filesUnavailable,
               message: pickerError,
             ),
           ),
         ],
         const SizedBox(height: CantaeSpacing.space6),
-        const _SectionLabel('Naipes'),
+        _SectionLabel(context.l10n.naipesHeading),
         for (final s in standard) row(s),
         const SizedBox(height: CantaeSpacing.space5),
-        const _SectionLabel('Playback'),
+        _SectionLabel(context.l10n.trackPlayback),
         for (final s in playback) row(s),
         const SizedBox(height: CantaeSpacing.space5),
-        const _SectionLabel('Naipes extras'),
+        _SectionLabel(context.l10n.extraNaipes),
         for (final s in state.customSlots) row(s),
         if (!readOnly) ...[
           const SizedBox(height: CantaeSpacing.space2),
           SecondaryButton(
-            label: 'Adicionar naipe',
+            label: context.l10n.addNaipe,
             onPressed: state.canAddCustomNaipe
                 ? () => AddNaipeSheet.show(context, songId: songId)
                 : null,
@@ -285,7 +283,7 @@ class _Form extends StatelessWidget {
           if (!state.canAddCustomNaipe) ...[
             const SizedBox(height: CantaeSpacing.space2),
             Text(
-              'Até 4 naipes extras por música.',
+              context.l10n.customNaipeLimit,
               style: CantaeTypography.bodySmall.copyWith(color: colors.text2),
             ),
           ],
@@ -296,7 +294,7 @@ class _Form extends StatelessWidget {
             liveRegion: true,
             child: InlineBanner(
               variant: InlineBannerVariant.error,
-              title: 'Música não salva',
+              title: context.l10n.songNotSaved,
               message: saveError,
             ),
           ),
@@ -402,32 +400,32 @@ class _SlotRow extends StatelessWidget {
   final bool readOnly;
   final SongEditorNotifier notifier;
 
-  String get _statusText {
-    if (slot.checking) return 'Conferindo arquivo…';
+  String _statusText(AppLocalizations t) {
+    if (slot.checking) return t.checkingFile;
     final chosen = slot.chosen;
     if (chosen != null) {
-      return '${chosen.name} · ${formatMegabytes(chosen.sizeBytes)}';
+      return t.fileWithSize(chosen.name, formatMegabytes(chosen.sizeBytes));
     }
     final saved = slot.removed ? null : slot.saved;
-    if (saved == null) return 'Sem faixa';
-    return _savedText(saved);
+    if (saved == null) return t.noTrack;
+    return _savedText(t, saved);
   }
 
-  static String _savedText(SongTrack track) {
+  static String _savedText(AppLocalizations t, SongTrack track) {
     final name = track.fileName;
     final size = track.fileSizeBytes;
-    if (name == null) return 'Faixa salva';
-    return size == null ? name : '$name · ${formatMegabytes(size)}';
+    if (name == null) return t.trackSaved;
+    return size == null ? name : t.fileWithSize(name, formatMegabytes(size));
   }
 
   Future<void> _replace(BuildContext context) async {
     if (slot.saved != null && slot.chosen == null && !slot.removed) {
       final confirmed = await ConfirmSheet.show(
         context,
-        title: 'Trocar a faixa de ${_slotName(context.l10n, slot)}?',
-        message: 'A faixa nova entra com atraso zero quando você salvar.',
-        safeLabel: 'Cancelar',
-        destructiveLabel: 'Trocar faixa',
+        title: context.l10n.replaceTrackOfTitle(_slotName(context.l10n, slot)),
+        message: context.l10n.replaceTrackBody,
+        safeLabel: context.l10n.cancel,
+        destructiveLabel: context.l10n.replaceTrack,
       );
       if (!confirmed) return;
     }
@@ -438,10 +436,10 @@ class _SlotRow extends StatelessWidget {
     if (slot.saved != null && slot.chosen == null) {
       final confirmed = await ConfirmSheet.show(
         context,
-        title: 'Remover a faixa de ${_slotName(context.l10n, slot)}?',
-        message: 'A faixa sai desta música quando você salvar.',
-        safeLabel: 'Cancelar',
-        destructiveLabel: 'Remover faixa',
+        title: context.l10n.removeTrackOfTitle(_slotName(context.l10n, slot)),
+        message: context.l10n.removeTrackBody,
+        safeLabel: context.l10n.cancel,
+        destructiveLabel: context.l10n.removeTrack,
       );
       if (!confirmed) return;
     }
@@ -452,11 +450,10 @@ class _SlotRow extends StatelessWidget {
     if (slot.saved != null && !slot.removed) {
       final confirmed = await ConfirmSheet.show(
         context,
-        title: 'Tirar ${_slotName(context.l10n, slot)} desta música?',
-        message: 'A faixa deste naipe sai da música quando você salvar. '
-            'O naipe continua disponível para outras músicas.',
-        safeLabel: 'Cancelar',
-        destructiveLabel: 'Tirar naipe',
+        title: context.l10n.dropNaipeTitle(_slotName(context.l10n, slot)),
+        message: context.l10n.dropNaipeBody,
+        safeLabel: context.l10n.cancel,
+        destructiveLabel: context.l10n.dropNaipe,
       );
       if (!confirmed) return;
     }
@@ -502,12 +499,14 @@ class _SlotRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        slot.slot.isPlayback ? 'Playback (opcional)' : name,
+                        slot.slot.isPlayback
+                            ? context.l10n.playbackOptional
+                            : name,
                         style:
                             CantaeTypography.body.copyWith(color: colors.text),
                       ),
                       Text(
-                        _statusText,
+                        _statusText(context.l10n),
                         style: (hasFile && !slot.checking
                                 ? CantaeTypography.mono
                                 : CantaeTypography.bodySmall)
@@ -533,16 +532,20 @@ class _SlotRow extends StatelessWidget {
               spacing: CantaeSpacing.space2,
               children: [
                 if (!hasFile)
-                  action('Escolher arquivo', 'Escolher arquivo de $name',
+                  action(
+                      context.l10n.chooseFile,
+                      context.l10n.chooseFileOf(name),
                       () => notifier.pickFor(slot.slot)),
                 if (hasFile) ...[
-                  action('Trocar', 'Trocar faixa de $name',
+                  action(
+                      context.l10n.replace,
+                      context.l10n.replaceTrackOf(name),
                       () => _replace(context)),
-                  action('Remover', 'Remover faixa de $name',
+                  action(context.l10n.remove, context.l10n.removeTrackOf(name),
                       () => _remove(context)),
                 ],
                 if (isCustom)
-                  action('Tirar naipe', 'Tirar $name desta música',
+                  action(context.l10n.dropNaipe, context.l10n.dropNaipeOf(name),
                       () => _dropCustom(context)),
               ],
             ),
