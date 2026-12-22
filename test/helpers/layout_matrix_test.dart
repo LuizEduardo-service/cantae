@@ -116,6 +116,28 @@ void main() {
       );
     });
 
+    testWidgets(
+        'expectTextNotCut fails on a word broken mid-word by a narrow box',
+        (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Center(
+            child: SizedBox(width: 40, child: Text('Contralto')),
+          ),
+        ),
+      );
+      expect(
+        () => expectTextNotCut(tester, find.byType(Text)),
+        throwsA(
+          isA<TestFailure>().having(
+            (failure) => failure.message,
+            'message',
+            contains('cut at the side'),
+          ),
+        ),
+      );
+    });
+
     testWidgets('expectTextNotCut passes on text that has room',
         (tester) async {
       await tester.pumpWidget(

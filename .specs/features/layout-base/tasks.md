@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/layout-base/spec.md`
 **Design**: inline (no new pattern: `Scaffold` in place of `Material`, `minHeight` in place of fixed height)
 **Branch**: `feature/layout-base`
-**Status**: Fix task T15 done, awaiting Verifier iteration 3
+**Status**: Fix task T16 done; Verifier limit (3) reached, closing decision with the user
 
 **Scope note (Tasks phase):** `RoomPersonRow` has no tap target of its own (its actions are `TonalButton`s passed in), and `StatusPill` is never tappable. Both stay out of LAY-11; `StatusPill` is still covered by LAY-12 (grows with the font).
 
@@ -69,6 +69,12 @@ T12 → T13 → T14
 
 ```
 T15
+```
+
+### Phase 6: Verifier iteration 3 fix
+
+```
+T16
 ```
 
 ---
@@ -177,7 +183,7 @@ T15
 - [x] `COMPONENTS.md` heights updated
 - [x] Quick gate passes
 
-**Note (during T5):** a fixed-height button clips a wrapped label without any layout error, so the matrix alone passed. `expectLayoutMatrix` gained a `verify` hook and `expectTextNotCut` (needed height vs given height, longest word vs width); both have self-tests in `layout_matrix_test.dart`.
+**Note (during T5):** a fixed-height button clips a wrapped label without any layout error, so the matrix alone passed. `expectLayoutMatrix` gained a `verify` hook and `expectTextNotCut` (needed height vs given height, longest word vs width); both have self-tests in `layout_matrix_test.dart` (the side check only from T16, found by Verifier iteration 3).
 
 **Tests**: widget
 **Gate**: quick
@@ -370,6 +376,26 @@ Verifier iteration 2 (`validation.md`): FAIL, no product bug; M11, M16, M18 kill
 
 ---
 
+## Verifier iteration 3 fix task
+
+Verifier iteration 3 (`validation.md`): FAIL, no product bug; F1/F1b killed. Survivor G3: deleting the "cut at the side" check in `expectTextNotCut` kept all tests green. Iteration limit reached: escalated to the user.
+
+### T16: Self-test that expectTextNotCut catches a word broken mid-word [x]
+
+**What**: `Text('Contralto')` in a 40 dp box must make `expectTextNotCut` fail with "cut at the side" (kills G3).
+**Where**: `test/helpers/layout_matrix_test.dart`
+**Depends on**: None (Phase 5 complete)
+**Requirement**: LAY-12
+
+**Done when**:
+
+- [x] Test fails with the side check removed, passes with it
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
 ## Diagram-Definition Cross-Check
 
 | Task | Depends On (task body) | Diagram Shows | Status |
@@ -389,6 +415,7 @@ Verifier iteration 2 (`validation.md`): FAIL, no product bug; M11, M16, M18 kill
 | T13 | T12 | T12 → T13 | ✅ |
 | T14 | T13 | T13 → T14 | ✅ |
 | T15 | None (phase order) | start of Phase 5 | ✅ |
+| T16 | None (phase order) | start of Phase 6 | ✅ |
 
 ## Test Co-location Validation
 
