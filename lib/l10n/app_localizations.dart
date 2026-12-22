@@ -2535,6 +2535,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Naipes padrão'**
   String get standardNaipesHeading;
+
+  /// No description provided for @naipeOfLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Naipe: {name}'**
+  String naipeOfLine(String name);
 }
 
 class _AppLocalizationsDelegate

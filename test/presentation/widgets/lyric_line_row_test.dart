@@ -3,7 +3,8 @@ import 'package:cantae/presentation/providers/lyrics_editor_notifier.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/theme/cantae_colors.dart';
 import 'package:cantae/presentation/widgets/lyric_line_row.dart';
-import 'package:cantae/presentation/widgets/segmented_control.dart';
+import 'package:cantae/presentation/theme/cantae_spacing.dart';
+import 'package:cantae/presentation/widgets/choice_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -116,8 +117,8 @@ void main() {
   });
 
   group('LyricLineRow expanded (LYR-02, LYR-14, LYR-15)', () {
-    testWidgets('shows texto, naipe selector (4 naipes + Nenhum) and dinâmica',
-        (tester) async {
+    // NAI-14: one button with the current naipe's badge and name.
+    testWidgets('shows texto, the naipe button and dinâmica', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(_row(
         const LyricDraftLine(text: 'Ave', naipe: Naipe.contralto),
@@ -126,22 +127,61 @@ void main() {
 
       expect(_fieldText(tester, 'Texto da linha'), 'Ave');
       expect(_field('Dinâmica (opcional)'), findsOneWidget);
-      for (final label in [
-        'Soprano',
-        'Contralto',
-        'Tenor',
-        'Baixo',
-        'Nenhum'
-      ]) {
-        expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
-      }
-      final selected = tester.getSemantics(find.bySemanticsLabel('Contralto'));
-      expect(selected.flagsCollection.isSelected.toBoolOrNull(), isTrue);
+      final button = find.bySemanticsLabel('Naipe: Contralto');
+      expect(button, findsOneWidget);
+      expect(tester.getSemantics(button).flagsCollection.isButton, isTrue);
+      expect(tester.getSize(button).height,
+          greaterThanOrEqualTo(CantaeSpacing.minTouchTarget));
+      expect(find.descendant(of: button, matching: find.text('C')),
+          findsOneWidget);
       expect(find.text('Concluir'), findsOneWidget);
       handle.dispose();
     });
 
-    testWidgets('choosing a naipe or "Nenhum" reports it', (tester) async {
+    testWidgets('a line without naipe reads "Naipe: Nenhum"', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(_row(
+        const LyricDraftLine(text: 'Ave'),
+        expanded: true,
+      ));
+
+      expect(find.bySemanticsLabel('Naipe: Nenhum'), findsOneWidget);
+      handle.dispose();
+    });
+
+    // NAI-15: the sheet lists the six standard naipes and "Nenhum", in
+    // order, with the current one marked.
+    testWidgets('the sheet lists the naipes in order with the current marked',
+        (tester) async {
+      tester.view.physicalSize = const Size(800, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_row(
+        const LyricDraftLine(text: 'Ave', naipe: Naipe.contralto),
+        expanded: true,
+      ));
+
+      await tester.tap(find.text('Contralto'));
+      await tester.pumpAndSettle();
+
+      final tiles = tester.widgetList<ChoiceTile>(find.byType(ChoiceTile));
+      expect(tiles.map((t) => t.label), [
+        'Soprano',
+        'Mezzo-soprano',
+        'Contralto',
+        'Tenor',
+        'Barítono',
+        'Baixo',
+        'Nenhum',
+      ]);
+      expect(tiles.where((t) => t.selected).map((t) => t.label), ['Contralto']);
+    });
+
+    testWidgets('choosing a naipe or "Nenhum" reports it; closing does not',
+        (tester) async {
+      tester.view.physicalSize = const Size(800, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final calls = _Calls();
       await tester.pumpWidget(_row(
         const LyricDraftLine(text: 'Ave', naipe: Naipe.soprano),
@@ -149,14 +189,47 @@ void main() {
         calls: calls,
       ));
 
-      Finder segment(String label) => find.descendant(
-            of: find.byType(SegmentedControl<Naipe?>),
-            matching: find.text(label),
-          );
-      await tester.tap(segment('B'));
-      await tester.tap(segment('—'));
+      Future<void> choose(String label) async {
+        await tester.tap(find.bySemanticsLabel(RegExp('^Naipe: ')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(ChoiceTile, label));
+        await tester.pumpAndSettle();
+      }
 
-      expect(calls.naipes, [Naipe.bass, null]);
+      await choose('Barítono');
+      await choose('Nenhum');
+      expect(find.byType(ChoiceTile), findsNothing, reason: 'sheet closed');
+
+      await tester.tap(find.bySemanticsLabel(RegExp('^Naipe: ')));
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(10, 10)); // the scrim
+      await tester.pumpAndSettle();
+
+      expect(calls.naipes, [Naipe.baritone, null]);
+    });
+
+    // NAI-16: fits 320 dp at 200 %.
+    testWidgets('button and sheet fit 320 dp at 200 %', (tester) async {
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(_row(
+        const LyricDraftLine(text: 'Ave', naipe: Naipe.mezzoSoprano),
+        expanded: true,
+      ));
+      expect(tester.takeException(), isNull);
+      // Regression: "Concluir" took all but 6 px and the text read one
+      // letter per line.
+      expect(tester.getSize(find.text('Ave').first).width, greaterThan(40));
+
+      await tester.ensureVisible(find.text('Mezzo-soprano'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mezzo-soprano'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(ChoiceTile), findsWidgets);
     });
 
     testWidgets('valid text is reported; empty text is not and reverts on blur',

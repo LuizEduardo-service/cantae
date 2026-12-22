@@ -821,5 +821,13 @@
   "naipeMezzoSoprano": "Mezzo-soprano",
   "naipeBaritone": "Barítono",
   "songIncomplete": "Incompleta",
-  "standardNaipesHeading": "Naipes padrão"
+  "standardNaipesHeading": "Naipes padrão",
+  "naipeOfLine": "Naipe: {name}",
+  "@naipeOfLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

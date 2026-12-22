@@ -180,16 +180,16 @@ T9
 
 ---
 
-### T8: Naipe picker in the lyric line [ ]
+### T8: Naipe picker in the lyric line [x]
 
-**What**: replace the segmented control with a button (badge + name, or "Sem naipe") that opens a sheet with the 6 standard naipes, the song's extras and "Sem naipe".
+**What**: replace the segmented control with a button (badge + name, or "Sem naipe") that opens a sheet with the 6 standard naipes and "Nenhum". Also fixes two layouts the new row exposed: the line header leaves the text a few pixels at 200 % (the button now drops to its own line) and "Acrescentar linha" overflows (flexible text, 48 dp token).
 **Where**: `lib/presentation/widgets/lyric_line_row.dart`, `lib/presentation/screens/lyrics_editor/`
 **Depends on**: T7
 **Requirement**: NAI-14, NAI-15, NAI-16
 
 **Done when**:
 
-- [ ] Button ≥ 48 dp; sheet lists the options in order with the current one marked; choosing saves and closes; fits 320 dp at 200%
+- [x] Button ≥ 48 dp; sheet lists the options in order with the current one marked; choosing saves and closes; fits 320 dp at 200%
 
 **Tests**: widget
 **Gate**: build

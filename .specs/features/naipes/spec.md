@@ -106,8 +106,8 @@ O app conhece 4 naipes padrão (`lib/domain/entities/naipe.dart`). Coros com Mez
 
 **Acceptance Criteria**:
 
-1. The linha aberta do editor de letra SHALL mostrar um botão com o selo e o nome do naipe atual (ou "Sem naipe"), com toque ≥ 48 dp. <!-- NAI-14 -->
-2. WHEN tocado THEN SHALL abrir uma folha com os 6 naipes padrão na ordem, os extras da música e "Sem naipe", marcando o atual; escolher fecha a folha e grava. <!-- NAI-15 -->
+1. The linha aberta do editor de letra SHALL mostrar um botão com o selo e o nome do naipe atual (ou "Nenhum"), com toque ≥ 48 dp. <!-- NAI-14 -->
+2. WHEN tocado THEN SHALL abrir uma folha com os 6 naipes padrão na ordem e "Nenhum", marcando o atual; escolher fecha a folha e grava; fechar sem escolher não muda nada. (A linha de letra guarda só naipe padrão, como antes; naipe extra fica fora.) <!-- NAI-15 -->
 3. The botão e a folha SHALL caber em 320 dp com fonte em 200% sem cortar texto. <!-- NAI-16 -->
 
 **Independent Test**: Abrir uma linha, escolher Barítono, ver o selo Br na linha.

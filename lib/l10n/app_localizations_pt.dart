@@ -1404,4 +1404,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get standardNaipesHeading => 'Naipes padrão';
+
+  @override
+  String naipeOfLine(String name) {
+    return 'Naipe: $name';
+  }
 }
