@@ -531,4 +531,9 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get visitorFooter =>
       'Visitantes acompanham a letra. Só o Mestre controla a sala.';
+
+  @override
+  String megabytes(String size) {
+    return '$size MB';
+  }
 }

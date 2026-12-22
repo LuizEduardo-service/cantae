@@ -408,5 +408,13 @@
   "silence": "Silenciar",
   "checkWifiAndSpace": "Confira o Wi‑Fi e o espaço livre no aparelho.",
   "tryAgain": "Tentar de novo",
-  "visitorFooter": "Visitantes acompanham a letra. Só o Mestre controla a sala."
+  "visitorFooter": "Visitantes acompanham a letra. Só o Mestre controla a sala.",
+  "megabytes": "{size} MB",
+  "@megabytes": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  }
 }

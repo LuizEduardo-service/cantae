@@ -137,7 +137,7 @@ T15
 
 ### T5: Routing [x]
 
-**What**: `lib/presentation/routing/open_solo_player.dart` (`lib/presentation/formatting/` has no UI literal).
+**What**: `lib/presentation/routing/open_solo_player.dart`. `formatMegabytes` ("12,4 MB") moved later, once the guard read nested interpolation (see fix after T6).
 **Where**: that file, `lib/l10n/app_pt.arb`
 **Depends on**: T4
 **Requirement**: L10N-05, L10N-06, L10N-07

@@ -993,6 +993,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Visitantes acompanham a letra. Só o Mestre controla a sala.'**
   String get visitorFooter;
+
+  /// No description provided for @megabytes.
+  ///
+  /// In pt, this message translates to:
+  /// **'{size} MB'**
+  String megabytes(String size);
 }
 
 class _AppLocalizationsDelegate
