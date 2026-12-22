@@ -282,5 +282,131 @@
       }
     }
   },
-  "soloLeaveRoomFirst": "Saia da sala para usar o Modo solo."
+  "soloLeaveRoomFirst": "Saia da sala para usar o Modo solo.",
+  "roleNoticeNewMaster": "{name} agora é o Mestre.",
+  "@roleNoticeNewMaster": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roleNoticeYouAreMaster": "Você agora é o Mestre.",
+  "roomIdleClosed": "A sala fechou depois de 30 min sem atividade.",
+  "roomEndedByMaster": "O Mestre encerrou a sala.",
+  "roomRejoinFailed": "Não deu para voltar à sala.",
+  "connectionWeakTitle": "Conexão fraca",
+  "statusOffline": "× Sem rede",
+  "waitingMasterSong": "Aguardando o Mestre escolher a música",
+  "roomPlayingAt": "Sala de {name} · tocando {time}",
+  "@roomPlayingAt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "roomPausedAt": "Sala de {name} · pausado {time}",
+  "@roomPausedAt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "roomStopped": "Sala de {name} · parado",
+  "@roomStopped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loopRepeating": "Repetindo trecho {start}–{end}",
+  "@loopRepeating": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "visitorNoAudio": "Você está sem áudio",
+  "visitorRequestSent": "Pedido enviado",
+  "visitorAudioGranted": "Áudio liberado",
+  "songLoadFailed": "Não deu para carregar a música.",
+  "songLoading": "Carregando a música…",
+  "visitorOwnSong": "Você já tem esta música.",
+  "noSyncedLyrics": "Esta música não tem letra sincronizada.",
+  "visitorAudioRefused": "{name} não liberou o áudio.",
+  "@visitorAudioRefused": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "visitorApproved": "{name} aprovou você como Visitante.",
+  "@visitorApproved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saveFailedTryAgain": "Não deu para salvar. Tente de novo.",
+  "onboardingLocalTitle": "Tudo fica neste aparelho",
+  "onboardingLocalBody": "Você não precisa de conta nem de nuvem. Suas músicas e seu perfil ficam só neste celular, e a sua foto não sai dele.",
+  "onboardingNameTitle": "Como o grupo vai te chamar?",
+  "onboardingRoomsTitle": "Nas salas",
+  "showNameInRooms": "Mostrar meu nome nas salas",
+  "onboardingRoomsHint": "Desligado, o Mestre vê \"Cantor sem nome\" quando você pede para entrar. Dá para mudar depois no Perfil.",
+  "continueAction": "Continuar",
+  "start": "Começar",
+  "back": "Voltar",
+  "onboardingStep": "Passo {step} de 3",
+  "@onboardingStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "comingSoonTitle": "Em breve",
+  "comingSoonBody": "Essa tela ainda está sendo construída.",
+  "displayNameTooLong": "Use até {max} caracteres.",
+  "@displayNameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "displayNameSaveFailed": "Não foi possível salvar o nome.",
+  "displayNameTitle": "Como você quer aparecer na sala?",
+  "displayNameHint": "O Mestre vê esse nome quando você pede para entrar.",
+  "yourName": "Seu nome",
+  "saveName": "Salvar nome",
+  "unnamedMaster": "Mestre sem nome",
+  "unnamedSinger": "Cantor sem nome",
+  "leaveRoomTitle": "Sair da sala?",
+  "visitorLeaveBody": "Você deixa de acompanhar o ensaio.",
+  "stayInRoom": "Continuar na sala",
+  "leaveRoom": "Sair da sala",
+  "leave": "Sair",
+  "requestAudio": "Pedir áudio",
+  "cancelRequest": "Cancelar pedido",
+  "audioBack": "Voltar o áudio",
+  "silence": "Silenciar",
+  "checkWifiAndSpace": "Confira o Wi‑Fi e o espaço livre no aparelho.",
+  "tryAgain": "Tentar de novo",
+  "visitorFooter": "Visitantes acompanham a letra. Só o Mestre controla a sala."
 }

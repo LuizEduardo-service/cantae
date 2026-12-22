@@ -346,4 +346,189 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get soloLeaveRoomFirst => 'Saia da sala para usar o Modo solo.';
+
+  @override
+  String roleNoticeNewMaster(String name) {
+    return '$name agora é o Mestre.';
+  }
+
+  @override
+  String get roleNoticeYouAreMaster => 'Você agora é o Mestre.';
+
+  @override
+  String get roomIdleClosed => 'A sala fechou depois de 30 min sem atividade.';
+
+  @override
+  String get roomEndedByMaster => 'O Mestre encerrou a sala.';
+
+  @override
+  String get roomRejoinFailed => 'Não deu para voltar à sala.';
+
+  @override
+  String get connectionWeakTitle => 'Conexão fraca';
+
+  @override
+  String get statusOffline => '× Sem rede';
+
+  @override
+  String get waitingMasterSong => 'Aguardando o Mestre escolher a música';
+
+  @override
+  String roomPlayingAt(String name, String time) {
+    return 'Sala de $name · tocando $time';
+  }
+
+  @override
+  String roomPausedAt(String name, String time) {
+    return 'Sala de $name · pausado $time';
+  }
+
+  @override
+  String roomStopped(String name) {
+    return 'Sala de $name · parado';
+  }
+
+  @override
+  String loopRepeating(String start, String end) {
+    return 'Repetindo trecho $start–$end';
+  }
+
+  @override
+  String get visitorNoAudio => 'Você está sem áudio';
+
+  @override
+  String get visitorRequestSent => 'Pedido enviado';
+
+  @override
+  String get visitorAudioGranted => 'Áudio liberado';
+
+  @override
+  String get songLoadFailed => 'Não deu para carregar a música.';
+
+  @override
+  String get songLoading => 'Carregando a música…';
+
+  @override
+  String get visitorOwnSong => 'Você já tem esta música.';
+
+  @override
+  String get noSyncedLyrics => 'Esta música não tem letra sincronizada.';
+
+  @override
+  String visitorAudioRefused(String name) {
+    return '$name não liberou o áudio.';
+  }
+
+  @override
+  String visitorApproved(String name) {
+    return '$name aprovou você como Visitante.';
+  }
+
+  @override
+  String get saveFailedTryAgain => 'Não deu para salvar. Tente de novo.';
+
+  @override
+  String get onboardingLocalTitle => 'Tudo fica neste aparelho';
+
+  @override
+  String get onboardingLocalBody =>
+      'Você não precisa de conta nem de nuvem. Suas músicas e seu perfil ficam só neste celular, e a sua foto não sai dele.';
+
+  @override
+  String get onboardingNameTitle => 'Como o grupo vai te chamar?';
+
+  @override
+  String get onboardingRoomsTitle => 'Nas salas';
+
+  @override
+  String get showNameInRooms => 'Mostrar meu nome nas salas';
+
+  @override
+  String get onboardingRoomsHint =>
+      'Desligado, o Mestre vê \"Cantor sem nome\" quando você pede para entrar. Dá para mudar depois no Perfil.';
+
+  @override
+  String get continueAction => 'Continuar';
+
+  @override
+  String get start => 'Começar';
+
+  @override
+  String get back => 'Voltar';
+
+  @override
+  String onboardingStep(int step) {
+    return 'Passo $step de 3';
+  }
+
+  @override
+  String get comingSoonTitle => 'Em breve';
+
+  @override
+  String get comingSoonBody => 'Essa tela ainda está sendo construída.';
+
+  @override
+  String displayNameTooLong(int max) {
+    return 'Use até $max caracteres.';
+  }
+
+  @override
+  String get displayNameSaveFailed => 'Não foi possível salvar o nome.';
+
+  @override
+  String get displayNameTitle => 'Como você quer aparecer na sala?';
+
+  @override
+  String get displayNameHint =>
+      'O Mestre vê esse nome quando você pede para entrar.';
+
+  @override
+  String get yourName => 'Seu nome';
+
+  @override
+  String get saveName => 'Salvar nome';
+
+  @override
+  String get unnamedMaster => 'Mestre sem nome';
+
+  @override
+  String get unnamedSinger => 'Cantor sem nome';
+
+  @override
+  String get leaveRoomTitle => 'Sair da sala?';
+
+  @override
+  String get visitorLeaveBody => 'Você deixa de acompanhar o ensaio.';
+
+  @override
+  String get stayInRoom => 'Continuar na sala';
+
+  @override
+  String get leaveRoom => 'Sair da sala';
+
+  @override
+  String get leave => 'Sair';
+
+  @override
+  String get requestAudio => 'Pedir áudio';
+
+  @override
+  String get cancelRequest => 'Cancelar pedido';
+
+  @override
+  String get audioBack => 'Voltar o áudio';
+
+  @override
+  String get silence => 'Silenciar';
+
+  @override
+  String get checkWifiAndSpace =>
+      'Confira o Wi‑Fi e o espaço livre no aparelho.';
+
+  @override
+  String get tryAgain => 'Tentar de novo';
+
+  @override
+  String get visitorFooter =>
+      'Visitantes acompanham a letra. Só o Mestre controla a sala.';
 }

@@ -669,6 +669,330 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Saia da sala para usar o Modo solo.'**
   String get soloLeaveRoomFirst;
+
+  /// No description provided for @roleNoticeNewMaster.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} agora é o Mestre.'**
+  String roleNoticeNewMaster(String name);
+
+  /// No description provided for @roleNoticeYouAreMaster.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você agora é o Mestre.'**
+  String get roleNoticeYouAreMaster;
+
+  /// No description provided for @roomIdleClosed.
+  ///
+  /// In pt, this message translates to:
+  /// **'A sala fechou depois de 30 min sem atividade.'**
+  String get roomIdleClosed;
+
+  /// No description provided for @roomEndedByMaster.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Mestre encerrou a sala.'**
+  String get roomEndedByMaster;
+
+  /// No description provided for @roomRejoinFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para voltar à sala.'**
+  String get roomRejoinFailed;
+
+  /// No description provided for @connectionWeakTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conexão fraca'**
+  String get connectionWeakTitle;
+
+  /// No description provided for @statusOffline.
+  ///
+  /// In pt, this message translates to:
+  /// **'× Sem rede'**
+  String get statusOffline;
+
+  /// No description provided for @waitingMasterSong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aguardando o Mestre escolher a música'**
+  String get waitingMasterSong;
+
+  /// No description provided for @roomPlayingAt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sala de {name} · tocando {time}'**
+  String roomPlayingAt(String name, String time);
+
+  /// No description provided for @roomPausedAt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sala de {name} · pausado {time}'**
+  String roomPausedAt(String name, String time);
+
+  /// No description provided for @roomStopped.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sala de {name} · parado'**
+  String roomStopped(String name);
+
+  /// No description provided for @loopRepeating.
+  ///
+  /// In pt, this message translates to:
+  /// **'Repetindo trecho {start}–{end}'**
+  String loopRepeating(String start, String end);
+
+  /// No description provided for @visitorNoAudio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você está sem áudio'**
+  String get visitorNoAudio;
+
+  /// No description provided for @visitorRequestSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido enviado'**
+  String get visitorRequestSent;
+
+  /// No description provided for @visitorAudioGranted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Áudio liberado'**
+  String get visitorAudioGranted;
+
+  /// No description provided for @songLoadFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para carregar a música.'**
+  String get songLoadFailed;
+
+  /// No description provided for @songLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando a música…'**
+  String get songLoading;
+
+  /// No description provided for @visitorOwnSong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já tem esta música.'**
+  String get visitorOwnSong;
+
+  /// No description provided for @noSyncedLyrics.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta música não tem letra sincronizada.'**
+  String get noSyncedLyrics;
+
+  /// No description provided for @visitorAudioRefused.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} não liberou o áudio.'**
+  String visitorAudioRefused(String name);
+
+  /// No description provided for @visitorApproved.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} aprovou você como Visitante.'**
+  String visitorApproved(String name);
+
+  /// No description provided for @saveFailedTryAgain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para salvar. Tente de novo.'**
+  String get saveFailedTryAgain;
+
+  /// No description provided for @onboardingLocalTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo fica neste aparelho'**
+  String get onboardingLocalTitle;
+
+  /// No description provided for @onboardingLocalBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você não precisa de conta nem de nuvem. Suas músicas e seu perfil ficam só neste celular, e a sua foto não sai dele.'**
+  String get onboardingLocalBody;
+
+  /// No description provided for @onboardingNameTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como o grupo vai te chamar?'**
+  String get onboardingNameTitle;
+
+  /// No description provided for @onboardingRoomsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nas salas'**
+  String get onboardingRoomsTitle;
+
+  /// No description provided for @showNameInRooms.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar meu nome nas salas'**
+  String get showNameInRooms;
+
+  /// No description provided for @onboardingRoomsHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desligado, o Mestre vê \"Cantor sem nome\" quando você pede para entrar. Dá para mudar depois no Perfil.'**
+  String get onboardingRoomsHint;
+
+  /// No description provided for @continueAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar'**
+  String get continueAction;
+
+  /// No description provided for @start.
+  ///
+  /// In pt, this message translates to:
+  /// **'Começar'**
+  String get start;
+
+  /// No description provided for @back.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar'**
+  String get back;
+
+  /// No description provided for @onboardingStep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passo {step} de 3'**
+  String onboardingStep(int step);
+
+  /// No description provided for @comingSoonTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em breve'**
+  String get comingSoonTitle;
+
+  /// No description provided for @comingSoonBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Essa tela ainda está sendo construída.'**
+  String get comingSoonBody;
+
+  /// No description provided for @displayNameTooLong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use até {max} caracteres.'**
+  String displayNameTooLong(int max);
+
+  /// No description provided for @displayNameSaveFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível salvar o nome.'**
+  String get displayNameSaveFailed;
+
+  /// No description provided for @displayNameTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como você quer aparecer na sala?'**
+  String get displayNameTitle;
+
+  /// No description provided for @displayNameHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Mestre vê esse nome quando você pede para entrar.'**
+  String get displayNameHint;
+
+  /// No description provided for @yourName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu nome'**
+  String get yourName;
+
+  /// No description provided for @saveName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar nome'**
+  String get saveName;
+
+  /// No description provided for @unnamedMaster.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mestre sem nome'**
+  String get unnamedMaster;
+
+  /// No description provided for @unnamedSinger.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cantor sem nome'**
+  String get unnamedSinger;
+
+  /// No description provided for @leaveRoomTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair da sala?'**
+  String get leaveRoomTitle;
+
+  /// No description provided for @visitorLeaveBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você deixa de acompanhar o ensaio.'**
+  String get visitorLeaveBody;
+
+  /// No description provided for @stayInRoom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar na sala'**
+  String get stayInRoom;
+
+  /// No description provided for @leaveRoom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair da sala'**
+  String get leaveRoom;
+
+  /// No description provided for @leave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair'**
+  String get leave;
+
+  /// No description provided for @requestAudio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedir áudio'**
+  String get requestAudio;
+
+  /// No description provided for @cancelRequest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar pedido'**
+  String get cancelRequest;
+
+  /// No description provided for @audioBack.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar o áudio'**
+  String get audioBack;
+
+  /// No description provided for @silence.
+  ///
+  /// In pt, this message translates to:
+  /// **'Silenciar'**
+  String get silence;
+
+  /// No description provided for @checkWifiAndSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o Wi‑Fi e o espaço livre no aparelho.'**
+  String get checkWifiAndSpace;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar de novo'**
+  String get tryAgain;
+
+  /// No description provided for @visitorFooter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Visitantes acompanham a letra. Só o Mestre controla a sala.'**
+  String get visitorFooter;
 }
 
 class _AppLocalizationsDelegate

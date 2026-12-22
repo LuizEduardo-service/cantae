@@ -15,6 +15,8 @@ extension L10nContext on BuildContext {
       Localizations.of<AppLocalizations>(this, AppLocalizations) ?? l10nPtBr;
 }
 
-/// Texts for notifiers, which have no `BuildContext`. Plain classes take an
-/// optional `AppLocalizations` that defaults to [l10nPtBr].
+/// Texts for notifiers, which have no `BuildContext`. Plain classes without
+/// `ref` (room states, `RoomListening`) read [l10nPtBr].
+// shortcut: one language, so code without a context reads l10nPtBr; thread
+// the device locale through it if a second language is ever added.
 final l10nProvider = Provider<AppLocalizations>((ref) => l10nPtBr);

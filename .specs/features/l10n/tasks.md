@@ -151,7 +151,7 @@ T15
 
 ---
 
-### T6: Shared room providers, onboarding, coming soon, room, visitor [ ]
+### T6: Shared room providers, onboarding, coming soon, room, visitor [x]
 
 **What**: `active_room_notifier`, `room_now_playing_bridge`, `room_exit_notice`, `visitor_room_notifier`, and screens `onboarding`, `coming_soon`, `room`, `room_member`, `room_visitor`.
 **Where**: those files, `lib/l10n/app_pt.arb`
@@ -160,7 +160,9 @@ T15
 
 **Done when**:
 
-- [ ] Files out of `pending`; guard and their tests green unchanged
+- [x] Files out of `pending`; guard and their tests green unchanged
+
+**Note (T6):** code with neither a `BuildContext` nor a `ref` (room states, `roomDisplayName`, `roomIdleClosedNotice`, `ActiveRoomNotifier`) reads `l10nPtBr`, marked as a shortcut in `lib/l10n/l10n.dart`; notifiers with a `ref` read `l10nProvider`. Full suite green (2701) with no test edit.
 
 **Tests**: widget
 **Gate**: quick

@@ -7,6 +7,7 @@ import '../../data/rehearsal_room/rehearsal_member.dart';
 import '../../data/session/room_application_message.dart';
 import '../../domain/entities/lyric_line.dart';
 import '../../domain/rehearsal_room/room_playback_state.dart';
+import '../../l10n/l10n.dart';
 import '../formatting/rehearsal_format.dart';
 import 'active_room_notifier.dart';
 import 'library_providers.dart';
@@ -71,8 +72,8 @@ class VisitorRoomState {
       switch (view.connection) {
         MemberConnection.ended => view.endReason == RoomEndReason.inactivity
             ? roomIdleClosedNotice
-            : 'O Mestre encerrou a sala.',
-        MemberConnection.rejoinFailed => 'Não deu para voltar à sala.',
+            : l10nPtBr.roomEndedByMaster,
+        MemberConnection.rejoinFailed => l10nPtBr.roomRejoinFailed,
         _ => null,
       };
 
@@ -85,26 +86,29 @@ class VisitorRoomState {
 
   /// The `StatusPill` (VIS-17/18).
   String get statusLabel => switch (connection) {
-        MemberConnection.synced || MemberConnection.ended => 'Visitante',
-        MemberConnection.weak => 'Conexão fraca',
+        MemberConnection.synced ||
+        MemberConnection.ended =>
+          l10nPtBr.roleVisitor,
+        MemberConnection.weak => l10nPtBr.connectionWeakTitle,
         MemberConnection.offline ||
         MemberConnection.rejoinFailed =>
-          '× Sem rede',
+          l10nPtBr.statusOffline,
       };
 
   /// The song name, or "Sala de <Mestre>" with no song (VIS-19/20).
-  String get title => songName ?? 'Sala de $masterName';
+  String get title => songName ?? l10nPtBr.roomOf(masterName);
 
   /// "Sala de Marina · tocando 0:52" (VIS-20); with no song, "Aguardando o
   /// Mestre escolher a música" (VIS-19).
   String headerLine(int positionMs) {
-    if (songName == null) return 'Aguardando o Mestre escolher a música';
+    final t = l10nPtBr;
+    if (songName == null) return t.waitingMasterSong;
     return switch (phase) {
       RoomPhase.playing =>
-        'Sala de $masterName · tocando ${formatDuration(positionMs)}',
+        t.roomPlayingAt(masterName, formatDuration(positionMs)),
       RoomPhase.paused =>
-        'Sala de $masterName · pausado ${formatDuration(positionMs)}',
-      RoomPhase.stopped => 'Sala de $masterName · parado',
+        t.roomPausedAt(masterName, formatDuration(positionMs)),
+      RoomPhase.stopped => t.roomStopped(masterName),
     };
   }
 
@@ -113,7 +117,7 @@ class VisitorRoomState {
     final start = view?.loopStartMs;
     final end = view?.loopEndMs;
     if (start == null || end == null) return null;
-    return 'Repetindo trecho ${formatDuration(start)}–${formatDuration(end)}';
+    return l10nPtBr.loopRepeating(formatDuration(start), formatDuration(end));
   }
 
   VisitorCard get card => switch (audio) {
@@ -125,21 +129,21 @@ class VisitorRoomState {
       };
 
   String get cardTitle => switch (card) {
-        VisitorCard.noAudio => 'Você está sem áudio',
-        VisitorCard.requested => 'Pedido enviado',
-        VisitorCard.granted => 'Áudio liberado',
-        VisitorCard.failed => 'Não deu para carregar a música.',
+        VisitorCard.noAudio => l10nPtBr.visitorNoAudio,
+        VisitorCard.requested => l10nPtBr.visitorRequestSent,
+        VisitorCard.granted => l10nPtBr.visitorAudioGranted,
+        VisitorCard.failed => l10nPtBr.songLoadFailed,
       };
 
   /// VIS-32: until the granted song loads.
   String? get loadingText =>
       card == VisitorCard.granted && load == MemberLoad.loading
-          ? 'Carregando a música…'
+          ? l10nPtBr.songLoading
           : null;
 
   /// VIS-48.
   String? get ownSongText =>
-      audio == VisitorAudio.ownSong ? 'Você já tem esta música.' : null;
+      audio == VisitorAudio.ownSong ? l10nPtBr.visitorOwnSong : null;
 
   /// The lines with a time, for the `LyricView` (VIS-22).
   List<LyricLine> get timedLyrics => [
@@ -148,9 +152,8 @@ class VisitorRoomState {
       ];
 
   /// VIS-23.
-  String? get noLyricsText => songName != null && timedLyrics.isEmpty
-      ? 'Esta música não tem letra sincronizada.'
-      : null;
+  String? get noLyricsText =>
+      songName != null && timedLyrics.isEmpty ? l10nPtBr.noSyncedLyrics : null;
 }
 
 /// The Visitante's room: the member rehearsal's view, the full choir with
@@ -177,10 +180,10 @@ class VisitorRoomNotifier extends StateNotifier<VisitorRoomState> {
       // The latest view, not the queued one: an older view must not undo
       // the card an action just changed.
       ..add(member.view.listen((_) => _onView(member.current)))
-      ..add(member.audioRefusals
-          .listen((_) => _toast('${state.masterName} não liberou o áudio.')))
+      ..add(member.audioRefusals.listen((_) => _toast(
+          _ref.read(l10nProvider).visitorAudioRefused(state.masterName))))
       ..add(member.masterChanges.listen((name) {
-        _toast('$name agora é o Mestre.');
+        _toast(_ref.read(l10nProvider).roleNoticeNewMaster(name));
         if (mounted) state = state.copyWith(masterName: name);
       }));
     final listening = _listening;
@@ -264,8 +267,9 @@ class VisitorRoomNotifier extends StateNotifier<VisitorRoomState> {
     }
     if (view.approvedAsVisitorFromSinger && !_toldApproved) {
       _toldApproved = true;
-      _toast('${view.masterName ?? state.masterName} aprovou você como '
-          'Visitante.');
+      _toast(_ref
+          .read(l10nProvider)
+          .visitorApproved(view.masterName ?? state.masterName));
     }
     final ready = view.load == MemberLoad.ready;
     final revision = view.manifest?.songRevision ?? 0;

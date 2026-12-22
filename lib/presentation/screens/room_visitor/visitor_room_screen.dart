@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../data/rehearsal_room/rehearsal_member.dart';
 import '../../providers/room_exit_notice.dart';
 import '../../providers/room_now_playing_bridge.dart';
@@ -66,10 +67,10 @@ class _VisitorRoomScreenState extends ConsumerState<VisitorRoomScreen> {
   Future<void> _confirmLeave() async {
     final confirmed = await ConfirmSheet.show(
       context,
-      title: 'Sair da sala?',
-      message: 'Você deixa de acompanhar o ensaio.',
-      safeLabel: 'Continuar na sala',
-      destructiveLabel: 'Sair da sala',
+      title: context.l10n.leaveRoomTitle,
+      message: context.l10n.visitorLeaveBody,
+      safeLabel: context.l10n.stayInRoom,
+      destructiveLabel: context.l10n.leaveRoom,
     );
     if (!confirmed) return;
     _leaving = true;
@@ -100,7 +101,7 @@ class _VisitorRoomScreenState extends ConsumerState<VisitorRoomScreen> {
       child: CantaeScaffold(
         topLeft: NavPill(
           variant: NavPillVariant.exit,
-          label: 'Sair',
+          label: context.l10n.leave,
           onTap: state.inRoom ? _confirmLeave : null,
         ),
         topRight: state.inRoom
@@ -222,13 +223,16 @@ class _AudioCard extends StatelessWidget {
       VisitorCard.noAudio => _plain(
           colors,
           state.cardTitle,
-          PrimaryButton(label: 'Pedir áudio', onPressed: notifier.requestAudio),
+          PrimaryButton(
+            label: context.l10n.requestAudio,
+            onPressed: notifier.requestAudio,
+          ),
         ),
       VisitorCard.requested => _plain(
           colors,
           state.cardTitle,
           TonalButton(
-            label: 'Cancelar pedido',
+            label: context.l10n.cancelRequest,
             onPressed: notifier.cancelAudioRequest,
           ),
         ),
@@ -244,8 +248,9 @@ class _AudioCard extends StatelessWidget {
             Semantics(
               toggled: state.listening.silenced,
               child: TonalButton(
-                label:
-                    state.listening.silenced ? 'Voltar o áudio' : 'Silenciar',
+                label: state.listening.silenced
+                    ? context.l10n.audioBack
+                    : context.l10n.silence,
                 positive: state.listening.silenced,
                 onPressed: notifier.toggleSilence,
               ),
@@ -255,8 +260,8 @@ class _AudioCard extends StatelessWidget {
       VisitorCard.failed => InlineBanner(
           variant: InlineBannerVariant.error,
           title: state.cardTitle,
-          message: 'Confira o Wi‑Fi e o espaço livre no aparelho.',
-          actionLabel: 'Tentar de novo',
+          message: context.l10n.checkWifiAndSpace,
+          actionLabel: context.l10n.tryAgain,
           onAction: notifier.retryLoad,
         ),
     };
@@ -291,7 +296,7 @@ class _Footer extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     return Text(
-      'Visitantes acompanham a letra. Só o Mestre controla a sala.',
+      context.l10n.visitorFooter,
       textAlign: TextAlign.center,
       style: CantaeTypography.bodySmall.copyWith(color: colors.text2),
     );
