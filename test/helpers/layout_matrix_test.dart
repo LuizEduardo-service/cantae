@@ -156,6 +156,30 @@ void main() {
       expect(failure.toString(), contains('320x640 scale 1.0 light'));
     });
 
+    testWidgets(
+        'fails naming labeledTapTarget on a tappable without a label '
+        '(LAY-16)', (tester) async {
+      Object? failure;
+      try {
+        await expectLayoutMatrix(
+          tester,
+          (_) => Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: GestureDetector(onTap: () {}),
+              ),
+            ),
+          ),
+        );
+      } on TestFailure catch (error) {
+        failure = error;
+      }
+
+      expect(failure.toString(), contains('labeledTapTarget'));
+    });
+
     testWidgets('fails when text contrast is too low (LAY-16)', (tester) async {
       Object? failure;
       try {

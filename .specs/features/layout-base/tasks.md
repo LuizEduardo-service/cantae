@@ -59,6 +59,12 @@ T3 → T4
 T5 → T6 → T7 → T8 → T9 → T10 → T11
 ```
 
+### Phase 4: Verifier iteration 1 fixes
+
+```
+T12 → T13 → T14
+```
+
 ---
 
 ## Task Breakdown
@@ -290,16 +296,16 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 Verifier iteration 1 (`validation.md`): FAIL, no product bug; 4 of 18 mutants survived (M10, M11, M16, M18).
 
-### T12: Self-test that the matrix names labeledTapTarget [ ]
+### T12: Self-test that the matrix names labeledTapTarget [x]
 
 **What**: a 48×48 tappable without a label makes `expectLayoutMatrix` fail naming `labeledTapTarget` (kills M11). M10 (dropping `iOSTapTarget`) is recorded as redundant: a target under 44 dp always fails the 48 dp Android check first.
 **Where**: `test/helpers/layout_matrix_test.dart`
-**Depends on**: None
+**Depends on**: None (Phase 3 complete)
 **Requirement**: LAY-16
 
 **Done when**:
 
-- [ ] Test fails with `labeledTapTarget` removed from the helper, passes with it
+- [x] Test fails with `labeledTapTarget` removed from the helper, passes with it
 
 **Tests**: widget
 **Gate**: quick
@@ -354,6 +360,9 @@ Verifier iteration 1 (`validation.md`): FAIL, no product bug; 4 of 18 mutants su
 | T9 | T8 | T8 → T9 | ✅ |
 | T10 | T9 | T9 → T10 | ✅ |
 | T11 | T10 | T10 → T11 | ✅ |
+| T12 | None (phase order) | start of Phase 4 | ✅ |
+| T13 | T12 | T12 → T13 | ✅ |
+| T14 | T13 | T13 → T14 | ✅ |
 
 ## Test Co-location Validation
 
