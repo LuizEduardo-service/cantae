@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'domain/entities/local_profile.dart';
 import 'infrastructure/audio/background_audio_bootstrap.dart';
 import 'infrastructure/studio/studio_bootstrap.dart';
+import 'l10n/app_localizations.dart';
 import 'presentation/providers/background_audio_providers.dart';
 import 'presentation/providers/profile_notifier.dart';
 import 'presentation/providers/room_providers.dart';
@@ -52,7 +53,7 @@ class CantaeApp extends ConsumerWidget {
     );
 
     return MaterialApp.router(
-      title: 'Cantaê',
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: switch (choice) {
@@ -61,6 +62,10 @@ class CantaeApp extends ConsumerWidget {
         ThemeChoice.system || null => AppTheme.defaultThemeMode,
       },
       routerConfig: router,
+      // Flutter's 'pt' is Brazilian Portuguese, Material's texts included.
+      locale: const Locale('pt'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
     );
   }
 }

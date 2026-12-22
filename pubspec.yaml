@@ -10,6 +10,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any # the version flutter_localizations pins
   flutter_riverpod: ^2.5.1
   riverpod: ^2.5.1
   just_audio: ^0.9.39
@@ -44,6 +47,7 @@ dev_dependencies:
   sqlite3: ^3.5.2
 
 flutter:
+  generate: true
   uses-material-design: true
   fonts:
     - family: Geist

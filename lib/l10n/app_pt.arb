@@ -1,0 +1,7 @@
+{
+  "@@locale": "pt",
+  "appTitle": "Cantaê",
+  "@appTitle": {
+    "description": "App name, shown by the system (task switcher)."
+  }
+}

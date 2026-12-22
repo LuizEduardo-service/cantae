@@ -62,7 +62,7 @@ T15
 
 ## Task Breakdown
 
-### T1: Localization wiring in the app [ ]
+### T1: Localization wiring in the app [x]
 
 **What**: add `flutter_localizations` and `intl` (SDK), `generate: true`, `l10n.yaml` (`arb-dir: lib/l10n`, `template-arb-file: app_pt.arb`, `nullable-getter: false`), `app_pt.arb` with `appTitle`; `CantaeApp` declares pt-BR locale, supported locales and delegates; generated files committed.
 **Where**: `pubspec.yaml`, `l10n.yaml`, `lib/l10n/`, `lib/main.dart`
@@ -71,7 +71,7 @@ T15
 
 **Done when**:
 
-- [ ] Test mounts the real `CantaeApp`: `AppLocalizations.of` not null, `backButtonTooltip == 'Voltar'`, app locale pt-BR
+- [x] Test mounts the real `CantaeApp`: `AppLocalizations.of` not null, `backButtonTooltip == 'Voltar'`, app locale pt-BR (Flutter's `pt` is Brazilian; `pt_PT` is Portugal, so the locale is `Locale('pt')`)
 
 **Tests**: widget
 **Gate**: quick
