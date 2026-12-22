@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -563,15 +564,19 @@ class _SlotRow extends StatelessWidget {
                       () => _remove(context)),
                 ],
                 if (slot.slot.isStandard && division == null)
-                  action(
-                      context.l10n.divideNaipe,
-                      context.l10n.divideNaipeOf(naipeName),
-                      () => notifier.divide(slot.slot)),
+                  action(context.l10n.divideNaipe,
+                      context.l10n.divideNaipeOf(naipeName), () {
+                    notifier.divide(slot.slot);
+                    _announce(context,
+                        context.l10n.naipeDividedAnnouncement(naipeName));
+                  }),
                 if (canJoin && division == 1)
-                  action(
-                      context.l10n.joinDivisions,
-                      context.l10n.joinDivisionsOf(naipeName),
-                      () => notifier.join(slot.slot.naipe)),
+                  action(context.l10n.joinDivisions,
+                      context.l10n.joinDivisionsOf(naipeName), () {
+                    notifier.join(slot.slot.naipe);
+                    _announce(context,
+                        context.l10n.divisionsJoinedAnnouncement(naipeName));
+                  }),
                 if (canDrop)
                   action(context.l10n.dropNaipe, context.l10n.dropNaipeOf(name),
                       () => _dropCustom(context)),
@@ -630,3 +635,9 @@ class _RowAction extends StatelessWidget {
     );
   }
 }
+
+/// Tells the screen reader what changed when a row is rebuilt under a new
+/// key (divide, join), since its focus is lost.
+void _announce(BuildContext context, String message) =>
+    SemanticsService.sendAnnouncement(
+        View.of(context), message, Directionality.of(context));

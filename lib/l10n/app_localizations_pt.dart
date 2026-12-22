@@ -1430,4 +1430,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String joinDivisionsOf(String naipe) {
     return 'Juntar as divisões de $naipe';
   }
+
+  @override
+  String naipeDividedAnnouncement(String naipe) {
+    return '$naipe dividido em 1 e 2.';
+  }
+
+  @override
+  String divisionsJoinedAnnouncement(String naipe) {
+    return '$naipe sem divisões.';
+  }
 }

@@ -747,7 +747,12 @@ void main() {
       await _open(tester, location: '/song-editor/ave', song: _ave());
 
       expect(_inRow('soprano', find.text('Dividir em 1 e 2')), findsOneWidget);
+      tester.takeAnnouncements();
       await _tap(tester, _inRow('soprano', find.text('Dividir em 1 e 2')));
+
+      // The row is rebuilt under a new key: the screen reader hears why.
+      expect(tester.takeAnnouncements().map((a) => a.message),
+          ['Soprano dividido em 1 e 2.']);
 
       expect(find.byKey(const ValueKey('slot-soprano')), findsNothing);
       expect(_inRow('soprano-1', find.textContaining('soprano.mp3')),
@@ -768,7 +773,11 @@ void main() {
 
       expect(_inRow('soprano-1', find.text('Juntar divisões')), findsOneWidget);
       expect(_inRow('soprano-2', find.text('Juntar divisões')), findsNothing);
+      tester.takeAnnouncements();
       await _tap(tester, _inRow('soprano-1', find.text('Juntar divisões')));
+
+      expect(tester.takeAnnouncements().map((a) => a.message),
+          ['Soprano sem divisões.']);
 
       expect(_inRow('soprano', find.text('Soprano')), findsOneWidget);
       expect(_inRow('soprano', find.textContaining('soprano1.mp3')),

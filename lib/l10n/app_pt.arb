@@ -867,5 +867,23 @@
         "type": "String"
       }
     }
+  },
+  "naipeDividedAnnouncement": "{naipe} dividido em 1 e 2.",
+  "@naipeDividedAnnouncement": {
+    "description": "Screen reader announcement after \"Dividir em 1 e 2\".",
+    "placeholders": {
+      "naipe": {
+        "type": "String"
+      }
+    }
+  },
+  "divisionsJoinedAnnouncement": "{naipe} sem divisões.",
+  "@divisionsJoinedAnnouncement": {
+    "description": "Screen reader announcement after \"Juntar divisões\".",
+    "placeholders": {
+      "naipe": {
+        "type": "String"
+      }
+    }
   }
 }

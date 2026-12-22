@@ -2571,6 +2571,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Juntar as divisões de {naipe}'**
   String joinDivisionsOf(String naipe);
+
+  /// Screen reader announcement after "Dividir em 1 e 2".
+  ///
+  /// In pt, this message translates to:
+  /// **'{naipe} dividido em 1 e 2.'**
+  String naipeDividedAnnouncement(String naipe);
+
+  /// Screen reader announcement after "Juntar divisões".
+  ///
+  /// In pt, this message translates to:
+  /// **'{naipe} sem divisões.'**
+  String divisionsJoinedAnnouncement(String naipe);
 }
 
 class _AppLocalizationsDelegate
