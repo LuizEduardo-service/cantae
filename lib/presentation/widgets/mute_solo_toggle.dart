@@ -4,9 +4,9 @@ import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
 
-/// Square 44 dp toggle for a track's mute ("M") or solo ("S"). Shared by
-/// `TrackAlignRow` and `MixTrackRow` (COMPONENTS.md). The on state is
-/// announced as toggled, never shown by color alone (RNF-UX-05).
+/// Square `minTouchTarget` (48 dp) toggle for a track's mute ("M") or solo
+/// ("S"). Shared by `TrackAlignRow` and `MixTrackRow` (COMPONENTS.md). The
+/// on state is announced as toggled, never shown by color alone (RNF-UX-05).
 class MuteSoloToggle extends StatelessWidget {
   const MuteSoloToggle({
     super.key,

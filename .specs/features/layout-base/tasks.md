@@ -250,7 +250,7 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 ---
 
-### T10: MuteSoloToggle reaches 48 dp [ ]
+### T10: MuteSoloToggle reaches 48 dp [x]
 
 **Where**: `lib/presentation/widgets/mute_solo_toggle.dart`
 **What**: Each toggle ≥ 48 × 48 dp.
@@ -259,8 +259,10 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] Passes the T1 matrix; `COMPONENTS.md` updated
-- [ ] Quick gate passes
+- [x] Passes the T1 matrix; `COMPONENTS.md` updated
+- [x] Quick gate passes
+
+**Note (during T10):** the size landed in T2. A single letter fits 48 dp at 200 %, so the fixed square stays; the matrix test is red with a 44 dp toggle (`androidTapTarget`).
 
 **Tests**: widget
 **Gate**: quick

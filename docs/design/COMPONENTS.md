@@ -179,7 +179,7 @@ Studio: um trecho do áudio-fonte por card (`surface`, raio `radiusLg`).
 - Props: `segment`, `customNaipes`, `issues`, `startInvalid`, `endInvalid`, `playing`, `onTarget`, `onType(edge, text)`, `onPreview`, `onStop`, `onRemove`. `describeSegmentTarget` (mesmo arquivo) é o único lugar que converte um destino em cor, letra e nome.
 
 ### `MuteSoloToggle`
-Botão quadrado 44×44 de mudo ("M") ou solo ("S") de uma faixa. Usado em `TrackAlignRow` e `MixTrackRow`.
+Botão quadrado 48×48 (`minTouchTarget`) de mudo ("M") ou solo ("S") de uma faixa. Usado em `TrackAlignRow` e `MixTrackRow`.
 - Desligado: fundo `fillField`, texto `text2`. Ligado: fundo `accentSoft`, texto `onAccentSoft`.
 - Leitor de tela: nome completo ("Mudo", "Solo") e estado ligado/desligado (toggled), nunca só pela cor.
 - Props: `label`, `semanticLabel`, `active`, `onTap`.
