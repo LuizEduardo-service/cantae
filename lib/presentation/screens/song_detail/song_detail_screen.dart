@@ -32,13 +32,6 @@ import '../../widgets/toast.dart';
 import '../../widgets/voice_part_badge.dart';
 import '../../widgets/naipe_labels.dart';
 
-const List<Naipe> _standardNaipes = [
-  Naipe.soprano,
-  Naipe.contralto,
-  Naipe.tenor,
-  Naipe.bass,
-];
-
 /// Hub for one música — `UI_SPEC.md` §6.3. All states/modes live in this one
 /// file (same precedent as `library-screen`'s `LibraryScreen`).
 class SongDetailScreen extends ConsumerStatefulWidget {
@@ -226,20 +219,20 @@ class _HubScaffold extends StatelessWidget {
           const SizedBox(height: CantaeSpacing.space6),
           _SectionLabel(context.l10n.naipesHeading),
           const SizedBox(height: CantaeSpacing.space2),
-          for (final naipe in _standardNaipes)
-            _NaipeRow(
-              naipe: naipe,
-              hasTrack: covered.contains(naipe),
-              showUploadAction: !isReadOnly,
-              onUpload: () => context.goNamed(
-                'track-upload',
-                pathParameters: {'id': song.id},
-                queryParameters: {'naipe': naipe.name},
-              ),
-            ),
+          // Only the naipes with a track (NAI-08).
+          for (final naipe in standardNaipes.where(covered.contains))
+            _NaipeRow(naipe: naipe),
           // Custom naipes (UPL-16): name + neutral badge with the initial.
           for (final track in song.tracks.where((t) => t.customNaipe != null))
             _CustomNaipeRow(track: track),
+          if (!isReadOnly)
+            _PreparaRow(
+              label: context.l10n.uploadTrack,
+              onTap: () => context.goNamed(
+                'track-upload',
+                pathParameters: {'id': song.id},
+              ),
+            ),
           if (!isReadOnly) ...[
             const SizedBox(height: CantaeSpacing.space6),
             _SectionLabel(context.l10n.prepareHeading),
@@ -435,17 +428,9 @@ class _SectionLabel extends StatelessWidget {
 }
 
 class _NaipeRow extends StatelessWidget {
-  const _NaipeRow({
-    required this.naipe,
-    required this.hasTrack,
-    required this.showUploadAction,
-    required this.onUpload,
-  });
+  const _NaipeRow({required this.naipe});
 
   final Naipe naipe;
-  final bool hasTrack;
-  final bool showUploadAction;
-  final VoidCallback onUpload;
 
   @override
   Widget build(BuildContext context) {
@@ -455,9 +440,7 @@ class _NaipeRow extends StatelessWidget {
       child: Row(
         children: [
           VoicePartBadge(
-            variant: hasTrack
-                ? VoicePartBadgeVariant.filled
-                : VoicePartBadgeVariant.missing,
+            variant: VoicePartBadgeVariant.filled,
             part: voicePartForNaipe(naipe),
           ),
           const SizedBox(width: CantaeSpacing.space3),
@@ -467,34 +450,6 @@ class _NaipeRow extends StatelessWidget {
               style: CantaeTypography.body.copyWith(color: colors.text),
             ),
           ),
-          if (!hasTrack && showUploadAction)
-            Semantics(
-              container: true,
-              button: true,
-              label: context.l10n.uploadTrackOf(
-                naipeDisplayName(context.l10n, naipe),
-              ),
-              child: InkWell(
-                onTap: onUpload,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minWidth: CantaeSpacing.minTouchTarget,
-                    minHeight: CantaeSpacing.minTouchTarget,
-                  ),
-                  child: Align(
-                    widthFactor: 1,
-                    heightFactor: 1,
-                    child: ExcludeSemantics(
-                      child: Text(
-                        context.l10n.uploadTrack,
-                        style: CantaeTypography.label
-                            .copyWith(color: colors.accent),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
     );
@@ -560,14 +515,17 @@ class _PreparaRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
+    // One node, read once: the label here, the tap from the InkWell.
     return Semantics(
+      container: true,
       button: true,
       label: label,
       child: InkWell(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: CantaeSpacing.space3),
-          child: Row(
+          child: ExcludeSemantics(
+              child: Row(
             children: [
               Expanded(
                 child: Text(
@@ -577,7 +535,7 @@ class _PreparaRow extends StatelessWidget {
               ),
               Icon(Icons.chevron_right, color: colors.text2),
             ],
-          ),
+          )),
         ),
       ),
     );

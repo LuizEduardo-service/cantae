@@ -87,7 +87,7 @@ O app conhece 4 naipes padrão (`lib/domain/entities/naipe.dart`). Coros com Mez
 
 **Acceptance Criteria**:
 
-1. The Detalhe da música SHALL listar só os naipes com faixa, padrões na ordem de `standardNaipes` e extras depois; sem nenhuma faixa de naipe, SHALL mostrar uma linha "Enviar faixa" que abre "Faixas". <!-- NAI-08 -->
+1. The Detalhe da música SHALL listar só os naipes com faixa, padrões na ordem de `standardNaipes` e extras depois, e, em música criada no aparelho, SHALL mostrar abaixo deles uma linha "Enviar faixa" que abre "Faixas" (com ou sem naipes; é o caminho para adicionar outro naipe). <!-- NAI-08 -->
 2. The editor ("Nova música" / "Faixas") SHALL listar os naipes com faixa (salva ou escolhida) e o Playback; "Adicionar naipe" SHALL abrir a folha com os naipes padrão ainda sem linha, seguidos de "Naipes já criados" e "Novo naipe". <!-- NAI-09 -->
 3. WHEN a pessoa escolhe um naipe padrão na folha THEN o editor SHALL criar a linha dele na posição da ordem padrão e abrir o seletor de arquivo. <!-- NAI-10 -->
 4. WHEN a pessoa remove a faixa de um naipe padrão (ou cancela o arquivo de uma linha nova) THEN a linha SHALL sair e o naipe SHALL voltar para a folha. <!-- NAI-11 -->
@@ -150,7 +150,7 @@ O app conhece 4 naipes padrão (`lib/domain/entities/naipe.dart`). Coros com Mez
 | NAI-05 | P1: Seis naipes | - | Pending |
 | NAI-06 | P1: Completa | - | Pending |
 | NAI-07 | P1: Completa | - | Pending |
-| NAI-08 | P1: Só com faixa | - | Pending |
+| NAI-08 | P1: Só com faixa | T7 | Pending |
 | NAI-09 | P1: Só com faixa | - | Pending |
 | NAI-10 | P1: Só com faixa | - | Pending |
 | NAI-11 | P1: Só com faixa | - | Pending |

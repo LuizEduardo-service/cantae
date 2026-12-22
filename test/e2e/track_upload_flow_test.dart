@@ -151,12 +151,15 @@ void main() {
     await _settle(tester, () => find.textContaining('Criada por você'));
     expect(find.text('Solista'), findsOneWidget);
 
-    // Detalhe "Enviar faixa" on Tenor opens Faixas with the picker (UPL-17).
+    // Detalhe "Enviar faixa" opens Faixas (UPL-17, NAI-08); the Tenor comes
+    // from "Adicionar naipe" (NAI-10).
+    await _tap(tester, find.text('Enviar faixa'));
+    await _settle(tester, () => find.text('Faixas'));
     picker.queue.add('tenor.mp3');
-    // Missing: Contralto, Tenor, Baixo → the second one is Tenor.
-    await _tap(tester, find.text('Enviar faixa').at(1));
+    await _tap(tester, find.text('Adicionar naipe'));
+    await tester.pumpAndSettle(); // the sheet opens
+    await _tap(tester, find.text('Tenor'));
     await _settle(tester, () => find.textContaining('tenor.mp3 · '));
-    expect(find.text('Faixas'), findsOneWidget);
     await _tap(tester, find.text('Salvar música'));
     await _settle(tester, () => find.textContaining('Criada por você'));
 

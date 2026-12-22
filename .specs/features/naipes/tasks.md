@@ -164,16 +164,16 @@ T9
 
 ---
 
-### T7: Detalhe lists only naipes with a track [ ]
+### T7: Detalhe lists only naipes with a track [x]
 
-**What**: the Naipes group shows only naipes with a track, standard in order then extras; with none, one "Enviar faixa" row opens "Faixas".
+**What**: the Naipes group shows only naipes with a track, standard in order then extras; one "Enviar faixa" row under them (created songs) opens "Faixas"; the Preparar rows read once for the screen reader.
 **Where**: `lib/presentation/screens/song_detail/song_detail_screen.dart`
 **Depends on**: T6
 **Requirement**: NAI-08
 
 **Done when**:
 
-- [ ] Song with Barítono and Soprano shows Soprano then Barítono and no empty slots; song with no naipe track shows "Enviar faixa"; received song keeps read-only rules
+- [x] Song with Barítono and Soprano shows Soprano then Barítono and no empty slots; song with no naipe track shows "Enviar faixa"; received song keeps read-only rules
 
 **Tests**: widget
 **Gate**: quick

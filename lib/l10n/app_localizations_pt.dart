@@ -642,11 +642,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get resumeCut => 'Retomar corte';
 
   @override
-  String uploadTrackOf(String naipe) {
-    return 'Enviar faixa de $naipe';
-  }
-
-  @override
   String get uploadTrack => 'Enviar faixa';
 
   @override

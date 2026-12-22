@@ -1192,12 +1192,6 @@ abstract class AppLocalizations {
   /// **'Retomar corte'**
   String get resumeCut;
 
-  /// No description provided for @uploadTrackOf.
-  ///
-  /// In pt, this message translates to:
-  /// **'Enviar faixa de {naipe}'**
-  String uploadTrackOf(String naipe);
-
   /// No description provided for @uploadTrack.
   ///
   /// In pt, this message translates to:
