@@ -97,7 +97,7 @@ Conta toques a partir do ponto de partida indicado, sem contar digitação.
 | Tarefa | Partida | Máximo |
 |---|---|---|
 | Tocar / pausar para todos (Mestre) | Sala do Mestre | **1** |
-| Mutar / trocar naipe / ajustar mix (Cantor) | Tela do Cantor | **1** |
+| Mutar / trocar naipe / ajustar mix (Cantor) | Tela do Cantor | **1** (trocar naipe: **2** quando as opções não cabem numa linha e o seletor mostra só o escolhido + "Trocar", para a letra não perder espaço; ver `NaipeSelector`) |
 | Abrir uma música | Biblioteca | **1** |
 | Ensaiar sozinho uma música | Biblioteca | **2** |
 | Criar sala | Biblioteca (ou aba Ensaiar) | **1** + aprovações |

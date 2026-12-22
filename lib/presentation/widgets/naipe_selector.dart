@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 
 import '../../l10n/l10n.dart';
 import '../../domain/rehearsal_room/room_mix_plan.dart';
@@ -95,7 +96,11 @@ class _NaipeSelectorState extends State<NaipeSelector> {
                 [for (final key in options) labelOf(key)])) {
           return _Chosen(
             choice: selected,
-            onChange: () => setState(() => _changing = true),
+            onChange: () {
+              setState(() => _changing = true);
+              SemanticsService.sendAnnouncement(View.of(context),
+                  l10n.naipeOptionsShown, Directionality.of(context));
+            },
           );
         }
         return SegmentedControl<NaipeKey?>(
@@ -132,12 +137,16 @@ class _Chosen extends StatelessWidget {
     final name = NaipeSelector.nameOf(context.l10n, choice);
     return Row(
       children: [
-        PersonNaipeBadge(naipe: choice),
+        // The button says the naipe; the badge and the name are not read
+        // again.
+        ExcludeSemantics(child: PersonNaipeBadge(naipe: choice)),
         const SizedBox(width: CantaeSpacing.space3),
         Expanded(
-          child: Text(
-            name,
-            style: CantaeTypography.listTitle.copyWith(color: colors.text),
+          child: ExcludeSemantics(
+            child: Text(
+              name,
+              style: CantaeTypography.listTitle.copyWith(color: colors.text),
+            ),
           ),
         ),
         const SizedBox(width: CantaeSpacing.space2),

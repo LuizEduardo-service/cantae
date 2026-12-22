@@ -898,5 +898,9 @@
         "type": "String"
       }
     }
+  },
+  "naipeOptionsShown": "Escolha o naipe.",
+  "@naipeOptionsShown": {
+    "description": "Screen reader announcement when \"Trocar\" shows the naipe options."
   }
 }

@@ -1448,4 +1448,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String changeNaipeOf(String naipe) {
     return 'Trocar naipe, agora $naipe';
   }
+
+  @override
+  String get naipeOptionsShown => 'Escolha o naipe.';
 }

@@ -2595,6 +2595,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Trocar naipe, agora {naipe}'**
   String changeNaipeOf(String naipe);
+
+  /// Screen reader announcement when "Trocar" shows the naipe options.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha o naipe.'**
+  String get naipeOptionsShown;
 }
 
 class _AppLocalizationsDelegate

@@ -262,8 +262,12 @@ void main() {
         (tester) async {
       final picks = await pumpStateful(tester, initial: s2);
 
+      tester.takeAnnouncements();
       await tester.tap(find.text('Trocar'));
       await tester.pumpAndSettle();
+      // "Trocar" goes away: the screen reader hears where it went.
+      expect(tester.takeAnnouncements().map((a) => a.message),
+          ['Escolha o naipe.']);
       expect(find.text('T1'), findsOneWidget);
       expect(find.text('Trocar'), findsNothing);
 
@@ -281,6 +285,9 @@ void main() {
 
       expect(find.bySemanticsLabel('Trocar naipe, agora Soprano 2'),
           findsOneWidget);
+      // Read once, by the button: the badge and the name are not separate.
+      expect(find.bySemanticsLabel('Soprano 2'), findsNothing);
+      expect(find.bySemanticsLabel(RegExp(r'^S2$')), findsNothing);
       semantics.dispose();
     });
 
