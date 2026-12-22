@@ -132,7 +132,7 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 ---
 
-### T4: Library title on its own line [ ]
+### T4: Library title on its own line [x]
 
 **What**: The Library passes "Biblioteca" through `title` instead of `topLeft`.
 **Where**: `lib/presentation/screens/library/library_screen.dart`
@@ -142,8 +142,10 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] At 320×640, scale 2.0: "Biblioteca" on one line; "Importar" and the avatar fully inside the screen width
-- [ ] Build gate passes
+- [x] At 320×640, scale 2.0: "Biblioteca" on one line; "Importar" and the avatar fully inside the screen width
+- [x] Build gate passes
+
+**Note (during T4):** widget tests draw text with square glyphs, so "one line" could not be measured. `test/helpers/geist_fonts.dart` loads the real Geist files; the Library test loads them in `setUpAll`. Verified red without the fix (140 px, 2 lines) and green with it (70 px).
 
 **Tests**: widget
 **Gate**: build
