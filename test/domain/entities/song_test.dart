@@ -27,6 +27,17 @@ void main() {
       expect(songWith([_track(Naipe.mezzoSoprano)]).isComplete, isTrue);
     });
 
+    // DIV-12: division tracks are naipe tracks.
+    test('only division tracks is complete', () {
+      expect(
+        songWith(const [
+          SongTrack(
+              id: 's2', filePath: '/s2', naipe: Naipe.soprano, division: 2),
+        ]).isComplete,
+        isTrue,
+      );
+    });
+
     test('one custom naipe track is complete', () {
       expect(songWith([_track(Naipe.custom)]).isComplete, isTrue);
     });

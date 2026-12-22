@@ -62,7 +62,7 @@ T10
 
 ## Task Breakdown
 
-### T1: Division in the domain [ ]
+### T1: Division in the domain [x]
 
 **What**: `SongTrack.division` (null, 1 or 2; only on a standard, non-playback naipe); `NaipeKey.division` in equality; one domain ordering of tracks (standard order, then division 1, 2, then extras); `song_rules` refuses a song with the whole naipe and a division of it, or a division outside 1–2, or on an extra / playback; `Song.isComplete` counts divisions.
 **Where**: `lib/domain/entities/song_track.dart`, `lib/domain/rehearsal_room/room_mix_plan.dart`, `lib/domain/library/song_rules.dart`, `lib/domain/entities/naipe.dart`
@@ -71,9 +71,9 @@ T10
 
 **Done when**:
 
-- [ ] Mix plan with S1, S2, T and choice S2: S2 is voice, S1 and T are choir
-- [ ] Rules refuse whole + division of the same naipe, division 3, division on an extra or playback
-- [ ] A song with only division tracks is complete
+- [x] Mix plan with S1, S2, T and choice S2: S2 is voice, S1 and T are choir
+- [x] Rules refuse whole + division of the same naipe, division 3, division on an extra or playback
+- [x] A song with only division tracks is complete
 
 **Tests**: unit
 **Gate**: quick

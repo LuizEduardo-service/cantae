@@ -12,10 +12,13 @@ final class NaipeKey {
   /// The custom naipe's name as shown, when [naipe] is [Naipe.custom].
   final String? customName;
 
-  const NaipeKey(this.naipe, {this.customName});
+  /// 1 or 2 for a division of a standard naipe; null for the whole naipe.
+  final int? division;
 
-  factory NaipeKey.of(SongTrack track) =>
-      NaipeKey(track.naipe, customName: track.customNaipe?.name);
+  const NaipeKey(this.naipe, {this.customName, this.division});
+
+  factory NaipeKey.of(SongTrack track) => NaipeKey(track.naipe,
+      customName: track.customNaipe?.name, division: track.division);
 
   String? get _nameKey {
     final name = customName;
@@ -24,13 +27,16 @@ final class NaipeKey {
 
   @override
   bool operator ==(Object other) =>
-      other is NaipeKey && other.naipe == naipe && other._nameKey == _nameKey;
+      other is NaipeKey &&
+      other.naipe == naipe &&
+      other._nameKey == _nameKey &&
+      other.division == division;
 
   @override
-  int get hashCode => Object.hash(naipe, _nameKey);
+  int get hashCode => Object.hash(naipe, _nameKey, division);
 
   @override
-  String toString() => 'NaipeKey(${naipe.name}, $customName)';
+  String toString() => 'NaipeKey(${naipe.name}, $customName, $division)';
 }
 
 enum MixLabel { moreYou, even, moreChoir }
@@ -64,7 +70,7 @@ abstract final class RoomMixPlan {
   }
 
   /// The naipes a person may pick for [song]: the standard ones with a track,
-  /// in S/C/T/B order, then the custom ones by name (REH-29).
+  /// in display order (divisions 1 then 2 in the naipe's place), then the custom ones by name (REH-29).
   static List<NaipeKey> options(Song song) {
     final present = <NaipeKey>{
       for (final track in song.tracks)
@@ -74,7 +80,9 @@ abstract final class RoomMixPlan {
       ..sort((a, b) => a._nameKey!.compareTo(b._nameKey!));
     return [
       for (final naipe in standardNaipes)
-        if (present.contains(NaipeKey(naipe))) NaipeKey(naipe),
+        for (final division in const [null, 1, 2])
+          if (present.contains(NaipeKey(naipe, division: division)))
+            NaipeKey(naipe, division: division),
       ...custom,
     ];
   }

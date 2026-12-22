@@ -176,4 +176,75 @@ void main() {
       );
     });
   });
+  // DIV-06, DIV-22: a division is 1 or 2, only on a standard naipe track,
+  // and never next to the whole naipe.
+  group('validateSongTracks', () {
+    SongTrack t(String id, Naipe naipe,
+            {int? division, bool isPlayback = false, CustomNaipe? custom}) =>
+        SongTrack(
+          id: id,
+          filePath: '/$id',
+          naipe: naipe,
+          division: division,
+          isPlayback: isPlayback,
+          customNaipe: custom,
+        );
+
+    test('divisions 1 and 2 of a naipe, next to other naipes, pass', () {
+      expect(
+        code(validateSongTracks([
+          t('s1', Naipe.soprano, division: 1),
+          t('s2', Naipe.soprano, division: 2),
+          t('t', Naipe.tenor),
+          t('pb', Naipe.custom, isPlayback: true),
+        ])),
+        isNull,
+      );
+    });
+
+    test('a division other than 1 or 2 is refused', () {
+      expect(code(validateSongTracks([t('s3', Naipe.soprano, division: 3)])),
+          'track_division_invalid');
+      expect(code(validateSongTracks([t('s0', Naipe.soprano, division: 0)])),
+          'track_division_invalid');
+    });
+
+    test('a division on an extra naipe is refused', () {
+      expect(
+        code(validateSongTracks([
+          t('x', Naipe.custom,
+              division: 1, custom: const CustomNaipe(id: 'n', name: 'Solista')),
+        ])),
+        'track_division_invalid',
+      );
+    });
+
+    test('a division on the playback is refused', () {
+      expect(
+        code(validateSongTracks(
+            [t('pb', Naipe.soprano, division: 1, isPlayback: true)])),
+        'track_division_invalid',
+      );
+    });
+
+    test('the whole naipe next to one of its divisions is refused', () {
+      expect(
+        code(validateSongTracks([
+          t('s', Naipe.soprano),
+          t('s2', Naipe.soprano, division: 2),
+        ])),
+        'track_naipe_whole_and_divided',
+      );
+    });
+
+    test('the whole Tenor next to a divided Soprano passes', () {
+      expect(
+        code(validateSongTracks([
+          t('s1', Naipe.soprano, division: 1),
+          t('t', Naipe.tenor),
+        ])),
+        isNull,
+      );
+    });
+  });
 }

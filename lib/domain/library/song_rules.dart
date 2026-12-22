@@ -1,6 +1,8 @@
 import 'package:cantae/domain/core/failures.dart';
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/entities/custom_naipe.dart';
+import 'package:cantae/domain/entities/naipe.dart';
+import 'package:cantae/domain/entities/song_track.dart';
 
 const int maxSongNameLength = 80;
 const int maxAuthorLength = 80;
@@ -62,4 +64,30 @@ Result<String, ValidationFailure> validateCustomNaipeName(
     return Result.failure(ValidationFailure(code: 'naipe_name_duplicate'));
   }
   return Result.success(name);
+}
+
+/// Checks where track divisions appear (DIV-06, DIV-22): only 1 or 2, only
+/// on a standard naipe track that is not the playback, and never next to the
+/// whole naipe.
+Result<void, ValidationFailure> validateSongTracks(List<SongTrack> tracks) {
+  final whole = <Naipe>{};
+  final divided = <Naipe>{};
+  for (final track in tracks) {
+    final division = track.division;
+    if (division == null) {
+      if (!track.isPlayback) whole.add(track.naipe);
+      continue;
+    }
+    if ((division != 1 && division != 2) ||
+        track.isPlayback ||
+        !standardNaipes.contains(track.naipe)) {
+      return Result.failure(ValidationFailure(code: 'track_division_invalid'));
+    }
+    divided.add(track.naipe);
+  }
+  if (whole.any(divided.contains)) {
+    return Result.failure(
+        ValidationFailure(code: 'track_naipe_whole_and_divided'));
+  }
+  return const Result.success(null);
 }

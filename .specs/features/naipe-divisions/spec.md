@@ -138,15 +138,15 @@ Hoje uma música tem no máximo uma faixa por naipe padrão (`song_editor_notifi
 | DIV-03 | P1: Dividir no editor | - | Pending |
 | DIV-04 | P1: Dividir no editor | - | Pending |
 | DIV-05 | P1: Dividir no editor | - | Pending |
-| DIV-06 | P1: Dividir no editor | - | Pending |
+| DIV-06 | P1: Dividir no editor | T1 | In progress |
 | DIV-07 | P1: Dividir no editor | - | Pending |
 | DIV-08 | P1: Dividir no editor | - | Pending |
 | DIV-09 | P1: Ver as divisões | - | Pending |
 | DIV-10 | P1: Ver as divisões | - | Pending |
 | DIV-11 | P1: Ver as divisões | - | Pending |
-| DIV-12 | P1: Ver as divisões | - | Pending |
+| DIV-12 | P1: Ver as divisões | T1 | Implemented |
 | DIV-13 | P1: Sala | - | Pending |
-| DIV-14 | P1: Sala | - | Pending |
+| DIV-14 | P1: Sala | T1 | In progress |
 | DIV-15 | P1: Sala | - | Pending |
 | DIV-16 | P1: Sala | - | Pending |
 | DIV-17 | P2: Studio | - | Pending |
@@ -154,7 +154,7 @@ Hoje uma música tem no máximo uma faixa por naipe padrão (`song_editor_notifi
 | DIV-19 | P2: Compatibilidade | - | Pending |
 | DIV-20 | P2: Compatibilidade | - | Pending |
 | DIV-21 | P2: Compatibilidade | - | Pending |
-| DIV-22 | P2: Compatibilidade | - | Pending |
+| DIV-22 | P2: Compatibilidade | T1 | In progress |
 | DIV-23 | Edge | - | Pending |
 | DIV-24 | Edge | - | Pending |
 | DIV-25 | Edge | - | Pending |

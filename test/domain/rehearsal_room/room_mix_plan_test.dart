@@ -144,6 +144,50 @@ void main() {
     });
   });
 
+  // DIV-14: a division is its own voice; the other division is choir.
+  group('RoomMixPlan with divisions', () {
+    const divided = [
+      SongTrack(
+          id: 's1', filePath: '/s1.mp3', naipe: Naipe.soprano, division: 1),
+      SongTrack(
+          id: 's2', filePath: '/s2.mp3', naipe: Naipe.soprano, division: 2),
+      SongTrack(id: 't', filePath: '/t.mp3', naipe: Naipe.tenor),
+    ];
+
+    test('choosing Soprano 2 makes only S2 the own voice', () {
+      _expectGains(
+        RoomMixPlan.volumes(
+          divided,
+          chosen: const NaipeKey(Naipe.soprano, division: 2),
+          mix: 0.7,
+          silenced: false,
+        ),
+        {'s1': 0.3, 's2': 0.7, 't': 0.3},
+      );
+    });
+
+    // DIV-13 (domain list): each division is its own option, 1 before 2.
+    test('each division is an option, in place of the naipe, 1 before 2', () {
+      const song = Song(
+        id: 'ave',
+        name: 'Ave',
+        author: 'A',
+        tracks: [
+          SongTrack(id: 't', filePath: '/t.mp3', naipe: Naipe.tenor),
+          SongTrack(
+              id: 's2', filePath: '/s2.mp3', naipe: Naipe.soprano, division: 2),
+          SongTrack(
+              id: 's1', filePath: '/s1.mp3', naipe: Naipe.soprano, division: 1),
+        ],
+      );
+      expect(RoomMixPlan.options(song), const [
+        NaipeKey(Naipe.soprano, division: 1),
+        NaipeKey(Naipe.soprano, division: 2),
+        NaipeKey(Naipe.tenor),
+      ]);
+    });
+  });
+
   group('RoomMixPlan.options', () {
     // NAI-21: the six standard naipes keep the display order.
     test('the six standard naipes come in display order', () {
@@ -267,6 +311,20 @@ void main() {
       expect(
         const NaipeKey(Naipe.custom, customName: ' Solista').hashCode,
         equals(const NaipeKey(Naipe.custom, customName: 'solista').hashCode),
+      );
+    });
+
+    test('the whole naipe and each division are different keys', () {
+      const whole = NaipeKey(Naipe.soprano);
+      const one = NaipeKey(Naipe.soprano, division: 1);
+      const two = NaipeKey(Naipe.soprano, division: 2);
+      expect(whole, isNot(equals(one)));
+      expect(one, isNot(equals(two)));
+      expect(one, equals(const NaipeKey(Naipe.soprano, division: 1)));
+      expect(
+        NaipeKey.of(const SongTrack(
+            id: 'x', filePath: '/x', naipe: Naipe.soprano, division: 2)),
+        two,
       );
     });
 
