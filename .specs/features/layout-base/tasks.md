@@ -191,7 +191,7 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 ---
 
-### T7: SegmentedControl segments reach 48 dp and grow with the font [ ]
+### T7: SegmentedControl segments reach 48 dp and grow with the font [x]
 
 **Where**: `lib/presentation/widgets/segmented_control.dart`
 **What**: Each segment ≥ 48 × 48 dp; control height grows with the text instead of 42 fixed.
@@ -200,8 +200,12 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] Two- and three-option controls pass the T1 matrix; `COMPONENTS.md` updated
-- [ ] Quick gate passes
+- [x] Two- and three-option controls pass the T1 matrix; `COMPONENTS.md` updated
+- [x] Quick gate passes
+
+**Decision (during T7):** at 320 dp and 200 % "Recebidas" is wider than a third of the row, and Flutter would break the word. When any label does not fit its share, the options stack full width (UI_GUIDELINES §2.1; the #14 preview also wraps the filters). Tests: "the options stack full width" / "share one row".
+
+**Flaky, not caused here:** `singer_room_notifier_test.dart` "Sair leaves… (REH-56)" failed once under the full suite, passed 3/3 alone and in the next full run.
 
 **Tests**: widget
 **Gate**: quick
