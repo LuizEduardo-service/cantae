@@ -51,12 +51,15 @@ class SegmentedControl<T> extends StatelessWidget {
       builder: (context, constraints) {
         final share =
             (constraints.maxWidth - 2 * trackPadding) / options.length;
-        // A label that does not fit its share would break mid-word, so the
-        // options stack full width instead (UI_GUIDELINES §2.1).
-        final stacked = options.any(
-          (option) =>
-              _labelWidth(context, option.label) + 2 * _labelPadding > share,
-        );
+        // A label that does not fit its share would break mid-word, and a
+        // share under 48 dp is too small to tap, so the options stack full
+        // width instead (UI_GUIDELINES §2.1).
+        final stacked = share < CantaeSpacing.minTouchTarget ||
+            options.any(
+              (option) =>
+                  _labelWidth(context, option.label) + 2 * _labelPadding >
+                  share,
+            );
         final segments = [
           for (final option in options) _segment(colors, option),
         ];

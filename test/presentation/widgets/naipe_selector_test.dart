@@ -3,9 +3,12 @@ import 'dart:ui' show Tristate;
 import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/rehearsal_room/room_mix_plan.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
+import 'package:cantae/presentation/theme/cantae_spacing.dart';
 import 'package:cantae/presentation/widgets/naipe_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/layout_matrix.dart';
 
 // Failure modes (REH-29, REH-30, REH-31):
 // - a naipe of the song is missing, or one the song lacks shows up;
@@ -140,6 +143,26 @@ void main() {
     for (final letter in ['S', 'Mz', 'C', 'T', 'Br', 'B']) {
       expect(find.text(letter), findsOneWidget, reason: letter);
     }
+  });
+
+  // Regression: six segments at 320 dp and 100 % were 45.7 dp wide, under
+  // the 48 dp touch target; they must stack instead.
+  testWidgets('six naipes keep 48 dp targets at every size and font scale',
+      (tester) async {
+    await expectLayoutMatrix(
+      tester,
+      // The room screens put the selector inside a 16 dp page margin.
+      (_) => Scaffold(
+        body: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: CantaeSpacing.space4),
+          child: NaipeSelector(
+            options: [for (final n in standardNaipes) NaipeKey(n)],
+            selected: const NaipeKey(Naipe.tenor),
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
   });
 
   testWidgets('renders in the dark theme', (tester) async {
