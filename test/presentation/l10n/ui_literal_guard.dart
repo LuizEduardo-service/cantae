@@ -46,30 +46,58 @@ List<UiLiteral> findUiLiterals(String source) {
 }
 
 /// The contents of the quoted strings in [line], stopping at a `//` comment
-/// outside a string.
+/// outside a string. A `${...}` reads as "x" in its string, and the strings
+/// inside it are collected too ("${on ? 'Sim' : 'Não'}").
 List<String> _literalsOf(String line) {
   final literals = <String>[];
-  String? quote;
-  final current = StringBuffer();
-  for (var i = 0; i < line.length; i++) {
+  var i = 0;
+  while (i < line.length) {
     final c = line[i];
-    if (quote == null) {
-      if (c == '/' && i + 1 < line.length && line[i + 1] == '/') break;
-      if (c == "'" || c == '"') quote = c;
-      continue;
-    }
-    if (c == r'\' && i + 1 < line.length) {
-      current.write(line[i + 1]);
-      i++;
-    } else if (c == quote) {
-      literals.add(current.toString());
-      current.clear();
-      quote = null;
-    } else {
-      current.write(c);
-    }
+    if (c == '/' && i + 1 < line.length && line[i + 1] == '/') break;
+    i = c == "'" || c == '"' ? _readString(line, i, literals) : i + 1;
   }
   return literals;
+}
+
+/// Reads the string opening at [start]; returns the index after it. A string
+/// not closed on this line is not collected.
+int _readString(String line, int start, List<String> literals) {
+  final quote = line[start];
+  final text = StringBuffer();
+  var i = start + 1;
+  while (i < line.length) {
+    final c = line[i];
+    if (c == r'\' && i + 1 < line.length) {
+      text.write(line[i + 1]);
+      i += 2;
+    } else if (c == quote) {
+      literals.add(text.toString());
+      return i + 1;
+    } else if (c == r'$' && i + 1 < line.length && line[i + 1] == '{') {
+      text.write('x');
+      i = _skipInterpolation(line, i + 2, literals);
+    } else {
+      text.write(c);
+      i++;
+    }
+  }
+  return i;
+}
+
+int _skipInterpolation(String line, int start, List<String> literals) {
+  var depth = 1;
+  var i = start;
+  while (i < line.length) {
+    final c = line[i];
+    if (c == "'" || c == '"') {
+      i = _readString(line, i, literals);
+      continue;
+    }
+    if (c == '{') depth++;
+    if (c == '}' && --depth == 0) return i + 1;
+    i++;
+  }
+  return i;
 }
 
 /// Problems with the lists of files allowed to keep literals: a listed path

@@ -24,6 +24,7 @@ const redesign = <String>[
 
 /// Files not migrated yet; emptied by the l10n tasks T4–T14.
 const pending = <String>[
+  'lib/presentation/formatting/file_size_format.dart',
   'lib/presentation/providers/lyrics_editor_notifier.dart',
   'lib/presentation/providers/rehearsal_history_notifier.dart',
   'lib/presentation/providers/solo_player_notifier.dart',
@@ -90,6 +91,15 @@ void main() {
           "Text(\"Começar\", key: Key('row_key'));\n";
       expect(findUiLiterals(source).map((l) => '$l'),
           ['2: Salvar atrasos', '3: Começar']);
+    });
+
+    test('finds literals nested in an interpolation', () {
+      const source =
+          r"Text('${song.author} · ${ro ? 'Recebida' : 'Criada por você'}');";
+      expect(
+        findUiLiterals(source).map((l) => l.text),
+        containsAll(['Recebida', 'Criada por você']),
+      );
     });
 
     test('keeps an escaped quote inside the literal', () {
