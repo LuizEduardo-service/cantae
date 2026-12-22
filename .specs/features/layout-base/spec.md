@@ -37,7 +37,7 @@ O `CantaeScaffold` usa `Material` + `SafeArea`: o teclado cobre os campos e o ro
 | Folhas inferiores com campo | Sem mudança | As 4 folhas com campo já usam `isScrollControlled` + `viewInsets` | y (verificado no código) |
 | Teto da fonte do título | Título do scaffold limitado a 44 px (`titlePage` 32 × 1,375) com `MediaQuery.withClampedTextScaling`, só nesse widget | UI_GUIDELINES §2.1 permite teto em token ≥ 28; a prévia aprovada usa ~44 px em 200% | y (comentário da #8) |
 | Largura máxima a partir de 600 dp | Conteúdo, topo e rodapé centralizados com largura máxima de 600 dp (novo token `maxContentWidth`) | UI_GUIDELINES §2.1 pede largura máxima; 600 é o limite do celular compacto | n (padrão do agente) |
-| Componentes cobertos pelo alvo de 48 dp | `NavPill`, `PrimaryButton`, `SecondaryButton`, `TonalButton`, `SegmentedControl`, `SearchField`, `StatusPill`, `MuteSoloToggle`, `RoomPersonRow` | Lista do `ui-reviewer` na #8 mais os componentes com `_height = 44` | y (issue #8) |
+| Componentes cobertos pelo alvo de 48 dp | `NavPill`, `PrimaryButton`, `SecondaryButton`, `TonalButton`, `SegmentedControl`, `SearchField`, `MuteSoloToggle` | Lista do `ui-reviewer` na #8 mais os componentes com `_height = 44`. `StatusPill` e `RoomPersonRow` não são tocáveis (as ações do `RoomPersonRow` são `TonalButton`s); o `StatusPill` continua no LAY-12 | y (issue #8; ajustado na Tasks e na iteração 1 do Verifier) |
 | `VoicePartBadge` | Escala com a fonte do sistema em vez de 22 dp fixos; não é tocável | Achado de severidade 3 na #8 | y (issue #8) |
 
 **Open questions:** none - all resolved or logged above.
@@ -90,7 +90,7 @@ O `CantaeScaffold` usa `Material` + `SafeArea`: o teclado cobre os campos e o ro
 **Acceptance Criteria**:
 
 1. The token `CantaeSpacing.minTouchTarget` SHALL valer 48, e o `DESIGN_SYSTEM.md` SHALL registrar 48. <!-- LAY-10 -->
-2. The componentes tocáveis `NavPill`, `PrimaryButton`, `SecondaryButton`, `TonalButton`, cada segmento do `SegmentedControl`, `SearchField`, `StatusPill` (quando tocável), `MuteSoloToggle` e as ações de `RoomPersonRow` SHALL ter área de toque ≥ 48 × 48 dp (`androidTapTarget` e `iOSTapTarget` passam). <!-- LAY-11 -->
+2. The componentes tocáveis `NavPill`, `PrimaryButton`, `SecondaryButton`, `TonalButton`, cada segmento do `SegmentedControl`, `SearchField` e `MuteSoloToggle` SHALL ter área de toque ≥ 48 × 48 dp (`androidTapTarget` e `iOSTapTarget` passam). <!-- LAY-11 -->
 3. WHEN esses componentes e o `VoicePartBadge` são desenhados com fonte 2.0 em 320 dp THEN eles SHALL crescer em altura para caber o texto, sem overflow e sem texto cortado. <!-- LAY-12 -->
 4. WHEN o `VoicePartBadge` é desenhado com fonte 2.0 THEN a letra do naipe SHALL ficar inteira dentro do selo. <!-- LAY-13 -->
 

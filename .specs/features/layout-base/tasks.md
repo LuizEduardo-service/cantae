@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/layout-base/spec.md`
 **Design**: inline (no new pattern: `Scaffold` in place of `Material`, `minHeight` in place of fixed height)
 **Branch**: `feature/layout-base`
-**Status**: Verifier iteration 1 FAIL - fix tasks T12-T14
+**Status**: Fix tasks T12-T14 done, awaiting Verifier iteration 2
 
 **Scope note (Tasks phase):** `RoomPersonRow` has no tap target of its own (its actions are `TonalButton`s passed in), and `StatusPill` is never tappable. Both stay out of LAY-11; `StatusPill` is still covered by LAY-12 (grows with the font).
 
@@ -312,8 +312,7 @@ Verifier iteration 1 (`validation.md`): FAIL, no product bug; 4 of 18 mutants su
 
 ---
 
-### T13: Scaffold tests pin the safe area, the keyboard edge and the title ceiling at 1.3
-
+### T13: Scaffold tests pin the safe area, the keyboard edge and the title ceiling at 1.3 [x]
 **What**: LAY-04 with a 34 dp bottom safe area (kills M18); LAY-02 asserts the field ends above the keyboard (kills M16 alone); LAY-03 asserts the footer sits right above the keyboard; LAY-06 also at 1.3.
 **Where**: `test/presentation/widgets/cantae_scaffold_test.dart`
 **Depends on**: T12
@@ -338,7 +337,7 @@ Verifier iteration 1 (`validation.md`): FAIL, no product bug; 4 of 18 mutants su
 
 **Done when**:
 
-- [ ] `validate_spec.py` passes
+- [x] `validate_spec.py` passes
 
 **Tests**: none
 **Gate**: build
