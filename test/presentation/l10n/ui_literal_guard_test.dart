@@ -22,9 +22,6 @@ const redesign = <String>[
   'lib/presentation/screens/room_singer/singer_room_screen.dart',
 ];
 
-/// Files not migrated yet; emptied by the l10n tasks T4–T14.
-const pending = <String>[];
-
 Map<String, List<UiLiteral>> _scan() {
   final result = <String, List<UiLiteral>>{};
   final files = Directory('lib/presentation')
@@ -121,7 +118,7 @@ void main() {
 
   test('lib/presentation has UI text only in the ARB (L10N-11, 13, 14)', () {
     final scan = _scan();
-    final allowed = {...redesign, ...pending};
+    final allowed = redesign.toSet();
     final offenders = [
       for (final MapEntry(key: path, value: found) in scan.entries)
         if (!allowed.contains(path))

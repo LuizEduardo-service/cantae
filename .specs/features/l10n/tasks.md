@@ -301,7 +301,7 @@ T15
 
 ---
 
-### T15: Drop the pending list and document the rule [ ]
+### T15: Drop the pending list and document the rule [x]
 
 **What**: remove the empty `pending` list from the guard (only `redesign` stays); document ARB location, `context.l10n`, `l10nProvider` and the guard in `AGENTS.md` §3 and `docs/design/UI_GUIDELINES.md`.
 **Where**: `test/presentation/l10n/ui_literal_guard_test.dart`, `AGENTS.md`, `docs/design/UI_GUIDELINES.md`
@@ -310,7 +310,7 @@ T15
 
 **Done when**:
 
-- [ ] Guard has only the #14 list; build gate green
+- [x] Guard has only the #14 list; build gate green
 
 **Tests**: unit
 **Gate**: build

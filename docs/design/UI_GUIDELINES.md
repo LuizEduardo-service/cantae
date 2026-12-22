@@ -137,6 +137,7 @@ Toda tela com dados implementa os estados abaixo (detalhe por tela em `UI_SPEC.m
 - Diga o que aconteceu e o que fazer. Evite códigos técnicos na UI (mDNS, RTT, hash) — use "rede", "latência", "pacote íntegro".
 - Proibido: "Potencialize", "Desbloqueie", "inteligente", "mágico", nomes de teste (Jane Doe, Acme). Use dados plausíveis do domínio.
 - Números sempre em Geist Mono.
+- Todo texto de UI fica em `lib/l10n/app_pt.arb`. Widget lê com `context.l10n.chave`, notifier com `ref.read(l10nProvider)`, código sem `context` nem `ref` com `l10nPtBr`. Plural sempre com `=0{...}`, porque em pt a forma `one` também cobre 0. O teste `ui_literal_guard_test.dart` reprova texto literal em `lib/presentation`.
 
 ## 11. Acessibilidade — checklist por tela
 
