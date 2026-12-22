@@ -53,7 +53,7 @@ void main() {
   });
 
   // NAI-17: Mezzo-soprano and Barítono changed the wire (AD-015, AD-024).
-  test('the room protocol version is 5', () {
+  test('the room protocol version is 6', () {
     expect(roomProtocolVersion, 6);
   });
 

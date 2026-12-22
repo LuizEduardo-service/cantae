@@ -41,13 +41,16 @@ ManifestTrack _track({
   String? sha256,
   int sizeBytes = 4200000,
   String extension = 'mp3',
+  bool isPlayback = false,
+  int? division,
 }) =>
     ManifestTrack(
       trackId: trackId,
       naipe: naipe,
       customNaipeName: customNaipeName,
       startDelayMs: startDelayMs,
-      isPlayback: false,
+      isPlayback: isPlayback,
+      division: division,
       sha256: sha256 ?? _hash,
       sizeBytes: sizeBytes,
       extension: extension,
@@ -112,6 +115,31 @@ void main() {
         _track(trackId: 't-4', extension: 'aac'),
       ]);
       expect(_failureCode(RoomSongManifest.validate(manifest)), isNull);
+    });
+  });
+
+  // DIV-22: the room refuses a manifest that breaks the division rule.
+  group('divisions', () {
+    test('Soprano 1 and Soprano 2 pass', () {
+      final manifest = _manifest(tracks: [
+        _track(trackId: 't-1', division: 1),
+        _track(trackId: 't-2', division: 2),
+      ]);
+      expect(_failureCode(RoomSongManifest.validate(manifest)), isNull);
+    });
+
+    test('a divided playback is invalid', () {
+      _expectInvalid(_manifest(tracks: [
+        _track(trackId: 't-1'),
+        _track(trackId: 't-p', isPlayback: true, division: 1),
+      ]));
+    });
+
+    test('Soprano whole next to Soprano 1 is invalid', () {
+      _expectInvalid(_manifest(tracks: [
+        _track(trackId: 't-1'),
+        _track(trackId: 't-2', division: 1),
+      ]));
     });
   });
 

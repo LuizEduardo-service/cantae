@@ -47,6 +47,7 @@ Song _song({
   String name = 'Ave Verum Corpus',
   String customName = 'Solista',
   String sopranoFile = '',
+  int? sopranoDivision,
 }) =>
     Song(
       id: 'ave-verum',
@@ -58,6 +59,7 @@ Song _song({
           id: 'my-s',
           filePath: sopranoFile.isEmpty ? '$_dir/$_hS.mp3' : sopranoFile,
           naipe: Naipe.soprano,
+          division: sopranoDivision,
         ),
         SongTrack(
           id: 'my-c',
@@ -209,6 +211,25 @@ void main() {
           PackageArrival.conflict,
         );
       });
+    });
+
+    // DIV-24: Soprano 1 and Soprano 2 are different tracks.
+    test('Soprano 1 against Soprano 2 is conflict, against Soprano 1 is not',
+        () {
+      final mine = _song(sopranoDivision: 1);
+      ManifestTrack soprano(int d) =>
+          _t('pk-s', _hS, Naipe.soprano, division: d);
+
+      expect(
+        PackageConflictRule.classify(
+            mine, _manifest(tracks: [soprano(2), ..._tracks().skip(1)])),
+        PackageArrival.conflict,
+      );
+      expect(
+        PackageConflictRule.classify(
+            mine, _manifest(tracks: [soprano(1), ..._tracks().skip(1)])),
+        isNot(PackageArrival.conflict),
+      );
     });
 
     test('an existing file name that is not a hash is conflict', () {
