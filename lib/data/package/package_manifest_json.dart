@@ -55,9 +55,10 @@ abstract final class PackageManifestJson {
   /// The format version and the manifest. The version is read before the
   /// body, so a newer file is `package.newer-version` whatever its shape
   /// (PKG-13); anything malformed is `package.corrupt` (PKG-12).
-  // SPEC_DEVIATION: a version above 1 fails here with `newer-version` instead
+  // SPEC_DEVIATION: a version above the current one fails here with `newer-version` instead
   // of returning `(2, manifest)`.
   // Reason: a newer body may not parse, so there is no manifest to return.
+  // Version 1 is version 2 without the new naipes, so one parser reads both.
   static Result<(int, RoomSongManifest), PackageFailure> decode(
     Uint8List bytes,
   ) {

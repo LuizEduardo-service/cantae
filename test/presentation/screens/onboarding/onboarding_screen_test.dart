@@ -90,6 +90,9 @@ Future<void> _open(
 }
 
 Future<void> _tap(WidgetTester tester, String label) async {
+  // Six naipe tiles push the rest of step 2 below the fold.
+  await tester.ensureVisible(find.text(label));
+  await tester.pumpAndSettle();
   await tester.tap(find.text(label));
   await tester.pumpAndSettle();
 }
@@ -156,7 +159,7 @@ void main() {
     expect(find.byType(ProfileAvatar), findsOneWidget);
     expect(find.text('Escolher foto (opcional)'), findsOneWidget);
     expect(find.text('Nome de exibição'), findsOneWidget);
-    expect(find.byType(ChoiceTile), findsNWidgets(4));
+    expect(find.byType(ChoiceTile), findsNWidgets(6)); // NAI-02
     expect(find.widgetWithText(SecondaryButton, 'Voltar'), findsOneWidget);
     expect(find.byType(PrimaryButton), findsOneWidget);
     expect(_primary('Continuar'), findsOneWidget);

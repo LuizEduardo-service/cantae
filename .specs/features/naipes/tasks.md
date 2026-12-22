@@ -132,7 +132,7 @@ T9
 
 ---
 
-### T5: Package format version 2 [ ]
+### T5: Package format version 2 [x]
 
 **What**: `SongPackage.formatVersion` 1 → 2; reader accepts 1 and 2 (today `song_package.dart:43` calls a lower version corrupt).
 **Where**: `lib/domain/package/song_package.dart`, `lib/data/package/package_manifest_json.dart`
@@ -141,7 +141,7 @@ T9
 
 **Done when**:
 
-- [ ] Export writes 2; a version-1 file still imports; the new naipes round-trip in tracks and lyrics; version 3 reads `newer-version`
+- [x] Export writes 2; a version-1 file still imports; the new naipes round-trip in tracks and lyrics; version 3 reads `newer-version`
 
 **Tests**: unit
 **Gate**: build
