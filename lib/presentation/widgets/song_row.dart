@@ -9,8 +9,8 @@ import '../theme/cantae_typography.dart';
 import 'voice_part_badge.dart';
 import 'naipe_labels.dart';
 
-/// One library list row: title, "Autor · status" subtitle, up to 4
-/// [VoicePartBadge]s, and an optional "destacado" (highlighted) background.
+/// One library list row: title, "Autor · status" subtitle, one [VoicePartBadge] per
+/// naipe with a track (below the title when they do not fit), and an optional "destacado" (highlighted) background.
 /// See `docs/design/COMPONENTS.md`'s `SongRow`.
 class SongRow extends StatelessWidget {
   const SongRow({
@@ -35,6 +35,51 @@ class SongRow extends StatelessWidget {
   String? _statusText(AppLocalizations l10n) =>
       song.isComplete ? null : l10n.songIncomplete;
 
+  Widget _text(CantaeColors colors, String? status) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            song.name,
+            style: CantaeTypography.listTitle.copyWith(color: colors.text),
+          ),
+          const SizedBox(height: CantaeSpacing.space1),
+          Text.rich(
+            TextSpan(
+              style: CantaeTypography.caption.copyWith(
+                color: colors.text2,
+                fontWeight: FontWeight.w400,
+              ),
+              children: [
+                TextSpan(text: song.author),
+                if (status != null) ...[
+                  const TextSpan(text: ' · '),
+                  TextSpan(
+                    text: status,
+                    style: CantaeTypography.caption.copyWith(
+                      color: colors.warningInline,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      );
+
+  Widget _badges() => Wrap(
+        spacing: CantaeSpacing.space1,
+        runSpacing: CantaeSpacing.space1,
+        children: [
+          for (final naipe in _coveredNaipes)
+            VoicePartBadge(
+              variant: VoicePartBadgeVariant.filled,
+              part: voicePartForNaipe(naipe),
+            ),
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
@@ -51,60 +96,38 @@ class SongRow extends StatelessWidget {
             horizontal: CantaeSpacing.space4,
             vertical: CantaeSpacing.space3,
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final text = _text(colors, status);
+              final badges = _badges();
+              // Beside the title only while it keeps at least half the row
+              // (UI_SPEC §6.2: with large font the badges go below).
+              final side = MediaQuery.textScalerOf(context).scale(
+                VoicePartBadge.defaultSize,
+              );
+              final badgesWidth = CantaeSpacing.space3 +
+                  _coveredNaipes.length * (side + CantaeSpacing.space1);
+              if (badgesWidth <= constraints.maxWidth / 2) {
+                return Row(
                   children: [
-                    Text(
-                      song.name,
-                      style: CantaeTypography.listTitle.copyWith(
-                        color: colors.text,
-                      ),
-                    ),
-                    const SizedBox(height: CantaeSpacing.space1),
-                    RichText(
-                      text: TextSpan(
-                        style: CantaeTypography.caption.copyWith(
-                          color: colors.text2,
-                          fontWeight: FontWeight.w400,
-                        ),
-                        children: [
-                          TextSpan(text: song.author),
-                          if (status != null) ...[
-                            const TextSpan(text: ' · '),
-                            TextSpan(
-                              text: status,
-                              style: CantaeTypography.caption.copyWith(
-                                color: colors.warningInline,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
+                    Expanded(child: text),
+                    const SizedBox(width: CantaeSpacing.space3),
+                    badges,
                   ],
-                ),
-              ),
-              const SizedBox(width: CantaeSpacing.space3),
-              Row(
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  for (final naipe in _coveredNaipes)
-                    Padding(
-                      padding:
-                          const EdgeInsets.only(left: CantaeSpacing.space1),
-                      child: VoicePartBadge(
-                        variant: VoicePartBadgeVariant.filled,
-                        part: voicePartForNaipe(naipe),
-                      ),
-                    ),
+                  text,
+                  if (_coveredNaipes.isNotEmpty) ...[
+                    const SizedBox(height: CantaeSpacing.space2),
+                    badges,
+                  ],
                 ],
-              ),
-            ],
+              );
+            },
           ),
         ),
       ),

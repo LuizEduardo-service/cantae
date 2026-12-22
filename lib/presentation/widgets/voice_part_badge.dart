@@ -34,7 +34,7 @@ class VoicePartBadge extends StatelessWidget {
     super.key,
     required this.variant,
     this.part,
-    this.size = 22,
+    this.size = defaultSize,
     this.glyph,
   })  : assert(
           variant != VoicePartBadgeVariant.filled &&
@@ -56,6 +56,9 @@ class VoicePartBadge extends StatelessWidget {
   final VoicePart? part;
 
   final double size;
+
+  /// The side at 100 % font.
+  static const double defaultSize = 22;
 
   /// The letter of a [VoicePartBadgeVariant.custom] badge.
   final String? glyph;
