@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/l10n/spec.md`
 **Design**: inline (decisions in the spec's assumptions table: `context.l10n` with pt-BR fallback, `l10nProvider`, generated files in git, guard test)
 **Branch**: `feature/l10n`
-**Status**: Ready (execution inline, as in `layout-base`)
+**Status**: Done
 
 **Migration rule (every Phase 2 task):** move each UI literal of the task's files to `lib/l10n/app_pt.arb` with the same text, read it with `context.l10n.<key>` in widgets or `ref.read(l10nProvider).<key>` in notifiers, regenerate with `flutter gen-l10n`, remove the files from the guard's `pending` list, and keep every existing test's expected text unchanged (L10N-06). Keys are camelCase, prefixed by screen (`songDetail...`, `studio...`); shared ones get no prefix.
 

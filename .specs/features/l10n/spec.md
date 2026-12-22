@@ -120,22 +120,22 @@ O `AGENTS.md` §3 exige "Toda string vem do arquivo de localização; nada hardc
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| L10N-01 | P1: Infra | T1 | Pending |
-| L10N-02 | P1: Infra | T1 | Pending |
-| L10N-03 | P1: Infra | T2 | Pending |
-| L10N-04 | P1: Infra | T2 | Pending |
-| L10N-05 | P1: Textos | T4–T14 | Pending |
-| L10N-06 | P1: Textos | T4–T14 | Pending |
-| L10N-07 | P1: Textos | T4–T14 | Pending |
-| L10N-08 | P1: Plural | T7 | Pending |
-| L10N-09 | P1: Plural | T7 | Pending |
-| L10N-10 | P1: Plural | T13 | Pending |
-| L10N-11 | P2: Guarda | T3 | Pending |
-| L10N-12 | P2: Guarda | T3 | Pending |
-| L10N-13 | P2: Guarda | T3, T15 | Pending |
-| L10N-14 | P2: Guarda | T3 | Pending |
-| L10N-15 | Edge | T4 | Pending |
-| L10N-16 | Edge | T4 | Pending |
+| L10N-01 | P1: Infra | T1 | Verified |
+| L10N-02 | P1: Infra | T1 | Verified |
+| L10N-03 | P1: Infra | T2 | Verified |
+| L10N-04 | P1: Infra | T2 | Verified |
+| L10N-05 | P1: Textos | T4–T14 | Verified |
+| L10N-06 | P1: Textos | T4–T14 | Verified |
+| L10N-07 | P1: Textos | T4–T14 | Verified |
+| L10N-08 | P1: Plural | T7 | Verified |
+| L10N-09 | P1: Plural | T7 | Verified |
+| L10N-10 | P1: Plural | T13 | Verified |
+| L10N-11 | P2: Guarda | T3 | Verified |
+| L10N-12 | P2: Guarda | T3 | Verified |
+| L10N-13 | P2: Guarda | T3, T15 | Verified |
+| L10N-14 | P2: Guarda | T3 | Verified |
+| L10N-15 | Edge | T4 | Verified |
+| L10N-16 | Edge | T4 | Verified |
 
 **Coverage:** 16 total, 16 mapped to tasks, 0 unmapped
 

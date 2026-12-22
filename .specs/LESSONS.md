@@ -354,6 +354,30 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: test/presentation/widgets/buttons_test.dart (T5) (tests)
 - last seen: 2026-12-22T02:23:23Z
 
+### L-060 - Map each clause of a compound acceptance criterion to its own assertion before marking it covered
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: l10n
+- evidence: M7 / L10N-09 / test/presentation/screens/song_detail/song_detail_screen_test.dart:567 (tests)
+- last seen: 2026-12-22T12:59:08Z
+
+### L-061 - Back every spec edge case with a test that asserts the rendered value; correct generated code alone does not guard it
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: l10n
+- evidence: M8 / L10N-15 / lib/l10n/app_pt.arb:371 (tests)
+- last seen: 2026-12-22T12:59:09Z
+
+### L-062 - Write locale requirements as the exact Flutter Locale the app sets; Flutter pt is Brazilian Portuguese and pt_PT is Portugal
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `l10n` · harmful: 0
+- features: l10n
+- evidence: L10N-01 / test/presentation/l10n/l10n_test.dart:42 (l10n)
+- last seen: 2026-12-22T12:59:09Z
+
+### L-063 - Give every pt plural in a gen-l10n ARB an =0 branch; gen-l10n maps =1 to the CLDR one category, which in pt also covers 0
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `l10n` · harmful: 0
+- features: l10n
+- evidence: tasks.md T13 / test/presentation/l10n/l10n_access_test.dart:80 (l10n)
+- last seen: 2026-12-22T12:59:10Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
