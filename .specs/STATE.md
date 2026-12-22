@@ -139,6 +139,10 @@
 **Decision:** The project adds `ffmpeg_kit_flutter_new_audio` `^2.6.2` (LGPL-3.0, audio-only build, no GPL parts). Only `lib/infrastructure/audio/` imports it, behind the domain port `AudioToolkit` (probe duration, waveform peaks, cancellable segment extraction). Arguments always go as a list (`executeWithArgumentsAsync`), never a concatenated command. Every segment is re-encoded to AAC-LC 192 kbps 44.1 kHz M4A. Version 3.0.0 is excluded because it requires iOS 15 and the project supports iOS 14. The package's license notice is registered in `LicenseRegistry`.
 **Rationale:** User choice in studio Design (2026-12-13). Spike on the Android emulator: 0 ms duration error on four 5-minute cuts, ~48 s for 20 minutes of audio, cancel works (partial output, so extraction writes only to a temp folder), a renamed PNG is rejected. Cost: the arm64 APK grows by ~20.6 MB (universal APK +77 MB, all three ABIs). Phase 6 ships an App Bundle or `--split-per-abi` so each phone gets one ABI.
 
+### AD-024 — Six standard naipes; a song is complete with one naipe track
+**Decision:** Mezzo-soprano and Barítono join the standard naipes. `standardNaipes` (domain) holds the display order Soprano, Mezzo-soprano, Contralto, Tenor, Barítono, Baixo; the enum appends the new values after `custom` so the wire indices do not move. `Song.isComplete` is true with at least one non-playback track (standard or custom). Screens list only the naipes a song has; the others are added from the "Adicionar naipe" sheet.
+**Rationale:** Issue #5 (user, 2026-12-22). Not every arrangement uses every naipe, and six empty slots made the Detalhe and the editor long. The room protocol goes to version 5 and the `.cantae` format to 2 so older apps refuse instead of misreading (AD-015).
+
 ---
 
 ## Handoff

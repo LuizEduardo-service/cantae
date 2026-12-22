@@ -80,16 +80,17 @@ T9
 
 ---
 
-### T2: Complete with one naipe track [ ]
+### T2: Complete with one naipe track [x]
 
 **What**: `Song.isComplete` true with ≥ 1 non-playback track; RF15 updated in both PRDs; new AD in `.specs/STATE.md`.
-**Where**: `lib/domain/entities/song.dart`, `docs/prd-cantae-mvp-consolidado.md`, `docs/prd-cantae-refatorado.md`, `.specs/STATE.md`
+**Where**: `lib/domain/entities/song.dart`, `lib/presentation/widgets/song_row.dart`, `docs/prd-cantae-mvp-consolidado.md`, `docs/prd-cantae-refatorado.md`, `.specs/STATE.md`
 **Depends on**: T1
-**Requirement**: NAI-06, NAI-07
+**Requirement**: NAI-06, NAI-07, NAI-22
 
 **Done when**:
 
-- [ ] Only Tenor → complete; only a custom naipe → complete; only playback → incomplete; no tracks → incomplete
+- [x] Biblioteca row: only filled badges of the naipes it has, in order; "Incompleta" with no naipe track (tests that encoded the old rule rewritten to the new one, incl. the package-conflict e2e signal)
+- [x] Only Tenor → complete; only a custom naipe → complete; only playback → incomplete; no tracks → incomplete
 
 **Tests**: unit
 **Gate**: quick

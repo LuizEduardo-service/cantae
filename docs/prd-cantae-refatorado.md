@@ -45,9 +45,9 @@ Uma pessoa pode ser mestre em uma sessão e cantora em outra.
 | RF12 | Manter biblioteca local com músicas criadas, recebidas ou usadas em sessões do participante | Must |
 | RF13 | Permitir cadastrar música com uma faixa de áudio por naipe, validando formato, tamanho e integridade | Must |
 | RF14 | Vincular música ao autor; músicas com mesmo nome e autores diferentes são entidades distintas | Must |
-| RF15 | Considerar uma música completa quando todos os naipes vocais padrão tiverem arquivo cadastrado | Must |
+| RF15 | Considerar uma música completa quando tiver pelo menos 1 faixa de naipe (padrão ou extra); só playback não conta. Naipes padrão: Soprano, Mezzo-soprano, Contralto, Tenor, Barítono, Baixo | Must |
 | RF16 | Permitir Playback opcional sem afetar a completude da música | Must |
-| RF17 | Manter quatro naipes predefinidos e permitir naipes customizados reutilizáveis | Must |
+| RF17 | Manter seis naipes predefinidos (Soprano, Mezzo-soprano, Contralto, Tenor, Barítono, Baixo) e permitir naipes customizados reutilizáveis | Must |
 | RF18 | Permitir cadastrar letra por linhas, com instante inicial previamente definido | Must |
 | RF19 | Permitir indicar naipe responsável por linha ou bloco da letra | Must |
 | RF20 | Permitir marcação de dinâmica e descrição opcional por linha ou bloco | Should |

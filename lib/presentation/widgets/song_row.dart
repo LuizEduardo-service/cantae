@@ -24,35 +24,20 @@ class SongRow extends StatelessWidget {
   final bool highlighted;
   final VoidCallback onTap;
 
-  static const List<Naipe> _standardOrder = [
-    Naipe.soprano,
-    Naipe.contralto,
-    Naipe.tenor,
-    Naipe.bass,
-  ];
-
-  Set<Naipe> get _coveredNaipes =>
-      song.tracks.where((t) => !t.isPlayback).map((t) => t.naipe).toSet();
-
-  List<Naipe> get _missingNaipes {
-    final covered = _coveredNaipes;
-    return _standardOrder.where((n) => !covered.contains(n)).toList();
+  /// The standard naipes with a track, in display order (NAI-06, NAI-22).
+  List<Naipe> get _coveredNaipes {
+    final covered =
+        song.tracks.where((t) => !t.isPlayback).map((t) => t.naipe).toSet();
+    return standardNaipes.where(covered.contains).toList();
   }
 
   /// `null` when the song is complete (no status text is shown).
-  String? _statusText(AppLocalizations l10n) {
-    if (song.isComplete) return null;
-    final missing = _missingNaipes;
-    if (missing.length == 1) {
-      return l10n.songMissingNaipe(naipeDisplayName(l10n, missing.first));
-    }
-    return l10n.songMissingNaipes(missing.length);
-  }
+  String? _statusText(AppLocalizations l10n) =>
+      song.isComplete ? null : l10n.songIncomplete;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
-    final covered = _coveredNaipes;
     final status = _statusText(context.l10n);
 
     return Semantics(
@@ -107,18 +92,17 @@ class SongRow extends StatelessWidget {
               const SizedBox(width: CantaeSpacing.space3),
               Row(
                 mainAxisSize: MainAxisSize.min,
-                children: _standardOrder.map((naipe) {
-                  final present = covered.contains(naipe);
-                  return Padding(
-                    padding: const EdgeInsets.only(left: CantaeSpacing.space1),
-                    child: VoicePartBadge(
-                      variant: present
-                          ? VoicePartBadgeVariant.filled
-                          : VoicePartBadgeVariant.missing,
-                      part: voicePartForNaipe(naipe),
+                children: [
+                  for (final naipe in _coveredNaipes)
+                    Padding(
+                      padding:
+                          const EdgeInsets.only(left: CantaeSpacing.space1),
+                      child: VoicePartBadge(
+                        variant: VoicePartBadgeVariant.filled,
+                        part: voicePartForNaipe(naipe),
+                      ),
                     ),
-                  );
-                }).toList(),
+                ],
               ),
             ],
           ),

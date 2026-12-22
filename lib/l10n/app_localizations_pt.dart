@@ -298,16 +298,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String songMissingNaipe(String naipe) {
-    return 'Falta $naipe';
-  }
-
-  @override
-  String songMissingNaipes(int count) {
-    return 'Faltam $count naipes';
-  }
-
-  @override
   String get tempoTitle => 'Andamento';
 
   @override
@@ -1416,4 +1406,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get naipeBaritone => 'Barítono';
+
+  @override
+  String get songIncomplete => 'Incompleta';
 }

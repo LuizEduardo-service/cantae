@@ -133,6 +133,7 @@ O app conhece 4 naipes padrão (`lib/domain/entities/naipe.dart`). Coros com Mez
 
 - WHEN o perfil guardou um naipe padrão antigo THEN ele SHALL continuar valendo; Mezzo-soprano e Barítono SHALL poder ser escolhidos como naipe padrão do perfil. <!-- NAI-19 -->
 - WHEN uma música salva antes desta feature é aberta THEN as faixas SHALL aparecer como antes, sem migração. <!-- NAI-20 -->
+- WHEN a Biblioteca mostra uma música THEN a linha SHALL mostrar só os selos dos naipes padrão com faixa, na ordem de `standardNaipes`, e "Incompleta" quando não há faixa de naipe (o antigo "Falta Tenor" / "Faltam N naipes" deixa de existir). <!-- NAI-22 -->
 - WHEN a mistura da sala ordena as faixas THEN SHALL usar `standardNaipes` e Mezzo-soprano e Barítono SHALL seguir as mesmas regras de volume dos outros naipes padrão. <!-- NAI-21 -->
 
 ---
@@ -162,8 +163,9 @@ O app conhece 4 naipes padrão (`lib/domain/entities/naipe.dart`). Coros com Mez
 | NAI-19 | Edge | - | Pending |
 | NAI-20 | Edge | - | Pending |
 | NAI-21 | Edge | - | Pending |
+| NAI-22 | Edge | T2 | Pending |
 
-**Coverage:** 21 total, 0 mapped to tasks, 21 unmapped
+**Coverage:** 22 total
 
 ---
 

@@ -241,22 +241,6 @@
       }
     }
   },
-  "songMissingNaipe": "Falta {naipe}",
-  "@songMissingNaipe": {
-    "placeholders": {
-      "naipe": {
-        "type": "String"
-      }
-    }
-  },
-  "songMissingNaipes": "Faltam {count} naipes",
-  "@songMissingNaipes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "tempoTitle": "Andamento",
   "tempoBpmRange": "Entre 30 e 300",
   "tempoBeatsLabel": "Tempos por compasso",
@@ -844,5 +828,6 @@
   "exporting": "Exportando…",
   "exportMyData": "Exportar meus dados",
   "naipeMezzoSoprano": "Mezzo-soprano",
-  "naipeBaritone": "Barítono"
+  "naipeBaritone": "Barítono",
+  "songIncomplete": "Incompleta"
 }

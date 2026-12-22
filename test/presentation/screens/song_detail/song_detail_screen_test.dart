@@ -406,16 +406,25 @@ void main() {
     );
 
     testWidgets(
-      'incompleta: header flags "Incompleta" and shows "Enviar faixa" for missing naipes',
+      'incompleta: only a playback track flags "Incompleta" (NAI-06)',
       (tester) async {
         final repo = _FakeSongRepository(
-          getById: (_) async => Result.success(_incompleteSong()),
+          getById: (_) async => const Result.success(Song(
+            id: 's1',
+            name: 'Ave Maria',
+            author: 'Schubert',
+            playbackTrack: SongTrack(
+              id: 'pb',
+              filePath: 'pb.wav',
+              naipe: Naipe.custom,
+              isPlayback: true,
+            ),
+          )),
         );
         await tester.pumpWidget(_wrap(repo));
         await tester.pumpAndSettle();
 
         expect(find.textContaining('Incompleta'), findsOneWidget);
-        expect(find.text('Enviar faixa'), findsNWidgets(3));
       },
     );
 

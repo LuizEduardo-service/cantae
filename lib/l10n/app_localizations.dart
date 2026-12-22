@@ -586,18 +586,6 @@ abstract class AppLocalizations {
   /// **'Remover trecho de {name}'**
   String removeSegmentOf(String name);
 
-  /// No description provided for @songMissingNaipe.
-  ///
-  /// In pt, this message translates to:
-  /// **'Falta {naipe}'**
-  String songMissingNaipe(String naipe);
-
-  /// No description provided for @songMissingNaipes.
-  ///
-  /// In pt, this message translates to:
-  /// **'Faltam {count} naipes'**
-  String songMissingNaipes(int count);
-
   /// No description provided for @tempoTitle.
   ///
   /// In pt, this message translates to:
@@ -2547,6 +2535,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Barítono'**
   String get naipeBaritone;
+
+  /// No description provided for @songIncomplete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Incompleta'**
+  String get songIncomplete;
 }
 
 class _AppLocalizationsDelegate
