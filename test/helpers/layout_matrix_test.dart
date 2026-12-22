@@ -76,6 +76,58 @@ void main() {
       expect(measured['600x960 scale 2.0 light'], (const Size(600, 960), 2.0));
     });
 
+    testWidgets('runs verify in every cell and names the cell when it fails',
+        (tester) async {
+      final verified = <String>[];
+      Object? failure;
+      try {
+        await expectLayoutMatrix(
+          tester,
+          (_) => const Scaffold(body: Text('Ave Maria')),
+          verify: (combination) {
+            verified.add(combination.label);
+            expect(combination.scale, lessThan(2.0));
+          },
+        );
+      } on TestFailure catch (error) {
+        failure = error;
+      }
+
+      expect(verified.first, '320x640 scale 1.0 light');
+      expect(failure.toString(), contains('320x640 scale 2.0 light'));
+    });
+
+    testWidgets('expectTextNotCut fails on text clipped by a short box',
+        (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Center(
+            child: SizedBox(
+              width: 120,
+              height: 20,
+              child: Text('Entrar com código da sala'),
+            ),
+          ),
+        ),
+      );
+      expect(
+        () => expectTextNotCut(tester, find.byType(Text)),
+        throwsA(isA<TestFailure>()),
+      );
+    });
+
+    testWidgets('expectTextNotCut passes on text that has room',
+        (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Center(
+            child: SizedBox(width: 400, child: Text('Ave Maria')),
+          ),
+        ),
+      );
+      expectTextNotCut(tester, find.byType(Text));
+    });
+
     testWidgets('fails when a tap target is under 48 dp (LAY-16)',
         (tester) async {
       Object? failure;

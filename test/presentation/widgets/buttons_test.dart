@@ -8,11 +8,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/geist_fonts.dart';
+import '../../helpers/layout_matrix.dart';
+
 Widget _wrap(Widget child, {required ThemeData theme}) {
   return MaterialApp(theme: theme, home: Scaffold(body: child));
 }
 
 void main() {
+  setUpAll(loadGeistFonts);
+
   group('PrimaryButton', () {
     testWidgets('normal state renders the label and fires onPressed', (
       tester,
@@ -361,6 +366,75 @@ void main() {
       );
 
       expect(find.text('Apagar desta música'), findsOneWidget);
+    });
+  });
+
+  group('size, scale and theme matrix (LAY-11, LAY-12, LAY-17)', () {
+    testWidgets('a footer pair with long labels fits and stays tappable',
+        (tester) async {
+      await expectLayoutMatrix(
+        tester,
+        (_) => Scaffold(
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: SecondaryButton(
+                      label: 'Entrar com código da sala',
+                      onPressed: () {},
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: PrimaryButton(
+                      label: 'Iniciar para todos',
+                      onPressed: () {},
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        verify: (_) {
+          expectTextNotCut(tester, find.text('Entrar com código da sala'));
+          expectTextNotCut(tester, find.text('Iniciar para todos'));
+        },
+      );
+    });
+
+    testWidgets('a loading primary and a tonal button fit', (tester) async {
+      await expectLayoutMatrix(
+        tester,
+        (_) => Scaffold(
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  PrimaryButton(
+                    label: 'Preparando pacote para enviar',
+                    onPressed: () {},
+                    loading: true,
+                  ),
+                  const SizedBox(height: 8),
+                  TonalButton(
+                    label: 'Aprovar Marina como visitante',
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        verify: (_) {
+          expectTextNotCut(tester, find.text('Preparando pacote para enviar'));
+          expectTextNotCut(tester, find.text('Aprovar Marina como visitante'));
+        },
+      );
     });
   });
 }

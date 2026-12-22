@@ -41,7 +41,7 @@ Rótulo de seção ("Naipes", "Seus dados"). `caption` 13/600 `text2`. Pode ter 
 ## Ações
 
 ### `PrimaryButton`
-- Fundo `accent`, texto `onAccent`, altura 54 (56–60 no rodapé de sala), pílula.
+- Fundo `accent`, texto `onAccent`, altura mínima 54 (56–60 no rodapé de sala), pílula. Um rótulo que quebra com a fonte grande aumenta a altura em vez de ser cortado.
 - Estados: normal, pressionado (−6% luminosidade), carregando (texto + indicador), desabilitado (`fillField`/`text2`).
 
 ### `SecondaryButton`

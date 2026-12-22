@@ -152,7 +152,7 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 ---
 
-### T5: Buttons reach 48 dp and grow with the font [ ]
+### T5: Buttons reach 48 dp and grow with the font [x]
 
 **What**: `PrimaryButton`, `SecondaryButton`, `TonalButton` use a minimum height ≥ `minTouchTarget` instead of a fixed height.
 **Where**: `lib/presentation/widgets/buttons.dart`
@@ -161,9 +161,11 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] Each button passes the T1 matrix with a long label
-- [ ] `COMPONENTS.md` heights updated
-- [ ] Quick gate passes
+- [x] Each button passes the T1 matrix with a long label
+- [x] `COMPONENTS.md` heights updated
+- [x] Quick gate passes
+
+**Note (during T5):** a fixed-height button clips a wrapped label without any layout error, so the matrix alone passed. `expectLayoutMatrix` gained a `verify` hook and `expectTextNotCut` (needed height vs given height, longest word vs width); both have self-tests in `layout_matrix_test.dart`.
 
 **Tests**: widget
 **Gate**: quick

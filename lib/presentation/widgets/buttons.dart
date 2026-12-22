@@ -5,8 +5,9 @@ import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
 import 'mono_numbers_text.dart';
 
-/// Fixed-height pill buttons sharing one file — cohesive, differing only in
-/// color/role. See `docs/design/COMPONENTS.md`'s `PrimaryButton`.
+/// Pill buttons sharing one file — cohesive, differing only in color/role.
+/// Each has a minimum height and grows when its label wraps with a large
+/// font. See `docs/design/COMPONENTS.md`'s `PrimaryButton`.
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
@@ -42,14 +43,14 @@ class PrimaryButton extends StatelessWidget {
       onTap: _disabled ? null : onPressed,
       child: SizedBox(
         width: double.infinity,
-        height: _height,
         child: Material(
           color: background,
           borderRadius: BorderRadius.circular(radius),
           child: InkWell(
             onTap: _disabled ? null : onPressed,
             borderRadius: BorderRadius.circular(radius),
-            child: Center(
+            child: _PillContent(
+              minHeight: _height,
               child: loading
                   ? Row(
                       mainAxisSize: MainAxisSize.min,
@@ -63,16 +64,20 @@ class PrimaryButton extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: CantaeSpacing.space2),
-                        Text(
-                          label,
-                          style: CantaeTypography.label.copyWith(
-                            color: foreground,
+                        Flexible(
+                          child: Text(
+                            label,
+                            textAlign: TextAlign.center,
+                            style: CantaeTypography.label.copyWith(
+                              color: foreground,
+                            ),
                           ),
                         ),
                       ],
                     )
                   : Text(
                       label,
+                      textAlign: TextAlign.center,
                       style: CantaeTypography.label.copyWith(
                         color: foreground,
                       ),
@@ -107,16 +112,17 @@ class SecondaryButton extends StatelessWidget {
       onTap: onPressed,
       child: SizedBox(
         width: double.infinity,
-        height: _height,
         child: Material(
           color: colors.fillSecondary,
           borderRadius: BorderRadius.circular(radius),
           child: InkWell(
             onTap: onPressed,
             borderRadius: BorderRadius.circular(radius),
-            child: Center(
+            child: _PillContent(
+              minHeight: _height,
               child: Text(
                 label,
+                textAlign: TextAlign.center,
                 style: CantaeTypography.label.copyWith(color: colors.text),
               ),
             ),
@@ -188,30 +194,19 @@ class TonalButton extends StatelessWidget {
           child: InkWell(
             onTap: onPressed,
             borderRadius: BorderRadius.circular(radius),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: _height),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: CantaeSpacing.space3,
-                  vertical: CantaeSpacing.space1,
-                ),
-                child: Center(
-                  heightFactor: 1,
-                  child: monoNumbers
-                      ? MonoNumbersText(
-                          label,
-                          textAlign: TextAlign.center,
-                          style:
-                              CantaeTypography.label.copyWith(color: textColor),
-                        )
-                      : Text(
-                          label,
-                          textAlign: TextAlign.center,
-                          style:
-                              CantaeTypography.label.copyWith(color: textColor),
-                        ),
-                ),
-              ),
+            child: _PillContent(
+              minHeight: _height,
+              child: monoNumbers
+                  ? MonoNumbersText(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: CantaeTypography.label.copyWith(color: textColor),
+                    )
+                  : Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: CantaeTypography.label.copyWith(color: textColor),
+                    ),
             ),
           ),
         ),
@@ -279,6 +274,29 @@ class DestructiveButton extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Centered pill content with a minimum height; a label that wraps grows the
+/// pill instead of being cut.
+class _PillContent extends StatelessWidget {
+  const _PillContent({required this.minHeight, required this.child});
+
+  final double minHeight;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: minHeight),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: CantaeSpacing.space3,
+          vertical: CantaeSpacing.space1,
+        ),
+        child: Center(heightFactor: 1, child: child),
       ),
     );
   }

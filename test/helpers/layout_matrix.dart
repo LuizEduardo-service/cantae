@@ -1,5 +1,6 @@
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Phone sizes from `docs/design/UI_GUIDELINES.md` §2.1 and issue #8.
@@ -37,10 +38,12 @@ final List<LayoutCombination> layoutMatrixCombinations = [
 /// combination of [layoutMatrixCombinations]. Fails, naming the combination,
 /// on any layout exception (overflow) or on a failed accessibility guideline:
 /// `androidTapTarget`, `iOSTapTarget`, `labeledTapTarget`, `textContrast`.
+/// [verify] runs extra checks in each cell, e.g. that a label is not cut.
 Future<void> expectLayoutMatrix(
   WidgetTester tester,
-  Widget Function(LayoutCombination combination) build,
-) async {
+  Widget Function(LayoutCombination combination) build, {
+  void Function(LayoutCombination combination)? verify,
+}) async {
   final semantics = tester.ensureSemantics();
   addTearDown(tester.view.reset);
   try {
@@ -65,6 +68,13 @@ Future<void> expectLayoutMatrix(
       if (error != null) {
         fail('${combination.label}: layout error: $error');
       }
+      if (verify != null) {
+        try {
+          verify(combination);
+        } on TestFailure catch (failure) {
+          fail('${combination.label}: $failure');
+        }
+      }
       for (final (name, guideline) in [
         ('androidTapTarget', androidTapTargetGuideline),
         ('iOSTapTarget', iOSTapTargetGuideline),
@@ -80,4 +90,23 @@ Future<void> expectLayoutMatrix(
   } finally {
     semantics.dispose();
   }
+}
+
+/// Fails when the text found by [finder] is cut: a parent smaller than the
+/// text clips it without any layout error, so compare the height the text
+/// needs at its width with the height it got, and its longest word with its
+/// width.
+void expectTextNotCut(WidgetTester tester, Finder finder) {
+  final paragraph = tester.renderObject<RenderParagraph>(finder);
+  final size = paragraph.size;
+  expect(
+    paragraph.getMinIntrinsicHeight(size.width),
+    lessThanOrEqualTo(size.height + 0.5),
+    reason: 'text cut at the bottom: $finder',
+  );
+  expect(
+    paragraph.getMinIntrinsicWidth(double.infinity),
+    lessThanOrEqualTo(size.width + 0.5),
+    reason: 'text cut at the side: $finder',
+  );
 }
