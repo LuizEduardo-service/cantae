@@ -102,6 +102,22 @@ void main() {
     expect(find.text('Soprano'), findsOneWidget);
   });
 
+  testWidgets('a division target reads "Soprano 2" with the S2 badge (DIV-17)',
+      (tester) async {
+    await _pump(tester,
+        segment: const StudioSegment(
+            id: 's1',
+            startMs: 0,
+            endMs: 1000,
+            target: SegmentTarget.naipe(Naipe.soprano, division: 2),
+            order: 0));
+
+    final badge = tester.widget<VoicePartBadge>(find.byType(VoicePartBadge));
+    expect(badge.part, VoicePart.soprano);
+    expect(badge.division, 2);
+    expect(find.text('Soprano 2'), findsOneWidget);
+  });
+
   testWidgets('a custom naipe and the Playback read by name', (tester) async {
     await _pump(tester,
         segment: const StudioSegment(

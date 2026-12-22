@@ -21,6 +21,7 @@ Future<List<SegmentTarget?>> _open(
   WidgetTester tester, {
   SegmentTarget? current,
   ThemeData? theme,
+  Set<Naipe> divided = const {},
 }) async {
   final results = <SegmentTarget?>[];
   // Tall enough that the sheet builds every option (it scrolls on a phone).
@@ -36,6 +37,7 @@ Future<List<SegmentTarget?>> _open(
             context,
             current: current,
             customNaipes: _customs,
+            dividedNaipes: divided,
           )),
           child: const Text('abrir'),
         ),
@@ -68,6 +70,23 @@ void main() {
       'Mezzo',
       'Playback',
     ]);
+  });
+
+  // DIV-17: a divided naipe is offered as its two divisions, in its place.
+  testWidgets('a divided naipe offers its two divisions instead of itself',
+      (tester) async {
+    final results = await _open(tester, divided: {Naipe.soprano});
+
+    final labels = tester
+        .widgetList<ChoiceTile>(find.byType(ChoiceTile))
+        .map((t) => t.label)
+        .take(3)
+        .toList();
+    expect(labels, ['Soprano 1', 'Soprano 2', 'Mezzo-soprano']);
+
+    await tester.tap(find.text('Soprano 2'));
+    await tester.pumpAndSettle();
+    expect(results, [const SegmentTarget.naipe(Naipe.soprano, division: 2)]);
   });
 
   testWidgets('every option is a radio for the screen reader', (tester) async {

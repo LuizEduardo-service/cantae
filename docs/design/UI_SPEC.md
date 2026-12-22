@@ -88,7 +88,7 @@ Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no 
 - **Exportar:** cria o pacote `<nome>.cantae` e abre o menu Compartilhar do sistema. Enquanto prepara, a pílula mostra "Preparando pacote…", desativada, como região viva, e ignora toques. Música sem faixa: toast "Adicione uma faixa antes de exportar.". Falha: toast "Não deu para criar o pacote. Tente de novo." e o menu não abre. Fechar o menu sem escolher não mostra toast.
 - **Cabeçalho:** título, "Autor · duração · origem".
 - **Banner warning (condicional):** rascunho do Studio pendente → "Retomar corte" / "Descartar" (Descartar pede confirmação).
-- **Naipes:** uma linha por naipe padrão que tem faixa, na ordem Soprano, Mezzo-soprano, Contralto, Tenor, Barítono, Baixo; depois os naipes extras, com selo neutro e a inicial. Abaixo, uma linha "Enviar faixa" abre "Faixas" (§6.4), onde "Adicionar naipe" escolhe o naipe.
+- **Naipes:** uma linha por naipe padrão que tem faixa, na ordem Soprano, Mezzo-soprano, Contralto, Tenor, Barítono, Baixo; um naipe dividido aparece como "Soprano 1" e "Soprano 2" (selos S1 e S2), no lugar do naipe; depois os naipes extras, com selo neutro e a inicial. Abaixo, uma linha "Enviar faixa" abre "Faixas" (§6.4), onde "Adicionar naipe" escolhe o naipe.
 - **Preparar:** Cortar áudio no Studio › · Alinhar entradas › · Sincronizar letra (3 de 5) › · Ensaios anteriores (7) ›.
 - **Rodapé:** [S] Ensaiar só · [P] Ensaiar em grupo.
 - **Papéis:** Cantor que recebeu a música vê versão somente leitura: sem "Preparar" nem "Enviar faixa"; mantém "Ensaiar só" e uma seção "Ensaios" só com "Ensaios anteriores (N)" (o histórico vale para todos os papéis, PRD UX §6.16).
@@ -104,6 +104,7 @@ Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no 
   - nome do arquivo · tamanho em mono ("12,4 MB");
   - "Faixa salva", para faixas antigas sem nome de arquivo.
 - **Ações por linha:** "Escolher arquivo", ou "Trocar" e "Remover". Trocar ou remover uma faixa já salva pede `ConfirmSheet`. A faixa trocada entra com atraso zero.
+- **Divisões:** um naipe padrão inteiro tem "Dividir em 1 e 2": a linha vira "Soprano 1" (com o arquivo que tinha) e "Soprano 2" (sem faixa). Um naipe é inteiro ou dividido, nunca os dois. "Soprano 1" tem "Juntar divisões" enquanto "Soprano 2" não tem arquivo; juntar volta à linha inteira com o arquivo de "Soprano 1". Remover a faixa de uma divisão mantém a linha. Naipes extras e Playback não se dividem. Uma divisão não aceita arrastar arquivo.
 - **Playback:** linha "Playback (opcional)", sem selo, com as mesmas ações.
 - **Adicionar naipe:**
   - A folha mostra primeiro "Naipes padrão" (os que ainda não estão na lista); escolher um acrescenta a linha e abre o seletor de arquivos. Cancelar o seletor tira a linha de novo.
@@ -123,7 +124,7 @@ Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no 
 
 ## 6.5 Alinhamento de faixas
 - **Topo:** ‹ nome da música. Título "Alinhar entradas" + instrução.
-- **Conteúdo:** uma `TrackAlignRow` por faixa: os naipes padrão na ordem Soprano, Mezzo-soprano, Contralto, Tenor, Barítono, Baixo, e depois os naipes extras (selo neutro e nome).
+- **Conteúdo:** uma `TrackAlignRow` por faixa: os naipes padrão na ordem Soprano, Mezzo-soprano, Contralto, Tenor, Barítono, Baixo (divisões em seguida, "Soprano 1" antes de "Soprano 2"), e depois os naipes extras (selo neutro e nome).
 - **Rodapé:** [S] Ouvir em loop · [P] Salvar atrasos (toast "Atrasos salvos").
 - **Estados:**
   - *Sem faixas*: EmptyState que leva ao Studio ou ao upload.
@@ -181,12 +182,12 @@ Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no 
 - **Layout:** sem barra inferior. Rodapé fixo com os controles; só a lista de pessoas ou a letra rola. Com 8 pessoas, "Iniciar para todos" continua visível sem rolar.
 - **Topo:** à esquerda, [D tonal] Encerrar, longe da ação primária (Fitts: evitar toque por engano no destrutivo); à direita, "Sala 4827" (código em Geist Mono) · botão "1 pedido para entrar" / "N pedidos para entrar" só com pedidos (abre a folha "Pedidos para entrar" com `JoinRequestRow`, cada um com "quer entrar como Cantor" / "quer entrar como Visitante"; um pedido de Cantor tem também "Aprovar como visitante"; sala cheia: "Sala cheia: 8 de 8.").
 - **Cabeçalho:** nome da música (ou "Escolha a música do ensaio" + "Escolher música") + resumo: parado, "N de M prontos" (M = conectados + o Mestre), com "· Pedro ainda carregando" ou, com mais de um, "· Pedro e mais N ainda carregando"; "Tocando · 0:52 de 2:58"; "Pausado · 0:52 de 2:58". Números em Geist Mono. "Trocar música" (`SongChoiceSheet`) só parado ou pausado.
-- **Corpo:** `SegmentedControl` "Pessoas / Letra" (a letra não tinha espaço fixo; PRD §6.9 pede a letra). "Pessoas": "Você · Mestre" e uma `ParticipantRow` por pessoa (naipe, "Cantor · carregando / pronto / falha ao carregar / sem rede", latência em ms; o estado tem ícone além da cor: ✓ pronto, relógio carregando). Um Visitante aparece com o selo "V" e "Visitante · sem áudio / pediu áudio / carregando / pronto / falha ao carregar / sem rede". "Letra": `LyricView` com "Próxima é sua" para o naipe do Mestre, ou "Esta música não tem letra sincronizada.". Sem música, a lista mínima "Na sala · N de 8".
+- **Corpo:** `SegmentedControl` "Pessoas / Letra" (a letra não tinha espaço fixo; PRD §6.9 pede a letra). "Pessoas": "Você · Mestre" e uma `ParticipantRow` por pessoa (naipe, com a divisão no nome e no selo, "Soprano 2" e S2, "Cantor · carregando / pronto / falha ao carregar / sem rede", latência em ms; o estado tem ícone além da cor: ✓ pronto, relógio carregando). Um Visitante aparece com o selo "V" e "Visitante · sem áudio / pediu áudio / carregando / pronto / falha ao carregar / sem rede". "Letra": `LyricView` com "Próxima é sua" para o naipe do Mestre, ou "Esta música não tem letra sincronizada.". Sem música, a lista mínima "Na sala · N de 8".
 - **Pedido de áudio:** um Visitante que pede áudio fica "Visitante · pediu áudio" com "Recusar" e "Liberar áudio" logo abaixo, e o toast "Ana pediu áudio.". Liberar vale até ele sair, também nas próximas músicas.
 - **Contagem:** "N de M prontos" conta só o Mestre e os Cantores; "Na sala · N de 8" e o limite de 8 contam os Visitantes.
 - **Pessoas:** no topo, "Passar mestre" (`TonalButton`, também sem música) → `PassMasterSheet` com os Cantores conectados e com a música pronta (sem música, todos os Cantores conectados; Visitantes nunca), selo do naipe + nome; ninguém: "Ninguém pode receber agora. Só quem já carregou a música." → `ConfirmSheet` (ver Confirmações).
 - **Loop na barra:** com o loop ligado, um `PlaybackProgress` só leitura sob o resumo mostra a região do trecho e "Repetindo trecho 0:41–1:12" (tempos em Geist Mono). Sem loop não há barra; o resumo já diz "Tocando · 0:52 de 2:58".
-- **Painel do Mestre (ele também canta):** "Seu naipe" (`NaipeSelector`, só os naipes da música; "Escolha seu naipe" até escolher), `MixSlider`, com o metrônomo da sala ligado a linha "Metrônomo" (`MixTrackRow` com volume e M, sem S; só neste aparelho, começa em 100 %), "Silenciar" / "Voltar o áudio".
+- **Painel do Mestre (ele também canta):** "Seu naipe" (`NaipeSelector`, só os naipes da música, cada divisão como opção própria; com opções demais para uma linha, depois da escolha só o naipe escolhido + "Trocar"; "Escolha seu naipe" até escolher), `MixSlider`, com o metrônomo da sala ligado a linha "Metrônomo" (`MixTrackRow` com volume e M, sem S; só neste aparelho, começa em 100 %), "Silenciar" / "Voltar o áudio".
 - **Banner error "Metrônomo desligado":** "Não foi possível preparar o metrônomo." quando o clique não prepara neste aparelho; as vozes continuam.
 - **Banner warning:** "<nome> está com conexão fraca. O áudio já carregou e continua tocando. Peça para chegar perto do roteador."
 - **Rodapé (de cima para baixo):**
@@ -206,8 +207,8 @@ Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no 
 - **Telas baixas (menos de ~700 de altura):** a letra mostra só 1 linha anterior, o painel reduz os espaços e a letra rola sozinha para manter a linha atual inteira à vista. Os rótulos "Minha voz" e "Coro" continuam visíveis.
 - **Topo:** Sair (ConfirmSheet "Sair da sala?" / "Seu áudio para.") · StatusPill Sincronizado / Conexão fraca / × Sem rede.
 - **Cabeçalho:** nome da música (antes dela, "Sala de Marina"); "Mestre: Marina"; `PlaybackProgress` só leitura (segue a sala, sem arrastar).
-- **Naipe:** "Seu naipe" com `NaipeSelector` (só os naipes da música, nomes ou letras se não couberem; toast "Naipe: Tenor"); "Escolha seu naipe" até escolher.
-- **Letra:** `LyricView` com "Próxima é sua" quando aplicável (o selo, na cor do naipe, aparece **acima** da linha, antes de a pessoa cantar); sem letra com tempo, "Esta música não tem letra sincronizada.".
+- **Naipe:** "Seu naipe" com `NaipeSelector` (só os naipes da música, cada divisão como opção própria, "Soprano 1" e "Soprano 2"; nomes ou letras se não couberem; se nem as letras couberem numa linha, depois da escolha só o naipe escolhido + "Trocar", para a letra não perder espaço; toast "Naipe: Tenor" / "Naipe: Soprano 2"); "Escolha seu naipe" até escolher. A divisão escolhida é "minha voz" no mix; a outra divisão entra no coro.
+- **Letra:** `LyricView` com "Próxima é sua" quando aplicável (a letra só marca os 6 naipes: quem está em "Soprano 2" vê como suas as linhas de "Soprano"; o selo, na cor do naipe, aparece **acima** da linha, antes de a pessoa cantar); sem letra com tempo, "Esta música não tem letra sincronizada.".
 - **Loop:** com o loop da sala ligado, o `PlaybackProgress` mostra a região do trecho e "Repetindo trecho 0:41–1:12 · Mestre: Marina" (tempos em Geist Mono). Cada aparelho repete o trecho pelo próprio relógio.
 - **Painel inferior:** `MixSlider`; com o metrônomo da sala ligado, a linha "Metrônomo" (`MixTrackRow` com volume e M, sem S; só neste aparelho, começa em 100 %; "Silenciar" também cala o clique); Silenciar / Voltar o áudio (toggle com toast "Áudio silenciado" / "Áudio de volta").
 - **Banner error "Metrônomo desligado":** "Não foi possível preparar o metrônomo."; as vozes continuam.
@@ -370,7 +371,7 @@ Requisitos em `docs/prd-cantae-studio-corte-audio.md` (RF63–RF75) e `.specs/fe
   - música não encontrada: o mesmo estado do Detalhe, "Música não encontrada" · [P] Voltar à Biblioteca.
 - **Mensagens de cada trecho** (no `SegmentRow`): "Escolha o naipe deste trecho." · "Trecho curto demais (mínimo 0,5 s)." · "Dois trechos para Soprano. Mude o destino de um deles." · "Trechos sobrepostos" (só aviso, não bloqueia) · "Tempo inválido." abaixo do campo (o valor anterior fica).
 - **Folhas:**
-  - "Destino do trecho": `ChoiceTile`s em rádio com os 4 naipes, os naipes extras da música e "Playback";
+  - "Destino do trecho": `ChoiceTile`s em rádio com os 6 naipes padrão (um naipe dividido na música aparece como "Soprano 1" e "Soprano 2", no lugar do naipe), os naipes extras da música e "Playback". Um trecho numa divisão cria a faixa daquela divisão, com o arquivo "Soprano 2.m4a";
   - "Há trechos sobrepostos" — "Parte do áudio vai entrar em mais de uma faixa." → [S] Voltar · [D] Extrair assim mesmo;
   - "Substituir faixas?" — "Estes naipes já têm faixa: Soprano, Tenor. As faixas novas entram no lugar delas." → [S] Cancelar (não extrai nada) · [D] Substituir faixas. Usa as faixas da música no momento de extrair;
   - "Sair do Studio?" (Voltar ou voltar do sistema com fonte importada; o voltar do sistema não faz nada enquanto lê o áudio ou extrai) — "Guarde o rascunho para continuar o corte depois." → [S] Guardar rascunho · [D] Descartar rascunho;

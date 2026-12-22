@@ -248,8 +248,8 @@ class StudioExtractor {
     InspectedTrackFile file,
   ) async =>
       switch (target.kind) {
-        SegmentTargetKind.naipe =>
-          TrackChoice.newFile(naipe: target.naipe!, file: file),
+        SegmentTargetKind.naipe => TrackChoice.newFile(
+            naipe: target.naipe!, division: target.division, file: file),
         SegmentTargetKind.playback => TrackChoice.newFile(
             naipe: Naipe.custom, isPlayback: true, file: file),
         SegmentTargetKind.custom => TrackChoice.newFile(
@@ -275,7 +275,10 @@ class StudioExtractor {
       SegmentTargetKind.playback => 'Playback',
       SegmentTargetKind.custom =>
         (await _customNaipe(target.customNaipeId!))?.name,
-      SegmentTargetKind.naipe => _naipeNames[target.naipe],
+      SegmentTargetKind.naipe => [
+          _naipeNames[target.naipe],
+          if (target.division case final d?) '$d',
+        ].join(' '),
     };
     return name == null ? null : '$name.m4a';
   }

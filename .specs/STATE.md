@@ -143,6 +143,10 @@
 **Decision:** Mezzo-soprano and Barítono join the standard naipes. `standardNaipes` (domain) holds the display order Soprano, Mezzo-soprano, Contralto, Tenor, Barítono, Baixo; the enum appends the new values after `custom` so the wire indices do not move. `Song.isComplete` is true with at least one non-playback track (standard or custom). Screens list only the naipes a song has; the others are added from the "Adicionar naipe" sheet.
 **Rationale:** Issue #5 (user, 2026-12-22). Not every arrangement uses every naipe, and six empty slots made the Detalhe and the editor long. The room protocol goes to version 5 and the `.cantae` format to 2 so older apps refuse instead of misreading (AD-015).
 
+### AD-025 — A standard naipe is whole or divided in 1 and 2, never both
+**Decision:** `SongTrack.division` (1, 2 or null) divides a standard naipe; extras and Playback never divide. `song_rules` refuses a division other than 1 or 2, a division on an extra or Playback, and a naipe that is both whole and divided. `NaipeKey` carries the division, so each division is its own room choice and mix voice; lyrics, the profile's default naipe and the voice part colors stay on the six naipes. `Song.naipeTracks` is the single display order (naipe order, then division). Schema v9 adds `song_tracks.division` and `studio_segments.target_division`; the room protocol goes to 6 and the `.cantae` format to 3 (AD-015).
+**Rationale:** Issue #6 (user, 2026-12-22): arrangements split a naipe in two lines. Replacing the naipe (instead of adding divisions beside it) keeps one track per voice and the mix plan simple.
+
 ---
 
 ## Handoff

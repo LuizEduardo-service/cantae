@@ -426,6 +426,74 @@ void main() {
     });
   });
 
+  // DIV-14, DIV-19, DIV-22: the division travels; a bad one is refused.
+  group('protocol v6 divisions', () {
+    ManifestTrack track(String id, int? division) => ManifestTrack(
+          trackId: id,
+          naipe: Naipe.soprano,
+          division: division,
+          startDelayMs: 0,
+          isPlayback: false,
+          sha256: sha,
+          sizeBytes: 1,
+          extension: 'mp3',
+        );
+
+    test('a song manifest keeps division 1, 2 and none', () {
+      final m = RoomSongManifest(
+        songId: 's',
+        songRevision: 1,
+        name: 'Ave',
+        author: 'A',
+        version: '',
+        tracks: [track('s1', 1), track('s2', 2), track('pb', null)],
+        lyrics: const [],
+      );
+      final d = roundTrip<SongManifestMessage>(SongManifestMessage(m)).manifest;
+      expect(d.tracks.map((t) => t.division), [1, 2, null]);
+    });
+
+    test('a naipe choice keeps its division, or none', () {
+      final two = roundTrip<NaipeChoiceMessage>(const NaipeChoiceMessage(
+          songId: 's', naipe: Naipe.soprano, division: 2));
+      expect(two.naipe, Naipe.soprano);
+      expect(two.division, 2);
+      final whole = roundTrip<NaipeChoiceMessage>(
+          const NaipeChoiceMessage(songId: 's', naipe: Naipe.tenor));
+      expect(whole.division, isNull);
+    });
+
+    test('a division 3 in a naipe choice or a track is refused', () {
+      final choice = const NaipeChoiceMessage(
+              songId: 's', naipe: Naipe.soprano, division: 2)
+          .encode();
+      choice[choice.length - 1] = 3;
+      expect(RoomApplicationMessage.tryDecode(choice), isNull);
+
+      final m = RoomSongManifest(
+        songId: 's',
+        songRevision: 1,
+        name: 'Ave',
+        author: 'A',
+        version: '',
+        tracks: [track('s9', 3)],
+        lyrics: const [],
+      );
+      expect(RoomApplicationMessage.tryDecode(SongManifestMessage(m).encode()),
+          isNull);
+    });
+
+    test('a division on a custom naipe choice is refused', () {
+      final bytes = const NaipeChoiceMessage(
+        songId: 's',
+        naipe: Naipe.custom,
+        customNaipeName: 'Solista',
+        division: 1,
+      ).encode();
+      expect(RoomApplicationMessage.tryDecode(bytes), isNull);
+    });
+  });
+
   group('protocol v3 fields', () {
     RoomPlaybackState looped({int? start, int? end, bool metronome = false}) =>
         RoomPlaybackState(
@@ -664,7 +732,8 @@ void main() {
           people: people ??
               [
                 person('dev-ana', 'Ana', naipe: const NaipeKey(Naipe.soprano)),
-                person('dev-joao', 'João'),
+                person('dev-joao', 'João',
+                    naipe: const NaipeKey(Naipe.tenor, division: 2)),
                 person('dev-lia', 'Lia',
                     naipe: const NaipeKey(Naipe.custom, customName: 'Mezzo')),
               ],
@@ -693,7 +762,8 @@ void main() {
           d.people.map((p) => p.deviceId), ['dev-ana', 'dev-joao', 'dev-lia']);
       expect(d.people.map((p) => p.name), ['Ana', 'João', 'Lia']);
       expect(d.people[0].naipe, const NaipeKey(Naipe.soprano));
-      expect(d.people[1].naipe, isNull);
+      // DIV-16: the person's division survives the handover.
+      expect(d.people[1].naipe, const NaipeKey(Naipe.tenor, division: 2));
       expect(d.people[2].naipe!.naipe, Naipe.custom);
       expect(d.people[2].naipe!.customName, 'Mezzo');
       for (var i = 0; i < 3; i++) {

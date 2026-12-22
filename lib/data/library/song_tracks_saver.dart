@@ -9,6 +9,7 @@ import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_origin.dart';
 import 'package:cantae/domain/entities/song_track.dart';
+import 'package:cantae/domain/library/song_rules.dart';
 import 'package:cantae/domain/repositories/song_repository.dart';
 
 /// One track of the song being saved: either a saved track kept as it is,
@@ -19,19 +20,24 @@ class TrackChoice {
   final Naipe naipe;
   final bool isPlayback;
   final CustomNaipe? customNaipe;
+  final int? division;
 
+  /// To move a saved file to another division (DIV-03, DIV-04), pass
+  /// `track.withDivision(n)`.
   TrackChoice.kept(SongTrack track)
       : kept = track,
         newFile = null,
         naipe = track.naipe,
         isPlayback = track.isPlayback,
-        customNaipe = track.customNaipe;
+        customNaipe = track.customNaipe,
+        division = track.division;
 
   const TrackChoice.newFile({
     required this.naipe,
     required InspectedTrackFile file,
     this.isPlayback = false,
     this.customNaipe,
+    this.division,
   })  : kept = null,
         newFile = file;
 }
@@ -96,6 +102,13 @@ class SongTracksSaver {
       }
     }
 
+    final rule = validateSongTracks(tracks)
+        .when<Failure?>(success: (_) => null, failure: (f) => f);
+    if (rule != null) {
+      await rollback();
+      return Result.failure(rule);
+    }
+
     final base = request.base;
     final song = Song(
       id: request.songId,
@@ -148,6 +161,7 @@ class SongTracksSaver {
           customNaipe: choice.customNaipe,
           fileName: file.name,
           fileSizeBytes: file.sizeBytes,
+          division: choice.division,
         );
       },
       failure: (_) => null,

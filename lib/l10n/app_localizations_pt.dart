@@ -1409,4 +1409,46 @@ class AppLocalizationsPt extends AppLocalizations {
   String naipeOfLine(String name) {
     return 'Naipe: $name';
   }
+
+  @override
+  String naipeDivision(String naipe, int number) {
+    return '$naipe $number';
+  }
+
+  @override
+  String get divideNaipe => 'Dividir em 1 e 2';
+
+  @override
+  String divideNaipeOf(String naipe) {
+    return 'Dividir $naipe em 1 e 2';
+  }
+
+  @override
+  String get joinDivisions => 'Juntar divisões';
+
+  @override
+  String joinDivisionsOf(String naipe) {
+    return 'Juntar as divisões de $naipe';
+  }
+
+  @override
+  String naipeDividedAnnouncement(String naipe) {
+    return '$naipe dividido em 1 e 2.';
+  }
+
+  @override
+  String divisionsJoinedAnnouncement(String naipe) {
+    return '$naipe sem divisões.';
+  }
+
+  @override
+  String get changeNaipe => 'Trocar';
+
+  @override
+  String changeNaipeOf(String naipe) {
+    return 'Trocar naipe, agora $naipe';
+  }
+
+  @override
+  String get naipeOptionsShown => 'Escolha o naipe.';
 }

@@ -18,7 +18,7 @@
 //     manifest declare: extraction must stop at that size, `corrupt`.
 // 11. A WAV file named `.mp3`: the content decides, `corrupt`.
 // 12. 33 tracks: over the room limit, `corrupt`.
-// 13. formatVersion 3 (one above the current): `package.newer-version`.
+// 13. formatVersion 4 (one above the current): `package.newer-version`.
 // 14. Any failure leaves the staging folder behind: it must be deleted.
 // 15. The ZIP work runs on the calling (UI) isolate: it must run in
 //     Isolate.run, so no file lookup reaches the calling isolate.
@@ -297,10 +297,10 @@ void main() {
       expectNoStaging();
     });
 
-    test('format version 3 is newer-version', () async {
+    test('format version 4 is newer-version', () async {
       final pack = zip('x.cantae', {
         SongPackage.manifestEntry: utf8.encode(jsonEncode({
-          'formatVersion': 3,
+          'formatVersion': 4,
           'pieces': <Object>[],
         })),
       });

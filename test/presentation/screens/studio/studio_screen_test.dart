@@ -91,7 +91,7 @@ class _FakeStudio extends StateNotifier<StudioState> implements StudioNotifier {
   void type(String id, SegmentEdge edge, String text) => calls.add('type');
   @override
   void setTarget(String id, SegmentTarget target) =>
-      calls.add('target:$id:${target.naipe?.name}');
+      calls.add('target:$id:${target.naipe?.name}${target.division ?? ''}');
   @override
   void remove(String id) => calls.add('remove:$id');
   @override
@@ -125,6 +125,7 @@ Future<_FakeStudio> _pump(
   StudioState state, {
   ThemeData? theme,
   bool tall = false,
+  Song song = _song,
 }) async {
   if (tall) {
     // Every row of the list built at once.
@@ -159,8 +160,7 @@ Future<_FakeStudio> _pump(
     key: UniqueKey(),
     overrides: [
       studioProvider.overrideWith((ref, id) => fake),
-      songByIdProvider
-          .overrideWith((ref, id) async => const Result.success(_song)),
+      songByIdProvider.overrideWith((ref, id) async => Result.success(song)),
     ],
     child: MaterialApp.router(
       theme: theme ?? AppTheme.light,
@@ -335,6 +335,36 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(fake.calls, ['target:a:tenor']);
+    });
+
+    testWidgets('a divided song offers its divisions in the sheet (DIV-17)',
+        (tester) async {
+      final fake = await _pump(tester, _editing([_seg('a', 0, 5000)]),
+          song: const Song(
+            id: _songId,
+            name: 'Ave Verum',
+            author: 'W. A. Mozart',
+            tracks: [
+              SongTrack(
+                  id: 't1',
+                  filePath: '/l/s1.m4a',
+                  naipe: Naipe.soprano,
+                  division: 1),
+              SongTrack(
+                  id: 't2',
+                  filePath: '/l/s2.m4a',
+                  naipe: Naipe.soprano,
+                  division: 2),
+            ],
+          ));
+
+      await tester.tap(find.text('Escolher naipe'));
+      await tester.pumpAndSettle();
+      expect(find.text('Soprano 1'), findsOneWidget);
+      await tester.tap(find.text('Soprano 2'));
+      await tester.pumpAndSettle();
+
+      expect(fake.calls, ['target:a:soprano2']);
     });
   });
 

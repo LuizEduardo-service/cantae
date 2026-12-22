@@ -110,7 +110,9 @@ Slider nativo, cor `accent`, trilho `fillMuted`. Rótulos "Minha voz" (esquerda)
 
 ### `NaipeSelector`
 `SegmentedControl` do naipe na sala, com só os naipes que têm faixa na música (Soprano, Mezzo-soprano, Contralto, Tenor, Barítono, Baixo, depois os próprios) e nenhum escolhido até a pessoa tocar.
-- Mostra os nomes quando todos cabem; numa tela estreita ou com fonte grande, cada segmento mostra a letra do selo (S, Mz, C, T, Br, B ou a inicial do naipe próprio) e o leitor de tela diz o nome completo.
+- Mostra os nomes quando todos cabem; numa tela estreita ou com fonte grande, cada segmento mostra a letra do selo (S, Mz, C, T, Br, B ou a inicial do naipe próprio; S1, S2 numa divisão) e o leitor de tela diz o nome completo ("Soprano 2").
+- Cada divisão de um naipe é uma opção própria, na ordem do naipe ("Soprano 1", "Soprano 2"). As opções são `NaipeKey`; `naipeKeyName` (`naipe_labels.dart`) dá o nome.
+- Quando as opções cabem numa linha, trocar é um toque. Quando elas empilhariam (segmento abaixo de 48 dp ou letra que não cabe, regra de `SegmentedControl.stacks`) e já há escolha, mostra só o naipe escolhido (selo + nome) e o `TonalButton` "Trocar" (leitor de tela: "Trocar naipe, agora Soprano 2"); "Trocar" mostra as opções empilhadas, e escolher uma volta ao naipe escolhido. Sem escolha, as opções aparecem todas.
 - Props: `options`, `selected` (nulo = nenhum), `onChanged`. Usos: "Seu naipe" na Sala do Mestre e na Tela do Cantor, com a frase "Escolha seu naipe" enquanto não há escolha.
 
 ---
@@ -124,15 +126,15 @@ Slider nativo, cor `accent`, trilho `fillMuted`. Rótulos "Minha voz" (esquerda)
 ### `SongRow`
 Linha da Biblioteca.
 - Título `listTitle`, subtítulo "Autor · status". Status de atenção em `warningInline` 600.
-- Trailing: um `VoicePartBadge` cheio por naipe padrão com faixa, na ordem S Mz C T Br B; quando os selos tomariam mais da metade da linha (tela estreita, fonte grande), descem para baixo do título. O subtítulo acompanha a escala da fonte. Sem faixa de naipe, o status diz "Incompleta".
+- Trailing: um `VoicePartBadge` cheio por naipe padrão com faixa, na ordem S Mz C T Br B (divisões com número, S1 S2); quando os selos tomariam mais da metade da linha (tela estreita, fonte grande), descem para baixo do título. O subtítulo acompanha a escala da fonte. Sem faixa de naipe, o status diz "Incompleta".
 - Item em destaque (último ensaio) com fundo `surface`.
 
 ### `VoicePartBadge`
 - Tamanhos: 18, 22, 26 em fonte 100%; o lado acompanha a escala da fonte do sistema (44 em 200% no tamanho 22), para a letra caber inteira. Raio 6–8. Letra Geist Mono.
-- Letras: S, Mz, C, T, Br, B (`VoicePartBadge.letterOf`).
+- Letras: S, Mz, C, T, Br, B (`VoicePartBadge.letterOf`). Numa divisão, a letra leva o número ("S1", "Mz2"; prop `division`): o selo alarga para caber o texto e mantém a altura. `VoicePartBadge.widthOf(context, part, division:, size:)` mede a largura para quem precisa arrumar selos numa linha.
 - Variantes: `filled` (cor do naipe), `missing` (tracejado), `visitor` (contorno sólido, "V"), `all` (tinta, "Todos").
 - `custom`: naipe extra ("Solista"), cores neutras de `all` com a inicial do nome. O nome sempre aparece ao lado do selo.
-- `NaipeBadge` (`naipe_labels.dart`) escolhe a variante a partir do naipe da faixa. `naipe_labels.dart` é o único lugar que converte naipe em nome ("Baixo", "Playback", o nome do naipe extra).
+- `NaipeBadge` (`naipe_labels.dart`) escolhe a variante a partir do naipe da faixa. `naipe_labels.dart` é o único lugar que converte naipe em nome ("Baixo", "Soprano 2", "Playback", o nome do naipe extra).
 
 ### `JoinRequestRow`
 Pedido de entrada na tela do Mestre (Criar sala e a folha "Pedidos para entrar" da Sala do Mestre): nome em `listTitle` e, abaixo, o papel pedido em `bodySmall` `text2` ("quer entrar como Cantor" / "quer entrar como Visitante"); depois "Recusar" (neutro) e "Aprovar" (positivo), dois `TonalButton` lado a lado. Um pedido de Cantor tem, numa linha própria, o `TonalButton` "Aprovar como visitante"; um pedido de Visitante não tem, e "Aprovar" já o admite como Visitante. Todos os botões com 48 dp ou mais. Leitor de tela: "Recusar Marina" / "Aprovar Marina" / "Aprovar Marina como visitante". Com a sala cheia, "Aprovar" e "Aprovar como visitante" ficam desativados e a linha mostra "Sala cheia: 8 de 8." como região viva.
@@ -140,7 +142,7 @@ Pedido de entrada na tela do Mestre (Criar sala e a folha "Pedidos para entrar" 
 
 ### `ParticipantRow`
 Sala do Mestre, aba "Pessoas". Altura ≥ 44.
-- Selo do naipe escolhido (neutro sem naipe), nome em `listTitle` (cortado com reticências), "papel · estado" em `bodySmall`: "pronto" em `accent`, "falha ao carregar" em `warningInline`, "carregando" e "sem rede" em `text2`.
+- Selo do naipe escolhido (neutro sem naipe; com o número numa divisão, S2), nome em `listTitle` (cortado com reticências), "papel · estado" em `bodySmall`: "pronto" em `accent`, "falha ao carregar" em `warningInline`, "carregando" e "sem rede" em `text2`.
 - Latência à direita em Geist Mono ("38 ms"), `text2`; `warningInline` 600 quando a conexão está fraca.
 - Leitor de tela: um só item "Ana, Tenor, Cantor, pronto, 38 ms" (mais ", conexão fraca" quando fraca).
 - Props: `name`, `role`, `state` (`loading`, `ready`, `failed`, `offline`), `naipe`, `latencyMs`, `weak`.

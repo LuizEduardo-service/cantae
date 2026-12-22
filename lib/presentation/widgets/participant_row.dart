@@ -80,7 +80,7 @@ class ParticipantRow extends StatelessWidget {
     final latency = latencyMs;
     return [
       name,
-      if (key != null) key.customName ?? naipeDisplayName(l10n, key.naipe),
+      if (key != null) naipeKeyName(l10n, key),
       role ?? l10n.roleVisitor,
       _word(l10n),
       if (latency != null) l10n.latencyMs(latency),
@@ -217,6 +217,6 @@ class PersonNaipeBadge extends StatelessWidget {
         glyph: custom.trim().characters.first.toUpperCase(),
       );
     }
-    return NaipeBadge(naipe: key.naipe);
+    return NaipeBadge(naipe: key.naipe, division: key.division);
   }
 }

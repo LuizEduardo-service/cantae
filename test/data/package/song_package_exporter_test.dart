@@ -110,7 +110,7 @@ void main() {
     final text = utf8.decode(zip.findFile('manifest.json')!.content);
     final json = jsonDecode(text) as Map<String, Object?>;
     final song = json['song']! as Map<String, Object?>;
-    expect(json['formatVersion'], 2);
+    expect(json['formatVersion'], 3);
     expect(song['name'], 'Ave Verum');
     expect((song['tracks']! as List).length, 4);
     expect(text, isNot(contains('origin')));

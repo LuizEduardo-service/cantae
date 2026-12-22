@@ -54,6 +54,20 @@ Future<List<String?>> _open(
 }
 
 void main() {
+  // DIV-16: a division shows its badge and is named in full.
+  testWidgets('a person on Soprano 2 shows S2 and reads "Lia, Soprano 2"',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _open(tester, people: const [
+      PassMasterChoice(
+          value: 'l', name: 'Lia', naipe: NaipeKey(Naipe.soprano, division: 2)),
+    ]);
+
+    expect(find.text('S2'), findsOneWidget);
+    expect(find.bySemanticsLabel('Lia, Soprano 2'), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('lists the people who can take the room, with naipe (CTL-31)',
       (tester) async {
     await _open(tester);

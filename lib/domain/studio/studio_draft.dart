@@ -24,24 +24,31 @@ class SegmentTarget {
   /// Set only for [SegmentTargetKind.custom].
   final String? customNaipeId;
 
-  const SegmentTarget.naipe(Naipe this.naipe)
+  /// 1 or 2 for a division of [naipe] (DIV-17); null for the whole naipe.
+  final int? division;
+
+  const SegmentTarget.naipe(Naipe this.naipe, {this.division})
       : kind = SegmentTargetKind.naipe,
         customNaipeId = null,
         assert(naipe != Naipe.custom, 'Use SegmentTarget.custom');
 
   const SegmentTarget.custom(String this.customNaipeId)
       : kind = SegmentTargetKind.custom,
-        naipe = null;
+        naipe = null,
+        division = null;
 
   const SegmentTarget.playback()
       : kind = SegmentTargetKind.playback,
         naipe = null,
-        customNaipeId = null;
+        customNaipeId = null,
+        division = null;
 
   /// Whether [track] already fills this target in the song (STU-29).
   bool matchesTrack(SongTrack track) => switch (kind) {
         SegmentTargetKind.playback => track.isPlayback,
-        SegmentTargetKind.naipe => !track.isPlayback && track.naipe == naipe,
+        SegmentTargetKind.naipe => !track.isPlayback &&
+            track.naipe == naipe &&
+            track.division == division,
         SegmentTargetKind.custom =>
           !track.isPlayback && track.customNaipe?.id == customNaipeId,
       };
@@ -51,10 +58,11 @@ class SegmentTarget {
       other is SegmentTarget &&
       other.kind == kind &&
       other.naipe == naipe &&
-      other.customNaipeId == customNaipeId;
+      other.customNaipeId == customNaipeId &&
+      other.division == division;
 
   @override
-  int get hashCode => Object.hash(kind, naipe, customNaipeId);
+  int get hashCode => Object.hash(kind, naipe, customNaipeId, division);
 }
 
 enum SegmentStatus { draft, extracted, failed }

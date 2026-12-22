@@ -829,5 +829,78 @@
         "type": "String"
       }
     }
+  },
+  "naipeDivision": "{naipe} {number}",
+  "@naipeDivision": {
+    "description": "A division of a naipe: Soprano 2.",
+    "placeholders": {
+      "naipe": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "divideNaipe": "Dividir em 1 e 2",
+  "@divideNaipe": {
+    "description": "Editor row action: split a standard naipe into divisions 1 and 2."
+  },
+  "divideNaipeOf": "Dividir {naipe} em 1 e 2",
+  "@divideNaipeOf": {
+    "description": "Screen reader label of divideNaipe.",
+    "placeholders": {
+      "naipe": {
+        "type": "String"
+      }
+    }
+  },
+  "joinDivisions": "Juntar divisões",
+  "@joinDivisions": {
+    "description": "Editor row action: turn divisions 1 and 2 back into the whole naipe."
+  },
+  "joinDivisionsOf": "Juntar as divisões de {naipe}",
+  "@joinDivisionsOf": {
+    "description": "Screen reader label of joinDivisions.",
+    "placeholders": {
+      "naipe": {
+        "type": "String"
+      }
+    }
+  },
+  "naipeDividedAnnouncement": "{naipe} dividido em 1 e 2.",
+  "@naipeDividedAnnouncement": {
+    "description": "Screen reader announcement after \"Dividir em 1 e 2\".",
+    "placeholders": {
+      "naipe": {
+        "type": "String"
+      }
+    }
+  },
+  "divisionsJoinedAnnouncement": "{naipe} sem divisões.",
+  "@divisionsJoinedAnnouncement": {
+    "description": "Screen reader announcement after \"Juntar divisões\".",
+    "placeholders": {
+      "naipe": {
+        "type": "String"
+      }
+    }
+  },
+  "changeNaipe": "Trocar",
+  "@changeNaipe": {
+    "description": "Button that shows the naipe options again when only the chosen naipe shows."
+  },
+  "changeNaipeOf": "Trocar naipe, agora {naipe}",
+  "@changeNaipeOf": {
+    "description": "Screen reader label of changeNaipe.",
+    "placeholders": {
+      "naipe": {
+        "type": "String"
+      }
+    }
+  },
+  "naipeOptionsShown": "Escolha o naipe.",
+  "@naipeOptionsShown": {
+    "description": "Screen reader announcement when \"Trocar\" shows the naipe options."
   }
 }

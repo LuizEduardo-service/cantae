@@ -8,7 +8,7 @@ import 'package:cantae/domain/rehearsal_room/room_song_manifest.dart';
 abstract final class SongPackage {
   /// 2: Mezzo-soprano and Barítono (AD-024). Every version from
   /// [oldestFormatVersion] up reads.
-  static const formatVersion = 2;
+  static const formatVersion = 3;
   static const oldestFormatVersion = 1;
   static const manifestEntry = 'manifest.json';
   static const maxManifestBytes = 1024 * 1024;

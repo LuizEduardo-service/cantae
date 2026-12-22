@@ -36,6 +36,7 @@ class VoicePartBadge extends StatelessWidget {
     this.part,
     this.size = defaultSize,
     this.glyph,
+    this.division,
   })  : assert(
           variant != VoicePartBadgeVariant.filled &&
                   variant != VoicePartBadgeVariant.missing ||
@@ -63,6 +64,9 @@ class VoicePartBadge extends StatelessWidget {
   /// The letter of a [VoicePartBadgeVariant.custom] badge.
   final String? glyph;
 
+  /// 1 or 2 after the letter of a filled or missing badge ("S2", DIV-09).
+  final int? division;
+
   String _glyph(AppLocalizations l10n) {
     switch (variant) {
       case VoicePartBadgeVariant.custom:
@@ -73,9 +77,39 @@ class VoicePartBadge extends StatelessWidget {
         return l10n.naipeAll;
       case VoicePartBadgeVariant.filled:
       case VoicePartBadgeVariant.missing:
-        return letterOf(part!);
+        return '${letterOf(part!)}${division ?? ''}';
     }
   }
+
+  /// The width a filled badge of [part] and [division] takes: at least its
+  /// side, wider for a longer glyph ("Mz2").
+  static double widthOf(
+    BuildContext context,
+    VoicePart part, {
+    int? division,
+    double size = defaultSize,
+  }) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final painter = TextPainter(
+      text: TextSpan(
+        text: '${letterOf(part)}${division ?? ''}',
+        style: _glyphStyle(size),
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final width = painter.width + CantaeSpacing.space1;
+    painter.dispose();
+    return width > scaler.scale(size) ? width : scaler.scale(size);
+  }
+
+  static TextStyle _glyphStyle(double size) => CantaeTypography.mono.copyWith(
+        fontSize: size >= 24 ? 13 : 11,
+        // One line of glyph: the font's line gap would not fit an 18 dp
+        // badge.
+        height: 1,
+      );
 
   /// A naipe's badge letter: S, Mz, C, T, Br, B (DESIGN_SYSTEM §2.3).
   static String letterOf(VoicePart part) => switch (part) {
@@ -109,34 +143,37 @@ class VoicePartBadge extends StatelessWidget {
     // The letter follows the system font, so the square follows it too.
     final side = MediaQuery.textScalerOf(context).scale(size);
 
-    return SizedBox(
-      width: side,
-      height: side,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.outlined ? null : colors.background,
-          borderRadius: BorderRadius.circular(CantaeRadii.radiusXs),
-        ),
-        child: Center(
-          child: colors.outlined
-              ? CustomPaint(
-                  painter: _DashedRoundedBorderPainter(
-                    color: colors.textColor,
-                    radius: CantaeRadii.radiusXs,
-                  ),
-                  child: _glyphText(context, colors.textColor),
-                )
-              : _glyphText(context, colors.textColor),
+    // At least square; a longer glyph ("Mz2") widens it (DIV-10).
+    return IntrinsicWidth(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minWidth: side, minHeight: side),
+        child: SizedBox(
+          height: side,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.outlined ? null : colors.background,
+              borderRadius: BorderRadius.circular(CantaeRadii.radiusXs),
+            ),
+            child: Center(
+              widthFactor: 1,
+              child: colors.outlined
+                  ? CustomPaint(
+                      painter: _DashedRoundedBorderPainter(
+                        color: colors.textColor,
+                        radius: CantaeRadii.radiusXs,
+                      ),
+                      child: _glyphText(context, colors.textColor),
+                    )
+                  : _glyphText(context, colors.textColor),
+            ),
+          ),
         ),
       ),
     );
   }
 
   Widget _glyphText(BuildContext context, Color color) {
-    final style = CantaeTypography.mono.copyWith(
-      color: color,
-      fontSize: size >= 24 ? 13 : 11,
-    );
+    final style = _glyphStyle(size).copyWith(color: color);
     return Padding(
       padding: const EdgeInsets.all(CantaeSpacing.space1 / 2),
       child: Text(

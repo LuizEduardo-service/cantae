@@ -21,6 +21,7 @@ Song withDeviceNaipes(Song song, List<CustomNaipe> deviceNaipes) {
       customNaipe: local,
       fileName: t.fileName,
       fileSizeBytes: t.fileSizeBytes,
+      division: t.division,
     );
   }
 

@@ -162,6 +162,19 @@ void main() {
     semantics.dispose();
   });
 
+  // DIV-16: the Mestre sees the division's name and badge.
+  testWidgets('a singer on Soprano 2 reads "Soprano 2" with the S2 badge',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester,
+        naipe: const NaipeKey(Naipe.soprano, division: 2), latencyMs: 38);
+
+    expect(find.text('S2'), findsOneWidget);
+    expect(find.bySemanticsLabel('Pedro, Soprano 2, Cantor, pronto, 38 ms'),
+        findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('the screen reader says the connection is weak', (tester) async {
     final semantics = tester.ensureSemantics();
     await _pump(tester,

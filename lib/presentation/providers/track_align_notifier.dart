@@ -262,6 +262,10 @@ class TrackAlignNotifier extends StateNotifier<TrackAlignState> {
               startDelayMs:
                   state.startDelayMsByTrackId[track.id] ?? track.startDelayMs,
               isPlayback: track.isPlayback,
+              customNaipe: track.customNaipe,
+              fileName: track.fileName,
+              fileSizeBytes: track.fileSizeBytes,
+              division: track.division,
             ))
         .toList();
     final updatedSong = Song(

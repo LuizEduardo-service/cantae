@@ -155,15 +155,72 @@ void main() {
       );
     });
 
-    test('version 3 is newer-version', () {
-      expect(_code(SongPackage.accept(3, _twoTracks)), 'package.newer-version');
+    // DIV-20: version 3 carries divisions; 1 and 2 still read.
+    test('version 3 with a valid manifest is accepted as is', () {
+      final result = SongPackage.accept(3, _twoTracks);
+      expect(
+        result.when(success: (m) => m, failure: (_) => null),
+        same(_twoTracks),
+      );
     });
 
-    test('version 3 is newer-version even with an invalid body', () {
+    test('version 4 is newer-version', () {
+      expect(_code(SongPackage.accept(4, _twoTracks)), 'package.newer-version');
+    });
+
+    test('version 4 is newer-version even with an invalid body', () {
       expect(
-        _code(SongPackage.accept(3, _manifest(const []))),
+        _code(SongPackage.accept(4, _manifest(const []))),
         'package.newer-version',
       );
+    });
+
+    // DIV-22: bad divisions are refused as a corrupt file.
+    ManifestTrack divided(String id, String sha, Naipe naipe, int? division,
+            {String? custom, bool playback = false}) =>
+        ManifestTrack(
+          trackId: id,
+          naipe: naipe,
+          customNaipeName: custom,
+          division: division,
+          startDelayMs: 0,
+          isPlayback: playback,
+          sha256: sha,
+          sizeBytes: 3000000,
+          extension: 'mp3',
+        );
+
+    test('Soprano 1 and 2 are accepted', () {
+      final m = _manifest([
+        divided('s1', _hashS, Naipe.soprano, 1),
+        divided('s2', _hashC, Naipe.soprano, 2),
+      ]);
+      expect(_code(SongPackage.accept(3, m)), isNull);
+    });
+
+    test('division 3 is corrupt', () {
+      final m = _manifest([divided('s3', _hashS, Naipe.soprano, 3)]);
+      expect(_code(SongPackage.accept(3, m)), 'package.corrupt');
+    });
+
+    test('a division on an extra naipe is corrupt', () {
+      final m =
+          _manifest([divided('x', _hashS, Naipe.custom, 1, custom: 'Solista')]);
+      expect(_code(SongPackage.accept(3, m)), 'package.corrupt');
+    });
+
+    test('a division on the playback is corrupt', () {
+      final m =
+          _manifest([divided('pb', _hashS, Naipe.soprano, 1, playback: true)]);
+      expect(_code(SongPackage.accept(3, m)), 'package.corrupt');
+    });
+
+    test('Soprano next to Soprano 2 is corrupt', () {
+      final m = _manifest([
+        divided('s', _hashS, Naipe.soprano, null),
+        divided('s2', _hashC, Naipe.soprano, 2),
+      ]);
+      expect(_code(SongPackage.accept(3, m)), 'package.corrupt');
     });
 
     test('version 0 is corrupt', () {

@@ -384,11 +384,23 @@ class _Reader {
 
 const int _noNaipe = 0xFF;
 
+/// A division travels as one byte: 0 for none, else 1 or 2 (protocol v6).
+/// Only a standard naipe may carry one (DIV-22).
+int? _readDivision(_Reader r, Naipe naipe) {
+  final value = r.u8();
+  if (value == 0) return null;
+  if (value > 2 || naipe == Naipe.custom) {
+    throw const FormatException('bad division');
+  }
+  return value;
+}
+
 void _writeTrack(_Writer w, ManifestTrack t) {
   w
     ..str(t.trackId)
     ..u8(t.naipe.index)
     ..optStr(t.customNaipeName)
+    ..u8(t.division ?? 0)
     ..number(t.startDelayMs)
     ..flag(t.isPlayback)
     ..str(t.sha256)
@@ -396,16 +408,21 @@ void _writeTrack(_Writer w, ManifestTrack t) {
     ..str(t.extension);
 }
 
-ManifestTrack _readTrack(_Reader r) => ManifestTrack(
-      trackId: r.str(),
-      naipe: r.oneOf(Naipe.values),
-      customNaipeName: r.optStr(),
-      startDelayMs: r.number(),
-      isPlayback: r.flag(),
-      sha256: r.str(),
-      sizeBytes: r.number(),
-      extension: r.str(),
-    );
+ManifestTrack _readTrack(_Reader r) {
+  final trackId = r.str();
+  final naipe = r.oneOf(Naipe.values);
+  return ManifestTrack(
+    trackId: trackId,
+    naipe: naipe,
+    customNaipeName: r.optStr(),
+    division: _readDivision(r, naipe),
+    startDelayMs: r.number(),
+    isPlayback: r.flag(),
+    sha256: r.str(),
+    sizeBytes: r.number(),
+    extension: r.str(),
+  );
+}
 
 void _writeLyric(_Writer w, LyricLine l) {
   w
@@ -567,24 +584,34 @@ class NaipeChoiceMessage extends RoomApplicationMessage {
   final Naipe naipe;
   final String? customNaipeName;
 
+  /// 1 or 2 for a division of a standard naipe (DIV-14).
+  final int? division;
+
   const NaipeChoiceMessage({
     required this.songId,
     required this.naipe,
     this.customNaipeName,
+    this.division,
   });
 
   @override
   Uint8List encode() => (_Writer()
         ..str(songId)
         ..u8(naipe.index)
-        ..optStr(customNaipeName))
+        ..optStr(customNaipeName)
+        ..u8(division ?? 0))
       .bytes(0x10);
 
-  static NaipeChoiceMessage _read(_Reader r) => NaipeChoiceMessage(
-        songId: r.str(),
-        naipe: r.oneOf(Naipe.values),
-        customNaipeName: r.optStr(),
-      );
+  static NaipeChoiceMessage _read(_Reader r) {
+    final songId = r.str();
+    final naipe = r.oneOf(Naipe.values);
+    return NaipeChoiceMessage(
+      songId: songId,
+      naipe: naipe,
+      customNaipeName: r.optStr(),
+      division: _readDivision(r, naipe),
+    );
+  }
 }
 
 /// 0x11, master → singer: the room state, already in the singer's clock.
@@ -737,7 +764,8 @@ void _writePerson(_Writer w, HandoverPerson p) {
   if (naipe != null) {
     w
       ..u8(naipe.naipe.index)
-      ..optStr(naipe.customName);
+      ..optStr(naipe.customName)
+      ..u8(naipe.division ?? 0);
   }
   w
     ..blob(p.key)
@@ -748,13 +776,18 @@ void _writePerson(_Writer w, HandoverPerson p) {
 HandoverPerson _readPerson(_Reader r) => HandoverPerson(
       deviceId: r.str(),
       name: r.str(),
-      naipe: r.flag()
-          ? NaipeKey(r.oneOf(Naipe.values), customName: r.optStr())
-          : null,
+      naipe: r.flag() ? _readNaipeKey(r) : null,
       key: r.blobOf(HandoverSecrets.oneTimeKeyLength),
       memberRole: r.oneOf(MemberRole.values),
       audioGranted: r.flag(),
     );
+
+NaipeKey _readNaipeKey(_Reader r) {
+  final naipe = r.oneOf(Naipe.values);
+  final customName = r.optStr();
+  return NaipeKey(naipe,
+      customName: customName, division: _readDivision(r, naipe));
+}
 
 /// The body of a [HandoverOfferMessage] before it is sealed (CTL-34): what
 /// the new master needs to host the same room. [state] is in the new

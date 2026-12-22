@@ -18,6 +18,10 @@ class SongTrack {
 
   final int? fileSizeBytes;
 
+  /// 1 or 2 when a standard naipe is divided ("Soprano 2"); null for the
+  /// whole naipe. `validateSongTracks` checks where it may appear.
+  final int? division;
+
   const SongTrack({
     required this.id,
     required this.filePath,
@@ -27,6 +31,7 @@ class SongTrack {
     this.customNaipe,
     this.fileName,
     this.fileSizeBytes,
+    this.division,
   })  : assert(id.length > 0, 'SongTrack.id must not be empty'),
         assert(filePath.length > 0, 'SongTrack.filePath must not be empty'),
         assert(startDelayMs >= 0, 'SongTrack.startDelayMs must be >= 0'),
@@ -34,4 +39,17 @@ class SongTrack {
           customNaipe == null || naipe == Naipe.custom,
           'Only a Naipe.custom track carries a custom naipe',
         );
+
+  /// This track as [division] of its naipe (null = the whole naipe).
+  SongTrack withDivision(int? division) => SongTrack(
+        id: id,
+        filePath: filePath,
+        naipe: naipe,
+        startDelayMs: startDelayMs,
+        isPlayback: isPlayback,
+        customNaipe: customNaipe,
+        fileName: fileName,
+        fileSizeBytes: fileSizeBytes,
+        division: division,
+      );
 }

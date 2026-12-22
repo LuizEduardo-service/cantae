@@ -471,6 +471,41 @@ void main() {
           reason: 'badge initial + the solo toggle');
     });
 
+    // DIV-11: the mix lists divisions in the naipe's place, 1 before 2.
+    testWidgets('the mix lists Soprano 1 and 2 before Tenor, with S1 and S2',
+        (tester) async {
+      await _open(tester,
+          song: _song(tracks: const [
+            SongTrack(id: 't', filePath: '/tmp/t.mp3', naipe: Naipe.tenor),
+            SongTrack(
+                id: 's2',
+                filePath: '/tmp/s2.mp3',
+                naipe: Naipe.soprano,
+                division: 2),
+            SongTrack(
+                id: 's1',
+                filePath: '/tmp/s1.mp3',
+                naipe: Naipe.soprano,
+                division: 1),
+          ]));
+      final ys = <double>[];
+      for (final id in ['s1', 's2', 't']) {
+        final row = await _scrollTo(tester, id);
+        ys.add(tester.getTopLeft(row).dy +
+            tester
+                .state<ScrollableState>(find.byType(Scrollable).first)
+                .position
+                .pixels);
+      }
+      expect(ys[0], lessThan(ys[1]));
+      expect(ys[1], lessThan(ys[2]));
+      final s2 = await _scrollTo(tester, 's2');
+      expect(find.descendant(of: s2, matching: find.text('Soprano 2')),
+          findsOneWidget);
+      expect(
+          find.descendant(of: s2, matching: find.text('S2')), findsOneWidget);
+    });
+
     testWidgets('leaving the screen stops the audio', (tester) async {
       final setup = await _open(tester);
       await _tapText(tester, 'Tocar');

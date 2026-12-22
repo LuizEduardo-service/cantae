@@ -38,6 +38,7 @@ abstract final class PackageConflictRule {
           customNaipe: t.customNaipe,
           fileName: t.fileName,
           fileSizeBytes: t.fileSizeBytes,
+          division: t.division,
         );
     return Song(
       id: newId(),
@@ -88,6 +89,7 @@ abstract final class PackageConflictRule {
       mine.add(_key(
         t.naipe,
         t.customNaipe?.name,
+        t.division,
         t.startDelayMs,
         t.isPlayback,
         hash,
@@ -95,8 +97,8 @@ abstract final class PackageConflictRule {
     }
     final theirs = [
       for (final t in incoming)
-        _key(
-            t.naipe, t.customNaipeName, t.startDelayMs, t.isPlayback, t.sha256),
+        _key(t.naipe, t.customNaipeName, t.division, t.startDelayMs,
+            t.isPlayback, t.sha256),
     ];
     mine.sort();
     theirs.sort();
@@ -106,6 +108,7 @@ abstract final class PackageConflictRule {
   static String _key(
     Naipe naipe,
     String? customName,
+    int? division,
     int delay,
     bool playback,
     String sha256,
@@ -113,6 +116,7 @@ abstract final class PackageConflictRule {
       [
         naipe.name,
         customName == null ? '' : customNaipeNameKey(customName),
+        division ?? '',
         delay,
         playback,
         sha256,

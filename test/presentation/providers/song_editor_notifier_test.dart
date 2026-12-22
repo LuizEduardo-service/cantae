@@ -689,4 +689,177 @@ void main() {
       expect(saver.requests, isEmpty);
     });
   });
+  // DIV-01..07, DIV-23: dividing and joining a standard naipe.
+  group('divisions', () {
+    const s1 = TrackSlot.standard(Naipe.soprano, division: 1);
+    const s2 = TrackSlot.standard(Naipe.soprano, division: 2);
+
+    test('dividing a row with a chosen file puts it in Soprano 1, in place',
+        () async {
+      final notifier = await open(null);
+      picker
+        ..next('soprano.mp3')
+        ..next('tenor.mp3');
+      await notifier.pickFor(soprano);
+      await notifier.pickFor(tenor);
+
+      notifier.divide(soprano);
+
+      expect(stateOf(null).slots.map((s) => s.slot),
+          [s1, s2, tenor, const TrackSlot.playback()]);
+      expect(slotOf(null, s1).chosen!.name, 'soprano.mp3');
+      expect(slotOf(null, s2).current, isNull);
+      expect(stateOf(null).isDirty, isTrue);
+    });
+
+    test('dividing a row without a file gives two rows without a file',
+        () async {
+      final notifier = await open(null);
+      inspector.rejections['ruim.txt'] = 'track_file_unsupported';
+      picker.next('ruim.txt');
+      await notifier.pickFor(soprano);
+
+      notifier.divide(soprano);
+
+      expect(slotOf(null, s1).current, isNull);
+      expect(slotOf(null, s2).current, isNull);
+    });
+
+    test('a saved Soprano divided is kept as Soprano 1 on save', () async {
+      await seed(aveSong());
+      final notifier = await open('ave');
+
+      notifier.divide(soprano);
+      expect(slotOf('ave', s1).saved!.id, 'sop');
+      await notifier.save();
+
+      final kept = saver.requests.single.tracks
+          .singleWhere((t) => t.kept?.id == 'sop')
+          .kept!;
+      expect(kept.division, 1);
+      expect(kept.filePath, '/lib/sop.mp3');
+    });
+
+    test('new files for Soprano 1 and 2 are saved with their division',
+        () async {
+      final notifier = await open(null);
+      notifier.setName('Ave');
+      picker.next('soprano.mp3');
+      await notifier.pickFor(soprano);
+      notifier.divide(soprano);
+      picker.next('soprano2.mp3');
+      await notifier.pickFor(s2);
+
+      await notifier.save();
+
+      final tracks = saver.requests.single.tracks.where((t) => !t.isPlayback);
+      expect(
+          tracks.map((t) => (t.newFile!.name, t.naipe, t.division)).toList(), [
+        ('soprano.mp3', Naipe.soprano, 1),
+        ('soprano2.mp3', Naipe.soprano, 2),
+      ]);
+    });
+
+    test('joining with Soprano 2 empty gives back Soprano with the file',
+        () async {
+      final notifier = await open(null);
+      picker.next('soprano.mp3');
+      await notifier.pickFor(soprano);
+      notifier.divide(soprano);
+      expect(stateOf(null).canJoin(Naipe.soprano), isTrue);
+
+      notifier.join(Naipe.soprano);
+
+      expect(stateOf(null).slots.map((s) => s.slot),
+          [soprano, const TrackSlot.playback()]);
+      expect(slotOf(null, soprano).chosen!.name, 'soprano.mp3');
+    });
+
+    test('joining is not possible while Soprano 2 has a file', () async {
+      final notifier = await open(null);
+      picker
+        ..next('soprano.mp3')
+        ..next('soprano2.mp3');
+      await notifier.pickFor(soprano);
+      notifier.divide(soprano);
+      await notifier.pickFor(s2);
+
+      expect(stateOf(null).canJoin(Naipe.soprano), isFalse);
+      notifier.join(Naipe.soprano);
+      expect(slotOf(null, s2).chosen!.name, 'soprano2.mp3');
+      expect(stateOf(null).slots.any((s) => s.slot == soprano), isFalse);
+    });
+
+    // DIV-23: a file picked for S2 and then removed is not lost by joining.
+    test('a removed Soprano 2 file lets the rows join, S1 file kept', () async {
+      final notifier = await open(null);
+      notifier.setName('Ave');
+      picker
+        ..next('soprano.mp3')
+        ..next('soprano2.mp3');
+      await notifier.pickFor(soprano);
+      notifier.divide(soprano);
+      await notifier.pickFor(s2);
+      notifier.removeTrack(s2);
+
+      expect(stateOf(null).slots.any((s) => s.slot == s2), isTrue,
+          reason: 'removing a division file keeps the row');
+      notifier.join(Naipe.soprano);
+      await notifier.save();
+
+      final tracks = saver.requests.single.tracks.where((t) => !t.isPlayback);
+      expect(tracks.map((t) => (t.newFile!.name, t.division)).toList(),
+          [('soprano.mp3', null)]);
+    });
+
+    test('a divided naipe is not offered again by "Adicionar naipe"', () async {
+      final notifier = await open(null);
+      picker.next('soprano.mp3');
+      await notifier.pickFor(soprano);
+      notifier.divide(soprano);
+
+      expect(
+          stateOf(null).addableStandardNaipes, isNot(contains(Naipe.soprano)));
+    });
+
+    test('cancelling the picker on a division row keeps both rows', () async {
+      final notifier = await open(null);
+      picker.next('soprano.mp3');
+      await notifier.pickFor(soprano);
+      notifier.divide(soprano);
+      picker.results.add(const Result.success(null));
+
+      await notifier.pickFor(s2);
+
+      expect(
+          stateOf(null)
+              .slots
+              .where((s) => s.slot.naipe == Naipe.soprano)
+              .map((s) => s.slot),
+          [s1, s2]);
+    });
+
+    test('a song with only Soprano 2 saved opens with both rows, in place',
+        () async {
+      await seed(const Song(
+        id: 'div',
+        name: 'Ave',
+        author: 'A',
+        tracks: [
+          savedTenor,
+          SongTrack(
+              id: 's2',
+              filePath: '/lib/s2.mp3',
+              naipe: Naipe.soprano,
+              division: 2),
+        ],
+      ));
+      await open('div');
+
+      expect(stateOf('div').slots.map((s) => s.slot),
+          [s1, s2, tenor, const TrackSlot.playback()]);
+      expect(slotOf('div', s1).saved, isNull);
+      expect(slotOf('div', s2).saved!.id, 's2');
+    });
+  });
 }

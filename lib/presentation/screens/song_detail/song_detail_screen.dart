@@ -29,7 +29,6 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/inline_banner.dart';
 import '../../widgets/nav_pill.dart';
 import '../../widgets/toast.dart';
-import '../../widgets/voice_part_badge.dart';
 import '../../widgets/naipe_labels.dart';
 
 /// Hub for one música — `UI_SPEC.md` §6.3. All states/modes live in this one
@@ -185,13 +184,9 @@ class _HubScaffold extends StatelessWidget {
   final String? deleteError;
   final VoidCallback onDelete;
 
-  Set<Naipe> get _coveredNaipes =>
-      song.tracks.where((t) => !t.isPlayback).map((t) => t.naipe).toSet();
-
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
-    final covered = _coveredNaipes;
     final isReadOnly = song.origin == SongOrigin.received;
 
     return CantaeScaffold(
@@ -220,8 +215,8 @@ class _HubScaffold extends StatelessWidget {
           _SectionLabel(context.l10n.naipesHeading),
           const SizedBox(height: CantaeSpacing.space2),
           // Only the naipes with a track (NAI-08).
-          for (final naipe in standardNaipes.where(covered.contains))
-            _NaipeRow(naipe: naipe),
+          for (final track in song.naipeTracks)
+            if (standardNaipes.contains(track.naipe)) _NaipeRow(track: track),
           // Custom naipes (UPL-16): name + neutral badge with the initial.
           for (final track in song.tracks.where((t) => t.customNaipe != null))
             _CustomNaipeRow(track: track),
@@ -428,9 +423,9 @@ class _SectionLabel extends StatelessWidget {
 }
 
 class _NaipeRow extends StatelessWidget {
-  const _NaipeRow({required this.naipe});
+  const _NaipeRow({required this.track});
 
-  final Naipe naipe;
+  final SongTrack track;
 
   @override
   Widget build(BuildContext context) {
@@ -439,14 +434,11 @@ class _NaipeRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: CantaeSpacing.space2),
       child: Row(
         children: [
-          VoicePartBadge(
-            variant: VoicePartBadgeVariant.filled,
-            part: voicePartForNaipe(naipe),
-          ),
+          NaipeBadge(naipe: track.naipe, division: track.division),
           const SizedBox(width: CantaeSpacing.space3),
           Expanded(
             child: Text(
-              naipeDisplayName(context.l10n, naipe),
+              trackDisplayName(context.l10n, track),
               style: CantaeTypography.body.copyWith(color: colors.text),
             ),
           ),

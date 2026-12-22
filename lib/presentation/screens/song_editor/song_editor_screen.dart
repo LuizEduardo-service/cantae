@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -218,8 +219,12 @@ class _Form extends StatelessWidget {
     final pickerError = state.pickerError;
     final saveError = state.saveError;
 
-    _SlotRow row(TrackSlotState s) =>
-        _SlotRow(slot: s, readOnly: readOnly, notifier: notifier);
+    _SlotRow row(TrackSlotState s) => _SlotRow(
+          slot: s,
+          readOnly: readOnly,
+          notifier: notifier,
+          canJoin: s.slot.isStandard && state.canJoin(s.slot.naipe),
+        );
 
     return ListView(
       children: [
@@ -381,12 +386,16 @@ String _slotKey(TrackSlotState s) {
   final custom = s.slot.customNaipe;
   if (custom != null) return 'custom-${custom.id}';
   if (s.slot.isPlayback) return 'playback';
-  return s.slot.naipe.name;
+  final division = s.slot.division;
+  return division == null
+      ? s.slot.naipe.name
+      : '${s.slot.naipe.name}-$division';
 }
 
 String _slotName(AppLocalizations l10n, TrackSlotState s) {
   if (s.slot.isPlayback) return l10n.trackPlayback;
-  return naipeLabel(l10n, s.slot.naipe, customNaipe: s.slot.customNaipe);
+  return naipeLabel(l10n, s.slot.naipe,
+      customNaipe: s.slot.customNaipe, division: s.slot.division);
 }
 
 class _SlotRow extends StatelessWidget {
@@ -394,11 +403,15 @@ class _SlotRow extends StatelessWidget {
     required this.slot,
     required this.readOnly,
     required this.notifier,
+    this.canJoin = false,
   });
 
   final TrackSlotState slot;
   final bool readOnly;
   final SongEditorNotifier notifier;
+
+  /// Division 1 of a naipe whose division 2 has no file (DIV-04).
+  final bool canJoin;
 
   String _statusText(AppLocalizations t) {
     if (slot.checking) return t.checkingFile;
@@ -467,9 +480,12 @@ class _SlotRow extends StatelessWidget {
     final name = _slotName(context.l10n, slot);
     final error = slot.error;
     final hasFile = slot.current != null;
-    // A custom naipe always, a standard one while it has no file (NAI-11).
-    final canDrop =
-        slot.slot.customNaipe != null || (!slot.slot.isPlayback && !hasFile);
+    final division = slot.slot.division;
+    // A custom naipe always, a whole standard one while it has no file
+    // (NAI-11); a division row joins first.
+    final canDrop = slot.slot.customNaipe != null ||
+        (slot.slot.isStandard && division == null && !hasFile);
+    final naipeName = naipeLabel(context.l10n, slot.slot.naipe);
 
     _RowAction action(String label, String semantic, VoidCallback onTap) =>
         _RowAction(
@@ -492,6 +508,7 @@ class _SlotRow extends StatelessWidget {
                   NaipeBadge(
                     naipe: slot.slot.naipe,
                     customNaipe: slot.slot.customNaipe,
+                    division: division,
                     missing: !hasFile,
                   ),
                   const SizedBox(width: CantaeSpacing.space3),
@@ -546,6 +563,20 @@ class _SlotRow extends StatelessWidget {
                   action(context.l10n.remove, context.l10n.removeTrackOf(name),
                       () => _remove(context)),
                 ],
+                if (slot.slot.isStandard && division == null)
+                  action(context.l10n.divideNaipe,
+                      context.l10n.divideNaipeOf(naipeName), () {
+                    notifier.divide(slot.slot);
+                    _announce(context,
+                        context.l10n.naipeDividedAnnouncement(naipeName));
+                  }),
+                if (canJoin && division == 1)
+                  action(context.l10n.joinDivisions,
+                      context.l10n.joinDivisionsOf(naipeName), () {
+                    notifier.join(slot.slot.naipe);
+                    _announce(context,
+                        context.l10n.divisionsJoinedAnnouncement(naipeName));
+                  }),
                 if (canDrop)
                   action(context.l10n.dropNaipe, context.l10n.dropNaipeOf(name),
                       () => _dropCustom(context)),
@@ -604,3 +635,9 @@ class _RowAction extends StatelessWidget {
     );
   }
 }
+
+/// Tells the screen reader what changed when a row is rebuilt under a new
+/// key (divide, join), since its focus is lost.
+void _announce(BuildContext context, String message) =>
+    SemanticsService.sendAnnouncement(
+        View.of(context), message, Directionality.of(context));

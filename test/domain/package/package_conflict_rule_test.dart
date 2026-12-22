@@ -47,6 +47,7 @@ Song _song({
   String name = 'Ave Verum Corpus',
   String customName = 'Solista',
   String sopranoFile = '',
+  int? sopranoDivision,
 }) =>
     Song(
       id: 'ave-verum',
@@ -58,6 +59,7 @@ Song _song({
           id: 'my-s',
           filePath: sopranoFile.isEmpty ? '$_dir/$_hS.mp3' : sopranoFile,
           naipe: Naipe.soprano,
+          division: sopranoDivision,
         ),
         SongTrack(
           id: 'my-c',
@@ -89,6 +91,7 @@ ManifestTrack _t(
   String sha,
   Naipe naipe, {
   String? custom,
+  int? division,
   int delay = 0,
   bool playback = false,
   String ext = 'mp3',
@@ -97,6 +100,7 @@ ManifestTrack _t(
       trackId: id,
       naipe: naipe,
       customNaipeName: custom,
+      division: division,
       startDelayMs: delay,
       isPlayback: playback,
       sha256: sha,
@@ -190,6 +194,11 @@ void main() {
             _t('pk-c', _hC, Naipe.tenor, delay: 250, ext: 'm4a'),
             ..._tracks().skip(2),
           ]),
+      // DIV-24: Soprano and Soprano 1 are different tracks.
+      'division': () => _manifest(tracks: [
+            _t('pk-s', _hS, Naipe.soprano, division: 1),
+            ..._tracks().skip(1),
+          ]),
       'hash': () => _manifest(tracks: [
             _t('pk-s', 'e' * 64, Naipe.soprano),
             ..._tracks().skip(1),
@@ -202,6 +211,25 @@ void main() {
           PackageArrival.conflict,
         );
       });
+    });
+
+    // DIV-24: Soprano 1 and Soprano 2 are different tracks.
+    test('Soprano 1 against Soprano 2 is conflict, against Soprano 1 is not',
+        () {
+      final mine = _song(sopranoDivision: 1);
+      ManifestTrack soprano(int d) =>
+          _t('pk-s', _hS, Naipe.soprano, division: d);
+
+      expect(
+        PackageConflictRule.classify(
+            mine, _manifest(tracks: [soprano(2), ..._tracks().skip(1)])),
+        PackageArrival.conflict,
+      );
+      expect(
+        PackageConflictRule.classify(
+            mine, _manifest(tracks: [soprano(1), ..._tracks().skip(1)])),
+        isNot(PackageArrival.conflict),
+      );
     });
 
     test('an existing file name that is not a hash is conflict', () {
@@ -245,6 +273,23 @@ void main() {
         expect(all[i].fileName, before[i].fileName);
         expect(all[i].fileSizeBytes, before[i].fileSizeBytes);
       }
+    });
+
+    test('keeps each track division', () {
+      final original = Song(
+        id: 'ave',
+        name: 'Ave',
+        author: 'A',
+        tracks: [
+          SongTrack(
+              id: 's2',
+              filePath: '$_dir/$_hS.mp3',
+              naipe: Naipe.soprano,
+              division: 2),
+        ],
+      );
+      final copy = PackageConflictRule.asCopy(original, () => 'new');
+      expect(copy.tracks.single.division, 2);
     });
   });
 }

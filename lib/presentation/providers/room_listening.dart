@@ -102,9 +102,7 @@ class RoomListening {
     final song = _song;
     if (song == null || !RoomMixPlan.options(song).contains(key)) return;
     _state = _state._with(naipe: () => key);
-    _toast(_l10n.roomNaipeToast(
-      key.customName ?? naipeDisplayName(_l10n, key.naipe),
-    ));
+    _toast(_l10n.roomNaipeToast(naipeKeyName(_l10n, key)));
     await _apply();
   }
 

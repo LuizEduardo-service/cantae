@@ -19,10 +19,7 @@ class PassMasterChoice<T> {
   String _semanticsLabel(AppLocalizations l10n) {
     final key = naipe;
     if (key == null) return name;
-    return l10n.nameWithNaipe(
-      name,
-      key.customName ?? naipeDisplayName(l10n, key.naipe),
-    );
+    return l10n.nameWithNaipe(name, naipeKeyName(l10n, key));
   }
 }
 

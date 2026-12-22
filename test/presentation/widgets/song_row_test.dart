@@ -207,6 +207,56 @@ void main() {
       expect(subtitle.textScaler, const TextScaler.linear(2));
     });
 
+    // DIV-11: divisions in the naipe's place, 1 before 2.
+    testWidgets('division badges come in place of the naipe, 1 before 2',
+        (tester) async {
+      const song = Song(
+        id: 'd',
+        name: 'Ave Maria',
+        author: 'Arcadelt',
+        tracks: [
+          SongTrack(id: 't', filePath: '/t', naipe: Naipe.tenor),
+          SongTrack(
+              id: 's2', filePath: '/s2', naipe: Naipe.soprano, division: 2),
+          SongTrack(
+              id: 's1', filePath: '/s1', naipe: Naipe.soprano, division: 1),
+        ],
+      );
+      await tester.pumpWidget(
+          _wrap(SongRow(song: song, onTap: () {}), theme: AppTheme.light));
+
+      final xs = [
+        for (final l in ['S1', 'S2', 'T']) tester.getTopLeft(find.text(l)).dx,
+      ];
+      expect(xs[0], lessThan(xs[1]));
+      expect(xs[1], lessThan(xs[2]));
+    });
+
+    // DIV-25: twelve division badges fit like six.
+    testWidgets('six naipes all divided fit every size and font scale',
+        (tester) async {
+      final song = Song(
+        id: 'd12',
+        name: 'Jesus, alegria dos homens',
+        author: 'Marina Silva',
+        tracks: [
+          for (final n in standardNaipes)
+            for (final d in [1, 2])
+              SongTrack(
+                  id: '${n.name}$d', filePath: '/$d', naipe: n, division: d),
+        ],
+      );
+      await expectLayoutMatrix(
+        tester,
+        (_) => Scaffold(body: SongRow(song: song, onTap: () {})),
+        verify: (_) {
+          expectTextNotCut(tester, find.text('Jesus, alegria dos homens'));
+          expect(find.byType(VoicePartBadge), findsNWidgets(12));
+          expectTextNotCut(tester, find.text('Mz2'));
+        },
+      );
+    });
+
     testWidgets('renders under the dark theme without throwing', (
       tester,
     ) async {

@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 67,
+  "next_id": 68,
   "lessons": [
     {
       "id": "L-003",
@@ -1158,6 +1158,24 @@
       ],
       "created": "2026-12-22T16:05:54Z",
       "last_seen": "2026-12-22T16:05:54Z"
+    },
+    {
+      "id": "L-067",
+      "key": "surviving_mutant::when a boundary room manifest package import reuses a domain rule test each refusal at that boundary too the rule s own unit tests do not prove the boundary calls it",
+      "text": "When a boundary (room manifest, package import) reuses a domain rule, test each refusal at that boundary too; the rule's own unit tests do not prove the boundary calls it.",
+      "signal": "surviving_mutant",
+      "scope": "project",
+      "status": "candidate",
+      "features": [
+        "naipe-divisions"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md M12 (project)"
+      ],
+      "created": "2026-12-22T20:13:52Z",
+      "last_seen": "2026-12-22T20:13:52Z"
     }
   ]
 }

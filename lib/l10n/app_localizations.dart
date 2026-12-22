@@ -2541,6 +2541,66 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Naipe: {name}'**
   String naipeOfLine(String name);
+
+  /// A division of a naipe: Soprano 2.
+  ///
+  /// In pt, this message translates to:
+  /// **'{naipe} {number}'**
+  String naipeDivision(String naipe, int number);
+
+  /// Editor row action: split a standard naipe into divisions 1 and 2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dividir em 1 e 2'**
+  String get divideNaipe;
+
+  /// Screen reader label of divideNaipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dividir {naipe} em 1 e 2'**
+  String divideNaipeOf(String naipe);
+
+  /// Editor row action: turn divisions 1 and 2 back into the whole naipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Juntar divisões'**
+  String get joinDivisions;
+
+  /// Screen reader label of joinDivisions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Juntar as divisões de {naipe}'**
+  String joinDivisionsOf(String naipe);
+
+  /// Screen reader announcement after "Dividir em 1 e 2".
+  ///
+  /// In pt, this message translates to:
+  /// **'{naipe} dividido em 1 e 2.'**
+  String naipeDividedAnnouncement(String naipe);
+
+  /// Screen reader announcement after "Juntar divisões".
+  ///
+  /// In pt, this message translates to:
+  /// **'{naipe} sem divisões.'**
+  String divisionsJoinedAnnouncement(String naipe);
+
+  /// Button that shows the naipe options again when only the chosen naipe shows.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar'**
+  String get changeNaipe;
+
+  /// Screen reader label of changeNaipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar naipe, agora {naipe}'**
+  String changeNaipeOf(String naipe);
+
+  /// Screen reader announcement when "Trocar" shows the naipe options.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha o naipe.'**
+  String get naipeOptionsShown;
 }
 
 class _AppLocalizationsDelegate

@@ -396,6 +396,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: song_row.dart:94 (ui-reviewer sev 3) (presentation)
 - last seen: 2026-12-22T16:05:54Z
 
+### L-067 - When a boundary (room manifest, package import) reuses a domain rule, test each refusal at that boundary too; the rule's own unit tests do not prove the boundary calls it.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `project` · harmful: 0
+- features: naipe-divisions
+- evidence: validation.md M12 (project)
+- last seen: 2026-12-22T20:13:52Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

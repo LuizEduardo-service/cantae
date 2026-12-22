@@ -89,7 +89,7 @@ Quase preto **esverdeado** — nunca azul‑marinho ou roxo.
 
 ### 2.3 Cores de naipe
 
-Sempre acompanhadas da **letra** (S, Mz, C, T, Br, B) ou do **nome**.
+Sempre acompanhadas da **letra** (S, Mz, C, T, Br, B) ou do **nome**. Uma divisão usa a cor do naipe e a letra com o número (S1, S2, Mz2), em Geist Mono.
 
 | Naipe | Claro (texto `#FFFFFF`) | Escuro (texto `#121413`) |
 |---|---|---|

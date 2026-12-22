@@ -35,6 +35,9 @@ class StudioSegmentsTable extends Table {
   TextColumn get targetNaipe => text().nullable()();
   TextColumn get targetCustomNaipeId => text().nullable()();
 
+  /// 1 or 2 when the target is a division of [targetNaipe] (DIV-17).
+  IntColumn get targetDivision => integer().nullable()();
+
   /// `draft` | `extracted` | `failed`.
   TextColumn get status => text()();
   IntColumn get position => integer()();

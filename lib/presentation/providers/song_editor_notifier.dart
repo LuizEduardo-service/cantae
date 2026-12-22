@@ -19,30 +19,38 @@ enum SongEditorStatus { loading, notFound, error, readOnly, ready }
 
 /// Where a track goes: a standard naipe, the Playback, or a custom naipe.
 class TrackSlot {
-  const TrackSlot.standard(this.naipe)
+  const TrackSlot.standard(this.naipe, {this.division})
       : isPlayback = false,
         customNaipe = null;
   const TrackSlot.playback()
       : naipe = Naipe.custom,
         isPlayback = true,
-        customNaipe = null;
+        customNaipe = null,
+        division = null;
   const TrackSlot.custom(CustomNaipe this.customNaipe)
       : naipe = Naipe.custom,
-        isPlayback = false;
+        isPlayback = false,
+        division = null;
 
   final Naipe naipe;
   final bool isPlayback;
   final CustomNaipe? customNaipe;
+
+  /// 1 or 2 for a division of a standard naipe (DIV-02).
+  final int? division;
+
+  bool get isStandard => !isPlayback && customNaipe == null;
 
   @override
   bool operator ==(Object other) =>
       other is TrackSlot &&
       other.naipe == naipe &&
       other.isPlayback == isPlayback &&
-      other.customNaipe == customNaipe;
+      other.customNaipe == customNaipe &&
+      other.division == division;
 
   @override
-  int get hashCode => Object.hash(naipe, isPlayback, customNaipe);
+  int get hashCode => Object.hash(naipe, isPlayback, customNaipe, division);
 }
 
 /// One row of the editor. [current] is what saving would keep.
@@ -75,6 +83,16 @@ class TrackSlotState {
   Object? get current => chosen ?? (removed ? null : saved);
 
   bool get changed => chosen != null || removed;
+
+  /// The same row under another [slot] (dividing or joining moves it).
+  TrackSlotState movedTo(TrackSlot slot) => TrackSlotState(
+        slot: slot,
+        saved: saved,
+        chosen: chosen,
+        removed: removed,
+        checking: checking,
+        error: error,
+      );
 
   TrackSlotState copyWith({
     InspectedTrackFile? chosen,
@@ -134,12 +152,22 @@ class SongEditorState {
 
   bool get canAddCustomNaipe => customSlots.length < maxCustomNaipesPerSong;
 
-  /// Standard naipes with no row yet, in display order (NAI-09).
+  /// Standard naipes with no row yet, whole or divided, in display order
+  /// (NAI-09, DIV-05).
   List<Naipe> get addableStandardNaipes {
-    final used = {for (final s in slots) s.slot};
-    return standardNaipes
-        .where((n) => !used.contains(TrackSlot.standard(n)))
-        .toList();
+    final used = {
+      for (final s in slots)
+        if (s.slot.isStandard) s.slot.naipe,
+    };
+    return standardNaipes.where((n) => !used.contains(n)).toList();
+  }
+
+  /// Whether [naipe]'s divisions may join: division 2 has no file (DIV-04).
+  bool canJoin(Naipe naipe) {
+    final two = slots
+        .where((s) => s.slot == TrackSlot.standard(naipe, division: 2))
+        .firstOrNull;
+    return two != null && two.current == null;
   }
 
   /// Device custom naipes this song does not use yet.
@@ -277,10 +305,17 @@ class SongEditorNotifier extends StateNotifier<SongEditorState> {
     final slots = <TrackSlotState>[];
     final untouched = <SongTrack>[];
     for (final naipe in standardNaipes) {
-      final saved = song.tracks.where((t) => t.naipe == naipe).firstOrNull;
-      if (saved != null) {
-        slots
-            .add(TrackSlotState(slot: TrackSlot.standard(naipe), saved: saved));
+      final mine = song.tracks.where((t) => t.naipe == naipe).toList();
+      // A divided naipe always shows both rows (DIV-07).
+      final divided = mine.any((t) => t.division != null);
+      for (final division in divided ? const [1, 2] : const [null]) {
+        final saved = mine.where((t) => t.division == division).firstOrNull;
+        if (saved != null || divided) {
+          slots.add(TrackSlotState(
+            slot: TrackSlot.standard(naipe, division: division),
+            saved: saved,
+          ));
+        }
       }
     }
     slots.add(TrackSlotState(
@@ -361,14 +396,17 @@ class SongEditorNotifier extends StateNotifier<SongEditorState> {
     );
   }
 
-  bool _isStandard(TrackSlot slot) =>
-      !slot.isPlayback && slot.customNaipe == null;
+  /// A whole standard naipe, the only row that comes and goes by itself.
+  bool _isWholeStandard(TrackSlot slot) =>
+      slot.isStandard && slot.division == null;
 
   void _addStandardRow(TrackSlot slot) {
-    if (!_isStandard(slot) || state.slots.any((s) => s.slot == slot)) return;
+    if (!_isWholeStandard(slot) || state.slots.any((s) => s.slot == slot)) {
+      return;
+    }
     final rank = standardNaipes.indexOf(slot.naipe);
     final at = state.slots.indexWhere((s) =>
-        !_isStandard(s.slot) || standardNaipes.indexOf(s.slot.naipe) > rank);
+        !s.slot.isStandard || standardNaipes.indexOf(s.slot.naipe) > rank);
     final slots = [...state.slots]
       ..insert(at < 0 ? state.slots.length : at, TrackSlotState(slot: slot));
     state = state.copyWith(slots: slots);
@@ -376,19 +414,54 @@ class SongEditorNotifier extends StateNotifier<SongEditorState> {
 
   void _dropEmptyStandardRow(TrackSlot slot) {
     final row = state.slots.where((s) => s.slot == slot).firstOrNull;
-    if (row == null || !_isStandard(slot) || row.current != null) return;
+    if (row == null || !_isWholeStandard(slot) || row.current != null) return;
     state = state.copyWith(
         slots: state.slots.where((s) => s.slot != slot).toList());
   }
 
   /// Leaves [slot] without a track (a saved one is removed on save). A
-  /// standard naipe's row goes away (NAI-11).
+  /// whole standard naipe's row goes away (NAI-11); a division row stays.
   void removeTrack(TrackSlot slot) {
-    if (_isStandard(slot)) {
+    if (_isWholeStandard(slot)) {
       removeCustomSlot(slot);
       return;
     }
     _removeFile(slot);
+  }
+
+  /// Turns the whole [slot] row into "<Naipe> 1" and "<Naipe> 2" in its
+  /// place; its file goes to division 1 (DIV-02, DIV-03).
+  void divide(TrackSlot slot) {
+    if (!_isWholeStandard(slot)) return;
+    state = state.copyWith(
+      slots: [
+        for (final s in state.slots)
+          if (s.slot == slot) ...[
+            s.movedTo(TrackSlot.standard(slot.naipe, division: 1)),
+            TrackSlotState(slot: TrackSlot.standard(slot.naipe, division: 2)),
+          ] else
+            s,
+      ],
+      isDirty: true,
+    );
+  }
+
+  /// Turns [naipe]'s two division rows back into one whole row with
+  /// division 1's file, when division 2 has none (DIV-04).
+  void join(Naipe naipe) {
+    if (!state.canJoin(naipe)) return;
+    final one = TrackSlot.standard(naipe, division: 1);
+    final two = TrackSlot.standard(naipe, division: 2);
+    state = state.copyWith(
+      slots: [
+        for (final s in state.slots)
+          if (s.slot == one)
+            s.movedTo(TrackSlot.standard(naipe))
+          else if (s.slot != two)
+            s,
+      ],
+      isDirty: true,
+    );
   }
 
   void _removeFile(TrackSlot slot) => _updateSlot(
@@ -501,11 +574,15 @@ class SongEditorNotifier extends StateNotifier<SongEditorState> {
         naipe: s.slot.naipe,
         isPlayback: s.slot.isPlayback,
         customNaipe: s.slot.customNaipe,
+        division: s.slot.division,
         file: chosen,
       );
     }
     final saved = s.saved;
-    if (saved != null && !s.removed) return TrackChoice.kept(saved);
+    // The row decides the division: dividing or joining moves a saved file.
+    if (saved != null && !s.removed) {
+      return TrackChoice.kept(saved.withDivision(s.slot.division));
+    }
     return null;
   }
 }

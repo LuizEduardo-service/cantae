@@ -123,6 +123,22 @@ void main() {
     ]);
   });
 
+  test('a division target round-trips (DIV-18)', () async {
+    ok(await repo.saveSource(_source));
+    ok(await repo.saveSegments('ave', const [
+      StudioSegment(
+          id: 's2',
+          startMs: 0,
+          endMs: 300000,
+          target: SegmentTarget.naipe(Naipe.soprano, division: 2),
+          order: 0),
+    ]));
+
+    final draft = ok(await repo.load('ave'))!;
+    expect(draft.segments.single.target,
+        const SegmentTarget.naipe(Naipe.soprano, division: 2));
+  });
+
   test('saving the segments twice keeps only the second list', () async {
     ok(await repo.saveSource(_source));
     ok(await repo.saveSegments('ave', _segments));
