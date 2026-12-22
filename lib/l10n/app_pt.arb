@@ -281,5 +281,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "soloLeaveRoomFirst": "Saia da sala para usar o Modo solo."
 }

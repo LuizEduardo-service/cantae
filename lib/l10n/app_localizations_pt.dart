@@ -343,4 +343,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String handleEndOf(String name) {
     return 'Fim de $name';
   }
+
+  @override
+  String get soloLeaveRoomFirst => 'Saia da sala para usar o Modo solo.';
 }

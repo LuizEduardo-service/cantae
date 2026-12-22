@@ -33,7 +33,6 @@ const pending = <String>[
   'lib/presentation/providers/song_editor_notifier.dart',
   'lib/presentation/providers/track_align_notifier.dart',
   'lib/presentation/providers/visitor_room_notifier.dart',
-  'lib/presentation/routing/open_solo_player.dart',
   'lib/presentation/screens/coming_soon/coming_soon_screen.dart',
   'lib/presentation/screens/history/rehearsal_history_screen.dart',
   'lib/presentation/screens/lyrics_editor/lyrics_editor_screen.dart',

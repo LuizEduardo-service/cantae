@@ -663,6 +663,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Fim de {name}'**
   String handleEndOf(String name);
+
+  /// No description provided for @soloLeaveRoomFirst.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saia da sala para usar o Modo solo.'**
+  String get soloLeaveRoomFirst;
 }
 
 class _AppLocalizationsDelegate

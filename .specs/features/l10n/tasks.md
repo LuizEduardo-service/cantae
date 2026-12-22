@@ -135,7 +135,7 @@ T15
 
 ---
 
-### T5: Routing [ ]
+### T5: Routing [x]
 
 **What**: `lib/presentation/routing/open_solo_player.dart` (`lib/presentation/formatting/` has no UI literal).
 **Where**: that file, `lib/l10n/app_pt.arb`
@@ -144,7 +144,7 @@ T15
 
 **Done when**:
 
-- [ ] File out of `pending`; guard and its tests green unchanged
+- [x] File out of `pending`; guard and its tests green unchanged
 
 **Tests**: widget
 **Gate**: quick
