@@ -212,7 +212,7 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 ---
 
-### T8: SearchField reaches 48 dp and grows with the font [ ]
+### T8: SearchField reaches 48 dp and grows with the font [x]
 
 **Where**: `lib/presentation/widgets/search_field.dart`
 **What**: Minimum height `minTouchTarget` instead of 44 fixed.
@@ -221,8 +221,10 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] Passes the T1 matrix; `COMPONENTS.md` updated
-- [ ] Quick gate passes
+- [x] Passes the T1 matrix; `COMPONENTS.md` updated
+- [x] Quick gate passes
+
+**Note (during T8):** the box alone was not enough: the inner `TextField` was a 32 dp tap target, so the field's decoration also gets the 48 dp minimum; the placeholder wraps (up to 3 lines) instead of being cut at 200 %.
 
 **Tests**: widget
 **Gate**: quick

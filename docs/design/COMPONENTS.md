@@ -77,7 +77,7 @@ Linha de controles da Sala do Mestre (CTL-01/04/14/17): loop e metrônomo, dois 
 - Desativado (sem `onChanged`): tocar não faz nada, os rótulos ficam em `textDisabled` (o segmento escolhido continua marcado) e o leitor de tela diz que está desativado. Uso: "Entrar como" em Entrar em sala enquanto o pedido espera o Mestre.
 
 ### `SearchField`
-Fundo `fillField`, raio 12, altura 44, ícone de lupa `text2`, placeholder "Buscar música ou autor".
+Fundo `fillField`, raio 12, altura mínima 48 (`minTouchTarget`, o campo inteiro é a área de toque), ícone de lupa `text2`, placeholder "Buscar música ou autor", que quebra em até 3 linhas com a fonte grande em vez de ser cortado.
 
 ### `TextInput`
 Fundo `surface` (ou `bg` dentro de card), borda 2 px `accent` quando focado, `dangerSolid` em erro, raio 14, altura 52.
