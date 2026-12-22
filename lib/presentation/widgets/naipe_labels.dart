@@ -12,8 +12,10 @@ import 'voice_part_badge.dart';
 /// The app's only naipe → name mapping (track-upload T9).
 String naipeDisplayName(AppLocalizations l10n, Naipe naipe) => switch (naipe) {
       Naipe.soprano => l10n.naipeSoprano,
+      Naipe.mezzoSoprano => l10n.naipeMezzoSoprano,
       Naipe.contralto => l10n.naipeContralto,
       Naipe.tenor => l10n.naipeTenor,
+      Naipe.baritone => l10n.naipeBaritone,
       Naipe.bass => l10n.naipeBass,
       Naipe.custom => l10n.naipeOther,
     };
@@ -37,10 +39,14 @@ VoicePart voicePartForNaipe(Naipe naipe) {
   switch (naipe) {
     case Naipe.soprano:
       return VoicePart.soprano;
+    case Naipe.mezzoSoprano:
+      return VoicePart.mezzo;
     case Naipe.contralto:
       return VoicePart.contralto;
     case Naipe.tenor:
       return VoicePart.tenor;
+    case Naipe.baritone:
+      return VoicePart.baritono;
     case Naipe.bass:
       return VoicePart.baixo;
     case Naipe.custom:

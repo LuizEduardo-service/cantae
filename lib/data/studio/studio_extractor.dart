@@ -282,8 +282,10 @@ class StudioExtractor {
 
   static const _naipeNames = {
     Naipe.soprano: 'Soprano',
+    Naipe.mezzoSoprano: 'Mezzo-soprano',
     Naipe.contralto: 'Contralto',
     Naipe.tenor: 'Tenor',
+    Naipe.baritone: 'Barítono',
     Naipe.bass: 'Baixo',
   };
 }

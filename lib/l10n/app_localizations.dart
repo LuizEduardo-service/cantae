@@ -2535,6 +2535,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Exportar meus dados'**
   String get exportMyData;
+
+  /// No description provided for @naipeMezzoSoprano.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mezzo-soprano'**
+  String get naipeMezzoSoprano;
+
+  /// No description provided for @naipeBaritone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Barítono'**
+  String get naipeBaritone;
 }
 
 class _AppLocalizationsDelegate

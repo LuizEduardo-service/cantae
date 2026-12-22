@@ -1410,4 +1410,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get exportMyData => 'Exportar meus dados';
+
+  @override
+  String get naipeMezzoSoprano => 'Mezzo-soprano';
+
+  @override
+  String get naipeBaritone => 'Barítono';
 }

@@ -62,7 +62,7 @@ T9
 
 ## Task Breakdown
 
-### T1: Mezzo-soprano and Barítono in the enum, badge and names [ ]
+### T1: Mezzo-soprano and Barítono in the enum, badge and names [x]
 
 **What**: `Naipe.mezzoSoprano` and `Naipe.baritone` appended after `custom`; `standardNaipes` constant in display order; `VoicePart.mezzo` / `VoicePart.baritono` with the approved colors and letters Mz / Br; names in the ARB; every exhaustive switch over `Naipe` maps the new values (`naipeDisplayName`, `voicePartForNaipe`, Studio file names).
 **Where**: `lib/domain/entities/naipe.dart`, `lib/presentation/theme/voice_part_colors.dart`, `lib/presentation/widgets/voice_part_badge.dart`, `lib/presentation/widgets/naipe_labels.dart`, `lib/data/studio/studio_extractor.dart`, `lib/l10n/app_pt.arb`
@@ -71,9 +71,9 @@ T9
 
 **Done when**:
 
-- [ ] `standardNaipes` equals the 6 in order; old enum indices unchanged (soprano 0, contralto 1, tenor 2, bass 3, custom 4)
-- [ ] Badge shows "Mz" / "Br" with the approved background and text colors in light and dark
-- [ ] Display names "Mezzo-soprano" and "Barítono"; Studio file names `Mezzo-soprano.m4a` / `Barítono.m4a`
+- [x] `standardNaipes` equals the 6 in order; old enum indices unchanged (soprano 0, contralto 1, tenor 2, bass 3, custom 4)
+- [x] Badge shows "Mz" / "Br" with the approved background and text colors in light and dark
+- [x] Display names "Mezzo-soprano" and "Barítono"; Studio file names `Mezzo-soprano.m4a` / `Barítono.m4a`
 
 **Tests**: unit + widget
 **Gate**: quick

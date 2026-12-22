@@ -49,7 +49,7 @@ class VoicePartBadge extends StatelessWidget {
 
   final VoicePartBadgeVariant variant;
 
-  /// Which of the four singable naipes this badge shows. Required for
+  /// Which of the six standard naipes this badge shows. Required for
   /// [VoicePartBadgeVariant.filled]/[VoicePartBadgeVariant.missing]; ignored
   /// for [VoicePartBadgeVariant.visitor]/[VoicePartBadgeVariant.all], which
   /// always show their own fixed glyph.
@@ -73,10 +73,14 @@ class VoicePartBadge extends StatelessWidget {
         switch (part!) {
           case VoicePart.soprano:
             return 'S';
+          case VoicePart.mezzo:
+            return 'Mz'; // l10n-ignore
           case VoicePart.contralto:
             return 'C';
           case VoicePart.tenor:
             return 'T';
+          case VoicePart.baritono:
+            return 'Br'; // l10n-ignore
           case VoicePart.baixo:
             return 'B';
           case VoicePart.todos:

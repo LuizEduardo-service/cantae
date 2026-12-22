@@ -35,6 +35,9 @@ void main() {
     expect(trackDisplayName(l10nPtBr, track(Naipe.contralto)), 'Contralto');
     expect(trackDisplayName(l10nPtBr, track(Naipe.tenor)), 'Tenor');
     expect(trackDisplayName(l10nPtBr, track(Naipe.bass)), 'Baixo');
+    expect(
+        trackDisplayName(l10nPtBr, track(Naipe.mezzoSoprano)), 'Mezzo-soprano');
+    expect(trackDisplayName(l10nPtBr, track(Naipe.baritone)), 'Barítono');
   });
 
   test('a custom naipe track shows its own name', () {
@@ -82,4 +85,29 @@ void main() {
 
     expect(find.text('T'), findsOneWidget);
   });
+
+  // NAI-03: "Mz" and "Br" (B is Baixo), each in its own color.
+  for (final (naipe, letter, part) in [
+    (Naipe.mezzoSoprano, 'Mz', VoicePart.mezzo),
+    (Naipe.baritone, 'Br', VoicePart.baritono),
+  ]) {
+    for (final theme in [AppTheme.light, AppTheme.dark]) {
+      testWidgets(
+          '$naipe badge reads "$letter" in its color '
+          '(${theme.brightness.name})', (tester) async {
+        await tester.pumpWidget(_wrap(NaipeBadge(naipe: naipe), theme));
+
+        final color = VoicePartColors.of(part, theme.brightness);
+        expect(tester.widget<Text>(find.text(letter)).style!.color,
+            color.textColor);
+        final box = tester.widget<DecoratedBox>(
+          find.descendant(
+            of: find.byType(VoicePartBadge),
+            matching: find.byType(DecoratedBox),
+          ),
+        );
+        expect((box.decoration as BoxDecoration).color, color.background);
+      });
+    }
+  }
 }
