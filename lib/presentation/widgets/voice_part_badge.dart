@@ -81,6 +81,36 @@ class VoicePartBadge extends StatelessWidget {
     }
   }
 
+  /// The width a filled badge of [part] and [division] takes: at least its
+  /// side, wider for a longer glyph ("Mz2").
+  static double widthOf(
+    BuildContext context,
+    VoicePart part, {
+    int? division,
+    double size = defaultSize,
+  }) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final painter = TextPainter(
+      text: TextSpan(
+        text: '${letterOf(part)}${division ?? ''}',
+        style: _glyphStyle(size),
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final width = painter.width + CantaeSpacing.space1;
+    painter.dispose();
+    return width > scaler.scale(size) ? width : scaler.scale(size);
+  }
+
+  static TextStyle _glyphStyle(double size) => CantaeTypography.mono.copyWith(
+        fontSize: size >= 24 ? 13 : 11,
+        // One line of glyph: the font's line gap would not fit an 18 dp
+        // badge.
+        height: 1,
+      );
+
   /// A naipe's badge letter: S, Mz, C, T, Br, B (DESIGN_SYSTEM §2.3).
   static String letterOf(VoicePart part) => switch (part) {
         VoicePart.soprano => 'S',
@@ -143,12 +173,7 @@ class VoicePartBadge extends StatelessWidget {
   }
 
   Widget _glyphText(BuildContext context, Color color) {
-    final style = CantaeTypography.mono.copyWith(
-      color: color,
-      fontSize: size >= 24 ? 13 : 11,
-      // One line of glyph: the font's line gap would not fit an 18 dp badge.
-      height: 1,
-    );
+    final style = _glyphStyle(size).copyWith(color: color);
     return Padding(
       padding: const EdgeInsets.all(CantaeSpacing.space1 / 2),
       child: Text(

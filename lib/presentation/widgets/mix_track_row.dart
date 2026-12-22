@@ -26,9 +26,13 @@ class MixTrackRow extends StatelessWidget {
     required this.onSoloToggled,
     this.showSolo = true,
     this.customNaipe,
+    this.division,
   });
 
   final Naipe? naipe;
+
+  /// 1 or 2 for a division's badge ("S2", DIV-11).
+  final int? division;
 
   /// The named custom naipe, shown with the neutral badge.
   final CustomNaipe? customNaipe;
@@ -58,7 +62,8 @@ class MixTrackRow extends StatelessWidget {
         Row(
           children: [
             if (naipe != null) ...[
-              NaipeBadge(naipe: naipe, customNaipe: customNaipe),
+              NaipeBadge(
+                  naipe: naipe, customNaipe: customNaipe, division: division),
               const SizedBox(width: CantaeSpacing.space2),
             ],
             Expanded(

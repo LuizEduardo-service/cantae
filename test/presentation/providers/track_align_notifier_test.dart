@@ -4,6 +4,7 @@ import 'package:cantae/domain/audio/audio_playback_engine.dart';
 import 'package:cantae/domain/core/failures.dart';
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/core/unit.dart';
+import 'package:cantae/domain/entities/custom_naipe.dart';
 import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_track.dart';
@@ -391,6 +392,51 @@ void main() {
       final state = setup.container.read(trackAlignProvider('song-1'));
       expect(state.hasUnsavedChanges, isFalse);
       expect(state.saveError, isNull);
+    });
+
+    // Regression: saving rebuilt each track with only id, file, naipe,
+    // delay and playback, dropping the division (DIV-11), the extra naipe,
+    // the file name and the size.
+    test('saving keeps every other field of each track', () async {
+      final setup = _setUp(
+        initialSong: const Song(
+          id: 'song-1',
+          name: 'Ave Maria',
+          author: 'Arcadelt',
+          tracks: [
+            SongTrack(
+              id: 'soprano',
+              filePath: '/tmp/s2.mp3',
+              naipe: Naipe.soprano,
+              division: 2,
+              fileName: 'soprano2.mp3',
+              fileSizeBytes: 2048,
+            ),
+            SongTrack(
+              id: 'solista',
+              filePath: '/tmp/sol.mp3',
+              naipe: Naipe.custom,
+              customNaipe: CustomNaipe(id: 'n-sol', name: 'Solista'),
+            ),
+          ],
+        ),
+      );
+      addTearDown(setup.container.dispose);
+      final notifier =
+          setup.container.read(trackAlignProvider('song-1').notifier);
+      await _settle(setup.container, 'song-1');
+      await notifier.setOffset('soprano', 1500);
+
+      await notifier.save();
+
+      final saved = setup.repo.savedSong!.tracks;
+      final soprano = saved.firstWhere((t) => t.id == 'soprano');
+      expect(soprano.startDelayMs, 1500);
+      expect(soprano.division, 2);
+      expect(soprano.fileName, 'soprano2.mp3');
+      expect(soprano.fileSizeBytes, 2048);
+      expect(saved.firstWhere((t) => t.id == 'solista').customNaipe?.name,
+          'Solista');
     });
 
     test('failure keeps the state and exposes an error', () async {

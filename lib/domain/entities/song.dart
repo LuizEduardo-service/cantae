@@ -1,5 +1,6 @@
 import 'package:cantae/domain/entities/lyric_line.dart';
 import 'package:cantae/domain/entities/metronome_config.dart';
+import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song_origin.dart';
 import 'package:cantae/domain/entities/song_track.dart';
 
@@ -31,4 +32,21 @@ class Song {
 
   /// At least one naipe track; playback alone does not count (RF15).
   bool get isComplete => tracks.any((t) => !t.isPlayback);
+
+  /// [tracks] in display order (DIV-11): the standard naipes in
+  /// [standardNaipes] order, a division in its naipe's place (1 before 2),
+  /// then every other track as stored.
+  List<SongTrack> get naipeTracks {
+    int rank(SongTrack t) {
+      final i = standardNaipes.indexOf(t.naipe);
+      return i < 0 ? standardNaipes.length * 3 : i * 3 + (t.division ?? 0);
+    }
+
+    final indexed = tracks.indexed.toList()
+      ..sort((a, b) {
+        final byRank = rank(a.$2).compareTo(rank(b.$2));
+        return byRank != 0 ? byRank : a.$1.compareTo(b.$1);
+      });
+    return [for (final (_, track) in indexed) track];
+  }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:cantae/domain/entities/custom_naipe.dart';
 import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_origin.dart';
@@ -91,5 +92,25 @@ void main() {
       expect(song.origin, equals(SongOrigin.received));
       expect(song.lastRehearsedAt, equals(rehearsedAt));
     });
+  });
+  // DIV-11: one display order for every list.
+  test('naipeTracks: standard order, divisions 1 then 2, then the extras', () {
+    const song = Song(
+      id: 's',
+      name: 'Ave',
+      author: 'A',
+      tracks: [
+        SongTrack(
+            id: 'sol',
+            filePath: '/x',
+            naipe: Naipe.custom,
+            customNaipe: CustomNaipe(id: 'n', name: 'Solista')),
+        SongTrack(id: 't', filePath: '/t', naipe: Naipe.tenor),
+        SongTrack(id: 's2', filePath: '/s2', naipe: Naipe.soprano, division: 2),
+        SongTrack(id: 'mz', filePath: '/mz', naipe: Naipe.mezzoSoprano),
+        SongTrack(id: 's1', filePath: '/s1', naipe: Naipe.soprano, division: 1),
+      ],
+    );
+    expect(song.naipeTracks.map((t) => t.id), ['s1', 's2', 'mz', 't', 'sol']);
   });
 }

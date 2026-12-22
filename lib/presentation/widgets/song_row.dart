@@ -24,12 +24,13 @@ class SongRow extends StatelessWidget {
   final bool highlighted;
   final VoidCallback onTap;
 
-  /// The standard naipes with a track, in display order (NAI-06, NAI-22).
-  List<Naipe> get _coveredNaipes {
-    final covered =
-        song.tracks.where((t) => !t.isPlayback).map((t) => t.naipe).toSet();
-    return standardNaipes.where(covered.contains).toList();
-  }
+  /// One badge per standard naipe or division with a track, in display
+  /// order (NAI-06, NAI-22, DIV-11).
+  List<({Naipe naipe, int? division})> get _covered => {
+        for (final t in song.naipeTracks)
+          if (!t.isPlayback && standardNaipes.contains(t.naipe))
+            (naipe: t.naipe, division: t.division),
+      }.toList();
 
   /// `null` when the song is complete (no status text is shown).
   String? _statusText(AppLocalizations l10n) =>
@@ -72,10 +73,11 @@ class SongRow extends StatelessWidget {
         spacing: CantaeSpacing.space1,
         runSpacing: CantaeSpacing.space1,
         children: [
-          for (final naipe in _coveredNaipes)
+          for (final c in _covered)
             VoicePartBadge(
               variant: VoicePartBadgeVariant.filled,
-              part: voicePartForNaipe(naipe),
+              part: voicePartForNaipe(c.naipe),
+              division: c.division,
             ),
         ],
       );
@@ -102,11 +104,13 @@ class SongRow extends StatelessWidget {
               final badges = _badges();
               // Beside the title only while it keeps at least half the row
               // (UI_SPEC §6.2: with large font the badges go below).
-              final side = MediaQuery.textScalerOf(context).scale(
-                VoicePartBadge.defaultSize,
-              );
-              final badgesWidth = CantaeSpacing.space3 +
-                  _coveredNaipes.length * (side + CantaeSpacing.space1);
+              final covered = _covered;
+              var badgesWidth = CantaeSpacing.space3;
+              for (final c in covered) {
+                badgesWidth += CantaeSpacing.space1 +
+                    VoicePartBadge.widthOf(context, voicePartForNaipe(c.naipe),
+                        division: c.division);
+              }
               if (badgesWidth <= constraints.maxWidth / 2) {
                 return Row(
                   children: [
@@ -121,7 +125,7 @@ class SongRow extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   text,
-                  if (_coveredNaipes.isNotEmpty) ...[
+                  if (covered.isNotEmpty) ...[
                     const SizedBox(height: CantaeSpacing.space2),
                     badges,
                   ],

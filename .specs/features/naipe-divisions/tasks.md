@@ -168,17 +168,17 @@ T10
 
 ---
 
-### T7: Divisions in the lists [ ]
+### T7: Divisions in the lists [x]
 
-**What**: Detalhe, Biblioteca (`SongRow`), Alinhamento and Modo solo list divisions in place of the naipe, 1 before 2, with the division name and badge.
+**What**: Detalhe, Biblioteca (`SongRow`), Alinhamento and Modo solo list divisions in place of the naipe, 1 before 2, with the division name and badge. Also fixes the Alinhamento save, which rebuilt each track without its extra naipe, file name, size (and division).
 **Where**: `lib/presentation/screens/song_detail/*`, `lib/presentation/widgets/song_row.dart`, `lib/presentation/screens/track_align/*`, `lib/presentation/screens/solo_player/*`
 **Depends on**: T6
 **Requirement**: DIV-11, DIV-25 (Biblioteca)
 
 **Done when**:
 
-- [ ] Song with T, S2, S1: each list shows S1, S2, T in that order (by position)
-- [ ] `SongRow` with 6 naipes all divided passes `expectLayoutMatrix`
+- [x] Song with T, S2, S1: each list shows S1, S2, T in that order (by position)
+- [x] `SongRow` with 6 naipes all divided passes `expectLayoutMatrix`
 
 **Tests**: widget
 **Gate**: quick

@@ -250,6 +250,38 @@ void main() {
       expect(ys.toSet(), hasLength(3));
     });
 
+    // DIV-11: divisões no lugar do naipe, 1 antes da 2.
+    testWidgets('Soprano 1 e 2 aparecem antes do Tenor, com S1 e S2',
+        (tester) async {
+      final engine = _FakeAudioPlaybackEngine();
+      final repo = _FakeSongRepository(
+        initialSong: _songWith(tracks: const [
+          SongTrack(id: 't', filePath: '/tmp/t.mp3', naipe: Naipe.tenor),
+          SongTrack(
+              id: 's2',
+              filePath: '/tmp/s2.mp3',
+              naipe: Naipe.soprano,
+              division: 2),
+          SongTrack(
+              id: 's1',
+              filePath: '/tmp/s1.mp3',
+              naipe: Naipe.soprano,
+              division: 1),
+        ]),
+      );
+      await tester.pumpWidget(_wrap(engine: engine, repo: repo));
+      await tester.pumpAndSettle();
+
+      expect(find.text('S1'), findsOneWidget);
+      expect(find.text('S2'), findsOneWidget);
+      final ys = [
+        for (final name in ['Soprano 1', 'Soprano 2', 'Tenor'])
+          tester.getTopLeft(find.text(name)).dy,
+      ];
+      expect(ys[0], lessThan(ys[1]));
+      expect(ys[1], lessThan(ys[2]));
+    });
+
     testWidgets('um naipe extra aparece com o nome e o selo (UPL-16)',
         (tester) async {
       final engine = _FakeAudioPlaybackEngine();

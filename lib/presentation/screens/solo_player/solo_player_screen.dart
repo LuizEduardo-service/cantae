@@ -328,7 +328,7 @@ class _ReadyScaffold extends StatelessWidget {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final song = view.song!;
     final tracks = [
-      ...song.tracks,
+      ...song.naipeTracks,
       if (song.playbackTrack != null) song.playbackTrack!,
     ];
     final timedLines =
@@ -414,6 +414,7 @@ class _ReadyScaffold extends StatelessWidget {
       key: ValueKey('mix-${track.id}'),
       naipe: track.isPlayback ? null : track.naipe,
       customNaipe: track.customNaipe,
+      division: track.division,
       label: trackDisplayName(context.l10n, track),
       volume: mix.volume,
       muted: mix.muted,

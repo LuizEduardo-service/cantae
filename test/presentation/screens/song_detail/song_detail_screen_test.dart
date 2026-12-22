@@ -525,6 +525,36 @@ void main() {
       semantics.dispose();
     });
 
+    // DIV-11: divisions in the naipe's place, 1 before 2.
+    testWidgets('Soprano 1 and 2 are listed before Tenor, with S1 and S2',
+        (tester) async {
+      final repo = _FakeSongRepository(
+        getById: (_) async => const Result.success(Song(
+          id: 's1',
+          name: 'Ave Maria',
+          author: 'Arcadelt',
+          tracks: [
+            SongTrack(id: 't', filePath: 't.wav', naipe: Naipe.tenor),
+            SongTrack(
+                id: 's2', filePath: 'b.wav', naipe: Naipe.soprano, division: 2),
+            SongTrack(
+                id: 's1', filePath: 'a.wav', naipe: Naipe.soprano, division: 1),
+          ],
+        )),
+      );
+      await tester.pumpWidget(_wrap(repo));
+      await tester.pumpAndSettle();
+
+      expect(find.text('S1'), findsOneWidget);
+      expect(find.text('S2'), findsOneWidget);
+      final ys = [
+        for (final t in ['Soprano 1', 'Soprano 2', 'Tenor'])
+          tester.getTopLeft(find.text(t)).dy,
+      ];
+      expect(ys[0], lessThan(ys[1]));
+      expect(ys[1], lessThan(ys[2]));
+    });
+
     testWidgets(
         'a custom naipe track is listed with its name and initial '
         '(UPL-16)', (tester) async {

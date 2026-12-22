@@ -57,9 +57,13 @@ class TrackAlignRow extends StatefulWidget {
     required this.onMuteChanged,
     required this.onSoloChanged,
     this.customNaipe,
+    this.division,
   });
 
   final Naipe naipe;
+
+  /// 1 or 2 for a division ("Soprano 2", DIV-11).
+  final int? division;
 
   /// The named custom naipe, shown with its name and neutral badge.
   final CustomNaipe? customNaipe;
@@ -145,12 +149,16 @@ class _TrackAlignRowState extends State<TrackAlignRow> {
         children: [
           Row(
             children: [
-              NaipeBadge(naipe: widget.naipe, customNaipe: widget.customNaipe),
+              NaipeBadge(
+                  naipe: widget.naipe,
+                  customNaipe: widget.customNaipe,
+                  division: widget.division),
               const SizedBox(width: CantaeSpacing.space2),
               Expanded(
                 child: Text(
                   naipeLabel(context.l10n, widget.naipe,
-                      customNaipe: widget.customNaipe),
+                      customNaipe: widget.customNaipe,
+                      division: widget.division),
                   style: CantaeTypography.body.copyWith(color: colors.text),
                 ),
               ),

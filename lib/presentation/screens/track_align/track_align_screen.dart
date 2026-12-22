@@ -212,11 +212,11 @@ class _LoadedScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final song = state.song!;
-    // The standard naipes in order, then the custom naipes (UPL-16).
+    // The standard naipes in order (a division in its naipe's place), then
+    // the custom naipes (UPL-16, DIV-11).
     final rows = [
-      for (final naipe in standardNaipes)
-        ...song.tracks.where((t) => t.naipe == naipe).take(1),
-      ...song.tracks.where((t) => t.customNaipe != null),
+      for (final t in song.naipeTracks)
+        if (standardNaipes.contains(t.naipe) || t.customNaipe != null) t,
     ];
 
     return CantaeScaffold(
@@ -242,6 +242,7 @@ class _LoadedScaffold extends StatelessWidget {
             TrackAlignRow(
               naipe: track.naipe,
               customNaipe: track.customNaipe,
+              division: track.division,
               startDelayMs:
                   state.startDelayMsByTrackId[track.id] ?? track.startDelayMs,
               muted: state.mutedByTrackId[track.id] ?? false,
