@@ -336,6 +336,24 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: test/presentation/providers/segment_preview_player_test.dart:76 (validation.md iteration 2, Fix 5) (tests)
 - last seen: 2026-12-13T20:22:17Z
 
+### L-057 - When a helper runs several checks, give each its own self-test whose input passes every other check, so dropping that one check fails a test.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: layout-base
+- evidence: test/helpers/layout_matrix.dart:79 (F1, M11) (tests)
+- last seen: 2026-12-22T02:23:21Z
+
+### L-058 - Layout tests that claim safe-area behavior must set a non-zero view padding; the default test view has none.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: layout-base
+- evidence: test/presentation/widgets/cantae_scaffold_test.dart LAY-04 (M18) (tests)
+- last seen: 2026-12-22T02:23:22Z
+
+### L-059 - A fixed-height box clips wrapped text without a layout error; check text cut by comparing the text's needed height with its given height.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: layout-base
+- evidence: test/presentation/widgets/buttons_test.dart (T5) (tests)
+- last seen: 2026-12-22T02:23:23Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
