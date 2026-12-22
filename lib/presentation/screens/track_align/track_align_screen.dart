@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../domain/entities/naipe.dart';
 import '../../providers/track_align_notifier.dart';
 import '../../theme/cantae_colors.dart';
@@ -37,10 +38,10 @@ class TrackAlignScreen extends ConsumerWidget {
     if (state.hasUnsavedChanges) {
       final confirmed = await ConfirmSheet.show(
         context,
-        title: 'Descartar alterações?',
-        message: 'Os atrasos editados ainda não foram salvos.',
-        safeLabel: 'Continuar editando',
-        destructiveLabel: 'Descartar alterações',
+        title: context.l10n.discardChangesTitle,
+        message: context.l10n.delaysUnsavedBody,
+        safeLabel: context.l10n.keepEditing,
+        destructiveLabel: context.l10n.discardChanges,
       );
       if (!confirmed) return;
     }
@@ -58,7 +59,7 @@ class TrackAlignScreen extends ConsumerWidget {
     if (!context.mounted) return;
     final state = ref.read(trackAlignProvider(songId));
     if (state.saveError == null) {
-      Toast.show(context, 'Atrasos salvos');
+      Toast.show(context, context.l10n.delaysSaved);
     }
   }
 
@@ -66,7 +67,7 @@ class TrackAlignScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(trackAlignProvider(songId));
     final notifier = ref.read(trackAlignProvider(songId).notifier);
-    final backLabel = state.song?.name ?? 'Voltar';
+    final backLabel = state.song?.name ?? context.l10n.back;
 
     switch (state.status) {
       case TrackAlignStatus.loading:
@@ -77,7 +78,7 @@ class TrackAlignScreen extends ConsumerWidget {
         );
       case TrackAlignStatus.notFound:
         return _StateScaffold(
-          backLabel: 'Biblioteca',
+          backLabel: context.l10n.library,
           onBack: () => context.goNamed('library'),
           body: const _NotFoundBody(),
         );
@@ -151,10 +152,9 @@ class _NotFoundBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return EmptyState(
       icon: Icons.search_off,
-      title: 'Música não encontrada',
-      message:
-          'Essa música não existe mais ou nunca existiu na sua biblioteca.',
-      primaryLabel: 'Voltar à Biblioteca',
+      title: context.l10n.songNotFoundTitle,
+      message: context.l10n.songNotFoundBody,
+      primaryLabel: context.l10n.backToLibrary,
       onPrimary: () => context.goNamed('library'),
     );
   }
@@ -169,12 +169,12 @@ class _NoTracksBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return EmptyState(
       icon: Icons.graphic_eq,
-      title: 'Sem faixas',
-      message: 'Grave ou envie pelo menos uma faixa antes de alinhar entradas.',
-      primaryLabel: 'Cortar áudio no Studio',
+      title: context.l10n.noTracksTitle,
+      message: context.l10n.noTracksAlignBody,
+      primaryLabel: context.l10n.cutInStudio,
       onPrimary: () =>
           context.goNamed('studio', pathParameters: {'id': songId}),
-      secondaryLabel: 'Enviar faixa',
+      secondaryLabel: context.l10n.uploadTrack,
       onSecondary: () => context.goNamed(
         'track-upload',
         pathParameters: {'id': songId},
@@ -193,9 +193,9 @@ class _ErrorBody extends StatelessWidget {
     return Center(
       child: InlineBanner(
         variant: InlineBannerVariant.error,
-        title: 'Não foi possível carregar o áudio',
-        message: 'Verifique os arquivos das faixas e tente de novo.',
-        actionLabel: 'Tentar de novo',
+        title: context.l10n.audioLoadFailedTitle,
+        message: context.l10n.checkTrackFiles,
+        actionLabel: context.l10n.tryAgain,
         onAction: onRetry,
       ),
     );
@@ -236,12 +236,12 @@ class _LoadedScaffold extends StatelessWidget {
         children: [
           const SizedBox(height: CantaeSpacing.space4),
           Text(
-            'Alinhar entradas',
+            context.l10n.alignEntries,
             style: CantaeTypography.titlePage.copyWith(color: colors.text),
           ),
           const SizedBox(height: CantaeSpacing.space1),
           Text(
-            'Ajuste o atraso de entrada de cada naipe e teste com mudo, solo e loop.',
+            context.l10n.alignIntro,
             style: CantaeTypography.bodySmall.copyWith(color: colors.text2),
           ),
           const SizedBox(height: CantaeSpacing.space5),
@@ -261,7 +261,7 @@ class _LoadedScaffold extends StatelessWidget {
           ],
           const SizedBox(height: CantaeSpacing.space3),
           Text(
-            'Testar trecho',
+            context.l10n.testSegment,
             style: CantaeTypography.caption.copyWith(color: colors.text2),
           ),
           const SizedBox(height: CantaeSpacing.space2),
@@ -269,7 +269,7 @@ class _LoadedScaffold extends StatelessWidget {
             children: [
               Expanded(
                 child: _LoopField(
-                  label: 'Início',
+                  label: context.l10n.segmentStart,
                   valueMs: state.loopStartMs,
                   onChanged: notifier.setLoopStart,
                 ),
@@ -277,7 +277,7 @@ class _LoadedScaffold extends StatelessWidget {
               const SizedBox(width: CantaeSpacing.space3),
               Expanded(
                 child: _LoopField(
-                  label: 'Fim',
+                  label: context.l10n.segmentEnd,
                   valueMs: state.loopEndMs,
                   onChanged: notifier.setLoopEnd,
                 ),
@@ -288,7 +288,7 @@ class _LoadedScaffold extends StatelessWidget {
           if (state.saveError != null) ...[
             InlineBanner(
               variant: InlineBannerVariant.error,
-              title: 'Não foi possível salvar',
+              title: context.l10n.saveFailedTitle,
               message: state.saveError,
             ),
             const SizedBox(height: CantaeSpacing.space3),
@@ -300,14 +300,15 @@ class _LoadedScaffold extends StatelessWidget {
         children: [
           Expanded(
             child: SecondaryButton(
-              label: state.testing ? 'Parar' : 'Ouvir em loop',
+              label:
+                  state.testing ? context.l10n.stop : context.l10n.listenInLoop,
               onPressed: notifier.toggleTest,
             ),
           ),
           const SizedBox(width: CantaeSpacing.space3),
           Expanded(
             child: PrimaryButton(
-              label: 'Salvar atrasos',
+              label: context.l10n.saveDelays,
               loading: state.saving,
               onPressed: onSave,
             ),

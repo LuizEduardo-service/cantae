@@ -926,4 +926,40 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lyricsSaveFailed => 'Não foi possível salvar a letra.';
+
+  @override
+  String get delaysUnsavedBody => 'Os atrasos editados ainda não foram salvos.';
+
+  @override
+  String get delaysSaved => 'Atrasos salvos';
+
+  @override
+  String get noTracksTitle => 'Sem faixas';
+
+  @override
+  String get noTracksAlignBody =>
+      'Grave ou envie pelo menos uma faixa antes de alinhar entradas.';
+
+  @override
+  String get audioLoadFailedTitle => 'Não foi possível carregar o áudio';
+
+  @override
+  String get checkTrackFiles =>
+      'Verifique os arquivos das faixas e tente de novo.';
+
+  @override
+  String get alignIntro =>
+      'Ajuste o atraso de entrada de cada naipe e teste com mudo, solo e loop.';
+
+  @override
+  String get testSegment => 'Testar trecho';
+
+  @override
+  String get listenInLoop => 'Ouvir em loop';
+
+  @override
+  String get saveDelays => 'Salvar atrasos';
+
+  @override
+  String get delaysSaveFailed => 'Não foi possível salvar os atrasos.';
 }

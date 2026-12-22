@@ -625,5 +625,16 @@
   },
   "lyricsPlayFailed": "Não foi possível tocar as faixas desta música.",
   "markBeforePrevious": "Esse momento vem antes da linha anterior.",
-  "lyricsSaveFailed": "Não foi possível salvar a letra."
+  "lyricsSaveFailed": "Não foi possível salvar a letra.",
+  "delaysUnsavedBody": "Os atrasos editados ainda não foram salvos.",
+  "delaysSaved": "Atrasos salvos",
+  "noTracksTitle": "Sem faixas",
+  "noTracksAlignBody": "Grave ou envie pelo menos uma faixa antes de alinhar entradas.",
+  "audioLoadFailedTitle": "Não foi possível carregar o áudio",
+  "checkTrackFiles": "Verifique os arquivos das faixas e tente de novo.",
+  "alignIntro": "Ajuste o atraso de entrada de cada naipe e teste com mudo, solo e loop.",
+  "testSegment": "Testar trecho",
+  "listenInLoop": "Ouvir em loop",
+  "saveDelays": "Salvar atrasos",
+  "delaysSaveFailed": "Não foi possível salvar os atrasos."
 }

@@ -1689,6 +1689,72 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível salvar a letra.'**
   String get lyricsSaveFailed;
+
+  /// No description provided for @delaysUnsavedBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os atrasos editados ainda não foram salvos.'**
+  String get delaysUnsavedBody;
+
+  /// No description provided for @delaysSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atrasos salvos'**
+  String get delaysSaved;
+
+  /// No description provided for @noTracksTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem faixas'**
+  String get noTracksTitle;
+
+  /// No description provided for @noTracksAlignBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Grave ou envie pelo menos uma faixa antes de alinhar entradas.'**
+  String get noTracksAlignBody;
+
+  /// No description provided for @audioLoadFailedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar o áudio'**
+  String get audioLoadFailedTitle;
+
+  /// No description provided for @checkTrackFiles.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verifique os arquivos das faixas e tente de novo.'**
+  String get checkTrackFiles;
+
+  /// No description provided for @alignIntro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajuste o atraso de entrada de cada naipe e teste com mudo, solo e loop.'**
+  String get alignIntro;
+
+  /// No description provided for @testSegment.
+  ///
+  /// In pt, this message translates to:
+  /// **'Testar trecho'**
+  String get testSegment;
+
+  /// No description provided for @listenInLoop.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ouvir em loop'**
+  String get listenInLoop;
+
+  /// No description provided for @saveDelays.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar atrasos'**
+  String get saveDelays;
+
+  /// No description provided for @delaysSaveFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível salvar os atrasos.'**
+  String get delaysSaveFailed;
 }
 
 class _AppLocalizationsDelegate

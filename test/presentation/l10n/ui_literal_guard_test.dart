@@ -26,7 +26,6 @@ const redesign = <String>[
 const pending = <String>[
   'lib/presentation/providers/rehearsal_history_notifier.dart',
   'lib/presentation/providers/solo_player_notifier.dart',
-  'lib/presentation/providers/track_align_notifier.dart',
   'lib/presentation/screens/history/rehearsal_history_screen.dart',
   'lib/presentation/screens/package_import/package_conflict_sheet.dart',
   'lib/presentation/screens/package_import/package_import_screen.dart',
@@ -35,7 +34,6 @@ const pending = <String>[
   'lib/presentation/screens/studio/segment_target_sheet.dart',
   'lib/presentation/screens/studio/studio_result_view.dart',
   'lib/presentation/screens/studio/studio_screen.dart',
-  'lib/presentation/screens/track_align/track_align_screen.dart',
 ];
 
 Map<String, List<UiLiteral>> _scan() {

@@ -218,7 +218,7 @@ T15
 
 ---
 
-### T10: Track align [ ]
+### T10: Track align [x]
 
 **What**: `track_align` screen and `track_align_notifier`.
 **Where**: those files, `lib/l10n/app_pt.arb`
@@ -227,7 +227,7 @@ T15
 
 **Done when**:
 
-- [ ] Files out of `pending`; guard and their tests green unchanged
+- [x] Files out of `pending`; guard and their tests green unchanged
 
 **Tests**: widget
 **Gate**: quick
