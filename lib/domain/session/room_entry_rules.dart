@@ -4,7 +4,7 @@ import '../core/result.dart';
 /// Version of the room wire protocol (AD-015). Bump it on any change to the
 /// session wire format; the master refuses a different version.
 // 5: Mezzo-soprano and Barítono (AD-024).
-const int roomProtocolVersion = 5;
+const int roomProtocolVersion = 6;
 
 /// Longest name shown in a room (ROOM-02).
 const int displayNameMaxLength = 40;

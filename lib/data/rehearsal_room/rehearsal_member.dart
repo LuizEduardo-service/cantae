@@ -458,6 +458,7 @@ class RehearsalMember {
       songId: manifest.songId,
       naipe: key.naipe,
       customNaipeName: key.customName,
+      division: key.division,
     ));
   }
 

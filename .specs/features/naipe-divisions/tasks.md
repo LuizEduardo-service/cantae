@@ -115,7 +115,7 @@ T10
 
 ---
 
-### T4: Room protocol version 6 [ ]
+### T4: Room protocol version 6 [x]
 
 **What**: `roomProtocolVersion` 6; the song manifest track, the naipe choice and the participant naipe carry the division; the reader refuses bad divisions; host and member build the mix with the division.
 **Where**: `lib/data/session/room_application_message.dart`, `lib/domain/rehearsal_room/room_song_manifest.dart`, `lib/data/rehearsal_room/*`, `lib/domain/session/room_entry_rules.dart`
@@ -124,9 +124,9 @@ T10
 
 **Done when**:
 
-- [ ] Manifest, naipe choice and participant naipe round-trip with division 1 and 2 and with none
-- [ ] A division 3 or a division on a custom naipe is a malformed message
-- [ ] Version 5 peers are refused with the version message
+- [x] Manifest, naipe choice and participant naipe round-trip with division 1 and 2 and with none
+- [x] A division 3 or a division on a custom naipe is a malformed message
+- [x] Version 5 peers are refused with the version message
 
 **Tests**: unit
 **Gate**: build (end of phase)

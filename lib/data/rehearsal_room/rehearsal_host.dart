@@ -522,6 +522,7 @@ class RehearsalHost {
       trackId: track.id,
       naipe: track.naipe,
       customNaipeName: track.customNaipe?.name,
+      division: track.division,
       startDelayMs: track.startDelayMs,
       isPlayback: track.isPlayback,
       sha256: hash,
@@ -1157,7 +1158,8 @@ class RehearsalHost {
   void _onNaipeChoice(_Person person, NaipeChoiceMessage m) {
     final song = _song;
     if (song == null || song.id != m.songId) return;
-    final key = NaipeKey(m.naipe, customName: m.customNaipeName);
+    final key =
+        NaipeKey(m.naipe, customName: m.customNaipeName, division: m.division);
     if (!RoomMixPlan.options(song).contains(key)) return;
     person.naipe = key;
     _emit();

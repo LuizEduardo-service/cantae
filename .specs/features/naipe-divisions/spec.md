@@ -146,15 +146,15 @@ Hoje uma música tem no máximo uma faixa por naipe padrão (`song_editor_notifi
 | DIV-11 | P1: Ver as divisões | - | Pending |
 | DIV-12 | P1: Ver as divisões | T1 | Implemented |
 | DIV-13 | P1: Sala | - | Pending |
-| DIV-14 | P1: Sala | T1 | In progress |
+| DIV-14 | P1: Sala | T1, T4 | Implemented |
 | DIV-15 | P1: Sala | - | Pending |
 | DIV-16 | P1: Sala | - | Pending |
 | DIV-17 | P2: Studio | - | Pending |
 | DIV-18 | P2: Studio | - | Pending |
-| DIV-19 | P2: Compatibilidade | - | Pending |
+| DIV-19 | P2: Compatibilidade | T4 | Implemented |
 | DIV-20 | P2: Compatibilidade | T3 | Implemented |
 | DIV-21 | P2: Compatibilidade | T2 | Implemented |
-| DIV-22 | P2: Compatibilidade | T1, T3 | In progress |
+| DIV-22 | P2: Compatibilidade | T1, T3, T4 | Implemented |
 | DIV-23 | Edge | - | Pending |
 | DIV-24 | Edge | T3 | Implemented |
 | DIV-25 | Edge | - | Pending |

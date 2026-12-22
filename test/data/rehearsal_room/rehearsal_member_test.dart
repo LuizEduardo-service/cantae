@@ -421,6 +421,37 @@ void main() {
     await until(() => anaRow()?.naipe == const NaipeKey(Naipe.bass));
   });
 
+  // DIV-14: the singer's division reaches the master's row.
+  test('Soprano 2 chosen here shows as Soprano 2 on the master', () async {
+    final divided = Song(
+      id: 'song-divided',
+      name: 'Ave Maria',
+      author: 'Arcadelt',
+      tracks: [
+        SongTrack(
+          id: 't-s1',
+          filePath: trackFile('s1.mp3', 3000).path,
+          naipe: Naipe.soprano,
+          division: 1,
+        ),
+        SongTrack(
+          id: 't-s2',
+          filePath: trackFile('s2.mp3', 3000).path,
+          naipe: Naipe.soprano,
+          division: 2,
+        ),
+      ],
+    );
+    await host.setSong(divided);
+    await loop.join(ana, 'ana', 'Ana');
+    await anaReady();
+
+    await member.chooseNaipe(const NaipeKey(Naipe.soprano, division: 2));
+
+    await until(
+        () => anaRow()?.naipe == const NaipeKey(Naipe.soprano, division: 2));
+  });
+
   group('following the room', () {
     test(
         'start, pause and continue put both engines on the same instant and '
