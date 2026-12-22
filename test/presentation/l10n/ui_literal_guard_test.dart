@@ -31,9 +31,6 @@ const pending = <String>[
   'lib/presentation/screens/package_import/package_import_screen.dart',
   'lib/presentation/screens/privacy/your_data_screen.dart',
   'lib/presentation/screens/solo_player/solo_player_screen.dart',
-  'lib/presentation/screens/studio/segment_target_sheet.dart',
-  'lib/presentation/screens/studio/studio_result_view.dart',
-  'lib/presentation/screens/studio/studio_screen.dart',
 ];
 
 Map<String, List<UiLiteral>> _scan() {

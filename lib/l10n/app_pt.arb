@@ -636,5 +636,69 @@
   "testSegment": "Testar trecho",
   "listenInLoop": "Ouvir em loop",
   "saveDelays": "Salvar atrasos",
-  "delaysSaveFailed": "Não foi possível salvar os atrasos."
+  "delaysSaveFailed": "Não foi possível salvar os atrasos.",
+  "studioUnreadable": "Não deu para ler este áudio. Use MP3, M4A ou WAV.",
+  "studioTooLarge": "Este áudio é grande demais para o Studio.",
+  "studioNoSpace": "Falta espaço no celular para extrair as faixas.",
+  "leaveStudioTitle": "Sair do Studio?",
+  "leaveStudioBody": "Guarde o rascunho para continuar o corte depois.",
+  "keepDraft": "Guardar rascunho",
+  "discardDraft": "Descartar rascunho",
+  "discardDraftTitle": "Descartar rascunho?",
+  "discardDraftBody": "Os trechos deste corte serão apagados. A música não muda.",
+  "overlapTitle": "Há trechos sobrepostos",
+  "overlapBody": "Parte do áudio vai entrar em mais de uma faixa.",
+  "extractAnyway": "Extrair assim mesmo",
+  "replaceTracksTitle": "Substituir faixas?",
+  "replaceTracksBody": "Estes naipes já têm faixa: {names}. As faixas novas entram no lugar delas.",
+  "@replaceTracksBody": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceTracks": "Substituir faixas",
+  "songFallback": "Música",
+  "readingAudio": "Lendo o áudio…",
+  "noAudioTitle": "Nenhum áudio ainda",
+  "noAudioBody": "Importe o áudio com os naipes em sequência.",
+  "importAudio": "Importar áudio",
+  "audioUnavailableTitle": "Áudio indisponível",
+  "audioUnavailableBody": "O áudio deste corte não está mais disponível.",
+  "importOtherAudio": "Importar outro áudio",
+  "extractTracks": "Extrair faixas",
+  "cancelExtraction": "Cancelar extração",
+  "studioTitle": "Studio",
+  "durationLabel": "Duração {time}",
+  "@durationLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waveformFailed": "Não deu para desenhar a forma de onda.",
+  "segmentsHeading": "Trechos",
+  "addSegment": "Adicionar trecho",
+  "maxSegments": "Máximo de 16 trechos.",
+  "extractingTracks": "Extraindo faixas…",
+  "extractingSegment": "{name}: {percent} %",
+  "@extractingSegment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "segmentTargetTitle": "Destino do trecho",
+  "noTrackCreated": "Nenhuma faixa foi criada.",
+  "tracksCreated": "Faixas criadas",
+  "segmentsFailed": "Trechos que falharam",
+  "sourceFileQuestion": "O que fazer com o arquivo-fonte?",
+  "keepSourceForLater": "Guardar para recortar depois",
+  "deleteSourceFile": "Apagar arquivo-fonte"
 }

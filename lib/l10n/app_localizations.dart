@@ -1755,6 +1755,246 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível salvar os atrasos.'**
   String get delaysSaveFailed;
+
+  /// No description provided for @studioUnreadable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para ler este áudio. Use MP3, M4A ou WAV.'**
+  String get studioUnreadable;
+
+  /// No description provided for @studioTooLarge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este áudio é grande demais para o Studio.'**
+  String get studioTooLarge;
+
+  /// No description provided for @studioNoSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falta espaço no celular para extrair as faixas.'**
+  String get studioNoSpace;
+
+  /// No description provided for @leaveStudioTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair do Studio?'**
+  String get leaveStudioTitle;
+
+  /// No description provided for @leaveStudioBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Guarde o rascunho para continuar o corte depois.'**
+  String get leaveStudioBody;
+
+  /// No description provided for @keepDraft.
+  ///
+  /// In pt, this message translates to:
+  /// **'Guardar rascunho'**
+  String get keepDraft;
+
+  /// No description provided for @discardDraft.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar rascunho'**
+  String get discardDraft;
+
+  /// No description provided for @discardDraftTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar rascunho?'**
+  String get discardDraftTitle;
+
+  /// No description provided for @discardDraftBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os trechos deste corte serão apagados. A música não muda.'**
+  String get discardDraftBody;
+
+  /// No description provided for @overlapTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Há trechos sobrepostos'**
+  String get overlapTitle;
+
+  /// No description provided for @overlapBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Parte do áudio vai entrar em mais de uma faixa.'**
+  String get overlapBody;
+
+  /// No description provided for @extractAnyway.
+  ///
+  /// In pt, this message translates to:
+  /// **'Extrair assim mesmo'**
+  String get extractAnyway;
+
+  /// No description provided for @replaceTracksTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Substituir faixas?'**
+  String get replaceTracksTitle;
+
+  /// No description provided for @replaceTracksBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estes naipes já têm faixa: {names}. As faixas novas entram no lugar delas.'**
+  String replaceTracksBody(String names);
+
+  /// No description provided for @replaceTracks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Substituir faixas'**
+  String get replaceTracks;
+
+  /// No description provided for @songFallback.
+  ///
+  /// In pt, this message translates to:
+  /// **'Música'**
+  String get songFallback;
+
+  /// No description provided for @readingAudio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lendo o áudio…'**
+  String get readingAudio;
+
+  /// No description provided for @noAudioTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum áudio ainda'**
+  String get noAudioTitle;
+
+  /// No description provided for @noAudioBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Importe o áudio com os naipes em sequência.'**
+  String get noAudioBody;
+
+  /// No description provided for @importAudio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Importar áudio'**
+  String get importAudio;
+
+  /// No description provided for @audioUnavailableTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Áudio indisponível'**
+  String get audioUnavailableTitle;
+
+  /// No description provided for @audioUnavailableBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'O áudio deste corte não está mais disponível.'**
+  String get audioUnavailableBody;
+
+  /// No description provided for @importOtherAudio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Importar outro áudio'**
+  String get importOtherAudio;
+
+  /// No description provided for @extractTracks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Extrair faixas'**
+  String get extractTracks;
+
+  /// No description provided for @cancelExtraction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar extração'**
+  String get cancelExtraction;
+
+  /// No description provided for @studioTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Studio'**
+  String get studioTitle;
+
+  /// No description provided for @durationLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Duração {time}'**
+  String durationLabel(String time);
+
+  /// No description provided for @waveformFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para desenhar a forma de onda.'**
+  String get waveformFailed;
+
+  /// No description provided for @segmentsHeading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trechos'**
+  String get segmentsHeading;
+
+  /// No description provided for @addSegment.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar trecho'**
+  String get addSegment;
+
+  /// No description provided for @maxSegments.
+  ///
+  /// In pt, this message translates to:
+  /// **'Máximo de 16 trechos.'**
+  String get maxSegments;
+
+  /// No description provided for @extractingTracks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Extraindo faixas…'**
+  String get extractingTracks;
+
+  /// No description provided for @extractingSegment.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name}: {percent} %'**
+  String extractingSegment(String name, int percent);
+
+  /// No description provided for @segmentTargetTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Destino do trecho'**
+  String get segmentTargetTitle;
+
+  /// No description provided for @noTrackCreated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma faixa foi criada.'**
+  String get noTrackCreated;
+
+  /// No description provided for @tracksCreated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faixas criadas'**
+  String get tracksCreated;
+
+  /// No description provided for @segmentsFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trechos que falharam'**
+  String get segmentsFailed;
+
+  /// No description provided for @sourceFileQuestion.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que fazer com o arquivo-fonte?'**
+  String get sourceFileQuestion;
+
+  /// No description provided for @keepSourceForLater.
+  ///
+  /// In pt, this message translates to:
+  /// **'Guardar para recortar depois'**
+  String get keepSourceForLater;
+
+  /// No description provided for @deleteSourceFile.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar arquivo-fonte'**
+  String get deleteSourceFile;
 }
 
 class _AppLocalizationsDelegate

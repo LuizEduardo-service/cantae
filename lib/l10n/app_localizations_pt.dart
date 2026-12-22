@@ -962,4 +962,134 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get delaysSaveFailed => 'Não foi possível salvar os atrasos.';
+
+  @override
+  String get studioUnreadable =>
+      'Não deu para ler este áudio. Use MP3, M4A ou WAV.';
+
+  @override
+  String get studioTooLarge => 'Este áudio é grande demais para o Studio.';
+
+  @override
+  String get studioNoSpace => 'Falta espaço no celular para extrair as faixas.';
+
+  @override
+  String get leaveStudioTitle => 'Sair do Studio?';
+
+  @override
+  String get leaveStudioBody =>
+      'Guarde o rascunho para continuar o corte depois.';
+
+  @override
+  String get keepDraft => 'Guardar rascunho';
+
+  @override
+  String get discardDraft => 'Descartar rascunho';
+
+  @override
+  String get discardDraftTitle => 'Descartar rascunho?';
+
+  @override
+  String get discardDraftBody =>
+      'Os trechos deste corte serão apagados. A música não muda.';
+
+  @override
+  String get overlapTitle => 'Há trechos sobrepostos';
+
+  @override
+  String get overlapBody => 'Parte do áudio vai entrar em mais de uma faixa.';
+
+  @override
+  String get extractAnyway => 'Extrair assim mesmo';
+
+  @override
+  String get replaceTracksTitle => 'Substituir faixas?';
+
+  @override
+  String replaceTracksBody(String names) {
+    return 'Estes naipes já têm faixa: $names. As faixas novas entram no lugar delas.';
+  }
+
+  @override
+  String get replaceTracks => 'Substituir faixas';
+
+  @override
+  String get songFallback => 'Música';
+
+  @override
+  String get readingAudio => 'Lendo o áudio…';
+
+  @override
+  String get noAudioTitle => 'Nenhum áudio ainda';
+
+  @override
+  String get noAudioBody => 'Importe o áudio com os naipes em sequência.';
+
+  @override
+  String get importAudio => 'Importar áudio';
+
+  @override
+  String get audioUnavailableTitle => 'Áudio indisponível';
+
+  @override
+  String get audioUnavailableBody =>
+      'O áudio deste corte não está mais disponível.';
+
+  @override
+  String get importOtherAudio => 'Importar outro áudio';
+
+  @override
+  String get extractTracks => 'Extrair faixas';
+
+  @override
+  String get cancelExtraction => 'Cancelar extração';
+
+  @override
+  String get studioTitle => 'Studio';
+
+  @override
+  String durationLabel(String time) {
+    return 'Duração $time';
+  }
+
+  @override
+  String get waveformFailed => 'Não deu para desenhar a forma de onda.';
+
+  @override
+  String get segmentsHeading => 'Trechos';
+
+  @override
+  String get addSegment => 'Adicionar trecho';
+
+  @override
+  String get maxSegments => 'Máximo de 16 trechos.';
+
+  @override
+  String get extractingTracks => 'Extraindo faixas…';
+
+  @override
+  String extractingSegment(String name, int percent) {
+    return '$name: $percent %';
+  }
+
+  @override
+  String get segmentTargetTitle => 'Destino do trecho';
+
+  @override
+  String get noTrackCreated => 'Nenhuma faixa foi criada.';
+
+  @override
+  String get tracksCreated => 'Faixas criadas';
+
+  @override
+  String get segmentsFailed => 'Trechos que falharam';
+
+  @override
+  String get sourceFileQuestion => 'O que fazer com o arquivo-fonte?';
+
+  @override
+  String get keepSourceForLater => 'Guardar para recortar depois';
+
+  @override
+  String get deleteSourceFile => 'Apagar arquivo-fonte';
 }

@@ -234,7 +234,7 @@ T15
 
 ---
 
-### T11: Studio [ ]
+### T11: Studio [x]
 
 **What**: `studio` screens and sheets, `studio_notifier`, `studio_providers`, `segment_preview_player`.
 **Where**: those files, `lib/l10n/app_pt.arb`
@@ -243,7 +243,7 @@ T15
 
 **Done when**:
 
-- [ ] Files out of `pending`; guard and their tests green unchanged
+- [x] Files out of `pending`; guard and their tests green unchanged
 
 **Tests**: widget
 **Gate**: quick

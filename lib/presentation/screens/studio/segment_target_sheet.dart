@@ -55,7 +55,7 @@ abstract final class SegmentTargetSheet {
                 padding: const EdgeInsets.all(CantaeSpacing.space5),
                 children: [
                   Text(
-                    'Destino do trecho',
+                    context.l10n.segmentTargetTitle,
                     style: CantaeTypography.titleSheet
                         .copyWith(color: colors.text),
                   ),
@@ -66,7 +66,8 @@ abstract final class SegmentTargetSheet {
                         naipe: n),
                   for (final c in customNaipes)
                     tile(c.name, SegmentTarget.custom(c.id)),
-                  tile('Playback', const SegmentTarget.playback()),
+                  tile(context.l10n.trackPlayback,
+                      const SegmentTarget.playback()),
                 ],
               ),
             ),

@@ -29,11 +29,11 @@ import '../../widgets/waveform_view.dart';
 import 'segment_target_sheet.dart';
 import 'studio_result_view.dart';
 
-const _toasts = {
-  StudioToast.unreadable: 'Não deu para ler este áudio. Use MP3, M4A ou WAV.',
-  StudioToast.tooLarge: 'Este áudio é grande demais para o Studio.',
-  StudioToast.noSpace: 'Falta espaço no celular para extrair as faixas.',
-};
+String _toastText(AppLocalizations t, StudioToast toast) => switch (toast) {
+      StudioToast.unreadable => t.studioUnreadable,
+      StudioToast.tooLarge => t.studioTooLarge,
+      StudioToast.noSpace => t.studioNoSpace,
+    };
 
 /// The Studio of one song (route `studio`, `/studio/:id`; spec STU-01..64):
 /// empty, reading, editing, extracting, result and source-missing states;
@@ -66,10 +66,10 @@ class _StudioScreenState extends ConsumerState<StudioScreen> {
     }
     final discard = await ConfirmSheet.show(
       context,
-      title: 'Sair do Studio?',
-      message: 'Guarde o rascunho para continuar o corte depois.',
-      safeLabel: 'Guardar rascunho',
-      destructiveLabel: 'Descartar rascunho',
+      title: context.l10n.leaveStudioTitle,
+      message: context.l10n.leaveStudioBody,
+      safeLabel: context.l10n.keepDraft,
+      destructiveLabel: context.l10n.discardDraft,
     );
     if (discard) {
       await _notifier.discard();
@@ -83,10 +83,10 @@ class _StudioScreenState extends ConsumerState<StudioScreen> {
   Future<void> _discard() async {
     final confirmed = await ConfirmSheet.show(
       context,
-      title: 'Descartar rascunho?',
-      message: 'Os trechos deste corte serão apagados. A música não muda.',
-      safeLabel: 'Cancelar',
-      destructiveLabel: 'Descartar rascunho',
+      title: context.l10n.discardDraftTitle,
+      message: context.l10n.discardDraftBody,
+      safeLabel: context.l10n.cancel,
+      destructiveLabel: context.l10n.discardDraft,
     );
     if (confirmed) await _notifier.discard();
   }
@@ -99,10 +99,10 @@ class _StudioScreenState extends ConsumerState<StudioScreen> {
     if (overlaps &&
         !await ConfirmSheet.show(
           context,
-          title: 'Há trechos sobrepostos',
-          message: 'Parte do áudio vai entrar em mais de uma faixa.',
-          safeLabel: 'Voltar',
-          destructiveLabel: 'Extrair assim mesmo',
+          title: context.l10n.overlapTitle,
+          message: context.l10n.overlapBody,
+          safeLabel: context.l10n.back,
+          destructiveLabel: context.l10n.extractAnyway,
         )) {
       return;
     }
@@ -115,11 +115,10 @@ class _StudioScreenState extends ConsumerState<StudioScreen> {
           .join(', ');
       final replace = await ConfirmSheet.show(
         context,
-        title: 'Substituir faixas?',
-        message: 'Estes naipes já têm faixa: $names. As faixas novas entram '
-            'no lugar delas.',
-        safeLabel: 'Cancelar',
-        destructiveLabel: 'Substituir faixas',
+        title: context.l10n.replaceTracksTitle,
+        message: context.l10n.replaceTracksBody(names),
+        safeLabel: context.l10n.cancel,
+        destructiveLabel: context.l10n.replaceTracks,
       );
       if (!replace) return;
     }
@@ -143,7 +142,7 @@ class _StudioScreenState extends ConsumerState<StudioScreen> {
         StudioEmpty(:final toast) || StudioEditing(:final toast) => toast,
         _ => null,
       };
-      if (toast != null) Toast.show(context, _toasts[toast]!);
+      if (toast != null) Toast.show(context, _toastText(context.l10n, toast));
     });
     final state = ref.watch(studioProvider(widget.songId));
     final songResult = ref.watch(songByIdProvider(widget.songId)).valueOrNull;
@@ -173,26 +172,26 @@ class _StudioScreenState extends ConsumerState<StudioScreen> {
             ? null
             : NavPill(
                 variant: NavPillVariant.back,
-                label: song?.name ?? 'Música',
+                label: song?.name ?? context.l10n.songFallback,
                 onTap: () => unawaited(_back()),
               ),
         body: switch (state) {
           StudioLoading() => const _Busy(text: null),
-          StudioReading() => const _Busy(text: 'Lendo o áudio…'),
+          StudioReading() => _Busy(text: context.l10n.readingAudio),
           StudioEmpty() => EmptyState(
               icon: Icons.content_cut,
-              title: 'Nenhum áudio ainda',
-              message: 'Importe o áudio com os naipes em sequência.',
-              primaryLabel: 'Importar áudio',
+              title: context.l10n.noAudioTitle,
+              message: context.l10n.noAudioBody,
+              primaryLabel: context.l10n.importAudio,
               onPrimary: () => unawaited(_notifier.importSource()),
             ),
           StudioSourceMissing() => EmptyState(
               icon: Icons.error_outline,
-              title: 'Áudio indisponível',
-              message: 'O áudio deste corte não está mais disponível.',
-              primaryLabel: 'Importar outro áudio',
+              title: context.l10n.audioUnavailableTitle,
+              message: context.l10n.audioUnavailableBody,
+              primaryLabel: context.l10n.importOtherAudio,
               onPrimary: () => unawaited(_notifier.importSource()),
-              secondaryLabel: 'Descartar rascunho',
+              secondaryLabel: context.l10n.discardDraft,
               onSecondary: () => unawaited(_discard()),
             ),
           StudioEditing() => _EditingBody(
@@ -221,12 +220,12 @@ class _StudioScreenState extends ConsumerState<StudioScreen> {
         },
         footer: switch (state) {
           StudioEditing() => PrimaryButton(
-              label: 'Extrair faixas',
+              label: context.l10n.extractTracks,
               onPressed:
                   state.canExtract ? () => unawaited(_extract(state)) : null,
             ),
           StudioExtracting() => SecondaryButton(
-              label: 'Cancelar extração',
+              label: context.l10n.cancelExtraction,
               onPressed: _notifier.cancelExtraction,
             ),
           _ => null,
@@ -246,15 +245,14 @@ class _NotFound extends StatelessWidget {
     return CantaeScaffold(
       topLeft: NavPill(
         variant: NavPillVariant.back,
-        label: 'Biblioteca',
+        label: context.l10n.library,
         onTap: library,
       ),
       body: EmptyState(
         icon: Icons.search_off,
-        title: 'Música não encontrada',
-        message:
-            'Essa música não existe mais ou nunca existiu na sua biblioteca.',
-        primaryLabel: 'Voltar à Biblioteca',
+        title: context.l10n.songNotFoundTitle,
+        message: context.l10n.songNotFoundBody,
+        primaryLabel: context.l10n.backToLibrary,
         onPrimary: library,
       ),
     );
@@ -327,7 +325,7 @@ class _EditingBody extends StatelessWidget {
       children: [
         const SizedBox(height: CantaeSpacing.space4),
         Text(
-          'Studio',
+          context.l10n.studioTitle,
           style: CantaeTypography.titlePage.copyWith(color: colors.text),
         ),
         const SizedBox(height: CantaeSpacing.space1),
@@ -336,14 +334,14 @@ class _EditingBody extends StatelessWidget {
           style: CantaeTypography.body.copyWith(color: colors.text),
         ),
         MonoNumbersText(
-          'Duração ${TimeCode.format(source.durationMs)}',
+          context.l10n.durationLabel(TimeCode.format(source.durationMs)),
           style: CantaeTypography.bodySmall.copyWith(color: colors.text2),
         ),
         const SizedBox(height: CantaeSpacing.space4),
         if (editing.peaks == null) ...[
-          const InlineBanner(
+          InlineBanner(
             variant: InlineBannerVariant.warning,
-            title: 'Não deu para desenhar a forma de onda.',
+            title: context.l10n.waveformFailed,
           ),
           const SizedBox(height: CantaeSpacing.space3),
         ],
@@ -360,7 +358,7 @@ class _EditingBody extends StatelessWidget {
         ),
         const SizedBox(height: CantaeSpacing.space6),
         Text(
-          'Trechos',
+          context.l10n.segmentsHeading,
           style: CantaeTypography.caption.copyWith(color: colors.text2),
         ),
         const SizedBox(height: CantaeSpacing.space2),
@@ -382,13 +380,13 @@ class _EditingBody extends StatelessWidget {
           const SizedBox(height: CantaeSpacing.space2),
         ],
         TonalButton(
-          label: 'Adicionar trecho',
+          label: context.l10n.addSegment,
           onPressed: editing.canAdd ? notifier.addSegment : null,
         ),
         if (!editing.canAdd) ...[
           const SizedBox(height: CantaeSpacing.space1),
           MonoNumbersText(
-            'Máximo de 16 trechos.',
+            context.l10n.maxSegments,
             style: CantaeTypography.bodySmall.copyWith(color: colors.text2),
           ),
         ],
@@ -433,9 +431,12 @@ class _ExtractingBody extends StatelessWidget {
         .where((s) => s.id == extracting.segmentId)
         .firstOrNull;
     final text = segment == null
-        ? 'Extraindo faixas…'
-        : '${describeSegmentTarget(context.l10n, segment.target, customNaipes).name}: '
-            '${extracting.percent} %';
+        ? context.l10n.extractingTracks
+        : context.l10n.extractingSegment(
+            describeSegmentTarget(context.l10n, segment.target, customNaipes)
+                .name,
+            extracting.percent,
+          );
     return Center(
       child: Semantics(
         liveRegion: true,
