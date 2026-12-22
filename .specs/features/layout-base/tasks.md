@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/layout-base/spec.md`
 **Design**: inline (no new pattern: `Scaffold` in place of `Material`, `minHeight` in place of fixed height)
 **Branch**: `feature/layout-base`
-**Status**: Fix tasks T12-T14 done, awaiting Verifier iteration 2
+**Status**: Fix task T15 done, awaiting Verifier iteration 3
 
 **Scope note (Tasks phase):** `RoomPersonRow` has no tap target of its own (its actions are `TonalButton`s passed in), and `StatusPill` is never tappable. Both stay out of LAY-11; `StatusPill` is still covered by LAY-12 (grows with the font).
 
@@ -63,6 +63,12 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 ```
 T12 → T13 → T14
+```
+
+### Phase 5: Verifier iteration 2 fix
+
+```
+T15
 ```
 
 ---
@@ -344,6 +350,26 @@ Verifier iteration 1 (`validation.md`): FAIL, no product bug; 4 of 18 mutants su
 
 ---
 
+## Verifier iteration 2 fix task
+
+Verifier iteration 2 (`validation.md`): FAIL, no product bug; M11, M16, M18 killed, M10 accepted as equivalent. Survivor F1: dropping `androidTapTarget` from the helper passes, because the only tap self-test (30×30) also fails iOS 44 dp; with F1, a 44 dp `NavPill` or `MuteSoloToggle` goes unnoticed.
+
+### T15: Self-test that the matrix names androidTapTarget [x]
+
+**What**: a labeled 46×46 tappable (passes iOS 44, fails Android 48) makes `expectLayoutMatrix` fail naming `androidTapTarget` (kills F1, F1b).
+**Where**: `test/helpers/layout_matrix_test.dart`
+**Depends on**: None (Phase 4 complete)
+**Requirement**: LAY-16, LAY-11
+
+**Done when**:
+
+- [x] Test fails with `androidTapTarget` removed from the helper, passes with it
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
 ## Diagram-Definition Cross-Check
 
 | Task | Depends On (task body) | Diagram Shows | Status |
@@ -362,6 +388,7 @@ Verifier iteration 1 (`validation.md`): FAIL, no product bug; 4 of 18 mutants su
 | T12 | None (phase order) | start of Phase 4 | ✅ |
 | T13 | T12 | T12 → T13 | ✅ |
 | T14 | T13 | T13 → T14 | ✅ |
+| T15 | None (phase order) | start of Phase 5 | ✅ |
 
 ## Test Co-location Validation
 

@@ -157,6 +157,34 @@ void main() {
     });
 
     testWidgets(
+        'fails naming androidTapTarget on a 46 dp target that passes the iOS '
+        '44 dp check (LAY-16)', (tester) async {
+      Object? failure;
+      try {
+        await expectLayoutMatrix(
+          tester,
+          (_) => Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 46,
+                height: 46,
+                child: Semantics(
+                  button: true,
+                  label: 'Tocar',
+                  child: GestureDetector(onTap: () {}),
+                ),
+              ),
+            ),
+          ),
+        );
+      } on TestFailure catch (error) {
+        failure = error;
+      }
+
+      expect(failure.toString(), contains('androidTapTarget'));
+    });
+
+    testWidgets(
         'fails naming labeledTapTarget on a tappable without a label '
         '(LAY-16)', (tester) async {
       Object? failure;
