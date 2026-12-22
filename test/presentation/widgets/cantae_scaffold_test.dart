@@ -130,6 +130,11 @@ void main() {
 
         final footer = tester.getRect(find.byKey(const ValueKey('footer')));
         expect(footer.bottom, lessThanOrEqualTo(screen.height - keyboard));
+        // Right above the keyboard: only the footer's own bottom padding.
+        expect(
+          footer.bottom,
+          screen.height - keyboard - CantaeSpacing.safeBottom,
+        );
         expect(find.text('Salvar atrasos').hitTestable(), findsOneWidget);
       });
 
@@ -148,10 +153,14 @@ void main() {
         final footer = tester.getRect(find.byKey(const ValueKey('footer')));
         expect(rect.top, greaterThanOrEqualTo(top.bottom));
         expect(rect.bottom, lessThanOrEqualTo(footer.top));
+        expect(rect.bottom, lessThanOrEqualTo(screen.height - keyboard));
       });
 
-      testWidgets('the footer goes back when the keyboard closes (LAY-04)',
-          (tester) async {
+      testWidgets(
+          'the footer goes back above the bottom safe area when the keyboard '
+          'closes (LAY-04)', (tester) async {
+        const safeArea = 34.0;
+        tester.view.padding = const FakeViewPadding(bottom: safeArea);
         await pumpWithFields(tester);
         tester.view.viewInsets = const FakeViewPadding(bottom: keyboard);
         await tester.pumpAndSettle();
@@ -159,7 +168,10 @@ void main() {
         await tester.pumpAndSettle();
 
         final footer = tester.getRect(find.byKey(const ValueKey('footer')));
-        expect(footer.bottom, screen.height - CantaeSpacing.safeBottom);
+        expect(
+          footer.bottom,
+          screen.height - safeArea - CantaeSpacing.safeBottom,
+        );
       });
 
       testWidgets('without a footer the body ends at the keyboard (LAY-19)',
@@ -234,6 +246,15 @@ void main() {
             tester.renderObject<RenderParagraph>(find.text('Biblioteca'));
         expect(paragraph.text.style?.fontSize, 32);
         expect(paragraph.textScaler.scale(32), lessThanOrEqualTo(44));
+      });
+
+      testWidgets('under the ceiling the title follows the scale (LAY-06)',
+          (tester) async {
+        await pumpTitled(tester, scale: 1.3);
+
+        final paragraph =
+            tester.renderObject<RenderParagraph>(find.text('Biblioteca'));
+        expect(paragraph.textScaler.scale(32), closeTo(41.6, 0.01));
       });
 
       testWidgets('the title is a header for screen readers (LAY-05)',

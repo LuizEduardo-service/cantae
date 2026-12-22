@@ -321,8 +321,8 @@ Verifier iteration 1 (`validation.md`): FAIL, no product bug; 4 of 18 mutants su
 
 **Done when**:
 
-- [ ] Each strengthened test fails on its mutant and passes on the real code
-- [ ] Quick gate passes
+- [x] Each strengthened test fails on its mutant and passes on the real code
+- [x] Quick gate passes
 
 **Tests**: widget
 **Gate**: quick
