@@ -17,13 +17,6 @@ import '../../widgets/nav_pill.dart';
 import '../../widgets/toast.dart';
 import '../../widgets/track_align_row.dart';
 
-const List<Naipe> _standardNaipes = [
-  Naipe.soprano,
-  Naipe.contralto,
-  Naipe.tenor,
-  Naipe.bass,
-];
-
 /// `track-align` — `UI_SPEC.md` §6.5. All states live in this one file (same
 /// precedent as `SongDetailScreen`/`LibraryScreen`).
 class TrackAlignScreen extends ConsumerWidget {
@@ -219,9 +212,9 @@ class _LoadedScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final song = state.song!;
-    // The 4 standard naipes in order, then the custom naipes (UPL-16).
+    // The standard naipes in order, then the custom naipes (UPL-16).
     final rows = [
-      for (final naipe in _standardNaipes)
+      for (final naipe in standardNaipes)
         ...song.tracks.where((t) => t.naipe == naipe).take(1),
       ...song.tracks.where((t) => t.customNaipe != null),
     ];

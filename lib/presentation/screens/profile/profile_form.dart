@@ -32,13 +32,6 @@ class ProfileForm extends ConsumerWidget {
     required this.onPhotoChanged,
   });
 
-  static const _naipes = [
-    Naipe.soprano,
-    Naipe.contralto,
-    Naipe.tenor,
-    Naipe.bass
-  ];
-
   final TextEditingController name;
   final Naipe? naipe;
   final ValueChanged<Naipe?> onNaipeChanged;
@@ -174,14 +167,15 @@ class ProfileForm extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: CantaeSpacing.space2),
-          for (var row = 0; row < 2; row++) ...[
+          for (var row = 0; row < standardNaipes.length ~/ 2; row++) ...[
             if (row > 0) const SizedBox(height: CantaeSpacing.space2),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (var col = 0; col < 2; col++) ...[
                   if (col > 0) const SizedBox(width: CantaeSpacing.space2),
-                  Expanded(child: _tile(context, _naipes[row * 2 + col])),
+                  Expanded(
+                      child: _tile(context, standardNaipes[row * 2 + col])),
                 ],
               ],
             ),

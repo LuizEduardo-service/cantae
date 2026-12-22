@@ -70,26 +70,20 @@ class VoicePartBadge extends StatelessWidget {
         return l10n.naipeAll;
       case VoicePartBadgeVariant.filled:
       case VoicePartBadgeVariant.missing:
-        switch (part!) {
-          case VoicePart.soprano:
-            return 'S';
-          case VoicePart.mezzo:
-            return 'Mz'; // l10n-ignore
-          case VoicePart.contralto:
-            return 'C';
-          case VoicePart.tenor:
-            return 'T';
-          case VoicePart.baritono:
-            return 'Br'; // l10n-ignore
-          case VoicePart.baixo:
-            return 'B';
-          case VoicePart.todos:
-          case VoicePart.semFaixa:
-          case VoicePart.visitante:
-            return '';
-        }
+        return letterOf(part!);
     }
   }
+
+  /// A naipe's badge letter: S, Mz, C, T, Br, B (DESIGN_SYSTEM §2.3).
+  static String letterOf(VoicePart part) => switch (part) {
+        VoicePart.soprano => 'S',
+        VoicePart.mezzo => 'Mz', // l10n-ignore
+        VoicePart.contralto => 'C',
+        VoicePart.tenor => 'T',
+        VoicePart.baritono => 'Br', // l10n-ignore
+        VoicePart.baixo => 'B',
+        VoicePart.todos || VoicePart.semFaixa || VoicePart.visitante => '',
+      };
 
   VoicePart get _colorKey {
     switch (variant) {

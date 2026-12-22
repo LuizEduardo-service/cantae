@@ -97,7 +97,7 @@ T9
 
 ---
 
-### T3: One list of standard naipes everywhere [ ]
+### T3: One list of standard naipes everywhere [x]
 
 **What**: replace the copied lists with `standardNaipes` (mix plan, editor notifier, Detalhe, Alinhamento, Studio target sheet, profile form, profile repository); `NaipeSelector` takes the badge letter instead of the first character.
 **Where**: `lib/domain/rehearsal_room/room_mix_plan.dart`, `lib/presentation/screens/track_align/track_align_screen.dart`, `lib/presentation/screens/studio/segment_target_sheet.dart`, `lib/presentation/screens/profile/profile_form.dart`, `lib/presentation/widgets/naipe_selector.dart`, `lib/data/repositories/drift_local_profile_repository.dart`
@@ -106,10 +106,10 @@ T9
 
 **Done when**:
 
-- [ ] Mix plan orders the 6 standard naipes and treats the new ones like the others
-- [ ] `NaipeSelector` letters are S, Mz, C, T, Br, B with no repeats
-- [ ] Studio target sheet and profile form list the 6 in order; profile keeps an old default and accepts the new ones
-- [ ] Alinhamento lists tracks in the standard order
+- [x] Mix plan orders the 6 standard naipes and treats the new ones like the others
+- [x] `NaipeSelector` letters are S, Mz, C, T, Br, B with no repeats
+- [x] Studio target sheet and profile form list the 6 in order; profile keeps an old default and accepts the new ones
+- [x] Alinhamento lists tracks in the standard order
 
 **Tests**: unit + widget
 **Gate**: quick

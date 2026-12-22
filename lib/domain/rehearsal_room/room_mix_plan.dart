@@ -36,13 +36,6 @@ final class NaipeKey {
 enum MixLabel { moreYou, even, moreChoir }
 
 abstract final class RoomMixPlan {
-  static const _standardOrder = [
-    Naipe.soprano,
-    Naipe.contralto,
-    Naipe.tenor,
-    Naipe.bass,
-  ];
-
   /// Gain per track id on this device (REH-30/31/36). The playback track is
   /// always choir.
   static Map<String, double> volumes(
@@ -80,7 +73,7 @@ abstract final class RoomMixPlan {
     final custom = present.where((k) => k.naipe == Naipe.custom).toList()
       ..sort((a, b) => a._nameKey!.compareTo(b._nameKey!));
     return [
-      for (final naipe in _standardOrder)
+      for (final naipe in standardNaipes)
         if (present.contains(NaipeKey(naipe))) NaipeKey(naipe),
       ...custom,
     ];

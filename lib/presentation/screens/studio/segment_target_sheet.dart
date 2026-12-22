@@ -10,8 +10,6 @@ import '../../theme/cantae_typography.dart';
 import '../../widgets/choice_tile.dart';
 import '../../widgets/naipe_labels.dart';
 
-const _standard = [Naipe.soprano, Naipe.contralto, Naipe.tenor, Naipe.bass];
-
 /// "Destino do trecho" (STU-14): the standard naipes, the song's custom
 /// naipes and "Playback" as radios, with [current] selected.
 abstract final class SegmentTargetSheet {
@@ -60,7 +58,7 @@ abstract final class SegmentTargetSheet {
                         .copyWith(color: colors.text),
                   ),
                   const SizedBox(height: CantaeSpacing.space3),
-                  for (final n in _standard)
+                  for (final n in standardNaipes)
                     tile(naipeDisplayName(context.l10n, n),
                         SegmentTarget.naipe(n),
                         naipe: n),

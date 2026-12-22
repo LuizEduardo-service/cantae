@@ -119,6 +119,29 @@ void main() {
     semantics.dispose();
   });
 
+  // NAI-04: the letter is the badge's, so Barítono is not a second "B".
+  testWidgets('six naipes at 320 dp and 200 %: S Mz C T Br B, no repeats',
+      (tester) async {
+    await _pump(
+      tester,
+      options: const [
+        NaipeKey(Naipe.soprano),
+        NaipeKey(Naipe.mezzoSoprano),
+        NaipeKey(Naipe.contralto),
+        NaipeKey(Naipe.tenor),
+        NaipeKey(Naipe.baritone),
+        NaipeKey(Naipe.bass),
+      ],
+      width: 320,
+      textScale: 2,
+    );
+
+    expect(tester.takeException(), isNull);
+    for (final letter in ['S', 'Mz', 'C', 'T', 'Br', 'B']) {
+      expect(find.text(letter), findsOneWidget, reason: letter);
+    }
+  });
+
   testWidgets('renders in the dark theme', (tester) async {
     await _pump(tester, theme: AppTheme.dark);
 
