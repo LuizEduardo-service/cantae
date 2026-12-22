@@ -78,7 +78,7 @@ T15
 
 ---
 
-### T2: `context.l10n` and `l10nProvider` [ ]
+### T2: `context.l10n` and `l10nProvider` [x]
 
 **What**: extension on `BuildContext` returning `AppLocalizations`, falling back to `lookupAppLocalizations(pt_BR)` without a delegate; `l10nProvider` returning the pt-BR instance.
 **Where**: `lib/l10n/l10n.dart`
@@ -87,8 +87,8 @@ T15
 
 **Done when**:
 
-- [ ] Test: plain `MaterialApp` without delegates reads `appTitle` through `context.l10n`
-- [ ] Test: `ProviderContainer().read(l10nProvider).appTitle` is the ARB text
+- [x] Test: plain `MaterialApp` without delegates reads `appTitle` through `context.l10n`
+- [x] Test: `ProviderContainer().read(l10nProvider).appTitle` is the ARB text
 
 **Tests**: widget
 **Gate**: quick
