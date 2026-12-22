@@ -98,7 +98,7 @@ void main() {
       expect(find.text('Linha sem texto'), findsOneWidget);
     });
 
-    testWidgets('tapping "Editar" asks to expand, with a 44 dp target',
+    testWidgets('tapping "Editar" asks to expand, with a 48 dp target',
         (tester) async {
       final calls = _Calls();
       await tester.pumpWidget(
@@ -109,7 +109,8 @@ void main() {
         of: find.text('Editar'),
         matching: find.byType(InkWell),
       ));
-      expect(size.height, greaterThanOrEqualTo(44));
+      expect(size.height, greaterThanOrEqualTo(CantaeSpacing.minTouchTarget));
+      expect(size.width, greaterThanOrEqualTo(CantaeSpacing.minTouchTarget));
 
       await tester.tap(find.text('Editar'));
       expect(calls.toggles, 1);

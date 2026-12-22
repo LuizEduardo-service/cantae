@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/naipe.dart';
@@ -310,7 +312,10 @@ class _EditButton extends StatelessWidget {
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
     )..layout();
-    final width = painter.width + CantaeSpacing.space2 * 2;
+    final width = math.max(
+      painter.width + CantaeSpacing.space2 * 2,
+      CantaeSpacing.minTouchTarget,
+    );
     painter.dispose();
     return width;
   }
@@ -325,7 +330,10 @@ class _EditButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(CantaeRadii.radiusXs),
         child: Container(
-          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+          constraints: const BoxConstraints(
+            minWidth: CantaeSpacing.minTouchTarget,
+            minHeight: CantaeSpacing.minTouchTarget,
+          ),
           padding: const EdgeInsets.symmetric(horizontal: CantaeSpacing.space2),
           alignment: Alignment.center,
           decoration: BoxDecoration(

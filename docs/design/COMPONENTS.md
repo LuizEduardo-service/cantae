@@ -202,7 +202,7 @@ Componente compartilhado por Cantor, Mestre, Visitante e Modo solo.
 
 ### `LyricLineRow`
 Editor de letra: uma linha da letra, com edição inline.
-- **Recolhida:** tempo em mono (`0:05.3`, ou "—" se não marcada), texto (`text3` "Linha sem texto" quando vazio), selo do naipe + "Naipe · dinâmica" (só o selo, sem dinâmica; só a dinâmica, sem naipe), botão "Editar" (≥ 44 dp). Se o botão deixaria pouco espaço para o texto (fonte grande, tela estreita), ele vai para uma linha própria, à direita.
+- **Recolhida:** tempo em mono (`0:05.3`, ou "—" se não marcada), texto (`text3` "Linha sem texto" quando vazio), selo do naipe + "Naipe · dinâmica" (só o selo, sem dinâmica; só a dinâmica, sem naipe), botão "Editar" (≥ 48 dp). Se o botão deixaria pouco espaço para o texto (fonte grande, tela estreita), ele vai para uma linha própria, à direita.
 - **Expandida:** campo "Texto da linha" (1–200 caracteres), botão de naipe (selo + nome + seta, ≥ 48 dp; leitor de tela "Naipe: Contralto") que abre uma folha de `ChoiceTile` com os 6 naipes padrão e "Nenhum", o atual marcado; fechar a folha não muda nada, campo "Dinâmica (opcional)" (até 40; vazio = sem dinâmica). Botão vira "Concluir". Valor inválido volta ao último válido ao sair do campo, sem erro modal.
 - **Linha atual:** borda 2 px `accent`, texto em `listTitle` (mais forte) e rótulo semântico "Linha atual" — nunca só cor.
 - Props: `line` (`LyricDraftLine`), `isCurrent`, `expanded`, `onToggleExpanded`, `onTextChanged`, `onNaipeChanged`, `onDynamicsChanged`.
