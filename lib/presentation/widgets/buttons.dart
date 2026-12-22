@@ -259,16 +259,17 @@ class DestructiveButton extends StatelessWidget {
       onTap: onPressed,
       child: SizedBox(
         width: double.infinity,
-        height: _height,
         child: Material(
           color: background,
           borderRadius: BorderRadius.circular(radius),
           child: InkWell(
             onTap: onPressed,
             borderRadius: BorderRadius.circular(radius),
-            child: Center(
+            child: _PillContent(
+              minHeight: _height,
               child: Text(
                 label,
+                textAlign: TextAlign.center,
                 style: CantaeTypography.label.copyWith(color: foreground),
               ),
             ),

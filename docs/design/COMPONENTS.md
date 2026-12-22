@@ -64,6 +64,7 @@ Linha de controles da Sala do Mestre (CTL-01/04/14/17): loop e metrônomo, dois 
 ### `DestructiveButton`
 - `tonal`: `dangerBg` + `onDanger` — inicia o fluxo ("Apagar desta música", "Encerrar").
 - `solid`: `dangerSolid` + branco — confirma o fluxo ("Sair da sala", "Apagar definitivamente").
+- Altura mínima de 54, como o `PrimaryButton`: com fonte grande o rótulo quebra em mais linhas e o botão cresce, sem cortar o texto.
 
 ---
 

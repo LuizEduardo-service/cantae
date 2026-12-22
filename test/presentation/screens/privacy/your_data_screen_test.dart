@@ -470,6 +470,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
+        // The erase button grows with the font and can push this below the fold.
+        await tester.scrollUntilVisible(find.text(_export), 200);
         expect(
           tester.getSize(find.widgetWithText(TonalButton, _export)).height,
           greaterThanOrEqualTo(44),

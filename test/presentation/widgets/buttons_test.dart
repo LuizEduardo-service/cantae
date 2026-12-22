@@ -436,5 +436,26 @@ void main() {
         },
       );
     });
+
+    testWidgets('a destructive button grows instead of cutting its label',
+        (tester) async {
+      await expectLayoutMatrix(
+        tester,
+        (_) => Scaffold(
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: DestructiveButton(
+                label: 'Apagar definitivamente',
+                onPressed: () {},
+              ),
+            ),
+          ),
+        ),
+        verify: (_) {
+          expectTextNotCut(tester, find.text('Apagar definitivamente'));
+        },
+      );
+    });
   });
 }
