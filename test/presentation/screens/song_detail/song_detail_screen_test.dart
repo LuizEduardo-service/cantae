@@ -33,6 +33,7 @@ import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/widgets/buttons.dart';
 import 'package:cantae/presentation/widgets/nav_pill.dart';
 import 'package:cantae/presentation/theme/cantae_spacing.dart';
+import 'package:cantae/presentation/widgets/voice_part_badge.dart';
 import 'package:cantae/infrastructure/database/app_database.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -389,7 +390,7 @@ void main() {
     });
 
     testWidgets(
-      'completa: header shows author + "Criada por você", no "Incompleta" suffix, all 4 naipes filled',
+      'completa: header shows author + "Criada por você", no "Incompleta" suffix',
       (tester) async {
         final repo = _FakeSongRepository(
           getById: (_) async => Result.success(_completeSong()),
@@ -401,26 +402,67 @@ void main() {
         expect(find.textContaining('Schubert'), findsOneWidget);
         expect(find.textContaining('Criada por você'), findsOneWidget);
         expect(find.textContaining('Incompleta'), findsNothing);
-        expect(find.text('Enviar faixa'), findsNothing);
+        // NAI-08: one way to add tracks, under the naipes.
+        expect(find.text('Enviar faixa'), findsOneWidget);
       },
     );
 
+    // NAI-08: only the naipes with a track, standard in order, no empty
+    // "falta" rows.
+    testWidgets('lists only the naipes with a track, in the standard order',
+        (tester) async {
+      final repo = _FakeSongRepository(
+        getById: (_) async => const Result.success(Song(
+          id: 's1',
+          name: 'Ave Maria',
+          author: 'Schubert',
+          tracks: [
+            SongTrack(id: 'b', filePath: 'b.wav', naipe: Naipe.baritone),
+            SongTrack(id: 's', filePath: 's.wav', naipe: Naipe.soprano),
+          ],
+        )),
+      );
+      await tester.pumpWidget(_wrap(repo));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Contralto'), findsNothing);
+      expect(find.text('Baixo'), findsNothing);
+      expect(
+        tester.getTopLeft(find.text('Soprano')).dy,
+        lessThan(tester.getTopLeft(find.text('Barítono')).dy),
+      );
+      expect(
+        find.byWidgetPredicate((w) =>
+            w is VoicePartBadge && w.variant == VoicePartBadgeVariant.missing),
+        findsNothing,
+      );
+    });
+
     testWidgets(
-      'incompleta: header flags "Incompleta" and shows "Enviar faixa" for missing naipes',
+      'incompleta: only a playback track flags "Incompleta" (NAI-06)',
       (tester) async {
         final repo = _FakeSongRepository(
-          getById: (_) async => Result.success(_incompleteSong()),
+          getById: (_) async => const Result.success(Song(
+            id: 's1',
+            name: 'Ave Maria',
+            author: 'Schubert',
+            playbackTrack: SongTrack(
+              id: 'pb',
+              filePath: 'pb.wav',
+              naipe: Naipe.custom,
+              isPlayback: true,
+            ),
+          )),
         );
         await tester.pumpWidget(_wrap(repo));
         await tester.pumpAndSettle();
 
         expect(find.textContaining('Incompleta'), findsOneWidget);
-        expect(find.text('Enviar faixa'), findsNWidgets(3));
       },
     );
 
     testWidgets(
-      'nenhum naipe cadastrado (tracks vazio): todos os 4 aparecem como faltantes, sem erro',
+      'nenhum naipe cadastrado (tracks vazio): nenhuma linha de naipe, só "Enviar faixa" (NAI-08)',
       (tester) async {
         const song = Song(id: 's1', name: 'Ave Maria', author: 'Schubert');
         final repo = _FakeSongRepository(
@@ -431,12 +473,12 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.textContaining('Incompleta'), findsOneWidget);
-        expect(find.text('Enviar faixa'), findsNWidgets(4));
+        expect(find.text('Enviar faixa'), findsOneWidget);
+        expect(find.byType(VoicePartBadge), findsNothing);
       },
     );
 
-    testWidgets(
-        '"Enviar faixa" opens this song\'s tracks on that naipe (UPL-17)',
+    testWidgets('"Enviar faixa" opens this song\'s tracks (UPL-17, NAI-08)',
         (tester) async {
       final repo = _FakeSongRepository(
         getById: (_) async => Result.success(_incompleteSong()),
@@ -444,15 +486,17 @@ void main() {
       await tester.pumpWidget(_wrap(repo));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Enviar faixa').at(1));
+      await tester.ensureVisible(find.text('Enviar faixa'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Enviar faixa'));
       await tester.pumpAndSettle();
 
-      expect(find.text('route:track-upload:s1?naipe=tenor'), findsOneWidget);
+      expect(find.text('route:track-upload:s1'), findsOneWidget);
     });
 
     testWidgets(
-        'regression: a missing naipe exposes one "Enviar faixa de <naipe>" '
-        'button of at least 44 dp, apart from the naipe name', (tester) async {
+        'regression: "Enviar faixa" is one button of at least 48 dp, apart '
+        'from the naipe names', (tester) async {
       final semantics = tester.ensureSemantics();
       final repo = _FakeSongRepository(
         getById: (_) async => Result.success(_incompleteSong()),
@@ -460,12 +504,12 @@ void main() {
       await tester.pumpWidget(_wrap(repo));
       await tester.pumpAndSettle();
 
-      final button = find.bySemanticsLabel('Enviar faixa de Tenor');
+      final button = find.bySemanticsLabel('Enviar faixa');
       expect(button, findsOneWidget);
       expect(
         tester.getSemantics(button),
         matchesSemantics(
-          label: 'Enviar faixa de Tenor',
+          label: 'Enviar faixa',
           isButton: true,
           hasTapAction: true,
           isFocusable: true,
@@ -475,7 +519,7 @@ void main() {
       final size = tester.getSize(button);
       expect(size.width, greaterThanOrEqualTo(CantaeSpacing.minTouchTarget));
       expect(size.height, greaterThanOrEqualTo(CantaeSpacing.minTouchTarget));
-      final name = tester.getSemantics(find.text('Tenor'));
+      final name = tester.getSemantics(find.text('Soprano'));
       expect(name.label, isNot(contains('Enviar faixa')));
       expect(name.getSemanticsData().flagsCollection.isButton, isFalse);
       semantics.dispose();
@@ -505,6 +549,13 @@ void main() {
 
       expect(find.text('Solista'), findsOneWidget);
       expect(find.text('S'), findsNWidgets(2));
+      // NAI-08: standard naipes, then extras, then "Enviar faixa".
+      final ys = [
+        for (final t in ['Soprano', 'Solista', 'Enviar faixa'])
+          tester.getTopLeft(find.text(t)).dy,
+      ];
+      expect(ys[0], lessThan(ys[1]));
+      expect(ys[1], lessThan(ys[2]));
     });
 
     testWidgets('Preparar rows navigate to their own placeholder routes', (
@@ -516,6 +567,11 @@ void main() {
       await tester.pumpWidget(_wrap(repo));
       await tester.pumpAndSettle();
 
+      await tester.scrollUntilVisible(
+        find.textContaining('Cortar áudio no Studio'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.textContaining('Cortar áudio no Studio'));
       await tester.pumpAndSettle();
       expect(find.text('route:studio:s1'), findsOneWidget);

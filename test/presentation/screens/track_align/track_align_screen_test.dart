@@ -228,6 +228,28 @@ void main() {
       expect(find.text('route:track-upload:song-1'), findsOneWidget);
     });
 
+    testWidgets('os naipes novos seguem a ordem padrão (NAI-02)',
+        (tester) async {
+      final engine = _FakeAudioPlaybackEngine();
+      final repo = _FakeSongRepository(
+        initialSong: _songWith(tracks: const [
+          SongTrack(id: 'b', filePath: '/tmp/b.mp3', naipe: Naipe.bass),
+          SongTrack(id: 'br', filePath: '/tmp/br.mp3', naipe: Naipe.baritone),
+          SongTrack(
+              id: 'mz', filePath: '/tmp/mz.mp3', naipe: Naipe.mezzoSoprano),
+        ]),
+      );
+      await tester.pumpWidget(_wrap(engine: engine, repo: repo));
+      await tester.pumpAndSettle();
+
+      final ys = [
+        for (final name in ['Mezzo-soprano', 'Barítono', 'Baixo'])
+          tester.getTopLeft(find.text(name)).dy,
+      ];
+      expect(ys, orderedEquals([...ys]..sort()));
+      expect(ys.toSet(), hasLength(3));
+    });
+
     testWidgets('um naipe extra aparece com o nome e o selo (UPL-16)',
         (tester) async {
       final engine = _FakeAudioPlaybackEngine();

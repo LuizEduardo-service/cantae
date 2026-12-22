@@ -1,6 +1,5 @@
 import 'package:cantae/domain/entities/lyric_line.dart';
 import 'package:cantae/domain/entities/metronome_config.dart';
-import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song_origin.dart';
 import 'package:cantae/domain/entities/song_track.dart';
 
@@ -30,12 +29,6 @@ class Song {
   })  : assert(id.length > 0, 'Song.id must not be empty'),
         assert(name.length > 0, 'Song.name must not be empty');
 
-  bool get isComplete {
-    const standard = {Naipe.soprano, Naipe.contralto, Naipe.tenor, Naipe.bass};
-    final covered = tracks
-        .where((t) => !t.isPlayback && standard.contains(t.naipe))
-        .map((t) => t.naipe)
-        .toSet();
-    return covered.containsAll(standard);
-  }
+  /// At least one naipe track; playback alone does not count (RF15).
+  bool get isComplete => tracks.any((t) => !t.isPlayback);
 }

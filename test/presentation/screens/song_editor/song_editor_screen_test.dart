@@ -247,13 +247,20 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 Future<void> _tapText(WidgetTester tester, String text) =>
     _tap(tester, find.text(text));
 
+/// "Adicionar naipe" → a standard naipe: adds its row and opens the picker.
+Future<void> _addStandard(WidgetTester tester, String name) async {
+  await _tapText(tester, 'Adicionar naipe');
+  await _tapText(tester, name);
+}
+
 PrimaryButton _saveButton(WidgetTester tester) => tester.widget<PrimaryButton>(
       find.widgetWithText(PrimaryButton, 'Salvar música'),
     );
 
 void main() {
   group('SongEditorScreen — Nova música', () {
-    testWidgets('shows the fields, the 4 naipes, Playback and extras',
+    // NAI-09: no empty naipe rows; they come from "Adicionar naipe".
+    testWidgets('shows the fields, no naipe rows, Playback and the add button',
         (tester) async {
       await _open(tester);
 
@@ -264,12 +271,11 @@ void main() {
           find.widgetWithText(TextField, 'Autor (opcional)'), findsOneWidget);
       expect(find.text('Naipes'), findsOneWidget);
       for (final name in ['Soprano', 'Contralto', 'Tenor', 'Baixo']) {
-        expect(find.text(name), findsOneWidget);
+        expect(find.text(name), findsNothing);
       }
       expect(find.text('Playback (opcional)'), findsOneWidget);
-      expect(find.text('Naipes extras'), findsOneWidget);
       expect(find.text('Adicionar naipe'), findsOneWidget);
-      expect(find.text('Sem faixa'), findsNWidgets(5));
+      expect(find.text('Sem faixa'), findsOneWidget);
       expect(_saveButton(tester).onPressed, isNull);
     });
 
@@ -277,7 +283,7 @@ void main() {
       final env = await _open(tester);
       env.picker.next('soprano.mp3');
 
-      await _tap(tester, _inRow('soprano', find.text('Escolher arquivo')));
+      await _addStandard(tester, 'Soprano');
 
       expect(_inRow('soprano', find.text('soprano.mp3 · 12,4 MB')),
           findsOneWidget);
@@ -291,7 +297,8 @@ void main() {
       env.picker.next('soprano.mp3');
       env.inspector.hold = Completer<void>();
 
-      await tester.tap(_inRow('soprano', find.text('Escolher arquivo')));
+      await _tapText(tester, 'Adicionar naipe');
+      await tester.tap(find.text('Soprano'));
       await tester.pump();
       await tester.pump();
 
@@ -307,7 +314,7 @@ void main() {
       env.picker.next('texto.mp3');
       env.inspector.rejections['texto.mp3'] = 'track_file_unsupported';
 
-      await _tap(tester, _inRow('tenor', find.text('Escolher arquivo')));
+      await _addStandard(tester, 'Tenor');
 
       expect(
         _inRow(
@@ -323,9 +330,52 @@ void main() {
       env.picker.results
           .add(Result.failure(StorageFailure(code: 'picker_failed')));
 
-      await _tap(tester, _inRow('soprano', find.text('Escolher arquivo')));
+      await _addStandard(tester, 'Soprano');
 
       expect(find.text('Não foi possível abrir os arquivos.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('slot-soprano')), findsNothing);
+    });
+
+    // NAI-10: the row comes in the standard order.
+    testWidgets('an added naipe takes its place in the standard order',
+        (tester) async {
+      final env = await _open(tester);
+      env.picker
+        ..next('baixo.mp3')
+        ..next('soprano.mp3')
+        ..next('baritono.mp3');
+
+      await _addStandard(tester, 'Baixo');
+      await _addStandard(tester, 'Soprano');
+      await _addStandard(tester, 'Barítono');
+
+      final ys = [
+        for (final key in ['soprano', 'baritone', 'bass'])
+          tester.getTopLeft(find.byKey(ValueKey('slot-$key'))).dy,
+      ];
+      expect(ys, orderedEquals([...ys]..sort()));
+      expect(ys.toSet(), hasLength(3));
+    });
+
+    // NAI-11: no file, no row.
+    testWidgets('cancelling the picker leaves no row', (tester) async {
+      final env = await _open(tester);
+      env.picker.results.add(const Result.success(null));
+
+      await _addStandard(tester, 'Barítono');
+
+      expect(find.byKey(const ValueKey('slot-baritone')), findsNothing);
+    });
+
+    testWidgets('a refused file\'s row can be taken out', (tester) async {
+      final env = await _open(tester);
+      env.picker.next('texto.mp3');
+      env.inspector.rejections['texto.mp3'] = 'track_file_unsupported';
+      await _addStandard(tester, 'Tenor');
+
+      await _tap(tester, _inRow('tenor', find.text('Tirar naipe')));
+
+      expect(find.byKey(const ValueKey('slot-tenor')), findsNothing);
     });
 
     testWidgets('a name over 80 characters shows the limit and blocks saving',
@@ -373,6 +423,28 @@ void main() {
   });
 
   group('Adicionar naipe', () {
+    // NAI-09: the free standard naipes first, in order, then the extras.
+    testWidgets('lists the free standard naipes in order, then the extras',
+        (tester) async {
+      await _open(tester, location: '/song-editor/ave', song: _ave());
+
+      await _tapText(tester, 'Adicionar naipe');
+
+      expect(find.text('Naipes padrão'), findsOneWidget);
+      final names = ['Mezzo-soprano', 'Contralto', 'Barítono', 'Baixo'];
+      final ys = [for (final n in names) tester.getTopLeft(find.text(n)).dy];
+      expect(ys, orderedEquals([...ys]..sort()));
+      expect(
+        tester.getTopLeft(find.text('Baixo')).dy,
+        lessThan(tester.getTopLeft(find.text('Novo naipe')).dy),
+      );
+      Finder inSheet(String text) => find.descendant(
+          of: find.byType(BottomSheet), matching: find.text(text));
+      expect(inSheet('Mezzo-soprano'), findsOneWidget);
+      expect(inSheet('Soprano'), findsNothing, reason: 'the song has it');
+      expect(inSheet('Tenor'), findsNothing, reason: 'the song has it');
+    });
+
     testWidgets('lists device naipes and adds the chosen one', (tester) async {
       await _open(tester, device: const [mezzo]);
 
@@ -409,10 +481,14 @@ void main() {
       expect(find.text('Criar naipe'), findsOneWidget);
     });
 
-    testWidgets('after 4 extras the button is disabled and says why',
+    // NAI-12: the limit is for extras; the standard naipes stay addable.
+    testWidgets('after 4 extras the sheet offers only the standard naipes',
         (tester) async {
-      await _open(tester);
-      for (final name in ['Solista', 'Mezzo', 'Barítono', 'Descante']) {
+      // An unused device naipe, so the sheet must hide "Naipes já criados"
+      // too, not only the new-naipe field.
+      final env = await _open(tester,
+          device: const [CustomNaipe(id: 'n-coro', name: 'Coro')]);
+      for (final name in ['Solista', 'Mezzo', 'Baixo II', 'Descante']) {
         await _tapText(tester, 'Adicionar naipe');
         await tester.enterText(
             find.widgetWithText(TextField, 'Novo naipe'), name);
@@ -423,7 +499,17 @@ void main() {
       final button = tester.widget<SecondaryButton>(
         find.widgetWithText(SecondaryButton, 'Adicionar naipe'),
       );
-      expect(button.onPressed, isNull);
+      expect(button.onPressed, isNotNull);
+
+      await _tapText(tester, 'Adicionar naipe');
+      expect(find.widgetWithText(TextField, 'Novo naipe'), findsNothing);
+      expect(find.text('Naipes já criados'), findsNothing);
+      expect(find.text('Coro'), findsNothing);
+      expect(find.text('Até 4 naipes extras por música.'), findsNWidgets(2));
+      env.picker.next('soprano.mp3');
+      await _tapText(tester, 'Soprano');
+      expect(_inRow('soprano', find.text('soprano.mp3 · 12,4 MB')),
+          findsOneWidget);
     });
 
     testWidgets('removing an extra row asks nothing for an empty row',
@@ -461,7 +547,8 @@ void main() {
 
       await _tap(tester, _inRow('tenor', find.text('Remover')));
       await _tapText(tester, 'Remover faixa');
-      expect(_inRow('tenor', find.text('Sem faixa')), findsOneWidget);
+      // NAI-11: the row goes away with the track.
+      expect(find.byKey(const ValueKey('slot-tenor')), findsNothing);
     });
 
     testWidgets('Trocar asks first, then opens the picker', (tester) async {
@@ -559,10 +646,15 @@ void main() {
     testWidgets('row actions name their naipe for screen readers',
         (tester) async {
       final semantics = tester.ensureSemantics();
-      await _open(tester);
+      final env = await _open(tester);
+      env.picker.next('texto.mp3');
+      env.inspector.rejections['texto.mp3'] = 'track_file_unsupported';
+      await _addStandard(tester, 'Soprano');
 
       expect(
           find.bySemanticsLabel('Escolher arquivo de Soprano'), findsOneWidget);
+      expect(
+          find.bySemanticsLabel('Tirar Soprano desta música'), findsOneWidget);
       expect(find.bySemanticsLabel('Escolher arquivo de Playback'),
           findsOneWidget);
       semantics.dispose();

@@ -34,7 +34,7 @@ class VoicePartBadge extends StatelessWidget {
     super.key,
     required this.variant,
     this.part,
-    this.size = 22,
+    this.size = defaultSize,
     this.glyph,
   })  : assert(
           variant != VoicePartBadgeVariant.filled &&
@@ -49,13 +49,16 @@ class VoicePartBadge extends StatelessWidget {
 
   final VoicePartBadgeVariant variant;
 
-  /// Which of the four singable naipes this badge shows. Required for
+  /// Which of the six standard naipes this badge shows. Required for
   /// [VoicePartBadgeVariant.filled]/[VoicePartBadgeVariant.missing]; ignored
   /// for [VoicePartBadgeVariant.visitor]/[VoicePartBadgeVariant.all], which
   /// always show their own fixed glyph.
   final VoicePart? part;
 
   final double size;
+
+  /// The side at 100 % font.
+  static const double defaultSize = 22;
 
   /// The letter of a [VoicePartBadgeVariant.custom] badge.
   final String? glyph;
@@ -70,22 +73,20 @@ class VoicePartBadge extends StatelessWidget {
         return l10n.naipeAll;
       case VoicePartBadgeVariant.filled:
       case VoicePartBadgeVariant.missing:
-        switch (part!) {
-          case VoicePart.soprano:
-            return 'S';
-          case VoicePart.contralto:
-            return 'C';
-          case VoicePart.tenor:
-            return 'T';
-          case VoicePart.baixo:
-            return 'B';
-          case VoicePart.todos:
-          case VoicePart.semFaixa:
-          case VoicePart.visitante:
-            return '';
-        }
+        return letterOf(part!);
     }
   }
+
+  /// A naipe's badge letter: S, Mz, C, T, Br, B (DESIGN_SYSTEM §2.3).
+  static String letterOf(VoicePart part) => switch (part) {
+        VoicePart.soprano => 'S',
+        VoicePart.mezzo => 'Mz', // l10n-ignore
+        VoicePart.contralto => 'C',
+        VoicePart.tenor => 'T',
+        VoicePart.baritono => 'Br', // l10n-ignore
+        VoicePart.baixo => 'B',
+        VoicePart.todos || VoicePart.semFaixa || VoicePart.visitante => '',
+      };
 
   VoicePart get _colorKey {
     switch (variant) {

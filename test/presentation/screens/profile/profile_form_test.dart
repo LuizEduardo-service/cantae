@@ -111,7 +111,7 @@ void main() {
 
   testWidgets(
       'shows the avatar initial, "Escolher foto (opcional)", the name field '
-      'and the 2x2 naipe grid with none chosen (PRF-04)', (tester) async {
+      'and the naipe grid with none chosen (PRF-04, NAI-02)', (tester) async {
     await _open(tester);
 
     expect(find.byType(ProfileAvatar), findsOneWidget);
@@ -119,18 +119,27 @@ void main() {
     expect(find.text('Escolher foto (opcional)'), findsOneWidget);
     expect(find.text('Remover foto'), findsNothing);
     expect(find.widgetWithText(TextField, 'Nome de exibição'), findsOneWidget);
-    for (final label in ['Soprano', 'Contralto', 'Tenor', 'Baixo']) {
+    const order = [
+      'Soprano',
+      'Mezzo-soprano',
+      'Contralto',
+      'Tenor',
+      'Barítono',
+      'Baixo',
+    ];
+    for (final label in order) {
       final tile = tester.widget<ChoiceTile>(
         find.widgetWithText(ChoiceTile, label),
       );
       expect(tile.selected, isFalse, reason: label);
     }
-    // Two rows of two.
-    final soprano = tester.getTopLeft(find.text('Soprano'));
-    final contralto = tester.getTopLeft(find.text('Contralto'));
-    final tenor = tester.getTopLeft(find.text('Tenor'));
-    expect(soprano.dy, contralto.dy);
-    expect(tenor.dy, greaterThan(soprano.dy));
+    // Three rows of two, in the standard order.
+    final at = [for (final l in order) tester.getTopLeft(find.text(l))];
+    for (var row = 0; row < 3; row++) {
+      expect(at[row * 2].dy, at[row * 2 + 1].dy, reason: 'row $row');
+      expect(at[row * 2].dx, lessThan(at[row * 2 + 1].dx), reason: 'row $row');
+      if (row > 0) expect(at[row * 2].dy, greaterThan(at[row * 2 - 1].dy));
+    }
   });
 
   testWidgets('the typed name shows in the avatar initial', (tester) async {

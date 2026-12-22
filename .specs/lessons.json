@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 64,
+  "next_id": 67,
   "lessons": [
     {
       "id": "L-003",
@@ -1104,6 +1104,60 @@
       ],
       "created": "2026-12-22T12:59:10Z",
       "last_seen": "2026-12-22T12:59:10Z"
+    },
+    {
+      "id": "L-064",
+      "key": "surviving_mutant::a guard test must set up the input the guard filters e g an unused device naipe or the guard never runs and its removal survives",
+      "text": "A guard test must set up the input the guard filters (e.g. an unused device naipe), or the guard never runs and its removal survives",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "naipes"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M15 add_naipe_sheet.dart:148 (tests)"
+      ],
+      "created": "2026-12-22T16:05:54Z",
+      "last_seen": "2026-12-22T16:05:54Z"
+    },
+    {
+      "id": "L-065",
+      "key": "surviving_mutant::when the spec fixes an order of rows or sections assert their positions not only that each one exists",
+      "text": "When the spec fixes an order of rows or sections, assert their positions, not only that each one exists",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "naipes"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M17 song_detail_screen.dart:223 (tests)"
+      ],
+      "created": "2026-12-22T16:05:54Z",
+      "last_seen": "2026-12-22T16:05:54Z"
+    },
+    {
+      "id": "L-066",
+      "key": "ac_gap::when a list a widget shows can grow 4 to 6 naipes rerun expectlayoutmatrix on every widget that lays that list out in a fixed row",
+      "text": "When a list a widget shows can grow (4 to 6 naipes), rerun expectLayoutMatrix on every widget that lays that list out in a fixed Row",
+      "signal": "ac_gap",
+      "scope": "presentation",
+      "status": "candidate",
+      "features": [
+        "naipes"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "song_row.dart:94 (ui-reviewer sev 3) (presentation)"
+      ],
+      "created": "2026-12-22T16:05:54Z",
+      "last_seen": "2026-12-22T16:05:54Z"
     }
   ]
 }

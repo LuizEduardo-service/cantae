@@ -72,7 +72,7 @@ Linha de controles da Sala do Mestre (CTL-01/04/14/17): loop e metrônomo, dois 
 
 ### `SegmentedControl`
 - Trilho `fillField`, raio 12, padding 3. Segmento ativo `segmentSelected` + sombra leve; inativo transparente `text2`.
-- Segmento com altura mínima 48 (`minTouchTarget`), que cresce com a fonte. Quando algum rótulo não cabe inteiro na sua parte da largura (fonte grande, tela estreita), as opções ficam uma embaixo da outra, com a largura toda, em vez de quebrar a palavra. Expõe semântica de tab ou radio.
+- Segmento com altura mínima 48 (`minTouchTarget`), que cresce com a fonte. Quando algum rótulo não cabe inteiro na sua parte da largura (fonte grande, tela estreita), ou quando essa parte fica abaixo de 48 dp, as opções ficam uma embaixo da outra, com a largura toda, em vez de quebrar a palavra. Expõe semântica de tab ou radio.
 - Usos: filtros da Biblioteca, tema, naipe do Cantor (com ponto de cor + nome), "Entrar como" (Cantor / Visitante) em Entrar em sala.
 - Opção com rótulo curto visível (ex.: letra do naipe "S") pode ter um `semanticLabel` com o nome completo ("Soprano"): o leitor de tela anuncia o nome completo, não a letra.
 - Desativado (sem `onChanged`): tocar não faz nada, os rótulos ficam em `textDisabled` (o segmento escolhido continua marcado) e o leitor de tela diz que está desativado. Uso: "Entrar como" em Entrar em sala enquanto o pedido espera o Mestre.
@@ -109,8 +109,8 @@ Slider nativo, cor `accent`, trilho `fillMuted`. Rótulos "Minha voz" (esquerda)
 - Props: `mix`, `onChanged`. Usos: Sala do Mestre e Tela do Cantor.
 
 ### `NaipeSelector`
-`SegmentedControl` do naipe na sala, com só os naipes que têm faixa na música (Soprano, Contralto, Tenor, Baixo, depois os próprios) e nenhum escolhido até a pessoa tocar.
-- Mostra os nomes quando todos cabem; numa tela estreita ou com fonte grande, cada segmento mostra a letra (S, C, T, B ou a inicial do naipe próprio) e o leitor de tela diz o nome completo.
+`SegmentedControl` do naipe na sala, com só os naipes que têm faixa na música (Soprano, Mezzo-soprano, Contralto, Tenor, Barítono, Baixo, depois os próprios) e nenhum escolhido até a pessoa tocar.
+- Mostra os nomes quando todos cabem; numa tela estreita ou com fonte grande, cada segmento mostra a letra do selo (S, Mz, C, T, Br, B ou a inicial do naipe próprio) e o leitor de tela diz o nome completo.
 - Props: `options`, `selected` (nulo = nenhum), `onChanged`. Usos: "Seu naipe" na Sala do Mestre e na Tela do Cantor, com a frase "Escolha seu naipe" enquanto não há escolha.
 
 ---
@@ -124,11 +124,12 @@ Slider nativo, cor `accent`, trilho `fillMuted`. Rótulos "Minha voz" (esquerda)
 ### `SongRow`
 Linha da Biblioteca.
 - Título `listTitle`, subtítulo "Autor · status". Status de atenção em `warningInline` 600.
-- Trailing: 4 `VoicePartBadge` (S C T B), faltantes tracejados.
+- Trailing: um `VoicePartBadge` cheio por naipe padrão com faixa, na ordem S Mz C T Br B; quando os selos tomariam mais da metade da linha (tela estreita, fonte grande), descem para baixo do título. O subtítulo acompanha a escala da fonte. Sem faixa de naipe, o status diz "Incompleta".
 - Item em destaque (último ensaio) com fundo `surface`.
 
 ### `VoicePartBadge`
 - Tamanhos: 18, 22, 26 em fonte 100%; o lado acompanha a escala da fonte do sistema (44 em 200% no tamanho 22), para a letra caber inteira. Raio 6–8. Letra Geist Mono.
+- Letras: S, Mz, C, T, Br, B (`VoicePartBadge.letterOf`).
 - Variantes: `filled` (cor do naipe), `missing` (tracejado), `visitor` (contorno sólido, "V"), `all` (tinta, "Todos").
 - `custom`: naipe extra ("Solista"), cores neutras de `all` com a inicial do nome. O nome sempre aparece ao lado do selo.
 - `NaipeBadge` (`naipe_labels.dart`) escolhe a variante a partir do naipe da faixa. `naipe_labels.dart` é o único lugar que converte naipe em nome ("Baixo", "Playback", o nome do naipe extra).
@@ -201,8 +202,8 @@ Componente compartilhado por Cantor, Mestre, Visitante e Modo solo.
 
 ### `LyricLineRow`
 Editor de letra: uma linha da letra, com edição inline.
-- **Recolhida:** tempo em mono (`0:05.3`, ou "—" se não marcada), texto (`text3` "Linha sem texto" quando vazio), selo do naipe + "Naipe · dinâmica" (só o selo, sem dinâmica; só a dinâmica, sem naipe), botão "Editar" (≥ 44 dp).
-- **Expandida:** campo "Texto da linha" (1–200 caracteres), `SegmentedControl` de naipe S · C · T · B · — (leitor de tela: Soprano, Contralto, Tenor, Baixo, Nenhum), campo "Dinâmica (opcional)" (até 40; vazio = sem dinâmica). Botão vira "Concluir". Valor inválido volta ao último válido ao sair do campo, sem erro modal.
+- **Recolhida:** tempo em mono (`0:05.3`, ou "—" se não marcada), texto (`text3` "Linha sem texto" quando vazio), selo do naipe + "Naipe · dinâmica" (só o selo, sem dinâmica; só a dinâmica, sem naipe), botão "Editar" (≥ 48 dp). Se o botão deixaria pouco espaço para o texto (fonte grande, tela estreita), ele vai para uma linha própria, à direita.
+- **Expandida:** campo "Texto da linha" (1–200 caracteres), botão de naipe (selo + nome + seta, ≥ 48 dp; leitor de tela "Naipe: Contralto") que abre uma folha de `ChoiceTile` com os 6 naipes padrão e "Nenhum", o atual marcado; fechar a folha não muda nada, campo "Dinâmica (opcional)" (até 40; vazio = sem dinâmica). Botão vira "Concluir". Valor inválido volta ao último válido ao sair do campo, sem erro modal.
 - **Linha atual:** borda 2 px `accent`, texto em `listTitle` (mais forte) e rótulo semântico "Linha atual" — nunca só cor.
 - Props: `line` (`LyricDraftLine`), `isCurrent`, `expanded`, `onToggleExpanded`, `onTextChanged`, `onNaipeChanged`, `onDynamicsChanged`.
 

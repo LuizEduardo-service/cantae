@@ -92,7 +92,7 @@ void main() {
       PackageManifestJson.encode(_full),
     ).when(success: (v) => v, failure: (f) => fail(f.code));
 
-    expect(decoded.$1, 1);
+    expect(decoded.$1, 2);
     final m = decoded.$2;
     expect(m.songId, _full.songId);
     expect(m.songRevision, 0);
@@ -149,7 +149,7 @@ void main() {
     );
   });
 
-  test('encode writes formatVersion 1 and a null tempo as null', () {
+  test('encode writes formatVersion 2 and a null tempo as null', () {
     final noTempo = RoomSongManifest(
       songId: 's',
       songRevision: 7,
@@ -161,7 +161,7 @@ void main() {
     );
     final json = jsonDecode(utf8.decode(PackageManifestJson.encode(noTempo)))
         as Map<String, Object?>;
-    expect(json['formatVersion'], 1);
+    expect(json['formatVersion'], 2);
     expect(_song(json).containsKey('tempo'), isTrue);
     expect(_song(json)['tempo'], isNull);
     expect(_song(json).containsKey('songRevision'), isFalse);
@@ -194,9 +194,51 @@ void main() {
     expect(_code(PackageManifestJson.decode(_bytes(json))), 'package.corrupt');
   });
 
-  test('version 2 with an unknown body is newer-version, not corrupt', () {
+  // NAI-18: a version-1 file from an older app still opens.
+  test('a version-1 file decodes as version 1', () {
+    final json = _validJson()..['formatVersion'] = 1;
+    final decoded = PackageManifestJson.decode(_bytes(json))
+        .when(success: (v) => v, failure: (f) => fail(f.code));
+    expect(decoded.$1, 1);
+    expect(decoded.$2.name, 'Ave Verum Corpus');
+  });
+
+  test('Mezzo-soprano and Barítono survive encode then decode', () {
+    final m = RoomSongManifest(
+      songId: 's',
+      songRevision: 0,
+      name: 'Ave',
+      author: '',
+      version: '',
+      tracks: [
+        for (final (id, naipe) in [
+          ('mz', Naipe.mezzoSoprano),
+          ('br', Naipe.baritone),
+        ])
+          ManifestTrack(
+            trackId: id,
+            naipe: naipe,
+            startDelayMs: 0,
+            isPlayback: false,
+            sha256: id.padRight(64, 'a'),
+            sizeBytes: 1,
+            extension: 'mp3',
+          ),
+      ],
+      lyrics: const [
+        LyricLine(text: 'Ave', onsetMs: 0, naipe: Naipe.baritone),
+        LyricLine(text: 'Maria', onsetMs: 900, naipe: Naipe.mezzoSoprano),
+      ],
+    );
+    final d = PackageManifestJson.decode(PackageManifestJson.encode(m))
+        .when(success: (v) => v.$2, failure: (f) => fail(f.code));
+    expect(d.tracks.map((t) => t.naipe), [Naipe.mezzoSoprano, Naipe.baritone]);
+    expect(d.lyrics.map((l) => l.naipe), [Naipe.baritone, Naipe.mezzoSoprano]);
+  });
+
+  test('version 3 with an unknown body is newer-version, not corrupt', () {
     final json = {
-      'formatVersion': 2,
+      'formatVersion': 3,
       'pieces': [
         {'kind': 'score'},
       ],
@@ -243,7 +285,7 @@ void main() {
     ((_song(json)['tracks']! as List)[0] as Map)['gain'] = 0.8;
     final decoded = PackageManifestJson.decode(_bytes(json))
         .when(success: (v) => v, failure: (f) => fail(f.code));
-    expect(decoded.$1, 1);
+    expect(decoded.$1, 2);
     expect(decoded.$2.name, 'Ave Verum Corpus');
     expect(decoded.$2.tracks, hasLength(3));
   });

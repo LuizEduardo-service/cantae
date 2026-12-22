@@ -241,22 +241,6 @@
       }
     }
   },
-  "songMissingNaipe": "Falta {naipe}",
-  "@songMissingNaipe": {
-    "placeholders": {
-      "naipe": {
-        "type": "String"
-      }
-    }
-  },
-  "songMissingNaipes": "Faltam {count} naipes",
-  "@songMissingNaipes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "tempoTitle": "Andamento",
   "tempoBpmRange": "Entre 30 e 300",
   "tempoBeatsLabel": "Tempos por compasso",
@@ -458,14 +442,6 @@
   "discard": "Descartar",
   "cutInProgress": "Você tem um corte em andamento.",
   "resumeCut": "Retomar corte",
-  "uploadTrackOf": "Enviar faixa de {naipe}",
-  "@uploadTrackOf": {
-    "placeholders": {
-      "naipe": {
-        "type": "String"
-      }
-    }
-  },
   "uploadTrack": "Enviar faixa",
   "pastRehearsals": "Ensaios anteriores",
   "pastRehearsalsCount": "Ensaios anteriores ({count})",
@@ -514,7 +490,6 @@
   "nameLabel": "Nome",
   "authorOptional": "Autor (opcional)",
   "filesUnavailable": "Arquivos indisponíveis",
-  "extraNaipes": "Naipes extras",
   "songNotSaved": "Música não salva",
   "checkingFile": "Conferindo arquivo…",
   "noTrack": "Sem faixa",
@@ -842,5 +817,17 @@
   "erasing": "Apagando…",
   "eraseEverything": "Apagar perfil e tudo deste aparelho",
   "exporting": "Exportando…",
-  "exportMyData": "Exportar meus dados"
+  "exportMyData": "Exportar meus dados",
+  "naipeMezzoSoprano": "Mezzo-soprano",
+  "naipeBaritone": "Barítono",
+  "songIncomplete": "Incompleta",
+  "standardNaipesHeading": "Naipes padrão",
+  "naipeOfLine": "Naipe: {name}",
+  "@naipeOfLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

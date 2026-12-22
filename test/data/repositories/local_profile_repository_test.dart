@@ -122,6 +122,19 @@ void main() {
       expect(saved.deviceId, 'dev');
       expect(saved.displayName, 'Ana Souza');
       expect(saved.defaultNaipe, Naipe.contralto);
+      // NAI-19: the new naipes are a valid default too.
+      final baritone = profile(await repo.saveProfile(
+        displayName: 'Ana Souza',
+        defaultNaipe: Naipe.baritone,
+        photoFile: 'photo-1.png',
+      ));
+      expect(baritone.defaultNaipe, Naipe.baritone);
+      expect(profile(await repo.load()).defaultNaipe, Naipe.baritone);
+      profile(await repo.saveProfile(
+        displayName: 'Ana Souza',
+        defaultNaipe: Naipe.contralto,
+        photoFile: 'photo-1.png',
+      ));
       expect(saved.photoFile, 'photo-1.png');
       expect(saved.onboarded, isTrue);
       expect(saved.themeChoice, ThemeChoice.dark);

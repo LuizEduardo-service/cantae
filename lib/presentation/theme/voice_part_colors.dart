@@ -2,9 +2,19 @@ import 'package:flutter/material.dart';
 
 import 'cantae_colors.dart';
 
-/// The seven naipe/role identities from `docs/design/DESIGN_SYSTEM.md` §2.3.
+/// The naipe/role identities from `docs/design/DESIGN_SYSTEM.md` §2.3.
 /// Always paired with a letter or name in the UI — never color alone.
-enum VoicePart { soprano, contralto, tenor, baixo, todos, semFaixa, visitante }
+enum VoicePart {
+  soprano,
+  mezzo,
+  contralto,
+  tenor,
+  baritono,
+  baixo,
+  todos,
+  semFaixa,
+  visitante,
+}
 
 /// A naipe's background and text color for one theme brightness.
 @immutable
@@ -34,6 +44,12 @@ abstract final class VoicePartColors {
               isDark ? const Color(0xFFE59B78) : const Color(0xFFB4512A),
           textColor: isDark ? const Color(0xFF121413) : const Color(0xFFFFFFFF),
         );
+      case VoicePart.mezzo:
+        return VoicePartColor(
+          background:
+              isDark ? const Color(0xFFE8919D) : const Color(0xFFA13A4A),
+          textColor: isDark ? const Color(0xFF121413) : const Color(0xFFFFFFFF),
+        );
       case VoicePart.contralto:
         return VoicePartColor(
           background:
@@ -44,6 +60,12 @@ abstract final class VoicePartColors {
         return VoicePartColor(
           background:
               isDark ? const Color(0xFF8DB6E6) : const Color(0xFF2F5F92),
+          textColor: isDark ? const Color(0xFF121413) : const Color(0xFFFFFFFF),
+        );
+      case VoicePart.baritono:
+        return VoicePartColor(
+          background:
+              isDark ? const Color(0xFF85C1C9) : const Color(0xFF2B6670),
           textColor: isDark ? const Color(0xFF121413) : const Color(0xFFFFFFFF),
         );
       case VoicePart.baixo:

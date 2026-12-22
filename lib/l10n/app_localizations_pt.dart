@@ -298,16 +298,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String songMissingNaipe(String naipe) {
-    return 'Falta $naipe';
-  }
-
-  @override
-  String songMissingNaipes(int count) {
-    return 'Faltam $count naipes';
-  }
-
-  @override
   String get tempoTitle => 'Andamento';
 
   @override
@@ -652,11 +642,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get resumeCut => 'Retomar corte';
 
   @override
-  String uploadTrackOf(String naipe) {
-    return 'Enviar faixa de $naipe';
-  }
-
-  @override
   String get uploadTrack => 'Enviar faixa';
 
   @override
@@ -765,9 +750,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get filesUnavailable => 'Arquivos indisponíveis';
-
-  @override
-  String get extraNaipes => 'Naipes extras';
 
   @override
   String get songNotSaved => 'Música não salva';
@@ -1410,4 +1392,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get exportMyData => 'Exportar meus dados';
+
+  @override
+  String get naipeMezzoSoprano => 'Mezzo-soprano';
+
+  @override
+  String get naipeBaritone => 'Barítono';
+
+  @override
+  String get songIncomplete => 'Incompleta';
+
+  @override
+  String get standardNaipesHeading => 'Naipes padrão';
+
+  @override
+  String naipeOfLine(String name) {
+    return 'Naipe: $name';
+  }
 }

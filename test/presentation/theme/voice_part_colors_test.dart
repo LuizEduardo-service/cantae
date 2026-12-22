@@ -30,6 +30,19 @@ void main() {
       expect(color.textColor, const Color(0xFFFFFFFF));
     });
 
+    // NAI-03: colors approved by the user (2026-12-22), AA with white.
+    test('mezzo', () {
+      final color = VoicePartColors.of(VoicePart.mezzo, Brightness.light);
+      expect(color.background, const Color(0xFFA13A4A));
+      expect(color.textColor, const Color(0xFFFFFFFF));
+    });
+
+    test('baritono', () {
+      final color = VoicePartColors.of(VoicePart.baritono, Brightness.light);
+      expect(color.background, const Color(0xFF2B6670));
+      expect(color.textColor, const Color(0xFFFFFFFF));
+    });
+
     test('todos', () {
       final color = VoicePartColors.of(VoicePart.todos, Brightness.light);
       expect(color.background, const Color(0xFF1B1B1B));
@@ -54,6 +67,18 @@ void main() {
   });
 
   group('VoicePartColors.of — dark', () {
+    test('mezzo', () {
+      final color = VoicePartColors.of(VoicePart.mezzo, Brightness.dark);
+      expect(color.background, const Color(0xFFE8919D));
+      expect(color.textColor, const Color(0xFF121413));
+    });
+
+    test('baritono', () {
+      final color = VoicePartColors.of(VoicePart.baritono, Brightness.dark);
+      expect(color.background, const Color(0xFF85C1C9));
+      expect(color.textColor, const Color(0xFF121413));
+    });
+
     test('soprano', () {
       final color = VoicePartColors.of(VoicePart.soprano, Brightness.dark);
       expect(color.background, const Color(0xFFE59B78));

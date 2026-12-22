@@ -134,6 +134,14 @@ class SongEditorState {
 
   bool get canAddCustomNaipe => customSlots.length < maxCustomNaipesPerSong;
 
+  /// Standard naipes with no row yet, in display order (NAI-09).
+  List<Naipe> get addableStandardNaipes {
+    final used = {for (final s in slots) s.slot};
+    return standardNaipes
+        .where((n) => !used.contains(TrackSlot.standard(n)))
+        .toList();
+  }
+
   /// Device custom naipes this song does not use yet.
   List<CustomNaipe> get addableCustomNaipes {
     final used = {for (final s in customSlots) s.slot.customNaipe!};
@@ -200,13 +208,6 @@ String _messageFor(AppLocalizations t, String code) => switch (code) {
       _ => t.fileReadFailed,
     };
 
-const _standardOrder = [
-  Naipe.soprano,
-  Naipe.contralto,
-  Naipe.tenor,
-  Naipe.bass
-];
-
 /// The editor for a new song (`null`) or an existing one (its id).
 final songEditorProvider = StateNotifierProvider.autoDispose
     .family<SongEditorNotifier, SongEditorState, String?>(
@@ -244,11 +245,8 @@ class SongEditorNotifier extends StateNotifier<SongEditorState> {
   List<SongTrack> _untouched = const [];
   final Map<TrackSlot, int> _pickTokens = {};
 
-  static List<TrackSlotState> _emptySlots() => [
-        for (final naipe in _standardOrder)
-          TrackSlotState(slot: TrackSlot.standard(naipe)),
-        const TrackSlotState(slot: TrackSlot.playback()),
-      ];
+  static List<TrackSlotState> _emptySlots() =>
+      [const TrackSlotState(slot: TrackSlot.playback())];
 
   Future<void> _loadCustomNaipes() async {
     final result = await _ref.read(customNaipeRepositoryProvider).getAll();
@@ -278,11 +276,12 @@ class SongEditorNotifier extends StateNotifier<SongEditorState> {
     _base = song;
     final slots = <TrackSlotState>[];
     final untouched = <SongTrack>[];
-    for (final naipe in _standardOrder) {
-      slots.add(TrackSlotState(
-        slot: TrackSlot.standard(naipe),
-        saved: song.tracks.where((t) => t.naipe == naipe).firstOrNull,
-      ));
+    for (final naipe in standardNaipes) {
+      final saved = song.tracks.where((t) => t.naipe == naipe).firstOrNull;
+      if (saved != null) {
+        slots
+            .add(TrackSlotState(slot: TrackSlot.standard(naipe), saved: saved));
+      }
     }
     slots.add(TrackSlotState(
       slot: const TrackSlot.playback(),
@@ -324,17 +323,24 @@ class SongEditorNotifier extends StateNotifier<SongEditorState> {
 
   /// Opens the picker for [slot] and checks the chosen file (UPL-03, 07-09,
   /// 11). A newer pick for the same slot wins over a slower older one.
+  /// A standard naipe without a row gets one while its file is picked, and
+  /// loses it again when no file comes (NAI-10, NAI-11).
   Future<void> pickFor(TrackSlot slot) async {
     state = state.copyWith(clearPickerError: true);
+    _addStandardRow(slot);
     final picked = await _ref.read(trackFilePickerProvider).pick();
     if (!mounted) return;
     final failure = picked.when(success: (_) => null, failure: (f) => f);
     if (failure != null) {
       state = state.copyWith(pickerError: _message(failure.code));
+      _dropEmptyStandardRow(slot);
       return;
     }
     final file = picked.when(success: (f) => f, failure: (_) => null);
-    if (file == null) return;
+    if (file == null) {
+      _dropEmptyStandardRow(slot);
+      return;
+    }
 
     final token = (_pickTokens[slot] ?? 0) + 1;
     _pickTokens[slot] = token;
@@ -355,8 +361,37 @@ class SongEditorNotifier extends StateNotifier<SongEditorState> {
     );
   }
 
-  /// Leaves [slot] without a track (a saved one is removed on save).
-  void removeTrack(TrackSlot slot) => _updateSlot(
+  bool _isStandard(TrackSlot slot) =>
+      !slot.isPlayback && slot.customNaipe == null;
+
+  void _addStandardRow(TrackSlot slot) {
+    if (!_isStandard(slot) || state.slots.any((s) => s.slot == slot)) return;
+    final rank = standardNaipes.indexOf(slot.naipe);
+    final at = state.slots.indexWhere((s) =>
+        !_isStandard(s.slot) || standardNaipes.indexOf(s.slot.naipe) > rank);
+    final slots = [...state.slots]
+      ..insert(at < 0 ? state.slots.length : at, TrackSlotState(slot: slot));
+    state = state.copyWith(slots: slots);
+  }
+
+  void _dropEmptyStandardRow(TrackSlot slot) {
+    final row = state.slots.where((s) => s.slot == slot).firstOrNull;
+    if (row == null || !_isStandard(slot) || row.current != null) return;
+    state = state.copyWith(
+        slots: state.slots.where((s) => s.slot != slot).toList());
+  }
+
+  /// Leaves [slot] without a track (a saved one is removed on save). A
+  /// standard naipe's row goes away (NAI-11).
+  void removeTrack(TrackSlot slot) {
+    if (_isStandard(slot)) {
+      removeCustomSlot(slot);
+      return;
+    }
+    _removeFile(slot);
+  }
+
+  void _removeFile(TrackSlot slot) => _updateSlot(
         slot,
         (s) => s.copyWith(
           clearChosen: true,
@@ -396,7 +431,8 @@ class SongEditorNotifier extends StateNotifier<SongEditorState> {
     );
   }
 
-  /// Takes a custom naipe row out of this song; the device list keeps it.
+  /// Takes a naipe row out of this song; the device list keeps a custom
+  /// naipe.
   void removeCustomSlot(TrackSlot slot) {
     state = state.copyWith(
       slots: state.slots.where((s) => s.slot != slot).toList(),

@@ -264,19 +264,16 @@ class _Form extends StatelessWidget {
           ),
         ],
         const SizedBox(height: CantaeSpacing.space6),
+        // Only the naipes with a row; the others come from the sheet (NAI-09).
         _SectionLabel(context.l10n.naipesHeading),
         for (final s in standard) row(s),
-        const SizedBox(height: CantaeSpacing.space5),
-        _SectionLabel(context.l10n.trackPlayback),
-        for (final s in playback) row(s),
-        const SizedBox(height: CantaeSpacing.space5),
-        _SectionLabel(context.l10n.extraNaipes),
         for (final s in state.customSlots) row(s),
         if (!readOnly) ...[
           const SizedBox(height: CantaeSpacing.space2),
           SecondaryButton(
             label: context.l10n.addNaipe,
-            onPressed: state.canAddCustomNaipe
+            onPressed: state.canAddCustomNaipe ||
+                    state.addableStandardNaipes.isNotEmpty
                 ? () => AddNaipeSheet.show(context, songId: songId)
                 : null,
           ),
@@ -288,6 +285,9 @@ class _Form extends StatelessWidget {
             ),
           ],
         ],
+        const SizedBox(height: CantaeSpacing.space5),
+        _SectionLabel(context.l10n.trackPlayback),
+        for (final s in playback) row(s),
         if (saveError != null) ...[
           const SizedBox(height: CantaeSpacing.space4),
           Semantics(
@@ -467,7 +467,9 @@ class _SlotRow extends StatelessWidget {
     final name = _slotName(context.l10n, slot);
     final error = slot.error;
     final hasFile = slot.current != null;
-    final isCustom = slot.slot.customNaipe != null;
+    // A custom naipe always, a standard one while it has no file (NAI-11).
+    final canDrop =
+        slot.slot.customNaipe != null || (!slot.slot.isPlayback && !hasFile);
 
     _RowAction action(String label, String semantic, VoidCallback onTap) =>
         _RowAction(
@@ -544,7 +546,7 @@ class _SlotRow extends StatelessWidget {
                   action(context.l10n.remove, context.l10n.removeTrackOf(name),
                       () => _remove(context)),
                 ],
-                if (isCustom)
+                if (canDrop)
                   action(context.l10n.dropNaipe, context.l10n.dropNaipeOf(name),
                       () => _dropCustom(context)),
               ],

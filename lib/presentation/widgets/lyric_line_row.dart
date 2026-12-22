@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/naipe.dart';
@@ -6,36 +8,10 @@ import '../providers/lyrics_editor_notifier.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
-import 'segmented_control.dart';
+import 'choice_tile.dart';
 import 'track_align_row.dart' show TrackAlignDuration;
 import 'voice_part_badge.dart';
 import 'naipe_labels.dart';
-
-/// Naipe options: the badge letters, read out by full name. Full names do
-/// not fit five segments on a 360 dp phone.
-List<SegmentedOption<Naipe?>> _naipeOptions(AppLocalizations l10n) => [
-      SegmentedOption(
-        label: 'S',
-        value: Naipe.soprano,
-        semanticLabel: l10n.naipeSoprano,
-      ),
-      SegmentedOption(
-        label: 'C',
-        value: Naipe.contralto,
-        semanticLabel: l10n.naipeContralto,
-      ),
-      SegmentedOption(
-        label: 'T',
-        value: Naipe.tenor,
-        semanticLabel: l10n.naipeTenor,
-      ),
-      SegmentedOption(
-        label: 'B',
-        value: Naipe.bass,
-        semanticLabel: l10n.naipeBass,
-      ),
-      SegmentedOption(label: '—', value: null, semanticLabel: l10n.naipeNone),
-    ];
 
 /// One line in the lyrics editor: collapsed (tempo, texto, selo + dinâmica,
 /// "Editar") or expanded inline (texto, naipe, dinâmica). Invalid text or
@@ -181,9 +157,8 @@ class _LyricLineRowState extends State<LyricLineRow> {
                 style: CantaeTypography.caption.copyWith(color: colors.text2),
               ),
               const SizedBox(height: CantaeSpacing.space1),
-              SegmentedControl<Naipe?>(
-                options: _naipeOptions(context.l10n),
-                selected: widget.line.naipe,
+              _NaipeButton(
+                naipe: widget.line.naipe,
                 onChanged: widget.onNaipeChanged,
               ),
               const SizedBox(height: CantaeSpacing.space3),
@@ -218,43 +193,61 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final onsetMs = line.onsetMs;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          onsetMs == null ? '—' : TrackAlignDuration.format(onsetMs),
-          style: CantaeTypography.mono.copyWith(color: colors.text2),
-        ),
-        const SizedBox(width: CantaeSpacing.space3),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (line.hasText)
-                Text(
-                  line.text,
-                  style: (isCurrent
-                          ? CantaeTypography.listTitle
-                          : CantaeTypography.body)
-                      .copyWith(color: colors.text),
-                )
-              else
-                Text(
-                  context.l10n.lyricLineEmpty,
-                  style: CantaeTypography.body.copyWith(color: colors.text3),
-                ),
-              _NaipeLine(naipe: line.naipe, dynamics: line.dynamics),
-            ],
-          ),
-        ),
-        const SizedBox(width: CantaeSpacing.space2),
-        _EditButton(
-          label: expanded ? context.l10n.done : context.l10n.edit,
-          onTap: onToggleExpanded,
-        ),
-      ],
+    final button = _EditButton(
+      label: expanded ? context.l10n.done : context.l10n.edit,
+      onTap: onToggleExpanded,
     );
+
+    return LayoutBuilder(builder: (context, constraints) {
+      // With a large font the button would leave the text a few pixels:
+      // it goes to its own line instead.
+      final beside = _EditButton.widthOf(context, button.label) <=
+          constraints.maxWidth / 3;
+      final content = Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            onsetMs == null ? '—' : TrackAlignDuration.format(onsetMs),
+            style: CantaeTypography.mono.copyWith(color: colors.text2),
+          ),
+          const SizedBox(width: CantaeSpacing.space3),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (line.hasText)
+                  Text(
+                    line.text,
+                    style: (isCurrent
+                            ? CantaeTypography.listTitle
+                            : CantaeTypography.body)
+                        .copyWith(color: colors.text),
+                  )
+                else
+                  Text(
+                    context.l10n.lyricLineEmpty,
+                    style: CantaeTypography.body.copyWith(color: colors.text3),
+                  ),
+                _NaipeLine(naipe: line.naipe, dynamics: line.dynamics),
+              ],
+            ),
+          ),
+          if (beside) ...[
+            const SizedBox(width: CantaeSpacing.space2),
+            button,
+          ],
+        ],
+      );
+      if (beside) return content;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          content,
+          const SizedBox(height: CantaeSpacing.space2),
+          Align(alignment: Alignment.centerRight, child: button),
+        ],
+      );
+    });
   }
 }
 
@@ -311,6 +304,22 @@ class _EditButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
+  /// The width [label] takes with the system font, padding included.
+  static double widthOf(BuildContext context, String label) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: CantaeTypography.label),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = math.max(
+      painter.width + CantaeSpacing.space2 * 2,
+      CantaeSpacing.minTouchTarget,
+    );
+    painter.dispose();
+    return width;
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
@@ -321,7 +330,10 @@ class _EditButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(CantaeRadii.radiusXs),
         child: Container(
-          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+          constraints: const BoxConstraints(
+            minWidth: CantaeSpacing.minTouchTarget,
+            minHeight: CantaeSpacing.minTouchTarget,
+          ),
           padding: const EdgeInsets.symmetric(horizontal: CantaeSpacing.space2),
           alignment: Alignment.center,
           decoration: BoxDecoration(
@@ -381,4 +393,107 @@ class _Field extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The line's naipe: badge and name, opening [_pickNaipe] (NAI-14). Seven
+/// options do not fit a segmented control on a 320 dp phone.
+class _NaipeButton extends StatelessWidget {
+  const _NaipeButton({required this.naipe, required this.onChanged});
+
+  final Naipe? naipe;
+  final ValueChanged<Naipe?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<CantaeColors>()!;
+    final naipe = this.naipe;
+    final name = naipe == null
+        ? context.l10n.naipeNone
+        : naipeDisplayName(context.l10n, naipe);
+    return Semantics(
+      container: true,
+      button: true,
+      label: context.l10n.naipeOfLine(name),
+      child: InkWell(
+        onTap: () async {
+          final picked = await _pickNaipe(context, naipe);
+          if (picked != null) onChanged(picked.naipe);
+        },
+        child: ConstrainedBox(
+          constraints:
+              const BoxConstraints(minHeight: CantaeSpacing.minTouchTarget),
+          child: ExcludeSemantics(
+            child: Row(
+              children: [
+                if (naipe != null) ...[
+                  NaipeBadge(naipe: naipe),
+                  const SizedBox(width: CantaeSpacing.space3),
+                ],
+                Expanded(
+                  child: Text(
+                    name,
+                    style: CantaeTypography.body.copyWith(color: colors.text),
+                  ),
+                ),
+                Icon(Icons.expand_more, color: colors.text2),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The six standard naipes and "Nenhum" as radios (NAI-15). Null when the
+/// sheet was closed without a choice.
+Future<({Naipe? naipe})?> _pickNaipe(BuildContext context, Naipe? current) {
+  final colors = Theme.of(context).extension<CantaeColors>()!;
+  return showModalBottomSheet<({Naipe? naipe})>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    barrierColor: colors.scrim,
+    builder: (context) {
+      Widget tile(String label, Naipe? naipe) => Padding(
+            padding: const EdgeInsets.only(bottom: CantaeSpacing.space2),
+            child: ChoiceTile(
+              label: label,
+              voicePart: naipe == null ? null : voicePartForNaipe(naipe),
+              selected: naipe == current,
+              onChanged: (_) => Navigator.of(context).pop((naipe: naipe)),
+            ),
+          );
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(CantaeRadii.radiusSheet),
+          ),
+        ),
+        child: SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+            ),
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.all(CantaeSpacing.space5),
+              children: [
+                Text(
+                  context.l10n.naipeHeading,
+                  style:
+                      CantaeTypography.titleSheet.copyWith(color: colors.text),
+                ),
+                const SizedBox(height: CantaeSpacing.space3),
+                for (final n in standardNaipes)
+                  tile(naipeDisplayName(context.l10n, n), n),
+                tile(context.l10n.naipeNone, null),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }

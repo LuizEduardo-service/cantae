@@ -22,6 +22,7 @@ import 'package:cantae/presentation/providers/rehearsal_providers.dart';
 import 'package:cantae/presentation/providers/song_export_notifier.dart';
 import 'package:cantae/presentation/routing/app_router.dart';
 import 'package:cantae/presentation/screens/package_import/package_conflict_sheet.dart';
+import 'package:cantae/presentation/widgets/voice_part_badge.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,6 +37,12 @@ void _step(String line) {
 
 String _describe(List<Song> songs) =>
     songs.map((s) => '"${s.name}" (${s.tracks.length} tracks)').join(', ');
+
+/// The Detalhe's Baixo badge drawn as a track it has.
+final _baixoFilled = find.byWidgetPredicate((w) =>
+    w is VoicePartBadge &&
+    w.part == VoicePart.baixo &&
+    w.variant == VoicePartBadgeVariant.filled);
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -71,7 +78,7 @@ void main() {
         '${p.basename(bigger.path)} (5 tracks)');
     await marina.close(tester);
 
-    // Ana: "Ave Verum" with 3 tracks (no Baixo, so "Incompleta"),
+    // Ana: "Ave Verum" with 3 tracks (no Baixo),
     // rehearsed once.
     final ana = PackagePhone('ana', root);
     final rehearsedAt = DateTime(2026, 11, 25, 19, 40);
@@ -183,9 +190,10 @@ void main() {
     expect(find.text('Ave Verum'), findsOneWidget);
     _step('Biblioteca on screen lists "Ave Verum" and "Ave Verum (cópia)"');
 
-    // Open Ana's Detalhe before replacing, so it is cached as "Incompleta".
+    // Open Ana's Detalhe before replacing, so it is cached without Baixo.
     router.goNamed('song-detail', pathParameters: {'id': mine.song.id});
-    await settlePackageE2e(tester, () => find.textContaining('Incompleta'));
+    await settlePackageE2e(tester, () => find.text('Ensaiar só'));
+    expect(_baixoFilled, findsNothing);
 
     // PKG-27: replace keeps the history and the last rehearsal.
     await conflict();
@@ -200,9 +208,9 @@ void main() {
     expect(await logs(mine.song.id), 1);
     // The Detalhe opened after the replace shows the pack's version.
     expect(find.text('Ave Verum'), findsOneWidget);
-    expect(find.textContaining('Incompleta'), findsNothing);
+    expect(_baixoFilled, findsOneWidget);
     _step('replace → Detalhe on screen shows the 5-track version, '
-        'no longer "Incompleta"');
+        'now with a Baixo track');
     noStaging();
     _step('replace → "Música substituída."; library: ${_describe(songs)}; '
         'history ${await logs(mine.song.id)} rehearsal, last rehearsed '

@@ -6,7 +6,10 @@ import 'package:cantae/domain/rehearsal_room/room_song_manifest.dart';
 /// The rules of a `.cantae` file: a ZIP holding `manifest.json` and one
 /// `tracks/<sha256>.<ext>` per distinct hash, nothing else (PKG-05).
 abstract final class SongPackage {
-  static const formatVersion = 1;
+  /// 2: Mezzo-soprano and Barítono (AD-024). Every version from
+  /// [oldestFormatVersion] up reads.
+  static const formatVersion = 2;
+  static const oldestFormatVersion = 1;
   static const manifestEntry = 'manifest.json';
   static const maxManifestBytes = 1024 * 1024;
 
@@ -40,7 +43,7 @@ abstract final class SongPackage {
     if (version > formatVersion) {
       return Result.failure(PackageFailure(code: 'package.newer-version'));
     }
-    if (version < formatVersion) return _corrupt();
+    if (version < oldestFormatVersion) return _corrupt();
     final valid = RoomSongManifest.validate(m).isSuccess;
     return valid && m.tracks.isNotEmpty ? Result.success(m) : _corrupt();
   }

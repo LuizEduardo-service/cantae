@@ -146,13 +146,22 @@ void main() {
       );
     });
 
-    test('version 2 is newer-version', () {
-      expect(_code(SongPackage.accept(2, _twoTracks)), 'package.newer-version');
+    // NAI-18: version 2 carries Mezzo-soprano and Barítono; 1 still reads.
+    test('version 2 with a valid manifest is accepted as is', () {
+      final result = SongPackage.accept(2, _twoTracks);
+      expect(
+        result.when(success: (m) => m, failure: (_) => null),
+        same(_twoTracks),
+      );
     });
 
-    test('version 2 is newer-version even with an invalid body', () {
+    test('version 3 is newer-version', () {
+      expect(_code(SongPackage.accept(3, _twoTracks)), 'package.newer-version');
+    });
+
+    test('version 3 is newer-version even with an invalid body', () {
       expect(
-        _code(SongPackage.accept(2, _manifest(const []))),
+        _code(SongPackage.accept(3, _manifest(const []))),
         'package.newer-version',
       );
     });

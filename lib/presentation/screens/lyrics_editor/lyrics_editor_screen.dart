@@ -369,14 +369,17 @@ class _AddLineButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(CantaeRadii.radiusMd),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints:
+              const BoxConstraints(minHeight: CantaeSpacing.minTouchTarget),
           child: Row(
             children: [
               Icon(Icons.add, color: colors.text),
               const SizedBox(width: CantaeSpacing.space2),
-              Text(
-                context.l10n.addLine,
-                style: CantaeTypography.label.copyWith(color: colors.text),
+              Flexible(
+                child: Text(
+                  context.l10n.addLine,
+                  style: CantaeTypography.label.copyWith(color: colors.text),
+                ),
               ),
             ],
           ),

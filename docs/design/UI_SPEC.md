@@ -88,27 +88,28 @@ Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no 
 - **Exportar:** cria o pacote `<nome>.cantae` e abre o menu Compartilhar do sistema. Enquanto prepara, a pílula mostra "Preparando pacote…", desativada, como região viva, e ignora toques. Música sem faixa: toast "Adicione uma faixa antes de exportar.". Falha: toast "Não deu para criar o pacote. Tente de novo." e o menu não abre. Fechar o menu sem escolher não mostra toast.
 - **Cabeçalho:** título, "Autor · duração · origem".
 - **Banner warning (condicional):** rascunho do Studio pendente → "Retomar corte" / "Descartar" (Descartar pede confirmação).
-- **Naipes:** grupo com 4 linhas; faltante com selo tracejado e "Enviar faixa" (abre "Faixas" já no seletor daquele naipe, §6.4). Naipes extras aparecem abaixo, com selo neutro e a inicial.
+- **Naipes:** uma linha por naipe padrão que tem faixa, na ordem Soprano, Mezzo-soprano, Contralto, Tenor, Barítono, Baixo; depois os naipes extras, com selo neutro e a inicial. Abaixo, uma linha "Enviar faixa" abre "Faixas" (§6.4), onde "Adicionar naipe" escolhe o naipe.
 - **Preparar:** Cortar áudio no Studio › · Alinhar entradas › · Sincronizar letra (3 de 5) › · Ensaios anteriores (7) ›.
 - **Rodapé:** [S] Ensaiar só · [P] Ensaiar em grupo.
 - **Papéis:** Cantor que recebeu a música vê versão somente leitura: sem "Preparar" nem "Enviar faixa"; mantém "Ensaiar só" e uma seção "Ensaios" só com "Ensaios anteriores (N)" (o histórico vale para todos os papéis, PRD UX §6.16).
-- **Estados:** completa, incompleta (aviso de naipe faltando), rascunho pendente.
+- **Estados:** completa (ao menos uma faixa de naipe), incompleta (só playback ou nenhuma faixa: "Incompleta"), rascunho pendente.
 
 ## 6.4 Nova música / Faixas
-- **Entradas:** "Cadastrar primeira música" (Biblioteca vazia) abre "Nova música". "Enviar faixa" no Detalhe, no Modo solo e no Alinhamento abre "Faixas" da música. No Detalhe, o seletor de arquivos já abre no naipe tocado.
+- **Entradas:** "Cadastrar primeira música" (Biblioteca vazia) abre "Nova música". "Enviar faixa" no Detalhe, no Modo solo e no Alinhamento abre "Faixas" da música.
 - **Topo:** ‹ Biblioteca (nova) ou ‹ nome da música. Título "Nova música" ou "Faixas".
 - **Campos:** Nome (obrigatório, até 80) e Autor (opcional, até 80). O limite aparece no campo.
-- **Naipes:** 4 linhas (Soprano, Contralto, Tenor, Baixo). Cada linha tem selo, nome e uma linha de estado:
+- **Naipes:** uma linha por naipe padrão que tem faixa (Soprano, Mezzo-soprano, Contralto, Tenor, Barítono, Baixo, nessa ordem), depois os naipes extras, depois [S] "Adicionar naipe". Música nova começa sem linhas de naipe. Cada linha tem selo, nome e uma linha de estado:
   - "Sem faixa";
   - "Conferindo arquivo…";
   - nome do arquivo · tamanho em mono ("12,4 MB");
   - "Faixa salva", para faixas antigas sem nome de arquivo.
 - **Ações por linha:** "Escolher arquivo", ou "Trocar" e "Remover". Trocar ou remover uma faixa já salva pede `ConfirmSheet`. A faixa trocada entra com atraso zero.
 - **Playback:** linha "Playback (opcional)", sem selo, com as mesmas ações.
-- **Naipes extras:**
-  - Linhas com selo neutro e a inicial, mais "Tirar naipe".
-  - [S] "Adicionar naipe" abre uma folha com "Naipes já criados" e o campo "Novo naipe" + "Criar naipe". O nome tem até 24 caracteres e não repete um naipe padrão, "Playback" ou um naipe extra já existente.
-  - Com 4 extras, o botão fica desabilitado e aparece "Até 4 naipes extras por música.".
+- **Adicionar naipe:**
+  - A folha mostra primeiro "Naipes padrão" (os que ainda não estão na lista); escolher um acrescenta a linha e abre o seletor de arquivos. Cancelar o seletor tira a linha de novo.
+  - Depois vêm "Naipes já criados" e o campo "Novo naipe" + "Criar naipe". O nome tem até 24 caracteres e não repete um naipe padrão (incluindo Mezzo-soprano e Barítono), "Playback" ou um naipe extra já existente.
+  - Com 4 extras, a folha troca a parte de extras por "Até 4 naipes extras por música."; o botão só fica desabilitado quando também não sobra naipe padrão.
+  - Naipe extra e naipe padrão sem arquivo têm "Tirar naipe". Remover a faixa de um naipe padrão tira a linha.
 - **Rodapé:** [P] Salvar música. Fica desabilitado com nome inválido ou arquivo em conferência, e mostra andamento enquanto salva. Ao salvar, abre o Detalhe.
 - **Estados:**
   - *Carregando*.
@@ -122,7 +123,7 @@ Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no 
 
 ## 6.5 Alinhamento de faixas
 - **Topo:** ‹ nome da música. Título "Alinhar entradas" + instrução.
-- **Conteúdo:** uma `TrackAlignRow` por faixa: os 4 naipes padrão na ordem e depois os naipes extras (selo neutro e nome).
+- **Conteúdo:** uma `TrackAlignRow` por faixa: os naipes padrão na ordem Soprano, Mezzo-soprano, Contralto, Tenor, Barítono, Baixo, e depois os naipes extras (selo neutro e nome).
 - **Rodapé:** [S] Ouvir em loop · [P] Salvar atrasos (toast "Atrasos salvos").
 - **Estados:**
   - *Sem faixas*: EmptyState que leva ao Studio ou ao upload.
@@ -132,7 +133,7 @@ Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no 
 ## 6.6 Editor de letra
 - **Pré‑condição:** ao menos uma faixa cadastrada; caso contrário, banner warning "Sem faixas para ouvir" com ação "Alinhar faixas" e "Ouvir com a letra" desabilitado. Digitar, editar e salvar a letra continuam liberados.
 - **Topo:** Voltar · "Ouvir com a letra" (vira "Parar de ouvir" no modo de marcação). Título "Letra" + "3 de 5 marcadas" (números em mono, região viva).
-- **Conteúdo:** grupo de `LyricLineRow`: tempo (mono, "—" se não marcado), texto, selo do naipe + "Naipe · dinâmica", "Editar" (expande na própria linha). A linha atual aparece destacada. "+ Acrescentar linha".
+- **Conteúdo:** grupo de `LyricLineRow`: tempo (mono, "—" se não marcado), texto, selo do naipe + "Naipe · dinâmica", "Editar" (expande na própria linha). Expandida, o naipe é um botão "Naipe: Contralto" que abre uma folha com os 6 naipes padrão e "Nenhum". A linha atual aparece destacada. "+ Acrescentar linha".
 - **Rodapé (editando):** [P] Salvar letra.
 - **Rodapé (marcando):** card "Próxima: … 0:21.8" (ou "Todas as linhas marcadas") · [P] Marcar agora · [S] Pausar/Continuar · [S] Salvar letra. Marcação fora de ordem mostra banner "Marcação recusada".
 - **Estados:** carregando, não encontrada, erro ao abrir (banner + "Tentar de novo"), vazio (sem linhas, sem rodapé; ação "Acrescentar linha"), editando, marcando (tocando), marcando (pausado: "Continuar" retoma de onde parou, "Marcar agora" desabilitado), erro ao tocar as faixas (banner, edição continua), erro ao salvar (banner, alterações mantidas). Sair com alterações não salvas abre `ConfirmSheet`; sair para o áudio.

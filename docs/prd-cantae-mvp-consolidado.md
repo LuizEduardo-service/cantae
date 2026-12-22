@@ -40,7 +40,7 @@ Uma pessoa pode assumir papéis diferentes em sessões distintas.
 | RF12 | Manter biblioteca local com músicas criadas, recebidas ou usadas em sessões | Must |
 | RF13 | Cadastrar música com arquivo por naipe, validação de formato, tamanho e hash | Must |
 | RF14 | Vincular música ao autor; mesmo nome não implica mesma música | Must |
-| RF15 | Marcar música completa quando todos os naipes vocais padrão tiverem faixa | Must |
+| RF15 | Marcar música completa quando tiver pelo menos 1 faixa de naipe (padrão ou extra); só playback não conta. Naipes padrão: Soprano, Mezzo-soprano, Contralto, Tenor, Barítono, Baixo | Must |
 | RF16 | Permitir Playback opcional | Must |
 | RF17 | Manter naipes padrão e naipes customizados reutilizáveis | Must |
 | RF18 | Cadastrar letra por linhas sincronizadas | Must |

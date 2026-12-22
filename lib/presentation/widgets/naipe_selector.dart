@@ -6,6 +6,7 @@ import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
 import 'naipe_labels.dart';
 import 'segmented_control.dart';
+import 'voice_part_badge.dart';
 
 /// The naipe a person sings in a room (COMPONENTS.md `NaipeSelector`): a
 /// [SegmentedControl] with only the song's naipes and none chosen until the
@@ -33,9 +34,12 @@ class NaipeSelector extends StatelessWidget {
   static String nameOf(AppLocalizations l10n, NaipeKey key) =>
       key.customName ?? naipeDisplayName(l10n, key.naipe);
 
-  /// "S", "C", "T", "B" or the custom naipe's initial.
+  /// The badge letter (S, Mz, C, T, Br, B) or the custom naipe's initial
+  /// (NAI-04).
   static String _letterOf(AppLocalizations l10n, NaipeKey key) =>
-      nameOf(l10n, key).trim().characters.first.toUpperCase();
+      key.customName == null
+          ? VoicePartBadge.letterOf(voicePartForNaipe(key.naipe))
+          : nameOf(l10n, key).trim().characters.first.toUpperCase();
 
   bool _namesFit(BuildContext context, double width) {
     if (options.isEmpty) return true;

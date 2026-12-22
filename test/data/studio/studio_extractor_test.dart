@@ -275,6 +275,25 @@ void main() {
     expect(bass.existsSync(), isTrue);
   });
 
+  // NAI-05: the new naipes get their own track and file name.
+  test('Mezzo-soprano and Barítono segments become their naipes\' tracks',
+      () async {
+    final draft = await saveDraft([
+      _seg('s-mz', 0, 300000, const SegmentTarget.naipe(Naipe.mezzoSoprano)),
+      _seg(
+          's-br', 300000, 600000, const SegmentTarget.naipe(Naipe.baritone), 1),
+    ]);
+    final before = await saveSong(const []);
+
+    await extractor().run(before, draft).toList();
+
+    final after = await song();
+    expect(
+        after.tracks.map((t) => t.naipe), [Naipe.mezzoSoprano, Naipe.baritone]);
+    expect(after.tracks.map((t) => t.fileName),
+        ['Mezzo-soprano.m4a', 'Barítono.m4a']);
+  });
+
   test('a segment off by 51 ms fails; the others are published', () async {
     toolkit
       ..skewMs['s-alt'] = 51

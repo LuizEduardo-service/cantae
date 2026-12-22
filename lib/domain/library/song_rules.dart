@@ -13,6 +13,8 @@ const Set<String> _reservedNaipeNames = {
   'contralto',
   'tenor',
   'baixo',
+  'mezzo-soprano',
+  'barítono',
   'playback',
 };
 

@@ -3,8 +3,11 @@ import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_track.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/widgets/song_row.dart';
+import 'package:cantae/presentation/widgets/voice_part_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/layout_matrix.dart';
 
 Widget _wrap(Widget child, {required ThemeData theme}) {
   return MaterialApp(theme: theme, home: Scaffold(body: child));
@@ -39,14 +42,18 @@ final _missingOneSong = Song(
   id: 's2',
   name: 'O Sacrum Convivium',
   author: 'José Pereira',
-  tracks: [_track(Naipe.soprano), _track(Naipe.contralto), _track(Naipe.bass)],
+  tracks: [
+    _track(Naipe.bass),
+    _track(Naipe.mezzoSoprano),
+    _track(Naipe.soprano)
+  ],
 );
 
-final _missingTwoSong = Song(
+// NAI-06: no naipe track (empty, or only playback) is "Incompleta".
+const _noNaipeSong = Song(
   id: 's3',
   name: 'Panis Angelicus',
   author: 'Carla Souza',
-  tracks: [_track(Naipe.soprano)],
 );
 
 void main() {
@@ -63,7 +70,7 @@ void main() {
       expect(_anyRichTextContains(tester, 'Falta'), isFalse);
     });
 
-    testWidgets('a song missing exactly one naipe shows "Falta {Naipe}"', (
+    testWidgets('a song with some naipes shows no status text', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -73,20 +80,22 @@ void main() {
         ),
       );
 
-      expect(_anyRichTextContains(tester, 'Falta Tenor'), isTrue);
+      expect(_anyRichTextContains(tester, 'Incompleta'), isFalse);
+      expect(_anyRichTextContains(tester, 'Falta'), isFalse);
     });
 
-    testWidgets('a song missing 2+ naipes shows "Faltam {N} naipes"', (
+    testWidgets('a song with no naipe track shows "Incompleta"', (
       tester,
     ) async {
       await tester.pumpWidget(
         _wrap(
-          SongRow(song: _missingTwoSong, onTap: () {}),
+          SongRow(song: _noNaipeSong, onTap: () {}),
           theme: AppTheme.light,
         ),
       );
 
-      expect(_anyRichTextContains(tester, 'Faltam 3 naipes'), isTrue);
+      expect(_anyRichTextContains(tester, 'Incompleta'), isTrue);
+      expect(find.byType(VoicePartBadge), findsNothing);
     });
 
     testWidgets('highlighted renders the surface background treatment', (
@@ -138,7 +147,9 @@ void main() {
       expect(tapped, isTrue);
     });
 
-    testWidgets('renders 4 VoicePartBadges per row', (tester) async {
+    testWidgets('badges show only the naipes with a track, in order', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _wrap(
           SongRow(song: _missingOneSong, onTap: () {}),
@@ -146,10 +157,54 @@ void main() {
         ),
       );
 
-      expect(find.text('S'), findsOneWidget);
-      expect(find.text('C'), findsOneWidget);
-      expect(find.text('T'), findsOneWidget);
-      expect(find.text('B'), findsOneWidget);
+      expect(find.byType(VoicePartBadge), findsNWidgets(3));
+      expect(find.text('C'), findsNothing);
+      expect(find.text('T'), findsNothing);
+      final xs = [
+        for (final l in ['S', 'Mz', 'B']) tester.getTopLeft(find.text(l)).dx,
+      ];
+      expect(xs, orderedEquals([...xs]..sort()));
+    });
+
+    // Regression: six badges sat beside the title in a fixed Row; at 320 dp
+    // and 200 % the title got 0 dp and the row overflowed.
+    testWidgets('six naipes fit every size and font scale', (tester) async {
+      final song = Song(
+        id: 's6',
+        name: 'Jesus, alegria dos homens',
+        author: 'Marina Silva',
+        tracks: [for (final n in standardNaipes) _track(n)],
+      );
+      await expectLayoutMatrix(
+        tester,
+        (_) => Scaffold(body: SongRow(song: song, onTap: () {})),
+        verify: (_) {
+          expectTextNotCut(tester, find.text('Jesus, alegria dos homens'));
+          expect(find.byType(VoicePartBadge), findsNWidgets(6));
+        },
+      );
+    });
+
+    // Regression: the subtitle was a bare RichText, which ignores the
+    // system font scale, so "Incompleta" stayed small at 200 %.
+    testWidgets('the subtitle follows the system font scale', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: Scaffold(
+              body: SongRow(song: _noNaipeSong, onTap: () {}),
+            ),
+          ),
+        ),
+      );
+
+      final subtitle =
+          tester.widgetList<RichText>(find.byType(RichText)).firstWhere(
+                (rt) => rt.text.toPlainText().contains('Incompleta'),
+              );
+      expect(subtitle.textScaler, const TextScaler.linear(2));
     });
 
     testWidgets('renders under the dark theme without throwing', (

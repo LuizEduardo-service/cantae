@@ -12,138 +12,48 @@ SongTrack _track(Naipe naipe, {bool isPlayback = false}) => SongTrack(
     );
 
 void main() {
+  // NAI-06 (RF15, 2026-12-22): complete with at least one naipe track,
+  // standard or custom; playback alone does not count.
   group('Song.isComplete', () {
-    test('all four standard naipes present returns true', () {
-      final song = Song(
-        id: 's1',
-        name: 'Full',
-        author: 'A',
-        tracks: [
-          _track(Naipe.soprano),
-          _track(Naipe.contralto),
-          _track(Naipe.tenor),
-          _track(Naipe.bass),
-        ],
-      );
-      expect(song.isComplete, isTrue);
+    Song songWith(List<SongTrack> tracks) =>
+        Song(id: 's1', name: 'Ave', author: 'A', tracks: tracks);
+
+    test('one standard naipe track is complete', () {
+      expect(songWith([_track(Naipe.tenor)]).isComplete, isTrue);
     });
 
-    test('missing soprano returns false', () {
-      final song = Song(
-        id: 's1',
-        name: 'No S',
-        author: 'A',
-        tracks: [
-          _track(Naipe.contralto),
-          _track(Naipe.tenor),
-          _track(Naipe.bass)
-        ],
-      );
-      expect(song.isComplete, isFalse);
+    test('one new standard naipe track is complete', () {
+      expect(songWith([_track(Naipe.baritone)]).isComplete, isTrue);
+      expect(songWith([_track(Naipe.mezzoSoprano)]).isComplete, isTrue);
     });
 
-    test('missing contralto returns false', () {
-      final song = Song(
-        id: 's1',
-        name: 'No C',
-        author: 'A',
-        tracks: [
-          _track(Naipe.soprano),
-          _track(Naipe.tenor),
-          _track(Naipe.bass)
-        ],
-      );
-      expect(song.isComplete, isFalse);
+    test('one custom naipe track is complete', () {
+      expect(songWith([_track(Naipe.custom)]).isComplete, isTrue);
     });
 
-    test('missing tenor returns false', () {
-      final song = Song(
-        id: 's1',
-        name: 'No T',
-        author: 'A',
-        tracks: [
-          _track(Naipe.soprano),
-          _track(Naipe.contralto),
-          _track(Naipe.bass)
-        ],
-      );
-      expect(song.isComplete, isFalse);
-    });
-
-    test('missing bass returns false', () {
-      final song = Song(
-        id: 's1',
-        name: 'No B',
-        author: 'A',
-        tracks: [
-          _track(Naipe.soprano),
-          _track(Naipe.contralto),
-          _track(Naipe.tenor)
-        ],
-      );
-      expect(song.isComplete, isFalse);
-    });
-
-    test('custom naipe only returns false', () {
-      final song = Song(
-        id: 's1',
-        name: 'Custom only',
-        author: 'A',
-        tracks: [_track(Naipe.custom)],
-      );
-      expect(song.isComplete, isFalse);
-    });
-
-    test('playback track does not count toward completeness', () {
-      final song = Song(
-        id: 's1',
-        name: 'Pb only',
-        author: 'A',
-        tracks: [
+    test('playback tracks alone are not complete', () {
+      expect(
+        songWith([
           _track(Naipe.soprano, isPlayback: true),
-          _track(Naipe.contralto, isPlayback: true),
-          _track(Naipe.tenor, isPlayback: true),
-          _track(Naipe.bass, isPlayback: true),
-        ],
+          _track(Naipe.custom, isPlayback: true),
+        ]).isComplete,
+        isFalse,
       );
-      expect(song.isComplete, isFalse);
     });
 
-    test('duplicate soprano but no tenor returns false', () {
-      final song = Song(
-        id: 's1',
-        name: 'Dupe S',
-        author: 'A',
-        tracks: [
-          _track(Naipe.soprano),
-          const SongTrack(
-              id: 'track-s2', filePath: 's2.mp3', naipe: Naipe.soprano),
-          _track(Naipe.contralto),
-          _track(Naipe.bass),
-        ],
-      );
-      expect(song.isComplete, isFalse);
-    });
-
-    test('empty track list returns false', () {
+    test('no tracks is not complete', () {
       expect(
           const Song(id: 's1', name: 'Empty', author: 'A').isComplete, isFalse);
     });
 
-    test('duplicates of a naipe still satisfy that naipe requirement', () {
-      final song = Song(
-        id: 's1',
-        name: 'Dupes OK',
-        author: 'A',
-        tracks: [
+    test('a playback track next to a naipe track is complete', () {
+      expect(
+        songWith([
+          _track(Naipe.custom, isPlayback: true),
           _track(Naipe.soprano),
-          _track(Naipe.soprano),
-          _track(Naipe.contralto),
-          _track(Naipe.tenor),
-          _track(Naipe.bass),
-        ],
+        ]).isComplete,
+        isTrue,
       );
-      expect(song.isComplete, isTrue);
     });
   });
 

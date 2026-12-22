@@ -23,6 +23,10 @@ Future<List<SegmentTarget?>> _open(
   ThemeData? theme,
 }) async {
   final results = <SegmentTarget?>[];
+  // Tall enough that the sheet builds every option (it scrolls on a phone).
+  tester.view.physicalSize = const Size(800, 1400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(MaterialApp(
     theme: theme ?? AppTheme.light,
     home: Scaffold(
@@ -55,8 +59,10 @@ void main() {
         .toList();
     expect(labels, [
       'Soprano',
+      'Mezzo-soprano',
       'Contralto',
       'Tenor',
+      'Barítono',
       'Baixo',
       'Solista',
       'Mezzo',

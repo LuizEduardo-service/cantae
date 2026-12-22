@@ -85,6 +85,21 @@ void main() {
       );
     });
 
+    test('a new standard naipe gets mix like the others (NAI-21)', () {
+      _expectGains(
+        RoomMixPlan.volumes(
+          const [
+            SongTrack(id: 'br', filePath: '/br.mp3', naipe: Naipe.baritone),
+            SongTrack(id: 'b', filePath: '/b.mp3', naipe: Naipe.bass),
+          ],
+          chosen: const NaipeKey(Naipe.baritone),
+          mix: 0.7,
+          silenced: false,
+        ),
+        {'br': 0.7, 'b': 0.3},
+      );
+    });
+
     test('silenced sets every track to 0 (REH-36)', () {
       _expectGains(
         RoomMixPlan.volumes(
@@ -130,6 +145,31 @@ void main() {
   });
 
   group('RoomMixPlan.options', () {
+    // NAI-21: the six standard naipes keep the display order.
+    test('the six standard naipes come in display order', () {
+      const song = Song(
+        id: 'ave',
+        name: 'Ave',
+        author: 'A',
+        tracks: [
+          SongTrack(id: 'b', filePath: '/b.mp3', naipe: Naipe.bass),
+          SongTrack(id: 'br', filePath: '/br.mp3', naipe: Naipe.baritone),
+          SongTrack(id: 't', filePath: '/t.mp3', naipe: Naipe.tenor),
+          SongTrack(id: 'c', filePath: '/c.mp3', naipe: Naipe.contralto),
+          SongTrack(id: 'mz', filePath: '/mz.mp3', naipe: Naipe.mezzoSoprano),
+          SongTrack(id: 's', filePath: '/s.mp3', naipe: Naipe.soprano),
+        ],
+      );
+      expect(RoomMixPlan.options(song), const [
+        NaipeKey(Naipe.soprano),
+        NaipeKey(Naipe.mezzoSoprano),
+        NaipeKey(Naipe.contralto),
+        NaipeKey(Naipe.tenor),
+        NaipeKey(Naipe.baritone),
+        NaipeKey(Naipe.bass),
+      ]);
+    });
+
     test('standard naipes in S/C/T/B order, then custom ones by name', () {
       const song = Song(
         id: 'ave-verum',

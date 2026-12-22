@@ -586,18 +586,6 @@ abstract class AppLocalizations {
   /// **'Remover trecho de {name}'**
   String removeSegmentOf(String name);
 
-  /// No description provided for @songMissingNaipe.
-  ///
-  /// In pt, this message translates to:
-  /// **'Falta {naipe}'**
-  String songMissingNaipe(String naipe);
-
-  /// No description provided for @songMissingNaipes.
-  ///
-  /// In pt, this message translates to:
-  /// **'Faltam {count} naipes'**
-  String songMissingNaipes(int count);
-
   /// No description provided for @tempoTitle.
   ///
   /// In pt, this message translates to:
@@ -1204,12 +1192,6 @@ abstract class AppLocalizations {
   /// **'Retomar corte'**
   String get resumeCut;
 
-  /// No description provided for @uploadTrackOf.
-  ///
-  /// In pt, this message translates to:
-  /// **'Enviar faixa de {naipe}'**
-  String uploadTrackOf(String naipe);
-
   /// No description provided for @uploadTrack.
   ///
   /// In pt, this message translates to:
@@ -1413,12 +1395,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Arquivos indisponíveis'**
   String get filesUnavailable;
-
-  /// No description provided for @extraNaipes.
-  ///
-  /// In pt, this message translates to:
-  /// **'Naipes extras'**
-  String get extraNaipes;
 
   /// No description provided for @songNotSaved.
   ///
@@ -2535,6 +2511,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Exportar meus dados'**
   String get exportMyData;
+
+  /// No description provided for @naipeMezzoSoprano.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mezzo-soprano'**
+  String get naipeMezzoSoprano;
+
+  /// No description provided for @naipeBaritone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Barítono'**
+  String get naipeBaritone;
+
+  /// No description provided for @songIncomplete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Incompleta'**
+  String get songIncomplete;
+
+  /// No description provided for @standardNaipesHeading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Naipes padrão'**
+  String get standardNaipesHeading;
+
+  /// No description provided for @naipeOfLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Naipe: {name}'**
+  String naipeOfLine(String name);
 }
 
 class _AppLocalizationsDelegate
