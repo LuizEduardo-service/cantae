@@ -25,7 +25,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   // SPEC_DEVIATION: AD-009/design.md's original sketch named drift's
   // `stepByStep(from1To2: ...)` helper. That helper now only exists as
@@ -79,6 +79,10 @@ class AppDatabase extends _$AppDatabase {
             // studio: the draft of each song (STU-47).
             await m.createTable(studioSourcesTable);
             await m.createTable(studioSegmentsTable);
+          }
+          if (from < 9) {
+            // naipe-divisions: Soprano 1 / Soprano 2 (DIV-21).
+            await m.addColumn(songTracksTable, songTracksTable.division);
           }
         },
         beforeOpen: (details) async {

@@ -356,6 +356,44 @@ void main() {
       expect(await db.select(db.studioSegmentsTable).get(), isEmpty);
     });
   });
+  _divisionMigrationTests();
+}
+
+// Failure modes (DIV-21, schema v9): upgrading loses tracks, existing
+// tracks come back with a division, or the new column refuses 1 or 2.
+void _divisionMigrationTests() {
+  group('AppDatabase migration to v9 (track division)', () {
+    test('existing tracks survive with no division', () async {
+      final db = AppDatabase(NativeDatabase(File(_seedV7Database())));
+      addTearDown(db.close);
+
+      final track = await db.select(db.songTracksTable).getSingle();
+      expect(track.id, 't-sop');
+      expect(track.startDelayMs, 400);
+      expect(track.division, isNull);
+    });
+
+    test('the upgraded table stores a division', () async {
+      final db = AppDatabase(NativeDatabase(File(_seedV7Database())));
+      addTearDown(db.close);
+
+      await db.into(db.songTracksTable).insert(
+            SongTracksTableCompanion.insert(
+              id: 't-s2',
+              songId: 'ave-1',
+              filePath: '/library/tracks/s2.mp3',
+              naipe: 'soprano',
+              startDelayMs: 0,
+              isPlayback: false,
+              division: const Value(2),
+            ),
+          );
+      final row = await (db.select(db.songTracksTable)
+            ..where((t) => t.id.equals('t-s2')))
+          .getSingle();
+      expect(row.division, 2);
+    });
+  });
 }
 
 Future<void> _insertDraft(AppDatabase db) async {

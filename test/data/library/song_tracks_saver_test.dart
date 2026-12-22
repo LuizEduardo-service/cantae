@@ -254,6 +254,87 @@ void main() {
     expect(libraryFiles(), isEmpty);
   });
 
+  // DIV-06: each track keeps its division; never whole and divided together.
+  group('divisions', () {
+    test('Soprano 1 and 2 are saved and read back with their division',
+        () async {
+      await saver().save(SongSaveRequest(
+        songId: 'ave',
+        name: 'Ave',
+        author: 'A',
+        base: null,
+        tracks: [
+          TrackChoice.newFile(
+              naipe: Naipe.soprano, division: 1, file: file('s1.mp3', 1)),
+          TrackChoice.newFile(
+              naipe: Naipe.soprano, division: 2, file: file('s2.mp3', 2)),
+          TrackChoice.newFile(naipe: Naipe.tenor, file: file('t.mp3', 3)),
+        ],
+      ));
+
+      final song = (await repository.getById('ave'))
+          .when(success: (s) => s, failure: (f) => fail(f.code));
+      int? divisionOf(String name) =>
+          song.tracks.firstWhere((t) => t.fileName == name).division;
+      expect(divisionOf('s1.mp3'), 1);
+      expect(divisionOf('s2.mp3'), 2);
+      expect(divisionOf('t.mp3'), isNull);
+    });
+
+    // DIV-03 (data side): a kept file moves to division 1.
+    test('a kept track saved as division 1 keeps its file', () async {
+      final base = saved(await saver().save(SongSaveRequest(
+        songId: 'ave',
+        name: 'Ave',
+        author: 'A',
+        base: null,
+        tracks: [
+          TrackChoice.newFile(naipe: Naipe.soprano, file: file('s.mp3', 1)),
+        ],
+      )));
+      final kept = base.tracks.single;
+
+      saved(await saver().save(SongSaveRequest(
+        songId: 'ave',
+        name: 'Ave',
+        author: 'A',
+        base: base,
+        tracks: [TrackChoice.kept(kept.withDivision(1))],
+      )));
+
+      final track = (await repository.getById('ave'))
+          .when(success: (s) => s, failure: (f) => fail(f.code))
+          .tracks
+          .single;
+      expect(track.division, 1);
+      expect(track.filePath, kept.filePath);
+      expect(libraryFiles(), hasLength(1));
+    });
+
+    test('the whole naipe next to a division is refused, nothing kept',
+        () async {
+      final result = await saver().save(SongSaveRequest(
+        songId: 'ave',
+        name: 'Ave',
+        author: 'A',
+        base: null,
+        tracks: [
+          TrackChoice.newFile(naipe: Naipe.soprano, file: file('s.mp3', 1)),
+          TrackChoice.newFile(
+              naipe: Naipe.soprano, division: 2, file: file('s2.mp3', 2)),
+        ],
+      ));
+
+      expect(result.when(success: (_) => null, failure: (f) => f.code),
+          'track_naipe_whole_and_divided');
+      expect(
+          (await repository.getById('ave'))
+              .when(success: (_) => 'found', failure: (_) => 'missing'),
+          'missing');
+      expect(libraryFiles(), isEmpty);
+    });
+  });
+
   test('the same file for two naipes is stored once', () async {
     final same = file('coro.mp3', 9);
     saved(await saver().save(SongSaveRequest(

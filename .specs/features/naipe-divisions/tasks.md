@@ -80,7 +80,7 @@ T10
 
 ---
 
-### T2: Division in the database [ ]
+### T2: Division in the database [x]
 
 **What**: nullable `division` integer column in `song_tracks`; `schemaVersion` 9 with an additive `stepByStep` step; mapper and saver read and write it.
 **Where**: `lib/infrastructure/database/tables/song_tracks_table.dart`, `lib/infrastructure/database/app_database.dart`, `lib/data/mappers/song_track_mapper.dart`, `lib/data/library/song_tracks_saver.dart`
@@ -89,8 +89,8 @@ T10
 
 **Done when**:
 
-- [ ] A v8 database migrates with its tracks intact and division null
-- [ ] S1 and S2 tracks round-trip through the repository
+- [x] A v8 database migrates with its tracks intact and division null
+- [x] S1 and S2 tracks round-trip through the repository
 
 **Tests**: unit (drift in-memory)
 **Gate**: quick

@@ -39,4 +39,17 @@ class SongTrack {
           customNaipe == null || naipe == Naipe.custom,
           'Only a Naipe.custom track carries a custom naipe',
         );
+
+  /// This track as [division] of its naipe (null = the whole naipe).
+  SongTrack withDivision(int? division) => SongTrack(
+        id: id,
+        filePath: filePath,
+        naipe: naipe,
+        startDelayMs: startDelayMs,
+        isPlayback: isPlayback,
+        customNaipe: customNaipe,
+        fileName: fileName,
+        fileSizeBytes: fileSizeBytes,
+        division: division,
+      );
 }

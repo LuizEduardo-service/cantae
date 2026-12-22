@@ -22,6 +22,9 @@ class SongTracksTable extends Table {
   TextColumn get fileName => text().nullable()();
   IntColumn get fileSizeBytes => integer().nullable()();
 
+  /// 1 or 2 for a division of a standard naipe (DIV-06); null otherwise.
+  IntColumn get division => integer().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

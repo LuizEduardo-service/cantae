@@ -23,6 +23,7 @@ class SongTrackMapper {
       customNaipeId: Value(track.customNaipe?.id),
       fileName: Value(track.fileName),
       fileSizeBytes: Value(track.fileSizeBytes),
+      division: Value(track.division),
     );
   }
 
@@ -48,6 +49,7 @@ class SongTrackMapper {
       customNaipe: customId == null ? null : customNaipes[customId],
       fileName: row.fileName,
       fileSizeBytes: row.fileSizeBytes,
+      division: row.division,
     );
   }
 }
