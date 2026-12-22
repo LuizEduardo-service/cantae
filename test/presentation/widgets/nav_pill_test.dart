@@ -4,11 +4,16 @@ import 'package:cantae/presentation/widgets/nav_pill.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/geist_fonts.dart';
+import '../../helpers/layout_matrix.dart';
+
 Widget _wrap(Widget child, {required ThemeData theme}) {
   return MaterialApp(theme: theme, home: Scaffold(body: Center(child: child)));
 }
 
 void main() {
+  setUpAll(loadGeistFonts);
+
   group('NavPill', () {
     testWidgets('back variant renders the chevron prefix and label', (
       tester,
@@ -170,5 +175,39 @@ void main() {
       expect(size.height, greaterThanOrEqualTo(44));
       expect(size.width, greaterThanOrEqualTo(44));
     });
+  });
+
+  testWidgets(
+      'every variant fits, stays tappable and keeps its label whole '
+      '(LAY-11, LAY-12, LAY-17)', (tester) async {
+    const labels = {
+      NavPillVariant.back: 'Hino da Independência',
+      NavPillVariant.exit: 'Sair',
+      NavPillVariant.cancel: 'Cancelar',
+      NavPillVariant.action: 'Exportar pacote',
+    };
+    await expectLayoutMatrix(
+      tester,
+      (_) => Scaffold(
+        body: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final entry in labels.entries)
+                NavPill(variant: entry.key, label: entry.value, onTap: () {}),
+            ],
+          ),
+        ),
+      ),
+      verify: (_) {
+        for (final label in labels.values) {
+          final shown =
+              label == labels[NavPillVariant.back] ? '‹ $label' : label;
+          expectTextNotCut(tester, find.text(shown));
+        }
+      },
+    );
   });
 }

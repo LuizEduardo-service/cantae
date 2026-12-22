@@ -172,7 +172,7 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 ---
 
-### T6: NavPill reaches 48 dp and grows with the font [ ]
+### T6: NavPill reaches 48 dp and grows with the font [x]
 
 **Where**: `lib/presentation/widgets/nav_pill.dart`
 **What**: Minimum height `minTouchTarget` instead of 44 fixed.
@@ -181,8 +181,10 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] Every variant passes the T1 matrix; `COMPONENTS.md` updated
-- [ ] Quick gate passes
+- [x] Every variant passes the T1 matrix; `COMPONENTS.md` updated
+- [x] Quick gate passes
+
+**Note (during T6):** the height change itself landed in T3; this task adds the matrix test (red with a 44 dp pill: `androidTapTarget`) and the docs.
 
 **Tests**: widget
 **Gate**: quick

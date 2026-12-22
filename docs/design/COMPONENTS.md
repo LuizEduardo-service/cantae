@@ -19,7 +19,7 @@ Estrutura base de tela: topo, título opcional, conteúdo rolável, rodapé fixo
 ### `NavPill`
 Pílula de navegação no topo.
 - Variantes: `back` ("‹ Biblioteca", "‹ Voltar"), `exit` ("Sair"), `cancel` ("Cancelar"), `action` ("Exportar", "Importar").
-- Altura 44, fundo `fillMuted`, texto `label` 15/500.
+- Altura mínima 48 (`minTouchTarget`), fundo `fillMuted`, texto `label` 15/500; cresce com a fonte.
 - `exit` em sala abre `ConfirmSheet` antes de sair.
 - Sem `onTap`, fica desabilitada: texto `textDisabled` e semântica "não habilitado". Usar junto de uma frase que explique o motivo (ex.: banner "Sem faixas para ouvir" no Editor de letra).
 - Leitor de tela: lê o rótulo uma vez (o `Text` visível não se soma ao rótulo) e mantém a ação de tocar. Vale também para os botões e o `SegmentedControl`.

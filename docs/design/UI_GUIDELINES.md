@@ -27,7 +27,7 @@
 
 ```
 ┌──────────────────────────────┐
-│ Topo: [Voltar/Sair]   [Status│ ← pílulas 44 px, margem 20
+│ Topo: [Voltar/Sair]   [Status│ ← pílulas 48 px, margem 20
 │ Título                        │ ← titlePage / titleHub
 │ Subtítulo ou metadado         │
 │                               │
