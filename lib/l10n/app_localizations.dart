@@ -1402,12 +1402,6 @@ abstract class AppLocalizations {
   /// **'Arquivos indisponíveis'**
   String get filesUnavailable;
 
-  /// No description provided for @extraNaipes.
-  ///
-  /// In pt, this message translates to:
-  /// **'Naipes extras'**
-  String get extraNaipes;
-
   /// No description provided for @songNotSaved.
   ///
   /// In pt, this message translates to:
@@ -2541,6 +2535,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Incompleta'**
   String get songIncomplete;
+
+  /// No description provided for @standardNaipesHeading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Naipes padrão'**
+  String get standardNaipesHeading;
 }
 
 class _AppLocalizationsDelegate

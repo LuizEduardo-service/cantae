@@ -757,9 +757,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get filesUnavailable => 'Arquivos indisponíveis';
 
   @override
-  String get extraNaipes => 'Naipes extras';
-
-  @override
   String get songNotSaved => 'Música não salva';
 
   @override
@@ -1409,4 +1406,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get songIncomplete => 'Incompleta';
+
+  @override
+  String get standardNaipesHeading => 'Naipes padrão';
 }

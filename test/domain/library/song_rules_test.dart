@@ -110,6 +110,9 @@ void main() {
         'Baixo',
         'Playback',
         ' playback ',
+        // NAI-23: the new standard naipes.
+        'Mezzo-soprano',
+        'barítono',
       ]) {
         expect(
           code(validateCustomNaipeName(name, existing: const [])),

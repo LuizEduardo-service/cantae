@@ -202,20 +202,15 @@ void main() {
       stateOf(id).slots.firstWhere((s) => s.slot == slot);
 
   group('loading', () {
-    test('a new song starts ready with 4 empty naipes and the Playback',
-        () async {
+    // NAI-09: only the naipes with a track get a row.
+    test('a new song starts ready with only the Playback row', () async {
       await open(null);
       final state = stateOf(null);
 
       expect(state.status, SongEditorStatus.ready);
       expect(state.isNew, isTrue);
-      expect(state.slots.map((s) => s.slot), [
-        const TrackSlot.standard(Naipe.soprano),
-        const TrackSlot.standard(Naipe.contralto),
-        const TrackSlot.standard(Naipe.tenor),
-        const TrackSlot.standard(Naipe.bass),
-        const TrackSlot.playback(),
-      ]);
+      expect(state.slots.map((s) => s.slot), [const TrackSlot.playback()]);
+      expect(state.addableStandardNaipes, standardNaipes);
       expect(state.slots.every((s) => s.current == null), isTrue);
       expect(state.isDirty, isFalse);
       expect(state.canSave, isFalse, reason: 'the name is still empty');
@@ -235,6 +230,19 @@ void main() {
       expect(slotOf('ave', const TrackSlot.playback()).saved!.id, 'pb');
       expect(slotOf('ave', const TrackSlot.custom(solista)).saved!.id, 'sol');
       expect(state.isDirty, isFalse);
+      // NAI-09: no empty rows for the naipes the song does not have.
+      expect(
+        state.slots
+            .where((s) => s.slot.customNaipe == null && !s.slot.isPlayback)
+            .map((s) => s.slot),
+        [soprano, tenor],
+      );
+      expect(state.addableStandardNaipes, [
+        Naipe.mezzoSoprano,
+        Naipe.contralto,
+        Naipe.baritone,
+        Naipe.bass,
+      ]);
     });
 
     test('a missing song is notFound', () async {
@@ -319,15 +327,68 @@ void main() {
       });
     }
 
-    test('cancelling the picker changes nothing', () async {
+    // NAI-10: a standard naipe without a row gets one, in the standard
+    // order, while its file is picked.
+    test('picking for a new standard naipe adds its row in order', () async {
+      final notifier = await open(null);
+      picker
+        ..next('baixo.mp3')
+        ..next('soprano.mp3');
+      await notifier.pickFor(const TrackSlot.standard(Naipe.bass));
+      await notifier.pickFor(soprano);
+
+      inspector.holdAll = true;
+      picker.next('baritono.mp3');
+      final picking =
+          notifier.pickFor(const TrackSlot.standard(Naipe.baritone));
+      await Future<void>.delayed(Duration.zero);
+      expect(stateOf(null).slots.map((s) => s.slot), [
+        soprano,
+        const TrackSlot.standard(Naipe.baritone),
+        const TrackSlot.standard(Naipe.bass),
+        const TrackSlot.playback(),
+      ]);
+      inspector.release('baritono.mp3');
+      await picking;
+      expect(
+          slotOf(null, const TrackSlot.standard(Naipe.baritone)).chosen!.name,
+          'baritono.mp3');
+      expect(stateOf(null).addableStandardNaipes,
+          [Naipe.mezzoSoprano, Naipe.contralto, Naipe.tenor]);
+    });
+
+    // NAI-11: cancelling the file of a new row takes the row out.
+    test('cancelling the picker on a new row takes the row out', () async {
       final notifier = await open(null);
       picker.results.add(const Result.success(null));
 
       await notifier.pickFor(soprano);
 
-      expect(slotOf(null, soprano).current, isNull);
-      expect(slotOf(null, soprano).error, isNull);
+      expect(stateOf(null).slots.any((s) => s.slot == soprano), isFalse);
+      expect(stateOf(null).addableStandardNaipes, contains(Naipe.soprano));
       expect(stateOf(null).isDirty, isFalse);
+    });
+
+    test('cancelling the picker keeps a row that has a file', () async {
+      await seed(aveSong());
+      final notifier = await open('ave');
+      picker.results.add(const Result.success(null));
+
+      await notifier.pickFor(soprano);
+
+      expect(slotOf('ave', soprano).saved!.id, 'sop');
+      expect(stateOf('ave').isDirty, isFalse);
+    });
+
+    test('a refused file keeps the new row with the reason', () async {
+      final notifier = await open(null);
+      picker.next('ruim.mp3');
+      inspector.rejections['ruim.mp3'] = 'track_file_too_large';
+
+      await notifier.pickFor(soprano);
+
+      expect(slotOf(null, soprano).error, 'Arquivo maior que 100 MB.');
+      expect(slotOf(null, soprano).current, isNull);
     });
 
     test('a picker failure shows "Não foi possível abrir os arquivos."',
@@ -338,7 +399,7 @@ void main() {
       await notifier.pickFor(soprano);
 
       expect(stateOf(null).pickerError, 'Não foi possível abrir os arquivos.');
-      expect(slotOf(null, soprano).current, isNull);
+      expect(stateOf(null).slots.any((s) => s.slot == soprano), isFalse);
     });
 
     test('a second file picked while the first is checked wins', () async {
@@ -429,7 +490,7 @@ void main() {
 
     test('a 5th custom naipe is refused', () async {
       final notifier = await open(null);
-      for (final name in ['Solista', 'Mezzo', 'Barítono', 'Descante']) {
+      for (final name in ['Solista', 'Mezzo', 'Baixo II', 'Descante']) {
         expect(notifier.createCustomNaipe(name), isNull);
       }
 
@@ -442,6 +503,8 @@ void main() {
         stateOf(null).slots.where((s) => s.slot.customNaipe != null),
         hasLength(4),
       );
+      // NAI-12: the limit is for extras only.
+      expect(stateOf(null).addableStandardNaipes, standardNaipes);
     });
 
     test('removing a custom row keeps the naipe in the device list', () async {
@@ -553,16 +616,22 @@ void main() {
       expect(request.tracks.any((t) => t.isPlayback), isFalse);
     });
 
-    test('removing a saved track marks it removed until saved', () async {
+    // NAI-11: removing a standard naipe's track takes its row out; saving
+    // then leaves the track out.
+    test('removing a saved standard track takes the row out', () async {
       await seed(aveSong());
       final notifier = await open('ave');
 
       notifier.removeTrack(soprano);
 
-      final slot = slotOf('ave', soprano);
-      expect(slot.removed, isTrue);
-      expect(slot.current, isNull);
+      expect(stateOf('ave').slots.any((s) => s.slot == soprano), isFalse);
+      expect(stateOf('ave').addableStandardNaipes, contains(Naipe.soprano));
       expect(stateOf('ave').isDirty, isTrue);
+      await notifier.save();
+      expect(
+        saver.requests.single.tracks.any((t) => t.kept?.id == 'sop'),
+        isFalse,
+      );
     });
 
     test('a successful save refreshes the library', () async {

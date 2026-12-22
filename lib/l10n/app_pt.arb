@@ -498,7 +498,6 @@
   "nameLabel": "Nome",
   "authorOptional": "Autor (opcional)",
   "filesUnavailable": "Arquivos indisponíveis",
-  "extraNaipes": "Naipes extras",
   "songNotSaved": "Música não salva",
   "checkingFile": "Conferindo arquivo…",
   "noTrack": "Sem faixa",
@@ -829,5 +828,6 @@
   "exportMyData": "Exportar meus dados",
   "naipeMezzoSoprano": "Mezzo-soprano",
   "naipeBaritone": "Barítono",
-  "songIncomplete": "Incompleta"
+  "songIncomplete": "Incompleta",
+  "standardNaipesHeading": "Naipes padrão"
 }

@@ -148,16 +148,16 @@ T9
 
 ---
 
-### T6: Editor lists only naipes with a track [ ]
+### T6: Editor lists only naipes with a track [x]
 
 **What**: the editor starts with the Playback row only (new song) or the saved naipes; "Adicionar naipe" sheet lists free standard naipes first, then "Naipes já criados" and "Novo naipe"; choosing a standard naipe inserts its row in order and opens the picker; removing or cancelling drops the row; extras limit applies to extras only; the route's `naipe` opens that row.
-**Where**: `lib/presentation/providers/song_editor_notifier.dart`, `lib/presentation/screens/song_editor/`
+**Where**: `lib/presentation/providers/song_editor_notifier.dart`, `lib/presentation/screens/song_editor/`, `lib/domain/library/song_rules.dart`
 **Depends on**: None (phase order)
-**Requirement**: NAI-09, NAI-10, NAI-11, NAI-12, NAI-13
+**Requirement**: NAI-09, NAI-10, NAI-11, NAI-12, NAI-13, NAI-23
 
 **Done when**:
 
-- [ ] Each AC clause has its own widget or notifier test, including the route case and the extras limit
+- [x] Each AC clause has its own widget or notifier test, including the route case and the extras limit
 
 **Tests**: widget
 **Gate**: quick
