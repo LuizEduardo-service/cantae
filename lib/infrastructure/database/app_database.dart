@@ -83,6 +83,11 @@ class AppDatabase extends _$AppDatabase {
           if (from < 9) {
             // naipe-divisions: Soprano 1 / Soprano 2 (DIV-21).
             await m.addColumn(songTracksTable, songTracksTable.division);
+            // Created above with the column when coming from before v8.
+            if (from >= 8) {
+              await m.addColumn(
+                  studioSegmentsTable, studioSegmentsTable.targetDivision);
+            }
           }
         },
         beforeOpen: (details) async {

@@ -127,7 +127,8 @@ class DriftStudioDraftRepository implements StudioDraftRepository {
 
   static SegmentTarget? _toTarget(StudioSegmentsTableData row) =>
       switch (row.targetKind) {
-        'naipe' => SegmentTarget.naipe(Naipe.values.byName(row.targetNaipe!)),
+        'naipe' => SegmentTarget.naipe(Naipe.values.byName(row.targetNaipe!),
+            division: row.targetDivision),
         'custom' => SegmentTarget.custom(row.targetCustomNaipeId!),
         'playback' => const SegmentTarget.playback(),
         _ => null,
@@ -142,6 +143,7 @@ class DriftStudioDraftRepository implements StudioDraftRepository {
         targetKind: Value(s.target?.kind.name),
         targetNaipe: Value(s.target?.naipe?.name),
         targetCustomNaipeId: Value(s.target?.customNaipeId),
+        targetDivision: Value(s.target?.division),
         status: s.status.name,
         position: s.order,
       );

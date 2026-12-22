@@ -11,13 +11,15 @@ import '../../widgets/choice_tile.dart';
 import '../../widgets/naipe_labels.dart';
 
 /// "Destino do trecho" (STU-14): the standard naipes, the song's custom
-/// naipes and "Playback" as radios, with [current] selected.
+/// naipes and "Playback" as radios, with [current] selected. A naipe in
+/// `dividedNaipes` is offered as its two divisions instead (DIV-17).
 abstract final class SegmentTargetSheet {
   /// Null when the sheet was closed without a choice.
   static Future<SegmentTarget?> show(
     BuildContext context, {
     required SegmentTarget? current,
     required List<CustomNaipe> customNaipes,
+    Set<Naipe> dividedNaipes = const {},
   }) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     return showModalBottomSheet<SegmentTarget>(
@@ -59,9 +61,12 @@ abstract final class SegmentTargetSheet {
                   ),
                   const SizedBox(height: CantaeSpacing.space3),
                   for (final n in standardNaipes)
-                    tile(naipeDisplayName(context.l10n, n),
-                        SegmentTarget.naipe(n),
-                        naipe: n),
+                    for (final d in dividedNaipes.contains(n)
+                        ? const [1, 2]
+                        : const [null])
+                      tile(naipeLabel(context.l10n, n, division: d),
+                          SegmentTarget.naipe(n, division: d),
+                          naipe: n),
                   for (final c in customNaipes)
                     tile(c.name, SegmentTarget.custom(c.id)),
                   tile(context.l10n.trackPlayback,

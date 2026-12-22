@@ -8,6 +8,7 @@ import '../../../l10n/l10n.dart';
 import '../../../domain/core/failures.dart';
 import '../../../domain/entities/custom_naipe.dart';
 import '../../../domain/entities/song.dart';
+import '../../../domain/entities/song_track.dart';
 import '../../../domain/studio/segment_rules.dart';
 import '../../../domain/studio/studio_draft.dart';
 import '../../../domain/studio/time_code.dart';
@@ -131,6 +132,10 @@ class _StudioScreenState extends ConsumerState<StudioScreen> {
       context,
       current: segment.target,
       customNaipes: _customNaipes(_song),
+      dividedNaipes: {
+        for (final t in _song?.tracks ?? const <SongTrack>[])
+          if (t.division != null) t.naipe,
+      },
     );
     if (target != null) _notifier.setTarget(id, target);
   }

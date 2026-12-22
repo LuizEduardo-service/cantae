@@ -276,6 +276,34 @@ void main() {
   });
 
   // NAI-05: the new naipes get their own track and file name.
+  // DIV-18: a division target makes a track with that division, named by it,
+  // and replaces only that division.
+  test('a segment to Soprano 2 adds a division 2 track and keeps Soprano 1',
+      () async {
+    final s1 = File(p.join(libraryRoot.path, 's1.mp3'))..writeAsBytesSync([1]);
+    final before = await saveSong([
+      SongTrack(
+          id: 't-s1',
+          filePath: s1.path,
+          naipe: Naipe.soprano,
+          startDelayMs: 300,
+          division: 1),
+    ]);
+    final draft = await saveDraft([
+      _seg('s-s2', 0, 300000,
+          const SegmentTarget.naipe(Naipe.soprano, division: 2)),
+    ]);
+
+    await extractor().run(before, draft).toList();
+
+    final after = await song();
+    expect(after.tracks.map((t) => (t.naipe, t.division)),
+        [(Naipe.soprano, 1), (Naipe.soprano, 2)]);
+    expect(after.tracks[0].filePath, s1.path);
+    expect(after.tracks[1].fileName, 'Soprano 2.m4a');
+    expect(s1.existsSync(), isTrue);
+  });
+
   test('Mezzo-soprano and Barítono segments become their naipes\' tracks',
       () async {
     final draft = await saveDraft([

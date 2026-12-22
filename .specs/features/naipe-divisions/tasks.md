@@ -203,7 +203,7 @@ T10
 
 ---
 
-### T9: Divisions in the Studio [ ]
+### T9: Divisions in the Studio [x]
 
 **What**: `SegmentTarget` carries the division; the target sheet offers the two divisions of a divided naipe instead of the whole one; the extractor names the file "<Naipe> <n>.m4a" and saves the division.
 **Where**: `lib/domain/studio/studio_draft.dart`, `lib/presentation/screens/studio/segment_target_sheet.dart`, `lib/data/studio/studio_extractor.dart`, `lib/data/studio/drift_studio_draft_repository.dart`
@@ -212,8 +212,8 @@ T10
 
 **Done when**:
 
-- [ ] Sheet for a song with S1, S2 offers "Soprano 1" and "Soprano 2", not "Soprano"
-- [ ] A segment saved to S2 creates a track with division 2 named "Soprano 2.m4a"
+- [x] Sheet for a song with S1, S2 offers "Soprano 1" and "Soprano 2", not "Soprano"
+- [x] A segment saved to S2 creates a track with division 2 named "Soprano 2.m4a"
 
 **Tests**: unit + widget
 **Gate**: build (end of phase)

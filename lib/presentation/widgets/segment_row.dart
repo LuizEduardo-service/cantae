@@ -42,7 +42,7 @@ import 'voice_part_badge.dart';
       return (
         part: part,
         glyph: naipeDisplayName(l10n, naipe).characters.first,
-        name: naipeDisplayName(l10n, naipe),
+        name: naipeLabel(l10n, naipe, division: target.division),
       );
   }
 }
@@ -68,6 +68,7 @@ class SegmentTargetBadge extends StatelessWidget {
           ? VoicePartBadgeVariant.filled
           : VoicePartBadgeVariant.custom,
       part: standard ? t.part : null,
+      division: standard ? target?.division : null,
       glyph: standard ? null : t.glyph,
     );
   }

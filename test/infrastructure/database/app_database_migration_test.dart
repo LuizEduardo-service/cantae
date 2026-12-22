@@ -393,6 +393,35 @@ void _divisionMigrationTests() {
           .getSingle();
       expect(row.division, 2);
     });
+
+    test('a v8 studio segment survives with no division and takes one',
+        () async {
+      final db = AppDatabase(NativeDatabase(File(_seedV8Database())));
+      addTearDown(db.close);
+
+      final before = await db.select(db.studioSegmentsTable).getSingle();
+      expect(before.id, 'seg-1');
+      expect(before.targetNaipe, 'soprano');
+      expect(before.targetDivision, isNull);
+      await db
+          .update(db.studioSegmentsTable)
+          .write(const StudioSegmentsTableCompanion(targetDivision: Value(2)));
+      expect(
+          (await db.select(db.studioSegmentsTable).getSingle()).targetDivision,
+          2);
+    });
+
+    test('a studio segment stores a division target', () async {
+      final db = AppDatabase(NativeDatabase(File(_seedV7Database())));
+      addTearDown(db.close);
+      await _insertDraft(db);
+
+      await db
+          .update(db.studioSegmentsTable)
+          .write(const StudioSegmentsTableCompanion(targetDivision: Value(2)));
+      final row = await db.select(db.studioSegmentsTable).getSingle();
+      expect(row.targetDivision, 2);
+    });
   });
 }
 
@@ -420,6 +449,31 @@ Future<void> _insertDraft(AppDatabase db) async {
           position: 0,
         ),
       );
+}
+
+/// A schema-v8 database file: v7 with the Studio tables as v8 made them
+/// (no target division) and one draft segment.
+String _seedV8Database() {
+  final dbPath = _seedV7Database();
+  final raw = raw_sqlite3.sqlite3.open(dbPath);
+  raw.execute('CREATE TABLE studio_sources (song_id TEXT NOT NULL '
+      'REFERENCES songs (id) ON DELETE CASCADE, file_name TEXT NOT NULL, '
+      'format TEXT NOT NULL, duration_ms INTEGER NOT NULL, '
+      'size_bytes INTEGER NOT NULL, sha256 TEXT NOT NULL, '
+      'has_waveform INTEGER NOT NULL, PRIMARY KEY (song_id))');
+  raw.execute('CREATE TABLE studio_segments (id TEXT NOT NULL, '
+      'song_id TEXT NOT NULL REFERENCES studio_sources (song_id) '
+      'ON DELETE CASCADE, start_ms INTEGER NOT NULL, end_ms INTEGER NOT NULL, '
+      'target_kind TEXT NULL, target_naipe TEXT NULL, '
+      'target_custom_naipe_id TEXT NULL, status TEXT NOT NULL, '
+      'position INTEGER NOT NULL, PRIMARY KEY (id))');
+  raw.execute('INSERT INTO studio_sources VALUES '
+      "('ave-1', 'ensaio-geral.mp3', 'mp3', 1200000, 28800000, 'abc', 1)");
+  raw.execute('INSERT INTO studio_segments VALUES '
+      "('seg-1', 'ave-1', 0, 300000, 'naipe', 'soprano', NULL, 'draft', 0)");
+  raw.execute('PRAGMA user_version = 8;');
+  raw.close();
+  return dbPath;
 }
 
 /// A schema-v7 database file: the v6 library with the profile preference
