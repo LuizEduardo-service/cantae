@@ -4,12 +4,17 @@ import 'package:cantae/presentation/widgets/status_pill.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/geist_fonts.dart';
+import '../../helpers/layout_matrix.dart';
+
 Widget _wrap(Widget child, {ThemeData? theme}) => MaterialApp(
       theme: theme ?? AppTheme.light,
       home: Scaffold(body: Center(child: child)),
     );
 
 void main() {
+  setUpAll(loadGeistFonts);
+
   group('StatusPill (neutral)', () {
     testWidgets('renders its label on the muted fill', (tester) async {
       await tester
@@ -143,5 +148,37 @@ void main() {
         handle.dispose();
       });
     }
+  });
+
+  testWidgets(
+      'every variant with a long status fits with the text whole (LAY-12, '
+      'LAY-17)', (tester) async {
+    const labels = {
+      StatusPillVariant.neutral: 'Funciona offline',
+      StatusPillVariant.synced: 'Visível neste Wi‑Fi',
+      StatusPillVariant.weak: 'Conexão fraca com o Mestre',
+      StatusPillVariant.offline: '× Sem rede',
+    };
+    await expectLayoutMatrix(
+      tester,
+      (_) => Scaffold(
+        body: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final entry in labels.entries)
+                StatusPill(label: entry.value, variant: entry.key),
+            ],
+          ),
+        ),
+      ),
+      verify: (_) {
+        for (final label in labels.values) {
+          expectTextNotCut(tester, find.text(label));
+        }
+      },
+    );
   });
 }

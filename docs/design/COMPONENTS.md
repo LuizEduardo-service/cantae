@@ -27,7 +27,7 @@ Pílula de navegação no topo.
 ### `StatusPill`
 Status à direita do topo.
 - Variantes: `synced` (accentSoft, ponto accent, "Sincronizado"), `weak` (warningBg, "Conexão fraca"), `offline` (dangerBg, "× Sem rede"), `neutral` ("Visitante", "Sala 4827").
-- Altura 44, região viva para leitor de tela.
+- Altura mínima 48, igual às pílulas do topo; cresce com a fonte e o texto quebra em vez de ser cortado. Não é tocável. Região viva para leitor de tela.
 - `neutral`: fundo `fillMuted`, texto `text2` (Modo solo, "Funciona offline").
 - `synced`: fundo `accentSoft`, ponto 8 px `accent`, texto `onAccentSoft` (Criar sala, "Visível neste Wi‑Fi"; Tela do Cantor, "Sincronizado").
 - `weak`: fundo `warningBg`, texto `onWarning`, sem ponto ("Conexão fraca", Tela do Cantor).

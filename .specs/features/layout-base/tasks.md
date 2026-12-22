@@ -231,7 +231,7 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 ---
 
-### T9: StatusPill grows with the font [ ]
+### T9: StatusPill grows with the font [x]
 
 **Where**: `lib/presentation/widgets/status_pill.dart`
 **What**: Minimum height instead of 44 fixed (not tappable, so no 48 dp rule).
@@ -240,8 +240,10 @@ T5 → T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] Passes the T1 matrix with a long status; `COMPONENTS.md` updated
-- [ ] Quick gate passes
+- [x] Passes the T1 matrix with a long status; `COMPONENTS.md` updated
+- [x] Quick gate passes
+
+**Note (during T9):** the minimum height landed in T3; this task adds the matrix test (red with a fixed height: "text cut at the bottom") and the docs.
 
 **Tests**: widget
 **Gate**: quick
