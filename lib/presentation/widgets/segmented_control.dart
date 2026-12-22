@@ -49,17 +49,8 @@ class SegmentedControl<T> extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final share =
-            (constraints.maxWidth - 2 * trackPadding) / options.length;
-        // A label that does not fit its share would break mid-word, and a
-        // share under 48 dp is too small to tap, so the options stack full
-        // width instead (UI_GUIDELINES §2.1).
-        final stacked = share < CantaeSpacing.minTouchTarget ||
-            options.any(
-              (option) =>
-                  _labelWidth(context, option.label) + 2 * _labelPadding >
-                  share,
-            );
+        final stacked = stacks(context, constraints.maxWidth,
+            [for (final option in options) option.label]);
         final segments = [
           for (final option in options) _segment(colors, option),
         ];
@@ -88,7 +79,18 @@ class SegmentedControl<T> extends StatelessWidget {
     );
   }
 
-  double _labelWidth(BuildContext context, String label) {
+  /// Whether [labels] stack in [width]: a label that does not fit its share
+  /// would break mid-word, and a share under 48 dp is too small to tap, so
+  /// the options stack full width instead (UI_GUIDELINES §2.1).
+  static bool stacks(BuildContext context, double width, List<String> labels) {
+    final share = (width - 2 * trackPadding) / labels.length;
+    return share < CantaeSpacing.minTouchTarget ||
+        labels.any(
+          (label) => _labelWidth(context, label) + 2 * _labelPadding > share,
+        );
+  }
+
+  static double _labelWidth(BuildContext context, String label) {
     final painter = TextPainter(
       text: TextSpan(text: label, style: CantaeTypography.label),
       textScaler: MediaQuery.textScalerOf(context),

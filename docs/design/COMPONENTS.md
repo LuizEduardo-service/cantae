@@ -112,6 +112,7 @@ Slider nativo, cor `accent`, trilho `fillMuted`. Rótulos "Minha voz" (esquerda)
 `SegmentedControl` do naipe na sala, com só os naipes que têm faixa na música (Soprano, Mezzo-soprano, Contralto, Tenor, Barítono, Baixo, depois os próprios) e nenhum escolhido até a pessoa tocar.
 - Mostra os nomes quando todos cabem; numa tela estreita ou com fonte grande, cada segmento mostra a letra do selo (S, Mz, C, T, Br, B ou a inicial do naipe próprio; S1, S2 numa divisão) e o leitor de tela diz o nome completo ("Soprano 2").
 - Cada divisão de um naipe é uma opção própria, na ordem do naipe ("Soprano 1", "Soprano 2"). As opções são `NaipeKey`; `naipeKeyName` (`naipe_labels.dart`) dá o nome.
+- Quando as opções cabem numa linha, trocar é um toque. Quando elas empilhariam (segmento abaixo de 48 dp ou letra que não cabe, regra de `SegmentedControl.stacks`) e já há escolha, mostra só o naipe escolhido (selo + nome) e o `TonalButton` "Trocar" (leitor de tela: "Trocar naipe, agora Soprano 2"); "Trocar" mostra as opções empilhadas, e escolher uma volta ao naipe escolhido. Sem escolha, as opções aparecem todas.
 - Props: `options`, `selected` (nulo = nenhum), `onChanged`. Usos: "Seu naipe" na Sala do Mestre e na Tela do Cantor, com a frase "Escolha seu naipe" enquanto não há escolha.
 
 ---

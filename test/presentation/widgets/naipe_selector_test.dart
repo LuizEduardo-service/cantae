@@ -208,6 +208,122 @@ void main() {
     semantics.dispose();
   });
 
+  // DIV-26: eight options stack; once chosen, only the choice and "Trocar".
+  group('chosen naipe with "Trocar"', () {
+    final ssaattbb = [
+      for (final n in [Naipe.soprano, Naipe.contralto, Naipe.tenor, Naipe.bass])
+        for (final d in [1, 2]) NaipeKey(n, division: d),
+    ];
+    const s2 = NaipeKey(Naipe.soprano, division: 2);
+    const t1 = NaipeKey(Naipe.tenor, division: 1);
+
+    Future<List<NaipeKey>> pumpStateful(WidgetTester tester,
+        {NaipeKey? initial}) async {
+      final picks = <NaipeKey>[];
+      var selected = initial;
+      tester.view.physicalSize = const Size(390, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: Padding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: CantaeSpacing.space4),
+            child: StatefulBuilder(
+              builder: (context, setState) => NaipeSelector(
+                options: ssaattbb,
+                selected: selected,
+                onChanged: (k) => setState(() {
+                  picks.add(k);
+                  selected = k;
+                }),
+              ),
+            ),
+          ),
+        ),
+      ));
+      return picks;
+    }
+
+    testWidgets('shows the chosen division, its badge and "Trocar" only',
+        (tester) async {
+      await pumpStateful(tester, initial: s2);
+
+      expect(find.text('Soprano 2'), findsOneWidget);
+      expect(find.text('S2'), findsOneWidget);
+      expect(find.text('Trocar'), findsOneWidget);
+      for (final other in ['S1', 'C1', 'T1', 'B2', 'Tenor 1']) {
+        expect(find.text(other), findsNothing, reason: other);
+      }
+    });
+
+    testWidgets('"Trocar" shows the options; picking one collapses again',
+        (tester) async {
+      final picks = await pumpStateful(tester, initial: s2);
+
+      await tester.tap(find.text('Trocar'));
+      await tester.pumpAndSettle();
+      expect(find.text('T1'), findsOneWidget);
+      expect(find.text('Trocar'), findsNothing);
+
+      await tester.tap(find.text('T1'));
+      await tester.pumpAndSettle();
+      expect(picks, [t1]);
+      expect(find.text('Tenor 1'), findsOneWidget);
+      expect(find.text('Trocar'), findsOneWidget);
+      expect(find.text('S2'), findsNothing);
+    });
+
+    testWidgets('"Trocar" reads with the chosen naipe', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpStateful(tester, initial: s2);
+
+      expect(find.bySemanticsLabel('Trocar naipe, agora Soprano 2'),
+          findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('nothing chosen: every option, no "Trocar"', (tester) async {
+      await pumpStateful(tester);
+
+      for (final letter in ['S1', 'S2', 'C1', 'C2', 'T1', 'T2', 'B1', 'B2']) {
+        expect(find.text(letter), findsOneWidget, reason: letter);
+      }
+      expect(find.text('Trocar'), findsNothing);
+    });
+
+    // DIV-27: options that fit stay one tap away.
+    testWidgets('options that fit: no "Trocar", one tap switches',
+        (tester) async {
+      NaipeKey? chosen;
+      await _pump(tester,
+          selected: const NaipeKey(Naipe.tenor), onChanged: (k) => chosen = k);
+
+      expect(find.text('Trocar'), findsNothing);
+      await tester.tap(find.text('Baixo'));
+      expect(chosen, const NaipeKey(Naipe.bass));
+    });
+
+    testWidgets('the collapsed selector fits every size and font scale',
+        (tester) async {
+      await expectLayoutMatrix(
+        tester,
+        (_) => Scaffold(
+          body: Padding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: CantaeSpacing.space4),
+            child: NaipeSelector(
+              options: ssaattbb,
+              selected: s2,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+    });
+  });
+
   testWidgets('renders in the dark theme', (tester) async {
     await _pump(tester, theme: AppTheme.dark);
 

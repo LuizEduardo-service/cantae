@@ -2583,6 +2583,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{naipe} sem divisões.'**
   String divisionsJoinedAnnouncement(String naipe);
+
+  /// Button that shows the naipe options again when only the chosen naipe shows.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar'**
+  String get changeNaipe;
+
+  /// Screen reader label of changeNaipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar naipe, agora {naipe}'**
+  String changeNaipeOf(String naipe);
 }
 
 class _AppLocalizationsDelegate

@@ -55,7 +55,7 @@ T5 → T6 → T7 → T8 → T9
 ### Phase 3: Closing
 
 ```
-T10
+T10 → T11
 ```
 
 ---
@@ -236,6 +236,26 @@ T10
 
 ---
 
+### T11: Chosen naipe with "Trocar" when the options stack [x]
+
+**What**: `NaipeSelector` collapses to the chosen naipe (badge + name) and a "Trocar" button when its options would stack; "Trocar" shows them again; picking one collapses. Options that fit stay a one-tap `SegmentedControl`. `SegmentedControl` exposes the stacking rule so both use one check. Docs: `COMPONENTS.md` `NaipeSelector`, `UI_SPEC.md` §6.9/6.10.
+**Where**: `lib/presentation/widgets/naipe_selector.dart`, `lib/presentation/widgets/segmented_control.dart`, `lib/l10n/app_pt.arb`, `docs/design/`
+**Depends on**: T10
+**Requirement**: DIV-26, DIV-27
+
+**Done when**:
+
+- [x] 8 options at 390 dp with S2 chosen: "Soprano 2", S2 badge and "Trocar" show, no other option
+- [x] "Trocar" shows the options; picking T1 reports T1 and collapses again
+- [x] Nothing chosen: all options show, no "Trocar"
+- [x] 3 options that fit with one chosen: no "Trocar", one tap switches
+- [x] Collapsed selector passes `expectLayoutMatrix`
+
+**Tests**: widget
+**Gate**: build
+
+---
+
 ## Diagram-Definition Cross-Check
 
 | Task | Depends On (task body) | Diagram Shows | Status |
@@ -250,6 +270,7 @@ T10
 | T8 | T7 | T7 → T8 | ✅ |
 | T9 | T8 | T8 → T9 | ✅ |
 | T10 | None (phase order) | start of Phase 3 | ✅ |
+| T11 | T10 | T10 → T11 | ✅ |
 
 ## Test Co-location Validation
 
@@ -260,3 +281,4 @@ T10
 | T5–T8 | Widgets and screens | widget | widget | ✅ |
 | T9 | Domain + data + widget | unit + widget | unit + widget | ✅ |
 | T10 | Docs | none | none | ✅ |
+| T11 | Widget | widget | widget | ✅ |

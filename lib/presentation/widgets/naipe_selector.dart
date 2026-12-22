@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
 import '../../domain/rehearsal_room/room_mix_plan.dart';
+import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
+import 'buttons.dart';
 import 'naipe_labels.dart';
+import 'participant_row.dart' show PersonNaipeBadge;
 import 'segmented_control.dart';
 import 'voice_part_badge.dart';
 
@@ -12,8 +15,10 @@ import 'voice_part_badge.dart';
 /// [SegmentedControl] with only the song's naipes and none chosen until the
 /// person picks one (REH-29/30). The names show when they all fit; on a
 /// narrow screen or a large font each segment shows its letter and the
-/// screen reader still says the full name.
-class NaipeSelector extends StatelessWidget {
+/// screen reader still says the full name. When the options would stack and
+/// one is chosen, only the choice and "Trocar" show (DIV-26), so the lyrics
+/// keep their room; options that fit stay one tap away (DIV-27).
+class NaipeSelector extends StatefulWidget {
   const NaipeSelector({
     super.key,
     required this.options,
@@ -31,6 +36,9 @@ class NaipeSelector extends StatelessWidget {
   final NaipeKey? selected;
   final ValueChanged<NaipeKey> onChanged;
 
+  @override
+  State<NaipeSelector> createState() => _NaipeSelectorState();
+
   static String nameOf(AppLocalizations l10n, NaipeKey key) =>
       naipeKeyName(l10n, key);
 
@@ -41,10 +49,21 @@ class NaipeSelector extends StatelessWidget {
           ? '${VoicePartBadge.letterOf(voicePartForNaipe(key.naipe))}'
               '${key.division ?? ''}'
           : nameOf(l10n, key).trim().characters.first.toUpperCase();
+}
+
+class _NaipeSelectorState extends State<NaipeSelector> {
+  /// Whether "Trocar" opened the options.
+  bool _changing = false;
+
+  List<NaipeKey> get options => widget.options;
+
+  static String nameOf(AppLocalizations l10n, NaipeKey key) =>
+      NaipeSelector.nameOf(l10n, key);
 
   bool _namesFit(BuildContext context, double width) {
     if (options.isEmpty) return true;
-    final segment = (width - _trackPadding) / options.length - _segmentPadding;
+    final segment = (width - NaipeSelector._trackPadding) / options.length -
+        NaipeSelector._segmentPadding;
     final scaler = MediaQuery.textScalerOf(context);
     for (final key in options) {
       final painter = TextPainter(
@@ -65,24 +84,72 @@ class NaipeSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        final l10n = context.l10n;
         final names = _namesFit(context, constraints.maxWidth);
+        String labelOf(NaipeKey key) =>
+            names ? nameOf(l10n, key) : NaipeSelector._letterOf(l10n, key);
+        final selected = widget.selected;
+        if (selected != null &&
+            !_changing &&
+            SegmentedControl.stacks(context, constraints.maxWidth,
+                [for (final key in options) labelOf(key)])) {
+          return _Chosen(
+            choice: selected,
+            onChange: () => setState(() => _changing = true),
+          );
+        }
         return SegmentedControl<NaipeKey?>(
           options: [
             for (final key in options)
               SegmentedOption(
-                label: names
-                    ? nameOf(context.l10n, key)
-                    : _letterOf(context.l10n, key),
+                label: labelOf(key),
                 value: key,
-                semanticLabel: names ? null : nameOf(context.l10n, key),
+                semanticLabel: names ? null : nameOf(l10n, key),
               ),
           ],
           selected: selected,
           onChanged: (key) {
-            if (key != null) onChanged(key);
+            if (key == null) return;
+            setState(() => _changing = false);
+            widget.onChanged(key);
           },
         );
       },
+    );
+  }
+}
+
+/// The chosen naipe (badge + name) and "Trocar", which shows the options.
+class _Chosen extends StatelessWidget {
+  const _Chosen({required this.choice, required this.onChange});
+
+  final NaipeKey choice;
+  final VoidCallback onChange;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<CantaeColors>()!;
+    final name = NaipeSelector.nameOf(context.l10n, choice);
+    return Row(
+      children: [
+        PersonNaipeBadge(naipe: choice),
+        const SizedBox(width: CantaeSpacing.space3),
+        Expanded(
+          child: Text(
+            name,
+            style: CantaeTypography.listTitle.copyWith(color: colors.text),
+          ),
+        ),
+        const SizedBox(width: CantaeSpacing.space2),
+        // TonalButton fills its width; here it takes only its label's.
+        IntrinsicWidth(
+          child: TonalButton(
+            label: context.l10n.changeNaipe,
+            semanticLabel: context.l10n.changeNaipeOf(name),
+            onPressed: onChange,
+          ),
+        ),
+      ],
     );
   }
 }

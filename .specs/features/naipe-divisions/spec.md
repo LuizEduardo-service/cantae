@@ -92,6 +92,8 @@ Hoje uma música tem no máximo uma faixa por naipe padrão (`song_editor_notifi
 2. DIV-14: WHEN o cantor escolhe uma divisão THEN o mix SHALL tratar só a faixa dessa divisão como "minha voz", e a outra divisão do mesmo naipe como coro.
 3. DIV-15: WHEN o cantor escolheu uma divisão THEN a letra SHALL marcar como dele as linhas do naipe inteiro ("Soprano" vale para S1 e S2).
 4. DIV-16: WHEN o Mestre vê a lista de participantes THEN o naipe de quem escolheu uma divisão SHALL aparecer com o nome e o selo da divisão.
+5. DIV-26: WHEN as opções de "Seu naipe" não cabem numa linha (o seletor as empilharia) E a pessoa já escolheu um naipe THEN o seletor SHALL mostrar só o naipe escolhido (selo + nome) e o botão "Trocar"; "Trocar" SHALL mostrar as opções, e escolher uma SHALL voltar ao naipe escolhido com "Trocar". Antes da escolha, as opções aparecem todas. (Revisão de UI, 2026-12-22: com 8 opções a lista empilhada empurrava a letra para fora da tela.)
+6. DIV-27: WHEN as opções de "Seu naipe" cabem numa linha THEN trocar de naipe SHALL continuar em um toque, sem "Trocar".
 
 **Independent Test**: teste do plano de mix com S1, S2, T e escolha S2: S2 é voz, S1 e T são coro.
 
@@ -149,6 +151,8 @@ Hoje uma música tem no máximo uma faixa por naipe padrão (`song_editor_notifi
 | DIV-14 | P1: Sala | T1, T4 | Implemented |
 | DIV-15 | P1: Sala | T8 | Implemented |
 | DIV-16 | P1: Sala | T8 | Implemented |
+| DIV-26 | P1: Sala | T11 | Implemented |
+| DIV-27 | P1: Sala | T11 | Implemented |
 | DIV-17 | P2: Studio | T9 | Implemented |
 | DIV-18 | P2: Studio | T9 | Implemented |
 | DIV-19 | P2: Compatibilidade | T4 | Implemented |

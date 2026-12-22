@@ -1440,4 +1440,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String divisionsJoinedAnnouncement(String naipe) {
     return '$naipe sem divisões.';
   }
+
+  @override
+  String get changeNaipe => 'Trocar';
+
+  @override
+  String changeNaipeOf(String naipe) {
+    return 'Trocar naipe, agora $naipe';
+  }
 }

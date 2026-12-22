@@ -885,5 +885,18 @@
         "type": "String"
       }
     }
+  },
+  "changeNaipe": "Trocar",
+  "@changeNaipe": {
+    "description": "Button that shows the naipe options again when only the chosen naipe shows."
+  },
+  "changeNaipeOf": "Trocar naipe, agora {naipe}",
+  "@changeNaipeOf": {
+    "description": "Screen reader label of changeNaipe.",
+    "placeholders": {
+      "naipe": {
+        "type": "String"
+      }
+    }
   }
 }
