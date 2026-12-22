@@ -1092,4 +1092,84 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deleteSourceFile => 'Apagar arquivo-fonte';
+
+  @override
+  String get loopEndBeforeStart =>
+      'O fim do trecho precisa vir depois do início.';
+
+  @override
+  String get metronomeFailed => 'Não foi possível preparar o metrônomo.';
+
+  @override
+  String get tempoSaveFailed => 'Não foi possível salvar o andamento.';
+
+  @override
+  String get soloSubtitle => 'Modo solo';
+
+  @override
+  String get tempoSaved => 'Andamento salvo';
+
+  @override
+  String get playFailedTitle => 'Não foi possível tocar';
+
+  @override
+  String get pausedOtherAudio => 'Música pausada: outro áudio começou';
+
+  @override
+  String get pausedHeadphones => 'Música pausada: fone desconectado';
+
+  @override
+  String get worksOffline => 'Funciona offline';
+
+  @override
+  String get songNoTracksTitle => 'Esta música ainda não tem faixas';
+
+  @override
+  String get songNoTracksBody =>
+      'Envie ao menos uma faixa para ensaiar esta música.';
+
+  @override
+  String get noSyncedLyricsYet =>
+      'Esta música ainda não tem letra sincronizada';
+
+  @override
+  String get mixByNaipe => 'Mix por naipe';
+
+  @override
+  String get metronome => 'Metrônomo';
+
+  @override
+  String tempoSummary(int bpm, int beats) {
+    return '$bpm BPM · $beats tempos';
+  }
+
+  @override
+  String get adjustTempo => 'Ajustar andamento';
+
+  @override
+  String get loopRefused => 'Trecho recusado';
+
+  @override
+  String get metronomeOff => 'Metrônomo desligado';
+
+  @override
+  String get receivedNoTempo =>
+      'Música recebida: só quem criou pode definir o andamento.';
+
+  @override
+  String get play => 'Tocar';
+
+  @override
+  String metronomeBpm(int bpm) {
+    return 'Metrônomo ♩ $bpm';
+  }
+
+  @override
+  String get loopOff => 'Desligar loop';
+
+  @override
+  String get markLoopEnd => 'Marcar fim do loop';
+
+  @override
+  String get markLoopStart => 'Marcar início do loop';
 }

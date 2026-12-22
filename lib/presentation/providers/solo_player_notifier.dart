@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/l10n.dart';
 import '../../domain/audio/audio_interruptions.dart';
 import '../../domain/audio/audio_playback_engine.dart';
 import '../../domain/audio/click_track_builder.dart';
@@ -26,13 +27,12 @@ import 'song_repository_provider.dart';
 
 enum SoloPlayerStatus { loading, notFound, error, noTracks, audioError, ready }
 
-const String loopEndBeforeStartMessage =
-    'O fim do trecho precisa vir depois do início.';
-const String metronomeFailedMessage = 'Não foi possível preparar o metrônomo.';
-const String tempoSaveFailedMessage = 'Não foi possível salvar o andamento.';
+String get loopEndBeforeStartMessage => l10nPtBr.loopEndBeforeStart;
+String get metronomeFailedMessage => l10nPtBr.metronomeFailed;
+String get tempoSaveFailedMessage => l10nPtBr.tempoSaveFailed;
 
 /// Subtitle on the lock screen and the notification (BGA-05).
-const String soloSubtitle = 'Modo solo';
+String get soloSubtitle => l10nPtBr.soloSubtitle;
 
 /// Why the music paused without the person asking (BGA-14).
 enum ExternalPause { interruption, headphones }

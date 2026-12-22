@@ -1995,6 +1995,150 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Apagar arquivo-fonte'**
   String get deleteSourceFile;
+
+  /// No description provided for @loopEndBeforeStart.
+  ///
+  /// In pt, this message translates to:
+  /// **'O fim do trecho precisa vir depois do início.'**
+  String get loopEndBeforeStart;
+
+  /// No description provided for @metronomeFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível preparar o metrônomo.'**
+  String get metronomeFailed;
+
+  /// No description provided for @tempoSaveFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível salvar o andamento.'**
+  String get tempoSaveFailed;
+
+  /// No description provided for @soloSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Modo solo'**
+  String get soloSubtitle;
+
+  /// No description provided for @tempoSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Andamento salvo'**
+  String get tempoSaved;
+
+  /// No description provided for @playFailedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível tocar'**
+  String get playFailedTitle;
+
+  /// No description provided for @pausedOtherAudio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Música pausada: outro áudio começou'**
+  String get pausedOtherAudio;
+
+  /// No description provided for @pausedHeadphones.
+  ///
+  /// In pt, this message translates to:
+  /// **'Música pausada: fone desconectado'**
+  String get pausedHeadphones;
+
+  /// No description provided for @worksOffline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Funciona offline'**
+  String get worksOffline;
+
+  /// No description provided for @songNoTracksTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta música ainda não tem faixas'**
+  String get songNoTracksTitle;
+
+  /// No description provided for @songNoTracksBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Envie ao menos uma faixa para ensaiar esta música.'**
+  String get songNoTracksBody;
+
+  /// No description provided for @noSyncedLyricsYet.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta música ainda não tem letra sincronizada'**
+  String get noSyncedLyricsYet;
+
+  /// No description provided for @mixByNaipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mix por naipe'**
+  String get mixByNaipe;
+
+  /// No description provided for @metronome.
+  ///
+  /// In pt, this message translates to:
+  /// **'Metrônomo'**
+  String get metronome;
+
+  /// No description provided for @tempoSummary.
+  ///
+  /// In pt, this message translates to:
+  /// **'{bpm} BPM · {beats} tempos'**
+  String tempoSummary(int bpm, int beats);
+
+  /// No description provided for @adjustTempo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajustar andamento'**
+  String get adjustTempo;
+
+  /// No description provided for @loopRefused.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trecho recusado'**
+  String get loopRefused;
+
+  /// No description provided for @metronomeOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Metrônomo desligado'**
+  String get metronomeOff;
+
+  /// No description provided for @receivedNoTempo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Música recebida: só quem criou pode definir o andamento.'**
+  String get receivedNoTempo;
+
+  /// No description provided for @play.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tocar'**
+  String get play;
+
+  /// No description provided for @metronomeBpm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Metrônomo ♩ {bpm}'**
+  String metronomeBpm(int bpm);
+
+  /// No description provided for @loopOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desligar loop'**
+  String get loopOff;
+
+  /// No description provided for @markLoopEnd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar fim do loop'**
+  String get markLoopEnd;
+
+  /// No description provided for @markLoopStart.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar início do loop'**
+  String get markLoopStart;
 }
 
 class _AppLocalizationsDelegate

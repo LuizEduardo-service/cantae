@@ -250,7 +250,7 @@ T15
 
 ---
 
-### T12: Solo player [ ]
+### T12: Solo player [x]
 
 **What**: `solo_player` screen, `solo_player_notifier`, `click_track_builder_provider`, `background_audio_providers` if they carry UI text.
 **Where**: those files, `lib/l10n/app_pt.arb`
@@ -259,7 +259,7 @@ T15
 
 **Done when**:
 
-- [ ] Files out of `pending`; guard and their tests green unchanged
+- [x] Files out of `pending`; guard and their tests green unchanged
 
 **Tests**: widget
 **Gate**: quick

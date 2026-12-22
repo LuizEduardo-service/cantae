@@ -700,5 +700,46 @@
   "segmentsFailed": "Trechos que falharam",
   "sourceFileQuestion": "O que fazer com o arquivo-fonte?",
   "keepSourceForLater": "Guardar para recortar depois",
-  "deleteSourceFile": "Apagar arquivo-fonte"
+  "deleteSourceFile": "Apagar arquivo-fonte",
+  "loopEndBeforeStart": "O fim do trecho precisa vir depois do início.",
+  "metronomeFailed": "Não foi possível preparar o metrônomo.",
+  "tempoSaveFailed": "Não foi possível salvar o andamento.",
+  "soloSubtitle": "Modo solo",
+  "tempoSaved": "Andamento salvo",
+  "playFailedTitle": "Não foi possível tocar",
+  "pausedOtherAudio": "Música pausada: outro áudio começou",
+  "pausedHeadphones": "Música pausada: fone desconectado",
+  "worksOffline": "Funciona offline",
+  "songNoTracksTitle": "Esta música ainda não tem faixas",
+  "songNoTracksBody": "Envie ao menos uma faixa para ensaiar esta música.",
+  "noSyncedLyricsYet": "Esta música ainda não tem letra sincronizada",
+  "mixByNaipe": "Mix por naipe",
+  "metronome": "Metrônomo",
+  "tempoSummary": "{bpm} BPM · {beats} tempos",
+  "@tempoSummary": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      },
+      "beats": {
+        "type": "int"
+      }
+    }
+  },
+  "adjustTempo": "Ajustar andamento",
+  "loopRefused": "Trecho recusado",
+  "metronomeOff": "Metrônomo desligado",
+  "receivedNoTempo": "Música recebida: só quem criou pode definir o andamento.",
+  "play": "Tocar",
+  "metronomeBpm": "Metrônomo ♩ {bpm}",
+  "@metronomeBpm": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "loopOff": "Desligar loop",
+  "markLoopEnd": "Marcar fim do loop",
+  "markLoopStart": "Marcar início do loop"
 }

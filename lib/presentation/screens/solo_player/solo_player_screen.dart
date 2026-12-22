@@ -79,7 +79,7 @@ Future<void> _openTempoSheet(
     onSave: (config) async {
       final saved = await notifier.saveTempo(config);
       if (!saved) return tempoSaveFailedMessage;
-      if (context.mounted) Toast.show(context, 'Andamento salvo');
+      if (context.mounted) Toast.show(context, context.l10n.tempoSaved);
       return null;
     },
   );
@@ -112,7 +112,7 @@ class SoloPlayerScreen extends ConsumerWidget {
         return _StateScaffold(onBack: back, body: const _LoadingBody());
       case SoloPlayerStatus.notFound:
         return _StateScaffold(
-          backLabel: 'Biblioteca',
+          backLabel: context.l10n.library,
           onBack: () => context.goNamed('library'),
           body: const _NotFoundBody(),
         );
@@ -120,9 +120,8 @@ class SoloPlayerScreen extends ConsumerWidget {
         return _StateScaffold(
           onBack: back,
           body: _ErrorBody(
-            title: 'Não foi possível abrir a música',
-            message: 'A música não pôde ser lida neste aparelho. '
-                'Tente de novo.',
+            title: context.l10n.songOpenFailedTitle,
+            message: context.l10n.songUnreadableTryAgain,
             onRetry: notifier.retry,
           ),
         );
@@ -133,8 +132,8 @@ class SoloPlayerScreen extends ConsumerWidget {
         return _StateScaffold(
           onBack: back,
           body: _ErrorBody(
-            title: 'Não foi possível tocar',
-            message: 'Não foi possível tocar as faixas desta música.',
+            title: context.l10n.playFailedTitle,
+            message: context.l10n.lyricsPlayFailed,
             onRetry: notifier.retry,
           ),
         );
@@ -190,8 +189,8 @@ class _ExternalPauseToastState extends ConsumerState<_ExternalPauseToast> {
     Toast.show(
       context,
       switch (reason) {
-        ExternalPause.interruption => 'Música pausada: outro áudio começou',
-        ExternalPause.headphones => 'Música pausada: fone desconectado',
+        ExternalPause.interruption => context.l10n.pausedOtherAudio,
+        ExternalPause.headphones => context.l10n.pausedHeadphones,
       },
     );
     ref.read(provider.notifier).acknowledgeExternalPause();
@@ -213,10 +212,11 @@ class _StateScaffold extends StatelessWidget {
   const _StateScaffold({
     required this.onBack,
     required this.body,
-    this.backLabel = 'Voltar',
+    this.backLabel,
   });
 
-  final String backLabel;
+  /// Defaults to "Voltar".
+  final String? backLabel;
   final VoidCallback onBack;
   final Widget body;
 
@@ -225,10 +225,10 @@ class _StateScaffold extends StatelessWidget {
     return CantaeScaffold(
       topLeft: NavPill(
         variant: NavPillVariant.back,
-        label: backLabel,
+        label: backLabel ?? context.l10n.back,
         onTap: onBack,
       ),
-      topRight: const StatusPill(label: 'Funciona offline'),
+      topRight: StatusPill(label: context.l10n.worksOffline),
       body: body,
     );
   }
@@ -257,10 +257,9 @@ class _NotFoundBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return EmptyState(
       icon: Icons.search_off,
-      title: 'Música não encontrada',
-      message:
-          'Essa música não existe mais ou nunca existiu na sua biblioteca.',
-      primaryLabel: 'Voltar à Biblioteca',
+      title: context.l10n.songNotFoundTitle,
+      message: context.l10n.songNotFoundBody,
+      primaryLabel: context.l10n.backToLibrary,
       onPrimary: () => context.goNamed('library'),
     );
   }
@@ -275,9 +274,9 @@ class _NoTracksBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return EmptyState(
       icon: Icons.music_off,
-      title: 'Esta música ainda não tem faixas',
-      message: 'Envie ao menos uma faixa para ensaiar esta música.',
-      primaryLabel: 'Enviar faixa',
+      title: context.l10n.songNoTracksTitle,
+      message: context.l10n.songNoTracksBody,
+      primaryLabel: context.l10n.uploadTrack,
       onPrimary: () => context.goNamed(
         'track-upload',
         pathParameters: {'id': songId},
@@ -304,7 +303,7 @@ class _ErrorBody extends StatelessWidget {
         variant: InlineBannerVariant.error,
         title: title,
         message: message,
-        actionLabel: 'Tentar de novo',
+        actionLabel: context.l10n.tryAgain,
         onAction: onRetry,
       ),
     );
@@ -338,10 +337,10 @@ class _ReadyScaffold extends StatelessWidget {
     return CantaeScaffold(
       topLeft: NavPill(
         variant: NavPillVariant.back,
-        label: 'Voltar',
+        label: context.l10n.back,
         onTap: onBack,
       ),
-      topRight: const StatusPill(label: 'Funciona offline'),
+      topRight: StatusPill(label: context.l10n.worksOffline),
       body: ListView(
         children: [
           const SizedBox(height: CantaeSpacing.space4),
@@ -357,14 +356,14 @@ class _ReadyScaffold extends StatelessWidget {
           const SizedBox(height: CantaeSpacing.space5),
           if (timedLines.isEmpty)
             Text(
-              'Esta música ainda não tem letra sincronizada',
+              context.l10n.noSyncedLyricsYet,
               style: CantaeTypography.body.copyWith(color: colors.text2),
             )
           else
             _Lyrics(songId: songId, lines: timedLines),
           const SizedBox(height: CantaeSpacing.space5),
           Text(
-            'Mix por naipe',
+            context.l10n.mixByNaipe,
             style: CantaeTypography.caption.copyWith(color: colors.text2),
           ),
           const SizedBox(height: CantaeSpacing.space2),
@@ -376,7 +375,7 @@ class _ReadyScaffold extends StatelessWidget {
             MixTrackRow(
               key: const ValueKey('mix-metronome'),
               naipe: null,
-              label: 'Metrônomo',
+              label: context.l10n.metronome,
               volume: view.metronomeVolume,
               muted: view.metronomeMuted,
               solo: false,
@@ -389,13 +388,15 @@ class _ReadyScaffold extends StatelessWidget {
           ],
           if (view.canEditTempo && song.metronomeConfig != null) ...[
             Text(
-              '${song.metronomeConfig!.bpm} BPM · '
-              '${song.metronomeConfig!.beatsPerMeasure} tempos',
+              context.l10n.tempoSummary(
+                song.metronomeConfig!.bpm,
+                song.metronomeConfig!.beatsPerMeasure,
+              ),
               style: CantaeTypography.caption.copyWith(color: colors.text2),
             ),
             const SizedBox(height: CantaeSpacing.space2),
             TonalButton(
-              label: 'Ajustar andamento',
+              label: context.l10n.adjustTempo,
               onPressed: () =>
                   _openTempoSheet(context, notifier, song.metronomeConfig),
             ),
@@ -473,8 +474,10 @@ class _Footer extends StatelessWidget {
               loopEndMs: loop?.endMs,
               caption: loop == null
                   ? null
-                  : 'Repetindo trecho ${_minutesSeconds(loop.startMs)}–'
-                      '${_minutesSeconds(loop.endMs)}',
+                  : context.l10n.loopRepeating(
+                      _minutesSeconds(loop.startMs),
+                      _minutesSeconds(loop.endMs),
+                    ),
               onSeek: notifier.seekTo,
             );
           },
@@ -485,7 +488,7 @@ class _Footer extends StatelessWidget {
             liveRegion: true,
             child: InlineBanner(
               variant: InlineBannerVariant.error,
-              title: 'Trecho recusado',
+              title: context.l10n.loopRefused,
               message: view.loopError,
             ),
           ),
@@ -496,7 +499,7 @@ class _Footer extends StatelessWidget {
             liveRegion: true,
             child: InlineBanner(
               variant: InlineBannerVariant.error,
-              title: 'Metrônomo desligado',
+              title: context.l10n.metronomeOff,
               message: view.metronomeError,
             ),
           ),
@@ -505,7 +508,7 @@ class _Footer extends StatelessWidget {
         // Two rows so the three actions fit 360 dp at 130 % font.
         Row(
           children: [
-            Expanded(child: _loopButton()),
+            Expanded(child: _loopButton(context)),
             const SizedBox(width: CantaeSpacing.space3),
             Expanded(child: _metronomeButton(context, config)),
           ],
@@ -513,13 +516,13 @@ class _Footer extends StatelessWidget {
         if (receivedWithoutTempo) ...[
           const SizedBox(height: CantaeSpacing.space2),
           Text(
-            'Música recebida: só quem criou pode definir o andamento.',
+            context.l10n.receivedNoTempo,
             style: CantaeTypography.caption.copyWith(color: colors.text2),
           ),
         ],
         const SizedBox(height: CantaeSpacing.space3),
         PrimaryButton(
-          label: view.playing ? 'Pausar' : 'Tocar',
+          label: view.playing ? context.l10n.pause : context.l10n.play,
           onPressed: notifier.togglePlay,
         ),
       ],
@@ -529,35 +532,35 @@ class _Footer extends StatelessWidget {
   Widget _metronomeButton(BuildContext context, MetronomeConfig? config) {
     if (config != null) {
       return TonalButton(
-        label: 'Metrônomo ♩ ${config.bpm}',
+        label: context.l10n.metronomeBpm(config.bpm),
         positive: view.metronomeOn,
         onPressed: view.metronomeBusy ? null : notifier.toggleMetronome,
       );
     }
     return TonalButton(
-      label: 'Metrônomo',
+      label: context.l10n.metronome,
       onPressed: view.canEditTempo
           ? () => _openTempoSheet(context, notifier, null)
           : null,
     );
   }
 
-  Widget _loopButton() {
+  Widget _loopButton(BuildContext context) {
     if (view.loop != null) {
       return TonalButton(
-        label: 'Desligar loop',
+        label: context.l10n.loopOff,
         positive: true,
         onPressed: notifier.clearLoop,
       );
     }
     if (view.loopStartMs != null) {
       return TonalButton(
-        label: 'Marcar fim do loop',
+        label: context.l10n.markLoopEnd,
         onPressed: view.playing ? notifier.markLoopEnd : null,
       );
     }
     return TonalButton(
-      label: 'Marcar início do loop',
+      label: context.l10n.markLoopStart,
       onPressed: view.playing ? notifier.markLoopStart : null,
     );
   }
