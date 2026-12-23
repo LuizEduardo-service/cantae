@@ -589,6 +589,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get singerRoomReconnect => 'Reconectar agora';
 
   @override
+  String get singerRoomLeaveMessage => 'Seu áudio para.';
+
+  @override
+  String get singerRoomRejoinHint =>
+      'Peça para entrar de novo ou saia da sala.';
+
+  @override
+  String get singerRoomAskAgain => 'Pedir para entrar de novo';
+
+  @override
   String get visitorNoAudio => 'Você está sem áudio';
 
   @override

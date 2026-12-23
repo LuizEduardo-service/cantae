@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../data/rehearsal_room/rehearsal_member.dart';
+import '../../../l10n/l10n.dart';
 import '../../providers/room_exit_notice.dart';
 import '../../providers/room_now_playing_bridge.dart';
 import '../../providers/singer_room_notifier.dart';
@@ -75,12 +76,13 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
 
   /// "Sair" and system back (REH-56).
   Future<void> _confirmLeave() async {
+    final l10n = context.l10n;
     final confirmed = await ConfirmSheet.show(
       context,
-      title: 'Sair da sala?',
-      message: 'Seu áudio para.',
-      safeLabel: 'Continuar na sala',
-      destructiveLabel: 'Sair da sala',
+      title: l10n.leaveRoomTitle,
+      message: l10n.singerRoomLeaveMessage,
+      safeLabel: l10n.stayInRoom,
+      destructiveLabel: l10n.leaveRoom,
     );
     if (confirmed) await _leaveTo('library');
   }
@@ -134,7 +136,7 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
       child: CantaeScaffold(
         topLeft: NavPill(
           variant: NavPillVariant.exit,
-          label: 'Sair',
+          label: context.l10n.leave,
           onTap: state.inRoom ? _confirmLeave : null,
         ),
         topRight: state.inRoom
@@ -189,7 +191,7 @@ class _Body extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            state.songName ?? 'Sala de ${state.masterName}',
+            state.songName ?? context.l10n.roomOf(state.masterName),
             style: CantaeTypography.titlePage.copyWith(color: colors.text),
           ),
         ),
@@ -205,7 +207,7 @@ class _Body extends StatelessWidget {
             child: InlineBanner(
               variant: InlineBannerVariant.error,
               title: state.rejoinFailedText,
-              message: 'Peça para entrar de novo ou saia da sala.',
+              message: context.l10n.singerRoomRejoinHint,
             ),
           ),
         ],
@@ -219,7 +221,7 @@ class _Body extends StatelessWidget {
             liveRegion: true,
             child: InlineBanner(
               variant: InlineBannerVariant.error,
-              title: 'Metrônomo desligado',
+              title: context.l10n.metronomeOff,
               message: state.clickFailedText,
             ),
           ),
@@ -250,8 +252,8 @@ class _Body extends StatelessWidget {
         InlineBanner(
           variant: InlineBannerVariant.error,
           title: failed,
-          message: 'Confira o Wi‑Fi e o espaço livre no aparelho.',
-          actionLabel: 'Tentar de novo',
+          message: context.l10n.checkWifiAndSpace,
+          actionLabel: context.l10n.tryAgain,
           onAction: notifier.retryLoad,
         ),
       ];
@@ -261,7 +263,7 @@ class _Body extends StatelessWidget {
         Semantics(
           liveRegion: true,
           child: Text(
-            'Carregando a música…',
+            context.l10n.songLoading,
             style: CantaeTypography.body.copyWith(color: colors.text2),
           ),
         ),
@@ -375,12 +377,17 @@ class _Footer extends StatelessWidget {
     if (state.rejoinFailed) {
       return Row(
         children: [
-          Expanded(child: SecondaryButton(label: 'Sair', onPressed: onLeave)),
+          Expanded(
+            child: SecondaryButton(
+              label: context.l10n.leave,
+              onPressed: onLeave,
+            ),
+          ),
           const SizedBox(width: CantaeSpacing.space2),
           Expanded(
             flex: 2,
             child: PrimaryButton(
-              label: 'Pedir para entrar de novo',
+              label: context.l10n.singerRoomAskAgain,
               onPressed: onAskAgain,
             ),
           ),

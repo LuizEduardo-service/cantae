@@ -1048,6 +1048,24 @@ abstract class AppLocalizations {
   /// **'Reconectar agora'**
   String get singerRoomReconnect;
 
+  /// No description provided for @singerRoomLeaveMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu áudio para.'**
+  String get singerRoomLeaveMessage;
+
+  /// No description provided for @singerRoomRejoinHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Peça para entrar de novo ou saia da sala.'**
+  String get singerRoomRejoinHint;
+
+  /// No description provided for @singerRoomAskAgain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedir para entrar de novo'**
+  String get singerRoomAskAgain;
+
   /// No description provided for @visitorNoAudio.
   ///
   /// In pt, this message translates to:

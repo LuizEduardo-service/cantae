@@ -527,6 +527,9 @@
     }
   },
   "singerRoomReconnect": "Reconectar agora",
+  "singerRoomLeaveMessage": "Seu áudio para.",
+  "singerRoomRejoinHint": "Peça para entrar de novo ou saia da sala.",
+  "singerRoomAskAgain": "Pedir para entrar de novo",
   "visitorNoAudio": "Você está sem áudio",
   "visitorRequestSent": "Pedido enviado",
   "visitorAudioGranted": "Áudio liberado",

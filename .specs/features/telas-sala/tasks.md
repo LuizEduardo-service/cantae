@@ -130,7 +130,7 @@ T8 → T9
 
 ---
 
-### T5: Tela do Cantor texts to the ARB [ ]
+### T5: Tela do Cantor texts to the ARB [x]
 
 **What**: every text of `singer_room_screen.dart` from `context.l10n`; off the `redesign` list (the list keeps only the parallel feature's files).
 **Where**: `lib/presentation/screens/room_singer/singer_room_screen.dart`
@@ -139,8 +139,8 @@ T8 → T9
 
 **Done when**:
 
-- [ ] No UI literal in the file; the guard test passes without it on the list
-- [ ] Existing singer room screen tests green, unchanged
+- [x] No UI literal in the file; the guard test passes without it on the list
+- [x] Existing singer room screen tests green, unchanged
 
 **Tests**: widget (existing tests + guard)
 **Gate**: build (end of phase)

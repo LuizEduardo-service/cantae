@@ -15,7 +15,6 @@ const redesign = <String>[
   'lib/presentation/screens/room_create/room_create_screen.dart',
   'lib/presentation/screens/room_create/song_choice_sheet.dart',
   'lib/presentation/screens/room_join/room_join_screen.dart',
-  'lib/presentation/screens/room_singer/singer_room_screen.dart',
 ];
 
 Map<String, List<UiLiteral>> _scan() {
