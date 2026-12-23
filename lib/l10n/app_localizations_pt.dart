@@ -1660,4 +1660,22 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get profileSave => 'Salvar perfil';
+
+  @override
+  String get songChoiceReadError => 'Não foi possível ler a biblioteca.';
+
+  @override
+  String get songChoiceEmpty =>
+      'Sua biblioteca ainda não tem músicas. A sala funciona sem música.';
+
+  @override
+  String get songChoiceTitle => 'Música da sala';
+
+  @override
+  String get songChoiceNone => 'Sem música';
+
+  @override
+  String songChoiceRowLabel(String title, String subtitle) {
+    return '$title, $subtitle';
+  }
 }

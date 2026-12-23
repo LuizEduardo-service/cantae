@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../helpers/layout_matrix.dart';
+
 // Failure modes (ROOM-08, ROOM-09): picking a song returns another one;
 // "Sem música" cannot be picked, or looks like closing; closing looks like
 // a choice; an empty library or a read error leaves a blank sheet; the
@@ -118,4 +120,66 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Música da sala'), findsOneWidget);
   });
+
+  // ABA-09, ABA-10: the open sheet in every size, font scale and theme.
+  testWidgets('fits every size, font scale and theme (ABA-09, ABA-10)',
+      (tester) async {
+    await expectLayoutMatrix(
+      tester,
+      (_) => ProviderScope(
+        overrides: [
+          songsProvider.overrideWith((ref) async => [_ave, _cantate]),
+        ],
+        // A navigator under the scope, so the sheet's route can read it.
+        child: Navigator(
+          onGenerateRoute: (_) =>
+              MaterialPageRoute<void>(builder: (_) => const _OpensSheet()),
+        ),
+      ),
+      settle: true,
+      verify: (_) {
+        expect(find.text('Música da sala'), findsOneWidget);
+        expectTextNotCut(tester, find.text('Música da sala'));
+      },
+    );
+  });
+
+  testWidgets('320 dp at 200 %: "Sem música" is reached and picked (ABA-09)',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 640);
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await open(tester, () async => [_ave, _cantate], currentId: 'ave');
+
+    await tester.ensureVisible(find.text('Sem música'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sem música'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(closed, isFalse);
+    expect(result.value!.song, isNull);
+  });
+}
+
+/// Opens the sheet as soon as it is shown.
+class _OpensSheet extends StatefulWidget {
+  const _OpensSheet();
+
+  @override
+  State<_OpensSheet> createState() => _OpensSheetState();
+}
+
+class _OpensSheetState extends State<_OpensSheet> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback(
+        (_) => SongChoiceSheet.show(context, currentId: 'ave'));
+  }
+
+  @override
+  Widget build(BuildContext context) => const Scaffold();
 }

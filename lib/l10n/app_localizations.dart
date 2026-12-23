@@ -2973,6 +2973,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Salvar perfil'**
   String get profileSave;
+
+  /// No description provided for @songChoiceReadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível ler a biblioteca.'**
+  String get songChoiceReadError;
+
+  /// No description provided for @songChoiceEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua biblioteca ainda não tem músicas. A sala funciona sem música.'**
+  String get songChoiceEmpty;
+
+  /// No description provided for @songChoiceTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Música da sala'**
+  String get songChoiceTitle;
+
+  /// No description provided for @songChoiceNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem música'**
+  String get songChoiceNone;
+
+  /// No description provided for @songChoiceRowLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'{title}, {subtitle}'**
+  String songChoiceRowLabel(String title, String subtitle);
 }
 
 class _AppLocalizationsDelegate

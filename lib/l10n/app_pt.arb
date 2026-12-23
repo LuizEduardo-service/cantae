@@ -1027,5 +1027,20 @@
   "profileNoDefaultNaipe": "Sem naipe padrão",
   "profileSaved": "Perfil salvo.",
   "profileEditTitle": "Editar perfil",
-  "profileSave": "Salvar perfil"
+  "profileSave": "Salvar perfil",
+  "songChoiceReadError": "Não foi possível ler a biblioteca.",
+  "songChoiceEmpty": "Sua biblioteca ainda não tem músicas. A sala funciona sem música.",
+  "songChoiceTitle": "Música da sala",
+  "songChoiceNone": "Sem música",
+  "songChoiceRowLabel": "{title}, {subtitle}",
+  "@songChoiceRowLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "subtitle": {
+        "type": "String"
+      }
+    }
+  }
 }

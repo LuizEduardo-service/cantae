@@ -12,7 +12,6 @@ const redesign = <String>[
   'lib/presentation/providers/master_room_notifier.dart',
   'lib/presentation/providers/singer_room_notifier.dart',
   'lib/presentation/screens/room_create/room_create_screen.dart',
-  'lib/presentation/screens/room_create/song_choice_sheet.dart',
   'lib/presentation/screens/room_join/room_join_screen.dart',
   'lib/presentation/screens/room_master/master_room_screen.dart',
   'lib/presentation/screens/room_singer/singer_room_screen.dart',
