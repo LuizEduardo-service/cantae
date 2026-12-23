@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 77,
+  "next_id": 78,
   "lessons": [
     {
       "id": "L-003",
@@ -1339,6 +1339,24 @@
       ],
       "created": "2026-12-23T15:47:47Z",
       "last_seen": "2026-12-23T15:47:47Z"
+    },
+    {
+      "id": "L-077",
+      "key": "surviving_mutant::when a fix turns a test case into an exempt case re run the mutants that case used to kill and add a new killing case",
+      "text": "When a fix turns a test case into an exempt case, re-run the mutants that case used to kill and add a new killing case",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "telas-sala"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md iteration 4: N9 singer_room_screen.dart:315, N10 master_room_screen.dart:935 (tests)"
+      ],
+      "created": "2026-12-23T17:53:37Z",
+      "last_seen": "2026-12-23T17:53:37Z"
     }
   ]
 }

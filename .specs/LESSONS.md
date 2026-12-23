@@ -456,6 +456,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: validation.md iteration 3 mutant M10 (singer_room_screen.dart:272) (tests)
 - last seen: 2026-12-23T15:47:47Z
 
+### L-077 - When a fix turns a test case into an exempt case, re-run the mutants that case used to kill and add a new killing case
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: telas-sala
+- evidence: validation.md iteration 4: N9 singer_room_screen.dart:315, N10 master_room_screen.dart:935 (tests)
+- last seen: 2026-12-23T17:53:37Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
