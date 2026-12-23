@@ -444,6 +444,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: validation.md mutant F (master_room_screen.dart:752), SAL-09 (tests)
 - last seen: 2026-12-23T14:31:07Z
 
+### L-075 - When a change adds a layout branch, test every state that enters it, including the empty or not-yet-chosen state, not only the states the existing loops use
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: telas-sala
+- evidence: validation.md iteration 3 mutant M19 (singer_room_screen.dart:181) (tests)
+- last seen: 2026-12-23T15:47:46Z
+
+### L-076 - When a rule moves a widget between a fixed and a scrolling region, assert which region holds it, not only that the controls still fit
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: telas-sala
+- evidence: validation.md iteration 3 mutant M10 (singer_room_screen.dart:272) (tests)
+- last seen: 2026-12-23T15:47:47Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
