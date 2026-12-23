@@ -196,6 +196,16 @@ Studio: um trecho do áudio-fonte por card (`surface`, raio `radiusLg`).
 - `TonalButton`s "Ouvir" (vira "Parar", positivo, durante a prévia) e "Remover". Leitor de tela: "Destino: Soprano", "Ouvir trecho de Soprano", "Remover trecho de Soprano", "Duração 05:00.0".
 - Props: `segment`, `customNaipes`, `issues`, `startInvalid`, `endInvalid`, `playing`, `onTarget`, `onType(edge, text)`, `onPreview`, `onStop`, `onRemove`. `describeSegmentTarget` (mesmo arquivo) é o único lugar que converte um destino em cor, letra e nome.
 
+### `TimeCodeField`
+Campo de tempo `mm:ss.s` (Geist Mono), usado no Studio e no Alinhar entradas.
+- Teclado numérico; só dígitos. Os dígitos entram pela direita, como num cronômetro: `1`,`5`,`2`,`3`,`5` → `15:23.5`; apagar tira o último dígito; um 6º dígito empurra o mais antigo para fora (máximo `99:59.9`); tudo apagado mostra `00:00.0`.
+- Ao focar, seleciona o texto todo. Envia só ao confirmar ou ao sair do campo; tocar fora tira o foco. O mesmo valor de antes não é reenviado, salvo depois de recusado.
+- Segue o valor de fora (arraste) quando não está em edição.
+- `TimeCodeField.pill`: campo cheio `fillField`, raio `radiusMd`, rótulo flutuante; envia o texto e mostra "Tempo inválido." quando `invalid`. Usado em Início/Fim do `SegmentRow`.
+- `TimeCodeField.compact`: caixa `fillSecondary`, borda 1 dp `divider`, raio `radiusMd`, rótulo pequeno (`caption`) acima do número, número à direita. Valida sozinho: tempo válido sai em ms, inválido volta ao anterior. Usado no atraso do `TrackAlignRow` e em "Testar trecho".
+- Altura mínima `minTouchTarget`. Foco: borda 2 px `accent`; erro: 2 px `dangerSolid`. Leitor de tela: campo de texto com `semanticLabel` ou o rótulo ("Atraso de Soprano").
+- Props: `label`, `ms`, `onSubmit`, `semanticLabel`; `invalid` só no `pill`.
+
 ### `MuteSoloToggle`
 Botão quadrado 48×48 (`minTouchTarget`) de mudo ("M") ou solo ("S") de uma faixa. Usado em `TrackAlignRow` e `MixTrackRow`.
 - Desligado: fundo `fillField`, texto `text2`. Ligado: fundo `accentSoft`, texto `onAccentSoft`.

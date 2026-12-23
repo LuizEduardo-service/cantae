@@ -64,7 +64,7 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 ---
 
-### T2: `TimeCodeField` component [ ]
+### T2: `TimeCodeField` component [x]
 
 **What**: the shared field (number keyboard, digits-only stopwatch mask, select all on focus, unfocus on tap outside, submit once on done or focus loss, resend after refusal, follows an outside value when not focused, `pill` and `compact` looks, Geist Mono, ≥ 44 dp, semantics label). Document it in `COMPONENTS.md`.
 **Where**: `lib/presentation/widgets/time_code_field.dart`, `docs/design/COMPONENTS.md`
@@ -73,8 +73,8 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Failure modes listed in the test file header before the code
-- [ ] Each AC clause has its own assertion (L-038)
+- [x] Failure modes listed in the test file header before the code
+- [x] Each AC clause has its own assertion (L-038)
 
 **Tests**: widget
 **Gate**: quick

@@ -1,0 +1,187 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../domain/studio/time_code.dart';
+import '../../l10n/l10n.dart';
+import '../theme/cantae_colors.dart';
+import '../theme/cantae_spacing.dart';
+import '../theme/cantae_typography.dart';
+
+/// A `mm:ss.s` time field (COMPONENTS.md `TimeCodeField`, TCF-01..21):
+/// number keyboard, digits fill from the right like a stopwatch, the text is
+/// selected on focus, and the value is sent only on done or focus loss
+/// (a tap outside drops the focus).
+///
+/// [TimeCodeField.pill] sends the text and lets its parent judge it, showing
+/// "Tempo inválido." while [invalid]. [TimeCodeField.compact] judges the text
+/// itself: a valid time is sent as ms, an invalid one reverts.
+class TimeCodeField extends StatefulWidget {
+  const TimeCodeField.pill({
+    super.key,
+    required this.label,
+    required this.ms,
+    required ValueChanged<String> onSubmit,
+    this.invalid = false,
+    this.semanticLabel,
+  })  : _onText = onSubmit,
+        _onMs = null;
+
+  const TimeCodeField.compact({
+    super.key,
+    required this.label,
+    required this.ms,
+    required ValueChanged<int> onSubmit,
+    this.semanticLabel,
+  })  : _onText = null,
+        _onMs = onSubmit,
+        invalid = false;
+
+  final String label;
+
+  /// What the screen reader says instead of [label], when it needs context
+  /// ("Atraso de Soprano").
+  final String? semanticLabel;
+  final int ms;
+  final bool invalid;
+  final ValueChanged<String>? _onText;
+  final ValueChanged<int>? _onMs;
+
+  bool get _compact => _onMs != null;
+
+  @override
+  State<TimeCodeField> createState() => _TimeCodeFieldState();
+}
+
+class _TimeCodeFieldState extends State<TimeCodeField> {
+  late final _controller =
+      TextEditingController(text: TimeCode.format(widget.ms));
+  final _focus = FocusNode();
+
+  // Done also drops the focus: the same text is sent once.
+  String? _sent;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_onFocus);
+  }
+
+  void _onFocus() {
+    if (_focus.hasFocus) {
+      // After the tap has placed the cursor.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_focus.hasFocus) return;
+        _controller.selection =
+            TextSelection(baseOffset: 0, extentOffset: _controller.text.length);
+      });
+    } else {
+      _submit(_controller.text);
+    }
+  }
+
+  @override
+  void didUpdateWidget(TimeCodeField old) {
+    super.didUpdateWidget(old);
+    // A refusal (invalid flips) lets the same text be sent again (#1).
+    if (old.ms != widget.ms || old.invalid != widget.invalid) _sent = null;
+    if (old.ms != widget.ms && !_focus.hasFocus) {
+      _controller.text = TimeCode.format(widget.ms);
+    }
+  }
+
+  void _submit(String text) {
+    if (text == _sent) return;
+    if (text == TimeCode.format(widget.ms) && !widget.invalid) return;
+    _sent = text;
+    final onMs = widget._onMs;
+    if (onMs == null) return widget._onText!(text);
+    final ms = TimeCode.parse(text)
+        .when<int?>(success: (v) => v, failure: (_) => null);
+    if (ms == null) {
+      _sent = null;
+      _controller.text = TimeCode.format(widget.ms);
+    } else {
+      onMs(ms);
+    }
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<CantaeColors>()!;
+    final compact = widget._compact;
+    final radius = BorderRadius.circular(CantaeRadii.radiusMd);
+    OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: width == 0
+              ? BorderSide.none
+              : BorderSide(color: color, width: width),
+        );
+    final label = Text(
+      widget.label,
+      semanticsLabel: widget.semanticLabel,
+    );
+
+    return ConstrainedBox(
+      constraints:
+          const BoxConstraints(minHeight: CantaeSpacing.minTouchTarget),
+      child: TextField(
+        controller: _controller,
+        focusNode: _focus,
+        keyboardType: TextInputType.number,
+        inputFormatters: const [_StopwatchFormatter()],
+        onSubmitted: _submit,
+        onTapOutside: (_) => _focus.unfocus(),
+        textAlign: compact ? TextAlign.right : TextAlign.start,
+        style: CantaeTypography.mono.copyWith(color: colors.text),
+        decoration: InputDecoration(
+          label: label,
+          labelStyle:
+              (compact ? CantaeTypography.caption : CantaeTypography.body)
+                  .copyWith(color: colors.text2),
+          floatingLabelBehavior: compact ? FloatingLabelBehavior.always : null,
+          isDense: compact,
+          contentPadding: compact
+              ? const EdgeInsets.symmetric(
+                  horizontal: CantaeSpacing.space3,
+                  vertical: CantaeSpacing.space2)
+              : null,
+          errorText: widget.invalid ? context.l10n.invalidTime : null,
+          errorStyle: CantaeTypography.caption.copyWith(color: colors.onDanger),
+          filled: true,
+          fillColor: compact ? colors.fillSecondary : colors.fillField,
+          border: border(colors.divider, compact ? 1 : 0),
+          enabledBorder: border(colors.divider, compact ? 1 : 0),
+          focusedBorder: border(colors.accent, 2),
+          errorBorder: border(colors.dangerSolid, 2),
+          focusedErrorBorder: border(colors.dangerSolid, 2),
+        ),
+      ),
+    );
+  }
+}
+
+/// Keeps `mm:ss.s` while digits come in from the right: the last five
+/// digits typed, zero-padded; an edit with anything else is refused (TCF-03..06, 20).
+class _StopwatchFormatter extends TextInputFormatter {
+  const _StopwatchFormatter();
+
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue, TextEditingValue newValue) {
+    if (RegExp(r'[^\d:.]').hasMatch(newValue.text)) return oldValue;
+    var digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    if (digits.length > 5) digits = digits.substring(digits.length - 5);
+    digits = digits.padLeft(5, '0');
+    final text = '${digits.substring(0, 2)}:${digits.substring(2, 4)}'
+        '.${digits[4]}';
+    return TextEditingValue(
+        text: text, selection: TextSelection.collapsed(offset: text.length));
+  }
+}

@@ -129,18 +129,18 @@ Os formatos divergem: o Studio usa `mm:ss.s` (`TimeCode`) e o alinhamento usa `m
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| TCF-01 | P1: Máscara | - | Pending |
-| TCF-02 | P1: Máscara | - | Pending |
-| TCF-03 | P1: Máscara | - | Pending |
-| TCF-04 | P1: Máscara | - | Pending |
-| TCF-05 | P1: Máscara | - | Pending |
-| TCF-06 | P1: Máscara | - | Pending |
-| TCF-07 | P1: Máscara | - | Pending |
-| TCF-08 | P1: Envio | - | Pending |
-| TCF-09 | P1: Envio | - | Pending |
-| TCF-10 | P1: Envio | - | Pending |
-| TCF-11 | P1: Envio | - | Pending |
-| TCF-12 | P1: Envio | - | Pending |
+| TCF-01 | P1: Máscara | T2 | Done |
+| TCF-02 | P1: Máscara | T2 | Done |
+| TCF-03 | P1: Máscara | T2 | Done |
+| TCF-04 | P1: Máscara | T2 | Done |
+| TCF-05 | P1: Máscara | T2 | Done |
+| TCF-06 | P1: Máscara | T2 | Done |
+| TCF-07 | P1: Máscara | T2 | Done |
+| TCF-08 | P1: Envio | T2 | Done |
+| TCF-09 | P1: Envio | T2 | Done |
+| TCF-10 | P1: Envio | T2 | Done |
+| TCF-11 | P1: Envio | T2 | Done |
+| TCF-12 | P1: Envio | T2 | Done |
 | TCF-13 | P1: Formato | T1 | Done |
 | TCF-14 | P1: Formato | - | Pending |
 | TCF-15 | P1: Uso | - | Pending |
@@ -148,8 +148,8 @@ Os formatos divergem: o Studio usa `mm:ss.s` (`TimeCode`) e o alinhamento usa `m
 | TCF-17 | P1: Uso | - | Pending |
 | TCF-18 | P1: Uso | - | Pending |
 | TCF-19 | P1: Uso | - | Pending |
-| TCF-20 | Edge | - | Pending |
-| TCF-21 | Edge | - | Pending |
+| TCF-20 | Edge | T2 | Done |
+| TCF-21 | Edge | T2 | Done |
 
 **Coverage:** 21 total, 0 mapped to tasks, 21 unmapped
 
