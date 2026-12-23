@@ -618,6 +618,8 @@ class RoomListeningPanel extends StatelessWidget {
     this.compact = false,
     this.collapseNaipe = false,
     this.part = RoomPanelPart.all,
+    this.mixFixed = false,
+    this.mixKey,
     this.showClickRow = false,
     this.onClickVolume,
     this.onClickMuted,
@@ -646,6 +648,13 @@ class RoomListeningPanel extends StatelessWidget {
   /// In compact mode, the rows that may scroll (the mix, the metronome row
   /// past 130 %) or the ones that stay fixed (the naipe, "Silenciar").
   final RoomPanelPart part;
+
+  /// In compact mode, the mix joins the fixed rows: the screen has no room
+  /// for a whole mix above them, and a mix in a 0 dp scroll is unreachable.
+  final bool mixFixed;
+
+  /// Lets the screen measure the mix.
+  final Key? mixKey;
 
   /// The room metronome is on: the "Metrônomo" row with this phone's click
   /// volume and M (CTL-18).
@@ -689,15 +698,19 @@ class RoomListeningPanel extends StatelessWidget {
       compact: compact,
       collapseChoice: collapseNaipe,
     );
-    final mix = MixSlider(mix: listening.mix, onChanged: onMix);
+    final mix = MixSlider(key: mixKey, mix: listening.mix, onChanged: onMix);
     // A short phone: the mix (and the metronome row past 130 %) first, then
     // the naipe next to "Silenciar" and the primary, so a footer that
     // scrolls (last rows in view) hides the mix before the naipe choice.
     final scrolling = [
-      mix,
-      if (showClickRow && !silenceInline) ...[SizedBox(height: gap), clickRow],
+      if (!mixFixed) mix,
+      if (showClickRow && !silenceInline) ...[
+        if (!mixFixed) SizedBox(height: gap),
+        clickRow,
+      ],
     ];
     final fixed = [
+      if (mixFixed) ...[mix, SizedBox(height: gap)],
       if (showNaipe) naipe,
       if (showClickRow && silenceInline) ...[
         if (showNaipe) SizedBox(height: gap),
@@ -791,6 +804,7 @@ class RoomLayout extends StatefulWidget {
     this.footerFromTop = false,
     this.footerController,
     this.footerFixed,
+    this.minFooter = 0,
   });
 
   final Widget? top;
@@ -802,6 +816,11 @@ class RoomLayout extends StatefulWidget {
   /// even below [minMiddle]: the controls that must stay at one tap (the
   /// Cantor's naipe choice and "Silenciar", user decision 2026-12-23).
   final Widget? footerFixed;
+
+  /// With [footerFixed], the scrolling footer's height before [minMiddle]:
+  /// one whole mix, so it can be dragged (controls, then the mix, then the
+  /// lyrics).
+  final double minFooter;
 
   /// A footer that scrolls shows its first rows instead of its last: the
   /// Cantor who has not chosen a naipe sees the options first.
@@ -829,7 +848,7 @@ class _RoomLayoutState extends State<RoomLayout> {
     final fixed = widget.footerFixed;
     final footer = widget.footerController ?? _ownFooter;
     return CustomMultiChildLayout(
-      delegate: _RoomLayoutDelegate(widget.minMiddle),
+      delegate: _RoomLayoutDelegate(widget.minMiddle, widget.minFooter),
       children: [
         if (top != null)
           LayoutId(
@@ -877,9 +896,10 @@ class _RoomLayoutState extends State<RoomLayout> {
 enum _RoomSlot { top, middle, footer, fixed }
 
 class _RoomLayoutDelegate extends MultiChildLayoutDelegate {
-  _RoomLayoutDelegate(this.minMiddle);
+  _RoomLayoutDelegate(this.minMiddle, this.minFooter);
 
   final double minMiddle;
+  final double minFooter;
 
   @override
   void performLayout(Size size) {
@@ -901,7 +921,12 @@ class _RoomLayoutDelegate extends MultiChildLayoutDelegate {
       ).height;
       positionChild(_RoomSlot.fixed, Offset(0, size.height - fixedHeight));
     }
-    final footerMax = (size.height - topHeight - minMiddle - fixedHeight)
+    final rest = math.max(0.0, size.height - topHeight - fixedHeight);
+    final footerMax = math
+        .max(
+          rest - minMiddle,
+          hasChild(_RoomSlot.fixed) ? math.min(minFooter, rest) : 0.0,
+        )
         .clamp(0.0, size.height);
     final footerHeight = layoutChild(
       _RoomSlot.footer,
@@ -918,7 +943,7 @@ class _RoomLayoutDelegate extends MultiChildLayoutDelegate {
 
   @override
   bool shouldRelayout(_RoomLayoutDelegate oldDelegate) =>
-      oldDelegate.minMiddle != minMiddle;
+      oldDelegate.minMiddle != minMiddle || oldDelegate.minFooter != minFooter;
 }
 
 /// "Seu naipe" with only the song's naipes and "Escolha seu naipe" until

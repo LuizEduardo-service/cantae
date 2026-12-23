@@ -1171,6 +1171,95 @@ void main() {
         }
       }
 
+      // Round 4 (ui-reviewer round 3, sev 4 and 3): every control is
+      // reachable at every size and scale, with a long last line: whole in
+      // view, or inside a scroll area at least 48 dp tall (a 0 dp area
+      // cannot be dragged). The space order is controls, mix, lyrics.
+      const longAve = [
+        ...ave,
+        LyricLine(
+            text: 'cujus latus perforatum unda fluxit et sanguine',
+            onsetMs: 21000,
+            naipe: Naipe.tenor),
+      ];
+      final reachStates = [
+        ('no naipe', _state(phase: RoomPhase.playing, lyrics: longAve)),
+        (
+          'a chosen naipe',
+          _state(
+            phase: RoomPhase.playing,
+            lyrics: longAve,
+            listening: const RoomListeningState(naipe: tenor),
+          ),
+        ),
+        (
+          'the metronome on',
+          _state(
+            phase: RoomPhase.playing,
+            lyrics: longAve,
+            metronomeOn: true,
+            listening:
+                const RoomListeningState(naipe: tenor, metronomeOn: true),
+          ),
+        ),
+        (
+          'no network',
+          _state(
+            phase: RoomPhase.playing,
+            lyrics: longAve,
+            metronomeOn: true,
+            connection: MemberConnection.offline,
+            attempt: 3,
+            listening:
+                const RoomListeningState(naipe: tenor, metronomeOn: true),
+          ),
+        ),
+      ];
+
+      void expectReachable(WidgetTester tester, Finder finder, Size screen) {
+        expect(finder, findsWidgets, reason: '$finder');
+        final rect = tester.getRect(finder.first);
+        bool inside(Rect outer) =>
+            rect.left >= outer.left - 0.5 &&
+            rect.top >= outer.top - 0.5 &&
+            rect.right <= outer.right + 0.5 &&
+            rect.bottom <= outer.bottom + 0.5;
+        final viewports = [
+          for (final element in find
+              .ancestor(of: finder.first, matching: find.byType(Scrollable))
+              .evaluate())
+            tester.getRect(find.byWidget(element.widget)),
+        ];
+        if (inside(Offset.zero & screen) && viewports.every(inside)) return;
+        expect(viewports, isNotEmpty, reason: '$finder is off screen');
+        final area = viewports.first.intersect(Offset.zero & screen);
+        expect(area.height, greaterThanOrEqualTo(48 - 0.5),
+            reason: '$finder sits in a scroll area too small to drag');
+      }
+
+      for (final size in layoutMatrixSizes) {
+        for (final scale in [1.0, 1.3, 2.0]) {
+          final at = '${size.width.toInt()}x${size.height.toInt()} $scale';
+          for (final (name, state) in reachStates) {
+            testWidgets('with $name every control is reachable at $at',
+                (tester) async {
+              await pump(tester, state, size: size, textScale: scale);
+
+              expect(tester.takeException(), isNull);
+              expectReachable(tester, find.byType(MixSlider), size);
+              if (state.showClickRow) {
+                expectReachable(tester, find.byType(MixTrackRow), size);
+              }
+              expectReachable(tester, find.byType(NaipeSelector), size);
+              expectReachable(tester, find.text('Silenciar'), size);
+              if (state.offline) {
+                expectReachable(tester, find.text('Reconectar agora'), size);
+              }
+            });
+          }
+        }
+      }
+
       // User decision 2026-12-23: at 640 dp and 200 % the controls win. The
       // naipe choice and "Silenciar" stay whole; the progress keeps only the
       // bar (its times read by the screen reader); the lyrics take the rest

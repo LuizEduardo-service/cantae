@@ -63,6 +63,13 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
   bool _barOnly = false;
   final _middle = GlobalKey();
 
+  /// Measured: one whole mix, which the scrolling footer gets before the
+  /// lyrics; and whether even that leaves no room, so the mix joins the
+  /// fixed rows (round 4, controls, then the mix, then the lyrics).
+  final _mix = GlobalKey();
+  double? _mixHeight;
+  bool _mixFixed = false;
+
   void _measureFooter(SingerRoomState state) {
     final shape = (
       MediaQuery.sizeOf(context),
@@ -76,7 +83,22 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
       _footerShape = shape;
       _collapseNaipe = false;
       _barOnly = false;
+      _mixHeight = null;
+      _mixFixed = false;
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final mix = _mix.currentContext?.size?.height;
+      if (_mixHeight == null && mix != null) {
+        setState(() => _mixHeight = mix);
+      } else if (_mixHeight != null &&
+          !_mixFixed &&
+          _footer.hasClients &&
+          _footer.position.viewportDimension < _mixHeight! - 0.5 &&
+          _isCompact(context)) {
+        setState(() => _mixFixed = true);
+      }
+    });
     if (!_barOnly && state.load == MemberLoad.ready) {
       final minimum = _lyricsMinimum(context, state);
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -186,6 +208,8 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
           notifier: _notifier,
           collapseNaipe: _collapseNaipe,
           part: part,
+          mixFixed: _mixFixed,
+          mixKey: _mix,
           onLeave: _leaveAfterFailure,
           onAskAgain: () => _leaveTo('room-join'),
         );
@@ -241,6 +265,7 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
                 footer:
                     footer(split ? RoomPanelPart.scrolling : RoomPanelPart.all),
                 footerFixed: split ? footer(RoomPanelPart.fixed) : null,
+                minFooter: (_mixHeight ?? 0) + CantaeSpacing.space3,
               )
             : const SizedBox.shrink(),
       ),
@@ -551,6 +576,8 @@ class _Footer extends StatelessWidget {
     required this.onAskAgain,
     required this.collapseNaipe,
     required this.part,
+    required this.mixFixed,
+    required this.mixKey,
   });
 
   final SingerRoomState state;
@@ -559,6 +586,8 @@ class _Footer extends StatelessWidget {
   final VoidCallback onAskAgain;
   final bool collapseNaipe;
   final RoomPanelPart part;
+  final bool mixFixed;
+  final Key mixKey;
 
   @override
   Widget build(BuildContext context) {
@@ -609,6 +638,8 @@ class _Footer extends StatelessWidget {
             compact: _isCompact(context),
             collapseNaipe: collapseNaipe,
             part: part,
+            mixFixed: mixFixed,
+            mixKey: mixKey,
             showClickRow: state.showClickRow,
             onClickVolume: notifier.setClickVolume,
             onClickMuted: notifier.toggleClickMuted,

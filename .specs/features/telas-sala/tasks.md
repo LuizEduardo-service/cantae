@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/telas-sala/spec.md`
 **Design**: none (layout and text source only; the spec, UI_SPEC §6.9/§6.10 and the approved preview are the design)
 **Branch**: `feature/telas-sala`
-**Status**: Done (fix round 3 after Verifier iteration 2 FAIL and ui-reviewer round 2 REJECTED: T15–T20; T21 user decision 2026-12-23, the controls win at 640 dp and 200 %)
+**Status**: Done (fix round 3 after Verifier iteration 2 FAIL and ui-reviewer round 2 REJECTED: T15–T20; T21 user decision 2026-12-23, the controls win at 640 dp and 200 %; fix round 4 after ui-reviewer round 3 REJECTED and Verifier iteration 3 FAIL: T22–T25)
 
 **Rules for every task:** tests assert spec outcomes, not code; a text moved to the ARB keeps its words (SAL-13), so the existing tests that read it stay unchanged; new ARB keys are prefixed `masterRoom…`, `singerRoom…`, `roomLoop…` and sit beside the room keys, not at the end of the file (the parallel feature appends there); colors and sizes only from `theme/`; every bug found gets a red regression test in the fix commit.
 
@@ -68,6 +68,12 @@ T10 → T11 → T12 → T13 → T14
 
 ```
 T14 → T15 → T16 → T17 → T18 → T19 → T20 → T21
+```
+
+### Phase 6: Fix round 4 (ui-reviewer round 3, Verifier iteration 3)
+
+```
+T21 → T22 → T23 → T24 → T25
 ```
 
 ---
@@ -443,6 +449,71 @@ T14 → T15 → T16 → T17 → T18 → T19 → T20 → T21
 
 ---
 
+### T22: The mix is reachable: one whole mix before the lyrics [x]
+
+**What**: ui-reviewer round 3 sev 4: with `footerFixed`, `RoomLayout` reserved `minMiddle` before the scrolling footer, so the mix got a 0 dp scroll area at 640 dp (200 %, and 130 % with no naipe, the metronome on or offline). Now the scrolling footer gets `minFooter` (one whole measured `MixSlider`) before `minMiddle`; if even that does not fit, the mix joins the fixed rows (`RoomListeningPanel.mixFixed`). Real-font reachability tests over the 4 sizes, 100/130/200 % and 4 states (no naipe, naipe chosen, metronome on, offline), with a long last line.
+**Where**: `lib/presentation/screens/room_master/master_room_screen.dart`, `lib/presentation/screens/room_singer/singer_room_screen.dart`
+**Depends on**: T21
+**Requirement**: SAL-10
+
+**Done when**:
+
+- [x] The reachability tests fail before the change (14 red) and pass after
+- [x] The existing room tests pass unchanged
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T23: Naipe change in one tap wherever the options fit [ ]
+
+**What**: ui-reviewer round 3 sev 3: in split mode the naipe collapsed whenever the mix's scrolling part scrolled. Now it collapses only when the options stack (`NaipeSelector` on its own) or the fixed rows themselves scroll (`RoomLayout.fixedController`).
+**Where**: `lib/presentation/screens/room_singer/singer_room_screen.dart`
+**Depends on**: T22
+**Requirement**: SAL-10
+
+**Done when**:
+
+- [ ] The reachability tests assert one tap where the options fit one line, red before the change
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T24: Verifier gaps M10 and M19 [ ]
+
+**What**: Tests: at 200 % "Mestre: Marina" scrolls inside the lyrics area and the progress does not, at 130 % the opposite (M10, SAL-09); the controls-win loop covers the no-naipe state with the `NaipeSelector` and "Silenciar" whole (M19, SAL-10).
+**Where**: `test/presentation/screens/room_singer/singer_room_screen_test.dart`
+**Depends on**: T23
+**Requirement**: SAL-09, SAL-10
+
+**Done when**:
+
+- [ ] Both tests pass
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T25: Validation round 4 gate [ ]
+
+**What**: Full gate, docs and traceability for T22–T24.
+**Where**: `.specs/features/telas-sala/`
+**Depends on**: T24
+**Requirement**: SAL-09, SAL-10
+
+**Done when**:
+
+- [ ] Full gate green
+
+**Tests**: widget
+**Gate**: build
+
+---
+
 ## Diagram-Definition Cross-Check
 
 | Task | Depends On (task body) | Diagram Shows | Status |
@@ -468,6 +539,10 @@ T14 → T15 → T16 → T17 → T18 → T19 → T20 → T21
 | T19 | T18 | T18 → T19 | ✅ |
 | T20 | T19 | T19 → T20 | ✅ |
 | T21 | T20 | T20 → T21 | ✅ |
+| T22 | T21 | T21 → T22 | ✅ |
+| T23 | T22 | T22 → T23 | ✅ |
+| T24 | T23 | T23 → T24 | ✅ |
+| T25 | T24 | T24 → T25 | ✅ |
 
 ## Test Co-location Validation
 
@@ -494,3 +569,7 @@ T14 → T15 → T16 → T17 → T18 → T19 → T20 → T21
 | T19 | Room screen | widget | widget | ✅ |
 | T20 | Room screen | widget | widget | ✅ |
 | T21 | Room screen | widget | widget | ✅ |
+| T22 | Room screen | widget | widget | ✅ |
+| T23 | Room screen | widget | widget | ✅ |
+| T24 | Room screen | widget | widget | ✅ |
+| T25 | Room screen | widget | widget | ✅ |
