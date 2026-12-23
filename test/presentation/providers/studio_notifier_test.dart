@@ -441,6 +441,22 @@ void main() {
         isFalse);
   });
 
+  // Regression #1: fixing one end did not retry the other end's refused time.
+  test('fixing the end retries the refused start', () async {
+    await withSegments([null]);
+
+    notifier().type('seg-0', SegmentEdge.start, '00:12.0'); // after the end
+    expect((state() as StudioEditing).isInvalid('seg-0', SegmentEdge.start),
+        isTrue);
+
+    notifier().type('seg-0', SegmentEdge.end, '00:15.0');
+
+    final editing = state() as StudioEditing;
+    expect((editing.segments.single.startMs, editing.segments.single.endMs),
+        (12000, 15000));
+    expect(editing.isInvalid('seg-0', SegmentEdge.start), isFalse);
+  });
+
   test('removing a segment takes it out and saves (STU-20)', () async {
     await withSegments([null, null]);
 

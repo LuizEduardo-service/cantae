@@ -206,6 +206,10 @@ class StudioNotifier extends StateNotifier<StudioState> {
   SegmentPreviewPlayer? _preview;
   StreamSubscription<String?>? _previewSub;
   Timer? _saveTimer;
+
+  // The last refused text of each flagged field, retried when the other end
+  // of its segment moves (#1).
+  final _refused = <(String, SegmentEdge), String>{};
   bool _extracting = false;
 
   static const _saveDelay = Duration(milliseconds: 300);
@@ -300,6 +304,7 @@ class StudioNotifier extends StateNotifier<StudioState> {
     final ms = TimeCode.parse(text)
         .when<int?>(success: (v) => v, failure: (_) => null);
     if (ms == null || !_moveTo(s, id, edge, ms)) {
+      _refused[(id, edge)] = text;
       state = s.copyWith(invalid: {...s.invalid, (id, edge)});
     }
   }
@@ -319,6 +324,11 @@ class StudioNotifier extends StateNotifier<StudioState> {
     if (s.playingId == id) {
       unawaited(_preview?.updateClip(id, moved.startMs, moved.endMs));
     }
+    _refused.remove((id, edge));
+    final other =
+        edge == SegmentEdge.start ? SegmentEdge.end : SegmentEdge.start;
+    final pending = _refused.remove((id, other));
+    if (pending != null) type(id, other, pending);
     return true;
   }
 
@@ -346,6 +356,7 @@ class StudioNotifier extends StateNotifier<StudioState> {
     final s = state;
     if (s is! StudioEditing) return;
     if (s.playingId == id) unawaited(_preview?.stop());
+    _refused.removeWhere((f, _) => f.$1 == id);
     _change(s.copyWith(
       segments: s.segments.where((x) => x.id != id).toList(),
       invalid: {...s.invalid}..removeWhere((f) => f.$1 == id),

@@ -275,7 +275,8 @@ class _TimeFieldState extends State<_TimeField> {
   void didUpdateWidget(_TimeField old) {
     super.didUpdateWidget(old);
     final text = TimeCode.format(widget.ms);
-    if (old.ms != widget.ms) _sent = null;
+    // A refusal (invalid flips) lets the same text be sent again (#1).
+    if (old.ms != widget.ms || old.invalid != widget.invalid) _sent = null;
     if (old.ms != widget.ms && !_focus.hasFocus) _controller.text = text;
   }
 
