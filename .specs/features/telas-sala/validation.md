@@ -1,6 +1,19 @@
 # Telas da sala Validation
 
-**Result:** FAIL
+**Result:** PASS
+
+## Closing check (after T26, da30411)
+
+The orchestrator, who did not write the code, re-ran the one open gap in a temp worktree at da30411, then removed it; `git status --porcelain` stayed empty.
+- Real code: `test/presentation/screens/room_singer/singer_room_screen_test.dart` 183/183 pass.
+- N9 (lyrics minimum from `lines.first`, `lib/presentation/screens/room_singer/singer_room_screen.dart:315`): killed, "with the metronome on every control is reachable at 390x844 1.3" fails.
+- N10 (`RoomLayout` uses `rest - 0` instead of `rest - minMiddle`, `lib/presentation/screens/room_master/master_room_screen.dart:934`): killed, "with no network every control is reachable at 390x844 1.3" fails.
+
+The only gap of iteration 4 is closed, so the verdict is PASS. The ui-reviewer's severity-2 findings are out of scope (follow-up issue).
+
+## Iteration 4 (kept below)
+
+Iteration 4 verdict: failed (one missing assertion, closed above)
 
 **Date**: 2026-12-23
 **Spec**: `.specs/features/telas-sala/spec.md`
@@ -98,7 +111,7 @@ Every test still passes. The SAL-09 loops (`S:1071`, `S:1150`) use `ave`, whose 
 - N10: killed, 1 failure, at 390×844 1.3.
 
 **Sensor depth**: lightweight+ (12 behavior mutants, 4 probes).
-**Result**: 9/12 killed, 1 equivalent (N6), 2 survived (N9, N10). FAIL.
+Sensor outcome (iteration 4): 9/12 killed, 1 equivalent (N6), 2 survived (N9, N10); both killed after T26.
 After the scratch worktree was removed, the real tree's `git status --porcelain` matched the empty pre-sensor baseline.
 
 ---
