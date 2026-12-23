@@ -134,9 +134,9 @@ The Biblioteca is the only hub: the profile is an avatar at the top, and the roo
 | NAV-05 | P1: Bar | - | Pending |
 | NAV-06 | P1: Bar | - | Pending |
 | NAV-07 | P1: Bar | - | Pending |
-| NAV-08 | P1: Ensaiar | - | Pending |
-| NAV-09 | P1: Ensaiar | - | Pending |
-| NAV-10 | P1: Ensaiar | - | Pending |
+| NAV-08 | P1: Ensaiar | T1, T2 | Implementing |
+| NAV-09 | P1: Ensaiar | T1 | Implemented |
+| NAV-10 | P1: Ensaiar | T1 | Implemented |
 | NAV-11 | P1: Ensaiar | - | Pending |
 | NAV-12 | P1: Ensaiar | - | Pending |
 | NAV-13 | P1: Ensaiar | - | Pending |

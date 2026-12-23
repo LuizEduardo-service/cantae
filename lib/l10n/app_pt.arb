@@ -902,5 +902,29 @@
   "naipeOptionsShown": "Escolha o naipe.",
   "@naipeOptionsShown": {
     "description": "Screen reader announcement when \"Trocar\" shows the naipe options."
+  },
+  "rehearseTitle": "Ensaiar",
+  "@rehearseTitle": {
+    "description": "Title and tab label of the Ensaiar tab."
+  },
+  "rehearseIntro": "Ensaie com o grupo no mesmo Wi‑Fi. Cada um ouve o próprio naipe no fone.",
+  "@rehearseIntro": {
+    "description": "Sentence under the Ensaiar title."
+  },
+  "roomsOnWifi": "Salas neste Wi‑Fi",
+  "@roomsOnWifi": {
+    "description": "Heading of the rooms found on the local network."
+  },
+  "rehearseRoomHint": "Toque numa sala e digite o código que aparece na tela do Mestre.",
+  "@rehearseRoomHint": {
+    "description": "Hint under the rooms on the Ensaiar tab."
+  },
+  "joinWithCode": "Entrar com código",
+  "@joinWithCode": {
+    "description": "Secondary action of the Ensaiar tab."
+  },
+  "createRoom": "Criar sala",
+  "@createRoom": {
+    "description": "Primary action of the Ensaiar tab."
   }
 }

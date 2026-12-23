@@ -2601,6 +2601,42 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Escolha o naipe.'**
   String get naipeOptionsShown;
+
+  /// Title and tab label of the Ensaiar tab.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ensaiar'**
+  String get rehearseTitle;
+
+  /// Sentence under the Ensaiar title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ensaie com o grupo no mesmo Wi‑Fi. Cada um ouve o próprio naipe no fone.'**
+  String get rehearseIntro;
+
+  /// Heading of the rooms found on the local network.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salas neste Wi‑Fi'**
+  String get roomsOnWifi;
+
+  /// Hint under the rooms on the Ensaiar tab.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque numa sala e digite o código que aparece na tela do Mestre.'**
+  String get rehearseRoomHint;
+
+  /// Secondary action of the Ensaiar tab.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar com código'**
+  String get joinWithCode;
+
+  /// Primary action of the Ensaiar tab.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar sala'**
+  String get createRoom;
 }
 
 class _AppLocalizationsDelegate

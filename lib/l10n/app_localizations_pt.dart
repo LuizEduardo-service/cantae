@@ -1451,4 +1451,24 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get naipeOptionsShown => 'Escolha o naipe.';
+
+  @override
+  String get rehearseTitle => 'Ensaiar';
+
+  @override
+  String get rehearseIntro =>
+      'Ensaie com o grupo no mesmo Wi‑Fi. Cada um ouve o próprio naipe no fone.';
+
+  @override
+  String get roomsOnWifi => 'Salas neste Wi‑Fi';
+
+  @override
+  String get rehearseRoomHint =>
+      'Toque numa sala e digite o código que aparece na tela do Mestre.';
+
+  @override
+  String get joinWithCode => 'Entrar com código';
+
+  @override
+  String get createRoom => 'Criar sala';
 }

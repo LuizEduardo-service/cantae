@@ -62,7 +62,7 @@ T7
 
 ## Task Breakdown
 
-### T1: Ensaiar screen, static part [ ]
+### T1: Ensaiar screen, static part [x]
 
 **What**: `RehearseScreen` with the title "Ensaiar", the sentence, the "Salas neste Wi‑Fi" heading and the footer [S] "Entrar com código" (→ `room-join`) and [P] "Criar sala" (→ `room-create`, no song).
 **Where**: `lib/presentation/screens/rehearse/rehearse_screen.dart`
@@ -71,9 +71,9 @@ T7
 
 **Done when**:
 
-- [ ] Title, sentence, heading and both buttons show, "Criar sala" the only primary
-- [ ] "Criar sala" opens room-create with no song; "Entrar com código" opens room-join with no room
-- [ ] `expectLayoutMatrix` passes
+- [x] Title, sentence, heading and both buttons show, "Criar sala" the only primary
+- [x] "Criar sala" opens room-create with no song; "Entrar com código" opens room-join with no room
+- [x] `expectLayoutMatrix` passes
 
 **Tests**: widget
 **Gate**: quick
