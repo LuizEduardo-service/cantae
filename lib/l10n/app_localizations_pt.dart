@@ -384,6 +384,9 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get roomLoopStartFirst => 'Inicie a música para marcar o loop.';
+
+  @override
   String get visitorNoAudio => 'Você está sem áudio';
 
   @override

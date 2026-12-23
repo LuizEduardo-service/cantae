@@ -730,6 +730,12 @@ abstract class AppLocalizations {
   /// **'Repetindo trecho {start}–{end}'**
   String loopRepeating(String start, String end);
 
+  /// Why the master's loop button is off: the room is not playing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Inicie a música para marcar o loop.'**
+  String get roomLoopStartFirst;
+
   /// No description provided for @visitorNoAudio.
   ///
   /// In pt, this message translates to:

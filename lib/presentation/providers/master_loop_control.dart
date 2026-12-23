@@ -1,5 +1,6 @@
 import '../../data/rehearsal_room/rehearsal_host.dart';
 import '../../domain/rehearsal_room/room_playback_state.dart';
+import '../../l10n/l10n.dart';
 import '../formatting/rehearsal_format.dart';
 
 /// The master's loop button (UI_SPEC §6.9): "Marcar início do loop" →
@@ -34,22 +35,23 @@ class MasterLoopControl {
     final locked = view?.handingOverTo != null;
     if (state != null && state.hasLoop) {
       return MasterLoopControl._(
-        label: 'Desligar loop',
+        label: l10nPtBr.loopOff,
         positive: true,
         enabled: !locked,
-        caption: 'Repetindo trecho ${formatDuration(state.loopStartMs!)}–'
-            '${formatDuration(state.loopEndMs!)}',
+        caption: l10nPtBr.loopRepeating(
+          formatDuration(state.loopStartMs!),
+          formatDuration(state.loopEndMs!),
+        ),
       );
     }
     final playing = state?.phase == RoomPhase.playing;
     return MasterLoopControl._(
       label: view?.pendingLoopStartMs == null
-          ? 'Marcar início do loop'
-          : 'Marcar fim do loop',
+          ? l10nPtBr.markLoopStart
+          : l10nPtBr.markLoopEnd,
       positive: false,
       enabled: playing && !locked,
-      blockedReason:
-          playing || locked ? null : 'Inicie a música para marcar o loop.',
+      blockedReason: playing || locked ? null : l10nPtBr.roomLoopStartFirst,
     );
   }
 }

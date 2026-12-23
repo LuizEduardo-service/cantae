@@ -323,6 +323,10 @@
       }
     }
   },
+  "roomLoopStartFirst": "Inicie a música para marcar o loop.",
+  "@roomLoopStartFirst": {
+    "description": "Why the master's loop button is off: the room is not playing."
+  },
   "visitorNoAudio": "Você está sem áudio",
   "visitorRequestSent": "Pedido enviado",
   "visitorAudioGranted": "Áudio liberado",

@@ -62,7 +62,7 @@ T8 → T9
 
 ## Task Breakdown
 
-### T1: Loop control texts to the ARB [ ]
+### T1: Loop control texts to the ARB [x]
 
 **What**: `MasterLoopControl` reads its labels, reason and caption from the ARB (`l10nPtBr`, a plain class); off the guard's `redesign` list.
 **Where**: `lib/presentation/providers/master_loop_control.dart`
@@ -71,8 +71,8 @@ T8 → T9
 
 **Done when**:
 
-- [ ] No UI literal in the file; the guard test passes without it on the list
-- [ ] Existing master room notifier and screen tests green, unchanged
+- [x] No UI literal in the file; the guard test passes without it on the list
+- [x] Existing master room notifier and screen tests green, unchanged
 
 **Tests**: unit (existing tests + guard)
 **Gate**: quick
