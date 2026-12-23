@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/telas-sala/spec.md`
 **Design**: none (layout and text source only; the spec, UI_SPEC §6.9/§6.10 and the approved preview are the design)
 **Branch**: `feature/telas-sala`
-**Status**: In Progress (fix round 3 after Verifier iteration 2 FAIL and ui-reviewer round 2 REJECTED: T15–T20)
+**Status**: Done (fix round 3 after Verifier iteration 2 FAIL and ui-reviewer round 2 REJECTED: T15–T20)
 
 **Rules for every task:** tests assert spec outcomes, not code; a text moved to the ARB keeps its words (SAL-13), so the existing tests that read it stay unchanged; new ARB keys are prefixed `masterRoom…`, `singerRoom…`, `roomLoop…` and sit beside the room keys, not at the end of the file (the parallel feature appends there); colors and sizes only from `theme/`; every bug found gets a red regression test in the fix commit.
 
@@ -410,7 +410,7 @@ T14 → T15 → T16 → T17 → T18 → T19 → T20
 
 ---
 
-### T20: Validation round 3 gate [ ]
+### T20: Validation round 3 gate [x]
 
 **What**: Full gate, docs and traceability for T15–T19.
 **Where**: `.specs/features/telas-sala/`
@@ -419,7 +419,7 @@ T14 → T15 → T16 → T17 → T18 → T19 → T20
 
 **Done when**:
 
-- [ ] Full gate green
+- [x] Full gate green
 
 **Tests**: widget
 **Gate**: build
