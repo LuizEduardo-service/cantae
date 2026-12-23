@@ -498,7 +498,7 @@ T21 → T22 → T23 → T24 → T25
 
 ---
 
-### T25: Validation round 4 gate [ ]
+### T25: Validation round 4 gate [x]
 
 **What**: Full gate, docs and traceability for T22–T24.
 **Where**: `.specs/features/telas-sala/`
@@ -507,7 +507,7 @@ T21 → T22 → T23 → T24 → T25
 
 **Done when**:
 
-- [ ] Full gate green
+- [x] Full gate green
 
 **Tests**: widget
 **Gate**: build
