@@ -80,7 +80,7 @@ T7
 
 ---
 
-### T2: Room list on the Ensaiar tab [ ]
+### T2: Room list on the Ensaiar tab [x]
 
 **What**: `roomBrowserProvider` (search via `ActiveRoomNotifier.search()`, the same phases as Entrar em sala; never searches while a room is active); `RehearseScreen` lists `RoomTile`s and the states, searching only while `TickerMode` is on.
 **Where**: `lib/presentation/providers/room_browser_notifier.dart`
@@ -89,10 +89,10 @@ T7
 
 **Done when**:
 
-- [ ] Rooms found show as tiles (Mestre and song, no code)
-- [ ] "Procurando…", "Nenhuma sala neste Wi‑Fi" + "Procurar de novo", and "Sem acesso à rede local" + "Abrir ajustes" each have a test
-- [ ] Tickers off → search stopped; on again → search restarted
-- [ ] With an active room, the browser does not search (and the room is not closed)
+- [x] Rooms found show as tiles (Mestre and song, no code)
+- [x] "Procurando…", "Nenhuma sala neste Wi‑Fi" + "Procurar de novo", and "Sem acesso à rede local" + "Abrir ajustes" each have a test
+- [x] Tickers off → search stopped; on again → search restarted
+- [x] With an active room, the browser does not search (and the room is not closed)
 
 **Tests**: unit + widget
 **Gate**: quick

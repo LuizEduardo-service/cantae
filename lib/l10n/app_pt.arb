@@ -926,5 +926,37 @@
   "createRoom": "Criar sala",
   "@createRoom": {
     "description": "Primary action of the Ensaiar tab."
+  },
+  "searchingRooms": "Procurando…",
+  "@searchingRooms": {
+    "description": "Live status while looking for rooms on the Ensaiar tab."
+  },
+  "noRoomsTitle": "Nenhuma sala neste Wi‑Fi",
+  "@noRoomsTitle": {
+    "description": "Banner title when no room was found."
+  },
+  "noRoomsMessage": "Confira se você está no mesmo Wi‑Fi do Mestre.",
+  "@noRoomsMessage": {
+    "description": "Banner message when no room was found."
+  },
+  "noRoomsMessageIos": "Confira se você está no mesmo Wi‑Fi do Mestre. Se você negou o acesso à rede local, libere nos ajustes.",
+  "@noRoomsMessageIos": {
+    "description": "Banner message when no room was found, on iOS."
+  },
+  "searchAgain": "Procurar de novo",
+  "@searchAgain": {
+    "description": "Action that looks for rooms again."
+  },
+  "noLocalNetworkTitle": "Sem acesso à rede local",
+  "@noLocalNetworkTitle": {
+    "description": "Banner title when the local network permission is denied."
+  },
+  "noLocalNetworkMessage": "Libere o acesso à rede local para o Cantaê nos ajustes do aparelho.",
+  "@noLocalNetworkMessage": {
+    "description": "Banner message when the local network permission is denied."
+  },
+  "openSettings": "Abrir ajustes",
+  "@openSettings": {
+    "description": "Action that opens the system settings."
   }
 }

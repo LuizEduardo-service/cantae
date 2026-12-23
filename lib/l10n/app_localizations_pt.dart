@@ -1471,4 +1471,30 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get createRoom => 'Criar sala';
+
+  @override
+  String get searchingRooms => 'Procurando…';
+
+  @override
+  String get noRoomsTitle => 'Nenhuma sala neste Wi‑Fi';
+
+  @override
+  String get noRoomsMessage => 'Confira se você está no mesmo Wi‑Fi do Mestre.';
+
+  @override
+  String get noRoomsMessageIos =>
+      'Confira se você está no mesmo Wi‑Fi do Mestre. Se você negou o acesso à rede local, libere nos ajustes.';
+
+  @override
+  String get searchAgain => 'Procurar de novo';
+
+  @override
+  String get noLocalNetworkTitle => 'Sem acesso à rede local';
+
+  @override
+  String get noLocalNetworkMessage =>
+      'Libere o acesso à rede local para o Cantaê nos ajustes do aparelho.';
+
+  @override
+  String get openSettings => 'Abrir ajustes';
 }

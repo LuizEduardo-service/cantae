@@ -1,3 +1,8 @@
+import 'package:cantae/domain/core/failures.dart';
+import 'package:cantae/domain/session/system_settings.dart';
+import 'package:cantae/presentation/providers/active_room_notifier.dart';
+import 'package:cantae/presentation/providers/join_room_notifier.dart';
+import 'package:cantae/presentation/providers/room_providers.dart';
 import 'package:cantae/presentation/screens/rehearse/rehearse_screen.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/widgets/buttons.dart';
@@ -6,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../fixtures/wifi_rooms.dart';
 import '../../../helpers/layout_matrix.dart';
 
 // Failure modes (NAV-08..10, UI_SPEC §6.2c): a text other than the spec's;
@@ -13,7 +19,23 @@ import '../../../helpers/layout_matrix.dart';
 // song or opens the wrong route; "Entrar com código" opens with a room
 // chosen; the footer is cut at 320 dp / 200 %.
 
-Future<void> _pump(WidgetTester tester) async {
+class _Settings implements SystemSettings {
+  var opened = 0;
+
+  @override
+  Future<void> openAppSettings() async => opened++;
+}
+
+/// Overrides so the screen searches the test's Wi‑Fi, not the network.
+List<Override> _overrides(WifiRooms rooms, [SystemSettings? settings]) => [
+      activeRoomProvider.overrideWith((ref) => rooms),
+      systemSettingsProvider.overrideWithValue(settings ?? _Settings()),
+      joinSearchTimeoutProvider
+          .overrideWithValue(const Duration(milliseconds: 100)),
+    ];
+
+Future<void> _pump(WidgetTester tester,
+    {WifiRooms? rooms, SystemSettings? settings}) async {
   final router = GoRouter(
     initialLocation: '/rehearse',
     routes: [
@@ -37,6 +59,7 @@ Future<void> _pump(WidgetTester tester) async {
     ],
   );
   await tester.pumpWidget(ProviderScope(
+    overrides: _overrides(rooms ?? WifiRooms(), settings),
     child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
   ));
   await tester.pump();
@@ -96,11 +119,104 @@ void main() {
   testWidgets('fits every size, font scale and theme', (tester) async {
     await expectLayoutMatrix(
       tester,
-      (_) => const ProviderScope(child: RehearseScreen()),
+      (_) => ProviderScope(
+          overrides: _overrides(WifiRooms()), child: const RehearseScreen()),
       verify: (_) {
         expect(find.text('Criar sala'), findsOneWidget);
         expect(find.text('Entrar com código'), findsOneWidget);
       },
     );
+  });
+
+  // NAV-08, NAV-12: the rooms on this Wi‑Fi and the states of the search.
+  group('rooms on this Wi‑Fi', () {
+    testWidgets('a room found shows its Mestre and song, never a code',
+        (tester) async {
+      final rooms = WifiRooms();
+      await _pump(tester, rooms: rooms);
+
+      rooms.wifi.add(marina);
+      // The event lands, then the screen rebuilds on the next frame.
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.textContaining('Marina'), findsOneWidget);
+      expect(find.textContaining('Ave Verum Corpus'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'\d{4}')), findsNothing);
+    });
+
+    testWidgets('while searching: "Procurando…" as a live region',
+        (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(tester);
+
+      expect(find.text('Procurando…'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text('Procurando…')),
+        isSemantics(isLiveRegion: true),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets(
+        'none found: "Nenhuma sala neste Wi‑Fi"; "Procurar de novo" '
+        'searches again', (tester) async {
+      final rooms = WifiRooms();
+      await _pump(tester, rooms: rooms);
+      await tester.pump(const Duration(milliseconds: 150));
+
+      expect(find.text('Nenhuma sala neste Wi‑Fi'), findsOneWidget);
+      expect(find.text('Procurando…'), findsNothing);
+      await tester.tap(find.text('Procurar de novo'));
+      await tester.pump();
+      expect(rooms.searches, 2);
+    });
+
+    testWidgets(
+        'permission denied: "Sem acesso à rede local"; "Abrir ajustes" '
+        'opens the settings', (tester) async {
+      final rooms = WifiRooms();
+      final settings = _Settings();
+      await _pump(tester, rooms: rooms, settings: settings);
+
+      rooms.wifi.addError(NetworkFailure(code: 'discovery.permission-denied'));
+      // The event lands, then the screen rebuilds on the next frame.
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Sem acesso à rede local'), findsOneWidget);
+      await tester.tap(find.text('Abrir ajustes'));
+      expect(settings.opened, 1);
+    });
+  });
+
+  // NAV-13: the search runs only while the tab shows.
+  testWidgets('tickers off stop the search; on again searches again',
+      (tester) async {
+    final rooms = WifiRooms();
+    final visible = ValueNotifier(true);
+    await tester.pumpWidget(ProviderScope(
+      overrides: _overrides(rooms),
+      child: MaterialApp(
+        theme: AppTheme.light,
+        home: ValueListenableBuilder<bool>(
+          valueListenable: visible,
+          builder: (context, on, _) =>
+              TickerMode(enabled: on, child: const RehearseScreen()),
+        ),
+      ),
+    ));
+    await tester.pump();
+    expect(rooms.searches, 1);
+    expect(rooms.wifi.hasListener, isTrue);
+
+    visible.value = false;
+    await tester.pump();
+    expect(rooms.wifi.hasListener, isFalse);
+
+    visible.value = true;
+    await tester.pump();
+    expect(rooms.searches, 2);
+    expect(rooms.wifi.hasListener, isTrue);
   });
 }
