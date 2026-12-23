@@ -14,6 +14,12 @@ Corroborated across multiple features. Safe to apply as guidance.
 - evidence: VIS-34 click, no file:line evidence (tests) (+1 more)
 - last seen: 2026-12-12T22:45:01Z
 
+### L-060 - Map each clause of a compound acceptance criterion to its own assertion before marking it covered
+- signal: `surviving_mutant` · recurrence: 2 feature(s) · scope: `tests` · harmful: 0
+- features: l10n, time-code-field
+- evidence: M7 / L10N-09 / test/presentation/screens/song_detail/song_detail_screen_test.dart:567 (tests) (+1 more)
+- last seen: 2026-12-23T22:42:00Z
+
 ## Candidates (under observation - do NOT load as guidance yet)
 
 Seen once or not yet corroborated. Tracked, not trusted.
@@ -354,12 +360,6 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: test/presentation/widgets/buttons_test.dart (T5) (tests)
 - last seen: 2026-12-22T02:23:23Z
 
-### L-060 - Map each clause of a compound acceptance criterion to its own assertion before marking it covered
-- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
-- features: l10n
-- evidence: M7 / L10N-09 / test/presentation/screens/song_detail/song_detail_screen_test.dart:567 (tests)
-- last seen: 2026-12-22T12:59:08Z
-
 ### L-061 - Back every spec edge case with a test that asserts the rendered value; correct generated code alone does not guard it
 - signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
 - features: l10n
@@ -473,6 +473,30 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - features: telas-sala
 - evidence: validation.md iteration 4: N9 singer_room_screen.dart:315, N10 master_room_screen.dart:935 (tests)
 - last seen: 2026-12-23T17:53:37Z
+
+### L-080 - To test an input filter that refuses invalid characters, use input whose valid characters differ from the current ones, so refusing and stripping give different results
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: time-code-field
+- evidence: M03 lib/presentation/widgets/time_code_field.dart:215 (tests)
+- last seen: 2026-12-23T21:01:25Z
+
+### L-081 - When an AC says invalid input is refused, state whether mixed valid-and-invalid input is refused whole or filtered
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: time-code-field
+- evidence: TCF-06 (spec)
+- last seen: 2026-12-23T21:01:25Z
+
+### L-082 - When a guard exists on several code paths, give each path a test whose input changes the outcome if that path's guard is removed
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: time-code-field
+- evidence: M03b lib/presentation/widgets/time_code_field.dart:277 (tests)
+- last seen: 2026-12-23T22:42:00Z
+
+### L-083 - Do not infer a parent's refusal from an unchanged value; a clamp to the current value looks the same, so have the parent report accept/refuse explicitly
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `presentation/widgets` · harmful: 0
+- features: time-code-field
+- evidence: TCF-18 lib/presentation/widgets/time_code_field.dart:126 (presentation/widgets)
+- last seen: 2026-12-23T23:15:15Z
 
 ## Quarantined (failed when applied - ignore)
 

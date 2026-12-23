@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/time-code-field/spec.md`
 **Design**: inline. One widget `TimeCodeField` in `lib/presentation/widgets/time_code_field.dart` with a `TimeCodeFieldVariant { pill, compact }`, a private digits-only stopwatch `TextInputFormatter`, `onSubmit(String text)`. The pill variant shows the invalid message given by its parent; the compact variant parses with `TimeCode.parse` and reverts itself when the text is refused, calling `onSubmit` only with valid text. No new dependency.
 **Branch**: `feature/time-code-field`
-**Status**: Closing fixes after Verifier iteration 3 (user: fix now, close with the orchestrator's check, 2026-12-23)
+**Status**: Done (closed by the orchestrator check after T16, 2026-12-23)
 
 ---
 
