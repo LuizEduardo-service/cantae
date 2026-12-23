@@ -73,7 +73,7 @@ T14 → T15 → T16 → T17 → T18 → T19 → T20 → T21
 ### Phase 6: Fix round 4 (ui-reviewer round 3, Verifier iteration 3)
 
 ```
-T21 → T22 → T23 → T24 → T25
+T21 → T22 → T23 → T24 → T25 → T26
 ```
 
 ---
@@ -514,6 +514,22 @@ T21 → T22 → T23 → T24 → T25
 
 ---
 
+### T26: Whole lines on tall screens in the reachability loop [x]
+
+**What**: Verifier iteration 4 mutants N9 (lyrics minimum from one line, not the tallest) and N10 (`RoomLayout` ignores `minMiddle`) survived after round 4 exempted 390×844 / 200 %. The reachability loop now steps through every `longAve` line at heights of 700 dp or more and up to 130 %, and expects each card whole in the lyrics area. Test only.
+**Where**: `test/presentation/screens/room_singer/singer_room_screen_test.dart`
+**Depends on**: T25
+**Requirement**: SAL-09
+
+**Done when**:
+
+- [x] The assertion passes on the real code and fails with N9 and with N10 (checked on scratch copies)
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
 ## Diagram-Definition Cross-Check
 
 | Task | Depends On (task body) | Diagram Shows | Status |
@@ -543,6 +559,7 @@ T21 → T22 → T23 → T24 → T25
 | T23 | T22 | T22 → T23 | ✅ |
 | T24 | T23 | T23 → T24 | ✅ |
 | T25 | T24 | T24 → T25 | ✅ |
+| T26 | T25 | T25 → T26 | ✅ |
 
 ## Test Co-location Validation
 
@@ -573,3 +590,4 @@ T21 → T22 → T23 → T24 → T25
 | T23 | Room screen | widget | widget | ✅ |
 | T24 | Room screen | widget | widget | ✅ |
 | T25 | Room screen | widget | widget | ✅ |
+| T26 | Room screen | widget | widget | ✅ |

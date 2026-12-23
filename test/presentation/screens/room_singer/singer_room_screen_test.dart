@@ -1290,6 +1290,25 @@ void main() {
                 expectReachable(tester, find.text('Reconectar agora'), size);
               }
 
+              // Verifier N9/N10 (SAL-09): on tall screens up to 130 %, every
+              // line, the tallest too, fits whole in the lyrics area.
+              if (size.height >= CantaeSpacing.compactScreenHeight &&
+                  scale <= 1.3) {
+                for (final line in longAve) {
+                  singer.positionValue.value = line.onsetMs! + 500;
+                  await tester.pump();
+                  await tester.pump();
+                  final card = find
+                      .ancestor(
+                          of: find.text(line.text),
+                          matching: find.byType(Container))
+                      .first;
+                  expect(tester.getRect(lyricsArea()),
+                      _contains(tester.getRect(card)),
+                      reason: line.text);
+                }
+              }
+
               // M1: "Trocar" (two taps) only where the options do not fit
               // one line.
               if (find.text('Trocar').evaluate().isEmpty) return;

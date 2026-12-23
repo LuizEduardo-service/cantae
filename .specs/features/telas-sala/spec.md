@@ -97,7 +97,7 @@ The preview (https://claude.ai/artifact/HRMDQdZP8HQV8ainyRZfFq) and UI_SPEC §6.
 | SAL-06 | P1: Cantor | T6, T9, T10, T12 | Done |
 | SAL-07 | P1: Cantor | T9 | Done |
 | SAL-08 | P1: Cantor | T9 | Done |
-| SAL-09 | P1: Cantor | T7, T9, T14, T19, T21, T24 | Done |
+| SAL-09 | P1: Cantor | T7, T9, T14, T19, T21, T24, T26 | Done |
 | SAL-10 | P1: Cantor | T9, T11, T12, T14, T15, T18, T19, T21, T22, T23, T24 | Done |
 | SAL-11 | P1: Verificação | T8, T9, T13, T14 | Done |
 | SAL-12 | P1: Verificação | T1-T5 | Done |
