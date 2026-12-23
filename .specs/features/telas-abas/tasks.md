@@ -323,7 +323,7 @@ T12 → T13 → T14 → T15 → T16 → T17
 
 ---
 
-### T16: Sort position pinned [ ]
+### T16: Sort position pinned [x]
 
 **What**: Test that the sort sits below the count at 320×640 / 200 % and beside it at 390 dp / 100 % (Verifier M5).
 **Where**: `test/presentation/screens/library/library_screen_test.dart`
@@ -332,7 +332,7 @@ T12 → T13 → T14 → T15 → T16 → T17
 
 **Done when**:
 
-- [ ] The test fails with the sort always beside the count, passes on the code
+- [x] The test fails with the sort always beside the count, passes on the code
 
 **Tests**: widget
 **Gate**: quick

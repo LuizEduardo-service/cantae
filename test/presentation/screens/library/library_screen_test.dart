@@ -273,6 +273,36 @@ void main() {
       expect(rect.bottom, lessThanOrEqualTo(640));
     });
 
+    // ABA-05 (decision: the sort keeps its own line below the count when
+    // the two do not fit side by side; beside it when they do).
+    for (final (size, scale, below) in [
+      (const Size(320, 640), 2.0, true),
+      (const Size(390, 844), 1.0, false),
+    ]) {
+      testWidgets(
+          '${size.width.toInt()} dp at ${(scale * 100).toInt()} %: the sort '
+          'is ${below ? 'below' : 'beside'} the count (ABA-05)',
+          (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = size;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpWidget(_wrap(_FakeSongRepository(_choir(3))));
+        await tester.pumpAndSettle();
+
+        final count = tester.getRect(find.text('3 músicas'));
+        final sort = tester.getRect(find.text('Nome (A-Z)'));
+        if (below) {
+          expect(sort.top, greaterThanOrEqualTo(count.bottom));
+        } else {
+          expect(sort.top, lessThan(count.bottom));
+          expect(sort.bottom, greaterThan(count.top));
+          expect(sort.left, greaterThan(count.right));
+        }
+      });
+    }
+
     // ABA-13: the filtered-empty state lives in the same scroll area.
     testWidgets(
         'filtered-empty: "Nada encontrado" and "Limpar busca" scroll with '
