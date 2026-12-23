@@ -958,5 +958,37 @@
   "openSettings": "Abrir ajustes",
   "@openSettings": {
     "description": "Action that opens the system settings."
-  }
+  },
+  "libraryImport": "Importar",
+  "libraryLoadErrorTitle": "Não foi possível carregar sua biblioteca",
+  "libraryLoadErrorMessage": "Verifique o armazenamento do aparelho e tente de novo.",
+  "libraryEmptyTitle": "Nenhuma música ainda",
+  "libraryEmptyMessage": "Cadastre sua primeira música ou importe um pacote .cantae para começar.",
+  "libraryCreateFirstSong": "Cadastrar primeira música",
+  "libraryOpenPackage": "Abrir pacote .cantae",
+  "libraryNearbyRehearsal": "Tem ensaio rolando por perto?",
+  "libraryJoinRoom": "Entrar em sala",
+  "libraryFilterAll": "Todas",
+  "libraryFilterCreated": "Criadas",
+  "libraryFilterReceived": "Recebidas",
+  "librarySongCount": "{count, plural, =0{0 músicas} =1{1 música} other{{count} músicas}}",
+  "@librarySongCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySortName": "Nome (A-Z)",
+  "librarySortLastRehearsed": "Último ensaio",
+  "libraryNothingFound": "Nada encontrado",
+  "libraryNothingFoundFor": "Nada encontrado para \"{query}\"",
+  "@libraryNothingFoundFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryClearSearch": "Limpar busca"
 }

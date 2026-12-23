@@ -2685,6 +2685,114 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Abrir ajustes'**
   String get openSettings;
+
+  /// No description provided for @libraryImport.
+  ///
+  /// In pt, this message translates to:
+  /// **'Importar'**
+  String get libraryImport;
+
+  /// No description provided for @libraryLoadErrorTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar sua biblioteca'**
+  String get libraryLoadErrorTitle;
+
+  /// No description provided for @libraryLoadErrorMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verifique o armazenamento do aparelho e tente de novo.'**
+  String get libraryLoadErrorMessage;
+
+  /// No description provided for @libraryEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma música ainda'**
+  String get libraryEmptyTitle;
+
+  /// No description provided for @libraryEmptyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastre sua primeira música ou importe um pacote .cantae para começar.'**
+  String get libraryEmptyMessage;
+
+  /// No description provided for @libraryCreateFirstSong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastrar primeira música'**
+  String get libraryCreateFirstSong;
+
+  /// No description provided for @libraryOpenPackage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir pacote .cantae'**
+  String get libraryOpenPackage;
+
+  /// No description provided for @libraryNearbyRehearsal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tem ensaio rolando por perto?'**
+  String get libraryNearbyRehearsal;
+
+  /// No description provided for @libraryJoinRoom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar em sala'**
+  String get libraryJoinRoom;
+
+  /// No description provided for @libraryFilterAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas'**
+  String get libraryFilterAll;
+
+  /// No description provided for @libraryFilterCreated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criadas'**
+  String get libraryFilterCreated;
+
+  /// No description provided for @libraryFilterReceived.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recebidas'**
+  String get libraryFilterReceived;
+
+  /// No description provided for @librarySongCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{0 músicas} =1{1 música} other{{count} músicas}}'**
+  String librarySongCount(int count);
+
+  /// No description provided for @librarySortName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome (A-Z)'**
+  String get librarySortName;
+
+  /// No description provided for @librarySortLastRehearsed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Último ensaio'**
+  String get librarySortLastRehearsed;
+
+  /// No description provided for @libraryNothingFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada encontrado'**
+  String get libraryNothingFound;
+
+  /// No description provided for @libraryNothingFoundFor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada encontrado para \"{query}\"'**
+  String libraryNothingFoundFor(String query);
+
+  /// No description provided for @libraryClearSearch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar busca'**
+  String get libraryClearSearch;
 }
 
 class _AppLocalizationsDelegate

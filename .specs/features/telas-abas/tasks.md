@@ -62,7 +62,7 @@ T8 → T9 → T10 → T11
 
 ## Task Breakdown
 
-### T1: Biblioteca texts from the ARB, plural count [ ]
+### T1: Biblioteca texts from the ARB, plural count [x]
 
 **What**: Every Biblioteca text read from the ARB; the count uses a plural ("1 música", "3 músicas", "0 músicas") with the number in Geist Mono; `library_screen.dart` leaves the guard's `redesign` list.
 **Where**: `lib/presentation/screens/library/library_screen.dart`
@@ -71,9 +71,9 @@ T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] "1 música" with one song, "3 músicas" with three, "0 músicas" when filtered to nothing; the number's style is Geist Mono
-- [ ] Loading, empty, filtered-empty and error texts unchanged (existing tests pass untouched, except "1 músicas" → "1 música")
-- [ ] Guard test passes with the file out of `redesign`
+- [x] "1 música" with one song, "3 músicas" with three, "0 músicas" when filtered to nothing; the number's style is Geist Mono
+- [x] Loading, empty, filtered-empty and error texts unchanged (existing tests pass untouched, except "1 músicas" → "1 música")
+- [x] Guard test passes with the file out of `redesign`
 
 **Tests**: widget
 **Gate**: quick

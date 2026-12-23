@@ -1497,4 +1497,72 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get openSettings => 'Abrir ajustes';
+
+  @override
+  String get libraryImport => 'Importar';
+
+  @override
+  String get libraryLoadErrorTitle =>
+      'Não foi possível carregar sua biblioteca';
+
+  @override
+  String get libraryLoadErrorMessage =>
+      'Verifique o armazenamento do aparelho e tente de novo.';
+
+  @override
+  String get libraryEmptyTitle => 'Nenhuma música ainda';
+
+  @override
+  String get libraryEmptyMessage =>
+      'Cadastre sua primeira música ou importe um pacote .cantae para começar.';
+
+  @override
+  String get libraryCreateFirstSong => 'Cadastrar primeira música';
+
+  @override
+  String get libraryOpenPackage => 'Abrir pacote .cantae';
+
+  @override
+  String get libraryNearbyRehearsal => 'Tem ensaio rolando por perto?';
+
+  @override
+  String get libraryJoinRoom => 'Entrar em sala';
+
+  @override
+  String get libraryFilterAll => 'Todas';
+
+  @override
+  String get libraryFilterCreated => 'Criadas';
+
+  @override
+  String get libraryFilterReceived => 'Recebidas';
+
+  @override
+  String librarySongCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count músicas',
+      one: '1 música',
+      zero: '0 músicas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get librarySortName => 'Nome (A-Z)';
+
+  @override
+  String get librarySortLastRehearsed => 'Último ensaio';
+
+  @override
+  String get libraryNothingFound => 'Nada encontrado';
+
+  @override
+  String libraryNothingFoundFor(String query) {
+    return 'Nada encontrado para \"$query\"';
+  }
+
+  @override
+  String get libraryClearSearch => 'Limpar busca';
 }

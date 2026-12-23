@@ -11,7 +11,6 @@ const redesign = <String>[
   'lib/presentation/providers/master_loop_control.dart',
   'lib/presentation/providers/master_room_notifier.dart',
   'lib/presentation/providers/singer_room_notifier.dart',
-  'lib/presentation/screens/library/library_screen.dart',
   'lib/presentation/screens/profile/profile_edit_screen.dart',
   'lib/presentation/screens/profile/profile_form.dart',
   'lib/presentation/screens/profile/profile_screen.dart',

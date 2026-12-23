@@ -90,22 +90,22 @@ Seven of these files still carry 168 UI texts outside the ARB; the l10n guard al
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| ABA-01 | P1: Biblioteca | - | Pending |
-| ABA-02 | P1: Biblioteca | - | Pending |
-| ABA-03 | P1: Biblioteca | - | Pending |
-| ABA-04 | P1: Biblioteca | - | Pending |
-| ABA-05 | P1: Biblioteca | - | Pending |
-| ABA-06 | P1: Biblioteca | - | Pending |
-| ABA-07 | P1: Perfil | - | Pending |
-| ABA-08 | P1: Perfil | - | Pending |
-| ABA-09 | P1: Salas | - | Pending |
-| ABA-10 | P1: Verificação | - | Pending |
-| ABA-11 | P1: Verificação | - | Pending |
-| ABA-12 | P1: Verificação | - | Pending |
-| ABA-13 | Edge | - | Pending |
-| ABA-14 | Edge | - | Pending |
+| ABA-01 | P1: Biblioteca | T2, T11 | Pending |
+| ABA-02 | P1: Biblioteca | T2 | Pending |
+| ABA-03 | P1: Biblioteca | T1 | Done |
+| ABA-04 | P1: Biblioteca | T3, T11 | Pending |
+| ABA-05 | P1: Biblioteca | T3 | Pending |
+| ABA-06 | P1: Biblioteca | T1, T3 | Pending |
+| ABA-07 | P1: Perfil | T6 | Pending |
+| ABA-08 | P1: Perfil | T7 | Pending |
+| ABA-09 | P1: Salas | T8, T9, T10 | Pending |
+| ABA-10 | P1: Verificação | T3, T6..T10 | Pending |
+| ABA-11 | P1: Verificação | T1, T5..T10 | Pending |
+| ABA-12 | P1: Verificação | T1, T5..T10 | Pending |
+| ABA-13 | Edge | T3 | Pending |
+| ABA-14 | Edge | T4 | Pending |
 
-**Coverage:** 14 total, 0 mapped to tasks.
+**Coverage:** 14 total, 14 mapped to tasks.
 
 Implicit dimensions: state-transition integrity → ABA-06, ABA-13; persistence, external calls, auth, concurrency N/A because the feature changes layout and text source only.
 

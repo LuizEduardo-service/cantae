@@ -254,7 +254,44 @@ void main() {
 
       expect(find.text('Ave Maria'), findsOneWidget);
       expect(find.text('Panis Angelicus'), findsNothing);
-      expect(find.text('1 músicas'), findsOneWidget);
+      expect(find.text('1 música'), findsOneWidget);
+    });
+
+    // ABA-03: the count is a localized plural, its number in Geist Mono.
+    testWidgets('the count reads "3 músicas", number in Geist Mono (ABA-03)',
+        (tester) async {
+      await tester.pumpWidget(_wrap(_FakeSongRepository([
+        _song(id: '1', name: 'Ave Maria', author: 'x'),
+        _song(id: '2', name: 'Cantate Domino', author: 'x'),
+        _song(id: '3', name: 'Panis Angelicus', author: 'x'),
+      ])));
+      await tester.pumpAndSettle();
+
+      final count = find.text('3 músicas');
+      expect(count, findsOneWidget);
+      final span = tester.widget<Text>(count).textSpan!;
+      final spans = <TextSpan>[];
+      span.visitChildren((child) {
+        spans.add(child as TextSpan);
+        return true;
+      });
+      final number = spans.firstWhere((s) => s.text == '3');
+      expect(number.style!.fontFamily, 'Geist Mono');
+      final words = spans.firstWhere((s) => s.text == ' músicas');
+      expect(words.style!.fontFamily, isNot('Geist Mono'));
+    });
+
+    testWidgets('a search that finds nothing counts "0 músicas" (ABA-03)',
+        (tester) async {
+      await tester.pumpWidget(_wrap(_FakeSongRepository([
+        _song(id: '1', name: 'Ave Maria', author: 'x'),
+      ])));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'zzzz');
+      await tester.pumpAndSettle();
+
+      expect(find.text('0 músicas'), findsOneWidget);
     });
 
     testWidgets('empty: renders EmptyState instead of search/filter/list UI', (
