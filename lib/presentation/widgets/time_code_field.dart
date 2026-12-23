@@ -105,8 +105,17 @@ class _TimeCodeFieldState extends State<TimeCodeField> {
     if (old.ms != widget.ms || old.invalid != widget.invalid) _sent = null;
     // A new value from outside makes an old warning untrue.
     if (old.ms != widget.ms) _refused = false;
-    if (old.ms != widget.ms && !_focus.hasFocus) {
+    if (old.ms == widget.ms) return;
+    if (!_focus.hasFocus) {
       _controller.text = TimeCode.format(widget.ms);
+    } else if (_controller.text == TimeCode.format(old.ms)) {
+      // Focused but not typed in yet: show the new value, still selected,
+      // so leaving sends nothing (TCF-12).
+      _controller.value = TextEditingValue(
+        text: TimeCode.format(widget.ms),
+        selection: TextSelection(
+            baseOffset: 0, extentOffset: TimeCode.format(widget.ms).length),
+      );
     }
   }
 

@@ -457,6 +457,27 @@ void main() {
         expect(find.text('Tempo inválido.'), findsNothing);
       });
 
+      // Regression (ui-reviewer round 3): the start pushed the end while the
+      // end had focus; leaving the end untouched showed "Tempo inválido.".
+      testWidgets('a pushed end that has focus shows the new end (TCF-22)',
+          (tester) async {
+        await tester.pumpWidget(_wrap(
+            engine: _FakeAudioPlaybackEngine(),
+            repo: _FakeSongRepository(initialSong: _songWith())));
+        await tester.pumpAndSettle();
+
+        await tester.enterText(field('Início'), '00050');
+        await tester.tap(field('Fim')); // the start leaves, pushing the end
+        await tester.pumpAndSettle();
+        expect(state(tester).loopEndMs, 7000);
+        expect(find.text('00:07.0'), findsOneWidget);
+
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pumpAndSettle();
+        expect(state(tester).loopEndMs, 7000);
+        expect(find.text('Tempo inválido.'), findsNothing);
+      });
+
       testWidgets('an invalid or refused time reverts', (tester) async {
         await tester.pumpWidget(_wrap(
             engine: _FakeAudioPlaybackEngine(),

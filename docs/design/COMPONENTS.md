@@ -200,7 +200,7 @@ Studio: um trecho do áudio-fonte por card (`surface`, raio `radiusLg`).
 Campo de tempo `mm:ss.s` (Geist Mono), usado no Studio e no Alinhar entradas.
 - Teclado numérico; só dígitos. Os dígitos entram pela direita, como num cronômetro: `1`,`5`,`2`,`3`,`5` → `15:23.5`; apagar tira o último dígito; um 6º dígito empurra o mais antigo para fora (máximo `99:59.9`); tudo apagado mostra `00:00.0`.
 - Ao focar, seleciona o texto todo. Envia só ao confirmar ou ao sair do campo; tocar fora tira o foco. O mesmo valor de antes não é reenviado, salvo depois de recusado.
-- Segue o valor de fora (arraste) quando não está em edição.
+- Segue o valor de fora (arraste, Fim empurrado) quando não está em foco, ou está em foco sem nada digitado (o valor novo fica selecionado).
 - `TimeCodeField.pill`: campo cheio `fillField`, raio `radiusMd`, rótulo flutuante; envia o texto e mostra "Tempo inválido." quando `invalid`. Usado em Início/Fim do `SegmentRow`.
 - `TimeCodeField.compact`: caixa `fillSecondary`, borda 1 dp `text3` (≥ 3:1 com `surface` nos dois temas), raio `radiusMd`, rótulo pequeno (`caption`) acima do número, número à direita. Valida sozinho: tempo válido sai em ms; inválido, ou recusado pela tela (`onSubmit` devolve `false`), volta ao anterior, mostra "Tempo inválido." e o anuncia ao leitor de tela; o aviso some na próxima edição ou quando o valor muda por fora. Um valor que a tela ajusta (Fim limitado ao fim da música) é aceito sem aviso. Usado no atraso do `TrackAlignRow` e em "Testar trecho".
 - Altura mínima `minTouchTarget`. Foco: borda 2 px `accent`; erro: 2 px `dangerSolid`. Leitor de tela: campo de texto com `semanticLabel` ou o rótulo ("Atraso de Soprano").

@@ -530,5 +530,26 @@ void main() {
       expect(find.text('Tempo inválido.'), findsNothing);
       expect(tester.takeAnnouncements(), isEmpty);
     });
+
+    // Regression (ui-reviewer round 3): a focused field the person had not
+    // typed in kept the old value and sent it back on leaving.
+    testWidgets(
+        'a focused, untouched field follows an outside change and '
+        'sends nothing on leaving (TCF-12)', (tester) async {
+      final (sent, host) = await _compact(tester, ms: 2000);
+      await _focus(tester);
+      host.set(ms: 7000);
+      await tester.pump();
+      await tester.pump();
+      final v = _value(tester);
+      expect(v.text, '00:07.0');
+      expect((v.selection.start, v.selection.end), (0, 7));
+
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+      await tester.pump();
+      expect(sent, isEmpty);
+      expect(find.text('Tempo inválido.'), findsNothing);
+    });
   });
 }

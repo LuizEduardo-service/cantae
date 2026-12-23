@@ -304,7 +304,7 @@ T13 → T14 → T15 → T16
 
 ---
 
-### T16: A focused, untouched field follows an outside change [ ]
+### T16: A focused, untouched field follows an outside change [x]
 
 **What**: when the value changes from outside while the field has focus but its text is still the old value, the field shows the new value selected; leaving it without typing sends nothing (ui-reviewer round 3, #2).
 **Where**: `lib/presentation/widgets/time_code_field.dart`
@@ -313,7 +313,7 @@ T13 → T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Red first: start pushes the end while the end is focused untouched → it shows the new end; leaving shows no warning
+- [x] Red first: start pushes the end while the end is focused untouched → it shows the new end; leaving shows no warning
 
 **Tests**: widget
 **Gate**: build

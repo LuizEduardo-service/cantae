@@ -79,7 +79,7 @@ Os formatos divergem: o Studio usa `mm:ss.s` (`TimeCode`) e o alinhamento usa `m
 2. WHEN o campo está em foco e a pessoa toca fora dele THEN o campo SHALL perder o foco (e assim enviar). <!-- TCF-09 -->
 3. WHEN o texto é o mesmo valor atual e o campo não está inválido THEN o campo SHALL não enviar. <!-- TCF-10 -->
 4. WHEN o valor é recusado THEN o mesmo texto SHALL poder ser enviado de novo (regra da #1, mantida). <!-- TCF-11 -->
-5. WHEN o valor muda por fora (arraste da alça) e o campo não está em foco THEN o campo SHALL mostrar o novo valor. <!-- TCF-12 -->
+5. WHEN o valor muda por fora (arraste da alça, Fim empurrado) e o campo não está em foco, ou está em foco sem nada digitado, THEN o campo SHALL mostrar o novo valor; em foco, selecionado, e sair sem digitar SHALL não enviar nada. <!-- TCF-12 -->
 
 **Independent Test**: Teste de widget contando envios ao digitar, confirmar, sair e tocar fora.
 
@@ -146,7 +146,7 @@ Os formatos divergem: o Studio usa `mm:ss.s` (`TimeCode`) e o alinhamento usa `m
 | TCF-09 | P1: Envio | T2 | Done |
 | TCF-10 | P1: Envio | T2 | Done |
 | TCF-11 | P1: Envio | T2 | Done |
-| TCF-12 | P1: Envio | T2 | Done |
+| TCF-12 | P1: Envio | T2, T16 | Done |
 | TCF-13 | P1: Formato | T1 | Done |
 | TCF-14 | P1: Formato | T3–T5 | Done |
 | TCF-15 | P1: Uso | T3 | Done |
