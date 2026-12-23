@@ -102,6 +102,10 @@ void main() {
         for (final label in ['Biblioteca', 'Ensaiar', 'Perfil']) {
           expectTextNotCut(tester, find.text(label));
         }
+        for (final item in find.byType(NavigationDestination).evaluate()) {
+          expect(tester.getSize(find.byWidget(item.widget)).height,
+              greaterThanOrEqualTo(48));
+        }
       },
     );
   });

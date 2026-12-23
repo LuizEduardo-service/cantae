@@ -238,6 +238,34 @@ void main() {
       });
     }
 
+    testWidgets('Entrar em sala\'s "‹" names where it goes: Ensaiar (§6.8)',
+        (tester) async {
+      final router = await _pumpRouter(tester, profiles: named());
+      router.goNamed('room-join');
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(NavPill, '‹ Ensaiar'), findsOneWidget);
+      await tester.pump(const Duration(minutes: 1));
+    });
+
+    testWidgets('Detalhe → Criar sala → back → back: the Biblioteca tab',
+        (tester) async {
+      final router = await _pumpRouter(tester, profiles: named(), songs: const [
+        Song(id: 'ave', name: 'Ave Verum Corpus', author: 'Mozart'),
+      ]);
+      router.goNamed('song-detail', pathParameters: ave);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ensaiar em grupo'));
+      await tester.pumpAndSettle();
+
+      await _systemBack(tester);
+      await _systemBack(tester);
+
+      expect(find.byType(LibraryScreen), findsOneWidget);
+      expect(_bar(tester).selectedIndex, 0);
+      await tester.pump(const Duration(minutes: 1));
+    });
+
     testWidgets('Criar sala opened from the Detalhe goes back to it',
         (tester) async {
       final router = await _pumpRouter(tester, profiles: named(), songs: const [
@@ -349,6 +377,28 @@ void main() {
 
       expect(find.byType(LibraryScreen), findsOneWidget);
       expect(_bar(tester).selectedIndex, 0);
+    });
+
+    testWidgets(
+        'the Ensaiar tab searches only while it shows: a screen over it '
+        'stops the search, coming back starts it again (NAV-13)',
+        (tester) async {
+      final router = await _pumpRouter(tester, profiles: named());
+      final wifi = _container.read(activeRoomProvider.notifier) as WifiRooms;
+      await _tapTab(tester, 'Ensaiar');
+      expect(wifi.wifi.hasListener, isTrue);
+
+      router.goNamed('room-create');
+      await tester.pumpAndSettle();
+      expect(wifi.wifi.hasListener, isFalse);
+
+      await _systemBack(tester);
+      expect(find.byType(RehearseScreen), findsOneWidget);
+      expect(wifi.wifi.hasListener, isTrue);
+
+      await _tapTab(tester, 'Perfil');
+      expect(wifi.wifi.hasListener, isFalse);
+      await tester.pump(const Duration(minutes: 1));
     });
 
     testWidgets(

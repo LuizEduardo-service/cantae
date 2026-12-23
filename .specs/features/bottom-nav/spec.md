@@ -152,7 +152,7 @@ The Biblioteca is the only hub: the profile is an avatar at the top, and the roo
 | NAV-23 | Edge | T5 | Implemented |
 | NAV-24 | Edge | T5 | Implemented |
 
-**Coverage:** 24 total, 0 mapped to tasks.
+**Coverage:** 24 total, 24 mapped to tasks.
 
 Implicit dimensions: state-transition integrity → NAV-03, NAV-17..21; external dependency (local network) → NAV-12, NAV-13; input validation, idempotency, auth, rate limits, data lifecycle, observability, concurrency N/A because the feature only changes navigation between existing screens.
 

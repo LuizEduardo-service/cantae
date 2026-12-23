@@ -42,7 +42,7 @@ Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no 
 - **Sem altura fixa.** O layout usa o espaço que o aparelho dá. A área útil real de um celular fica entre 640 e 700 de altura com as barras do sistema.
 - **Cartões dentro da área que rola não encolhem.** Eles têm a altura do próprio conteúdo; quem rola é a área, não o cartão.
 - **Linhas quebram com a fonte.** Com fonte grande, botões, selos e números de uma linha de lista descem para a linha de baixo. O texto nunca é cortado nem quebrado no meio da palavra.
-- **Limites de crescimento da fonte:** títulos até 1,6×; rótulos da barra inferior, selos de naipe e números grandes (código da sala, tempos do seletor) até 1,3×; o resto acompanha a fonte do sistema até 2×.
+- **Limites de crescimento da fonte:** títulos até 1,6×; rótulos da barra inferior até a maior escala em que os três cabem inteiros (`DESIGN_SYSTEM.md` §3); selos de naipe e números grandes (código da sala, tempos do seletor) até 1,3×; o resto acompanha a fonte do sistema até 2×.
 - **Toast:** no alto da tela nas telas de ensaio (salas e Modo solo), para não cobrir os controles na zona do polegar; nas demais, acima do rodapé, sem cobri-lo (`COMPONENTS.md`, `Toast`).
 - **Naipe sempre com cor, letra e nome.** No seletor de naipe, o nome completo (Soprano, Contralto…) aparece abaixo da letra.
 - **Verificação de cada tela:** 320×640, 360×640, 390×844 e 600×960, com fonte em 100%, 130% e 200%, nos dois temas.
@@ -140,13 +140,13 @@ Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no 
 - **Estados:** carregando, não encontrada, erro ao abrir (banner + "Tentar de novo"), vazio (sem linhas, sem rodapé; ação "Acrescentar linha"), editando, marcando (tocando), marcando (pausado: "Continuar" retoma de onde parou, "Marcar agora" desabilitado), erro ao tocar as faixas (banner, edição continua), erro ao salvar (banner, alterações mantidas). Sair com alterações não salvas abre `ConfirmSheet`; sair para o áudio.
 
 ## 6.7 Criar sala
-- **Antes de tudo:** sem nome salvo, folha "Como você quer aparecer na sala?" (campo "Seu nome", 1–40 caracteres, [P] Salvar nome). Fechar a folha volta à Biblioteca.
+- **Antes de tudo:** sem nome salvo, folha "Como você quer aparecer na sala?" (campo "Seu nome", 1–40 caracteres, [P] Salvar nome). Fechar a folha volta à tela que abriu Criar sala (aba Ensaiar ou Detalhe).
 - **Topo:** Cancelar · StatusPill `synced` "Visível neste Wi‑Fi" (sem o nome da rede: ler o nome do Wi‑Fi exige permissão de localização no Android).
 - **Conteúdo:** `RoomCodeDisplay` (4827, Copiar); seção "Música": nome da música e "Trocar", ou "Nenhuma música escolhida" e "Escolher música" (folha "Música da sala" com a biblioteca e "Sem música"); seção "Pedindo para entrar · N" com `JoinRequestRow` por pessoa ("quer entrar como Cantor" / "quer entrar como Visitante"; um pedido de Cantor também tem "Aprovar como visitante"); seção "Na sala · N de 8" com "Você · Mestre" e quem já entrou (`RoomPersonRow`).
 - **Rodapé:** [P] Começar a conduzir → Sala do Mestre (§6.9). Desativado até a sala estar pronta.
 - **Limite:** 8 pessoas além do Mestre (RF26; o canvas mostrava 30). Com 8, "Aprovar" fica desativado e cada pedido mostra "Sala cheia: 8 de 8."
-- **Música:** opcional. Vinda do Detalhe ("Ensaiar em grupo"), já escolhida; vinda da Biblioteca, nenhuma.
-- **Sair:** Cancelar ou voltar pelo sistema. Sem ninguém na sala nem pedindo, encerra direto; com alguém, `ConfirmSheet` "Encerrar sala?" ("Continuar na sala" / "Encerrar sala").
+- **Música:** opcional. Vinda do Detalhe ("Ensaiar em grupo"), já escolhida; vinda da aba Ensaiar, nenhuma.
+- **Sair:** Cancelar ou voltar pelo sistema, de volta a quem abriu (aba Ensaiar ou Detalhe). Sem ninguém na sala nem pedindo, encerra direto; com alguém, `ConfirmSheet` "Encerrar sala?" ("Continuar na sala" / "Encerrar sala").
 - **Estados:**
   - *Gerando código* (indicador + "Gerando código").
   - *Aguardando participantes* (sem pedidos nem pessoas: "Ninguém pediu para entrar ainda").

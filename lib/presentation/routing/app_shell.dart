@@ -4,7 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../widgets/cantae_nav_bar.dart';
 
 /// The three tabs and their bar (NAV-01..07). Each tab keeps its own stack
-/// and scroll; tapping the active tab returns it to its root (NAV-04).
+/// and scroll; tapping the active tab returns it to its root (UI_GUIDELINES
+/// §2.2).
 /// System back at the Ensaiar or Perfil root opens the Biblioteca (NAV-18);
 /// at the Biblioteca root it leaves the app (NAV-19).
 class AppShell extends StatelessWidget {

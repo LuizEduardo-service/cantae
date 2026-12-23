@@ -10,6 +10,7 @@ import '../../providers/join_room_notifier.dart';
 import '../../theme/cantae_colors.dart';
 import '../../theme/cantae_spacing.dart';
 import '../../theme/cantae_typography.dart';
+import '../../../l10n/l10n.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/cantae_scaffold.dart';
 import '../../widgets/code_input.dart';
@@ -91,7 +92,8 @@ class _RoomJoinScreenState extends ConsumerState<RoomJoinScreen> {
     return CantaeScaffold(
       topLeft: NavPill(
         variant: NavPillVariant.back,
-        label: 'Biblioteca',
+        // Opened from the Ensaiar tab, where it goes back to (§6.8).
+        label: context.l10n.rehearseTitle,
         onTap: () => context.pop(),
       ),
       body: !_named
