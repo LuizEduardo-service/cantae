@@ -157,7 +157,7 @@ T7
 
 ---
 
-### T6: Biblioteca and Perfil as tabs [ ]
+### T6: Biblioteca and Perfil as tabs [x]
 
 **What**: Biblioteca without the avatar and the room footer, "Importar" at the top; the empty card's "Entrar em sala" opens the Ensaiar tab; Perfil root without a back pill.
 **Where**: `lib/presentation/screens/library/library_screen.dart`
@@ -166,10 +166,10 @@ T7
 
 **Done when**:
 
-- [ ] Biblioteca with songs: no avatar, no "Entrar em sala" / "Criar sala"; "Importar" present
-- [ ] Empty Biblioteca "Entrar em sala" → Ensaiar tab selected
-- [ ] Perfil root has no "‹"
-- [ ] Biblioteca still passes its layout matrix
+- [x] Biblioteca with songs: no avatar, no "Entrar em sala" / "Criar sala"; "Importar" present
+- [x] Empty Biblioteca "Entrar em sala" → Ensaiar tab selected
+- [x] Perfil root has no "‹"
+- [x] Biblioteca still passes its layout matrix
 
 **Tests**: widget
 **Gate**: build (end of phase)

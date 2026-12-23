@@ -438,9 +438,9 @@ void _bigScreen(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-/// Biblioteca → Perfil → Seus dados.
+/// Biblioteca → Perfil tab → Seus dados.
 Future<void> _openYourData(WidgetTester tester) async {
-  await _tap(tester, find.bySemanticsLabel('Perfil'));
+  await _tap(tester, find.text('Perfil'));
   await _settle(tester, () => find.byType(ProfileScreen));
   await _tap(tester, find.byKey(ProfileScreen.yourDataRowKey));
   await _settle(tester, () => find.byType(YourDataScreen));

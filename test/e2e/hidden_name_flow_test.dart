@@ -167,8 +167,9 @@ void main() {
     bruno.container.listen(hostRoomProvider, (_, __) {});
     HostRoomState host() => bruno.container.read(hostRoomProvider);
 
-    // Bruno: Biblioteca → Criar sala, with "Meu nome" off (PRF-25).
+    // Bruno: Ensaiar → Criar sala, with "Meu nome" off (PRF-25).
     await _show(tester, bruno);
+    await _tap(tester, find.text('Ensaiar'));
     await _tap(tester, find.text('Criar sala'));
     await _until(tester, () => host().code != null);
     final announced =
@@ -180,9 +181,10 @@ void main() {
     _step('Bruno created room ${host().code} through Criar sala; announced '
         'master names $announced');
 
-    // Ana: Biblioteca → Entrar em sala, with "Meu nome" off (PRF-24).
+    // Ana: Ensaiar → Entrar com código, with "Meu nome" off (PRF-24).
     await _show(tester, ana);
-    await _tap(tester, find.text('Entrar em sala').last);
+    await _tap(tester, find.text('Ensaiar'));
+    await _tap(tester, find.text('Entrar com código'));
     await _settle(tester, () => find.text('Sala de Mestre sem nome'));
     expect(find.textContaining('Bruno'), findsNothing);
     _step('Ana sees "Sala de Mestre sem nome", no "Bruno" on screen');

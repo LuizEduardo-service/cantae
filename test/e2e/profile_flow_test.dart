@@ -98,7 +98,7 @@ void main() {
     expect(_brightness(tester), Brightness.light);
 
     // Perfil → Escuro: the whole app turns dark at once.
-    await _tap(tester, find.bySemanticsLabel('Perfil'));
+    await _tap(tester, find.text('Perfil'));
     await _settle(tester, () => find.byType(ProfileScreen));
     expect(find.text('Ana Souza'), findsOneWidget);
     expect(find.text('Contralto'), findsOneWidget);
@@ -123,7 +123,7 @@ void main() {
     _step('launch 2 → first frame is the Biblioteca (no onboarding), '
         'brightness=${_brightness(tester).name}');
 
-    await _tap(tester, find.bySemanticsLabel('Perfil'));
+    await _tap(tester, find.text('Perfil'));
     await _settle(tester, () => find.byType(ProfileScreen));
     expect(find.text('Ana Souza'), findsOneWidget);
     expect(find.text('Contralto'), findsOneWidget);

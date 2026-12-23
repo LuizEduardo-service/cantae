@@ -128,15 +128,11 @@ void main() {
     _usage = FakeStorageUsageReader();
   });
 
-  testWidgets('"‹ Biblioteca" at the top goes back to the Biblioteca (PRF-12)',
-      (tester) async {
+  testWidgets('a tab root: no "‹" at the top (NAV-16)', (tester) async {
     await _open(tester);
 
-    expect(find.widgetWithText(NavPill, '‹ Biblioteca'), findsOneWidget);
     expect(find.text('Perfil'), findsOneWidget);
-    await _tap(tester, '‹ Biblioteca');
-
-    expect(find.text('route:library'), findsOneWidget);
+    expect(find.byType(NavPill), findsNothing);
   });
 
   testWidgets(
@@ -403,7 +399,6 @@ void main() {
       await tester.scrollUntilVisible(find.text('Privacidade e exclusão'), 100,
           scrollable: find.byType(Scrollable).first);
       for (final target in [
-        find.widgetWithText(NavPill, '‹ Biblioteca'),
         find.widgetWithText(TonalButton, 'Editar'),
         find.byType(CantaeSwitch),
         find.byKey(ProfileScreen.yourDataRowKey),

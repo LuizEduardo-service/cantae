@@ -10,7 +10,6 @@ import 'package:cantae/presentation/providers/room_exit_notice.dart';
 import 'package:cantae/presentation/providers/room_providers.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
 import 'package:cantae/presentation/screens/library/library_screen.dart';
-import 'package:cantae/presentation/screens/profile/profile_photo_avatar.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/theme/cantae_spacing.dart';
 import 'package:cantae/presentation/widgets/profile_avatar.dart';
@@ -120,6 +119,11 @@ GoRouter _buildRouter() {
         builder: (context, state) => const Text('route:room-join'),
       ),
       GoRoute(
+        path: '/rehearse',
+        name: 'rehearse',
+        builder: (context, state) => const Text('route:rehearse'),
+      ),
+      GoRoute(
         path: '/profile',
         name: 'profile',
         builder: (context, state) => const Text('route:profile'),
@@ -194,7 +198,6 @@ void main() {
 
       for (final finder in [
         find.text('Importar'),
-        find.byType(ProfilePhotoAvatar),
       ]) {
         final rect = tester.getRect(finder);
         expect(rect.left, greaterThanOrEqualTo(0), reason: '$finder');
@@ -415,82 +418,32 @@ void main() {
       expect(find.text('route:package-import'), findsOneWidget);
     });
 
-    testWidgets('tapping the avatar navigates to profile', (tester) async {
-      final repo = _FakeSongRepository([
+    testWidgets(
+        'no avatar and no Entrar em sala / Criar sala; Importar stays at the '
+        'top (NAV-14)', (tester) async {
+      await tester.pumpWidget(_wrap(_FakeSongRepository([
         _song(id: '1', name: 'Ave Maria', author: 'x'),
-      ]);
-      await tester.pumpWidget(_wrap(repo));
+      ])));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.person_outline));
-      await tester.pumpAndSettle();
-
-      expect(find.text('route:profile'), findsOneWidget);
+      expect(find.byType(ProfileAvatar), findsNothing);
+      expect(find.text('Entrar em sala'), findsNothing);
+      expect(find.text('Criar sala'), findsNothing);
+      expect(tester.getTopLeft(find.text('Importar')).dy,
+          lessThan(tester.getTopLeft(find.text('Ave Maria')).dy));
     });
 
     testWidgets(
-        'the avatar shows the initial of the saved name and opens Perfil '
-        '(PRF-12)', (tester) async {
-      final semantics = tester.ensureSemantics();
-      final repo = _FakeSongRepository([]);
-      await tester.pumpWidget(_wrap(
-        repo,
-        profiles: InMemoryLocalProfiles('ana', displayName: 'Ana Souza'),
-      ));
+        'the empty card\'s Entrar em sala opens the Ensaiar tab '
+        '(NAV-15)', (tester) async {
+      await tester.pumpWidget(_wrap(_FakeSongRepository([])));
       await tester.pumpAndSettle();
 
-      final avatar = tester.widget<ProfileAvatar>(find.byType(ProfileAvatar));
-      expect(avatar.name, 'Ana Souza');
-      expect(avatar.photoPath, isNull);
-      expect(find.text('A'), findsOneWidget);
-      expect(find.bySemanticsLabel('Perfil'), findsOneWidget);
-      expect(tester.getSize(find.byType(ProfileAvatar)).height,
-          greaterThanOrEqualTo(44));
-
-      await tester.tap(find.byType(ProfileAvatar));
-      await tester.pumpAndSettle();
-      expect(find.text('route:profile'), findsOneWidget);
-      semantics.dispose();
-    });
-
-    testWidgets('the avatar shows the saved photo (PRF-12)', (tester) async {
-      final profiles = InMemoryLocalProfiles('ana', displayName: 'Ana Souza')
-        ..photoFile = 'photo-1.png';
-      await tester
-          .pumpWidget(_wrap(_FakeSongRepository([]), profiles: profiles));
-      await tester.pumpAndSettle();
-
-      expect(
-        tester.widget<ProfileAvatar>(find.byType(ProfileAvatar)).photoPath,
-        FakeProfilePhotoFiles.pathOf('photo-1.png'),
-      );
-    });
-
-    testWidgets(
-        'tapping the footer Entrar em sala/Criar sala navigate accordingly', (
-      tester,
-    ) async {
-      final repo = _FakeSongRepository([
-        _song(id: '1', name: 'Ave Maria', author: 'x'),
-      ]);
-      await tester.pumpWidget(_wrap(repo));
-      await tester.pumpAndSettle();
-
+      await tester.ensureVisible(find.text('Entrar em sala'));
       await tester.tap(find.text('Entrar em sala'));
       await tester.pumpAndSettle();
-      expect(find.text('route:room-join'), findsOneWidget);
-    });
 
-    testWidgets('tapping Criar sala navigates to room-create', (tester) async {
-      final repo = _FakeSongRepository([
-        _song(id: '1', name: 'Ave Maria', author: 'x'),
-      ]);
-      await tester.pumpWidget(_wrap(repo));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Criar sala'));
-      await tester.pumpAndSettle();
-      expect(find.text('route:room-create'), findsOneWidget);
+      expect(find.text('route:rehearse'), findsOneWidget);
     });
 
     // Failure modes (REH-50, REH-55): the message of a room that closed on

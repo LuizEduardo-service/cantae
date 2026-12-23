@@ -101,11 +101,12 @@ void main() {
         routerConfig: ana.read(routerProvider),
       ),
     ));
-    await _settle(tester, () => find.text('Entrar em sala'));
+    await _settle(tester, () => find.text('Ensaiar'));
 
-    // Biblioteca → Entrar em sala; the name saved in the onboarding is used,
+    // Ensaiar → Entrar com código; the name saved in the onboarding is used,
     // so no name sheet.
-    await _tap(tester, find.text('Entrar em sala').last);
+    await _tap(tester, find.text('Ensaiar'));
+    await _tap(tester, find.text('Entrar com código'));
     await _settle(tester, () => find.text('Sala de Marina'));
     _step('Ana (name saved in the onboarding) sees "Sala de Marina" (no code '
         'on the tile: ${find.text(code).evaluate().isEmpty})');
