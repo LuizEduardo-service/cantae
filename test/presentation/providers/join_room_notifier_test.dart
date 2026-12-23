@@ -166,6 +166,41 @@ void main() {
     expect(state().phase, JoinPhase.searching);
   });
 
+  // NAV-11: a room tapped on the Ensaiar tab comes in chosen.
+  group('a preselected room', () {
+    test('is chosen when it is found, not before', () async {
+      await notifier().start(displayName: 'Ana', select: _marina.id);
+      rooms.wifi.add(_bruno);
+      await settle();
+      expect(state().selected, isNull);
+
+      rooms.wifi.add(_marina);
+      await settle();
+      expect(state().selected, _marina.id);
+    });
+
+    test('that never appears leaves nothing chosen', () async {
+      await notifier().start(displayName: 'Ana', select: _marina.id);
+      rooms.wifi.add(_bruno);
+      await settle();
+
+      expect(state().selected, isNull);
+      expect(state().rooms.single.masterName, 'Bruno');
+    });
+
+    test('gives way to a room the person picks first', () async {
+      final n = notifier();
+      await n.start(displayName: 'Ana', select: _marina.id);
+      rooms.wifi.add(_bruno);
+      await settle();
+      n.selectRoom(_bruno.id);
+
+      rooms.wifi.add(_marina);
+      await settle();
+      expect(state().selected, _bruno.id);
+    });
+  });
+
   test('a room found before the timeout prevents "Nenhuma sala"', () async {
     await started(found: [_marina]);
     await Future<void>.delayed(const Duration(milliseconds: 150));

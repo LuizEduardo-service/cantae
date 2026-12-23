@@ -145,6 +145,20 @@ void main() {
       expect(find.textContaining(RegExp(r'\d{4}')), findsNothing);
     });
 
+    testWidgets('tapping a room opens Entrar em sala with it (NAV-11)',
+        (tester) async {
+      final rooms = WifiRooms();
+      await _pump(tester, rooms: rooms);
+      rooms.wifi.add(marina);
+      await tester.pump();
+      await tester.pump();
+
+      await tester.tap(find.textContaining('Marina'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('route:room-join:marina'), findsOneWidget);
+    });
+
     testWidgets('while searching: "Procurando…" as a live region',
         (tester) async {
       final semantics = tester.ensureSemantics();

@@ -45,8 +45,10 @@ class _FakeJoin extends JoinRoomNotifier {
   void set(JoinRoomState s) => state = s;
 
   @override
-  Future<void> start({required String displayName}) async {
-    calls.add('start:$displayName');
+  Future<void> start({required String displayName, RoomId? select}) async {
+    calls.add(select == null
+        ? 'start:$displayName'
+        : 'start:$displayName:${select.value}');
     state = next;
   }
 
@@ -117,6 +119,7 @@ void main() {
     JoinRoomState next, {
     ThemeData? theme,
     double textScale = 1,
+    String? room,
   }) async {
     if (tester.view.physicalSize.width != 360) {
       tester.view.physicalSize = const Size(800, 1800);
@@ -134,7 +137,8 @@ void main() {
             GoRoute(
               path: 'room/join',
               name: 'room-join',
-              builder: (_, __) => const RoomJoinScreen(),
+              builder: (_, state) => RoomJoinScreen(
+                  initialRoom: state.uri.queryParameters['room']),
             ),
           ],
         ),
@@ -163,7 +167,8 @@ void main() {
         ),
       ),
     ));
-    router.pushNamed('room-join');
+    router.pushNamed('room-join',
+        queryParameters: {if (room != null) 'room': room});
     await tester.pumpAndSettle();
   }
 
@@ -193,6 +198,13 @@ void main() {
 
     expect(find.text('Como você quer aparecer na sala?'), findsNothing);
     expect(join.calls.first, 'start:Ana');
+  });
+
+  testWidgets('a room from the Ensaiar tab is asked for at start (NAV-11)',
+      (tester) async {
+    await pump(tester, _phase(JoinPhase.searching), room: 'marina');
+
+    expect(join.calls.first, 'start:Ana:marina');
   });
 
   testWidgets('"Meu nome" off: asks to join as "Cantor sem nome" (PRF-24)',

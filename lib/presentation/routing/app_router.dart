@@ -73,7 +73,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/room/join',
         name: 'room-join',
-        builder: (context, state) => const RoomJoinScreen(),
+        builder: (context, state) =>
+            RoomJoinScreen(initialRoom: state.uri.queryParameters['room']),
       ),
       GoRoute(
         path: '/profile',

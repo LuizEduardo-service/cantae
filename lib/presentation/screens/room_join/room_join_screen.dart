@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../domain/session/ids.dart';
 import '../../../domain/session/participant_session.dart' show MemberRole;
 import '../../../domain/session/room_entry_rules.dart';
 import '../../providers/join_room_notifier.dart';
@@ -20,7 +21,10 @@ import '../room/display_name_sheet.dart';
 
 /// Entrar em sala (UI_SPEC §6.8, ROOM-01, ROOM-22..38, ROOM-55..58).
 class RoomJoinScreen extends ConsumerStatefulWidget {
-  const RoomJoinScreen({super.key});
+  const RoomJoinScreen({super.key, this.initialRoom});
+
+  /// The id of a room tapped on the Ensaiar tab, chosen once it is found.
+  final String? initialRoom;
 
   @override
   ConsumerState<RoomJoinScreen> createState() => _RoomJoinScreenState();
@@ -54,7 +58,9 @@ class _RoomJoinScreenState extends ConsumerState<RoomJoinScreen> {
       return;
     }
     setState(() => _named = true);
-    await _notifier.start(displayName: name);
+    final room = widget.initialRoom;
+    await _notifier.start(
+        displayName: name, select: room == null ? null : RoomId(room));
   }
 
   void _selectRoom(RoomTileView room) {

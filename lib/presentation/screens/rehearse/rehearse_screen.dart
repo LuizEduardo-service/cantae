@@ -103,6 +103,8 @@ class _RehearseScreenState extends ConsumerState<RehearseScreen> {
               child: RoomTile(
                 masterName: room.masterName,
                 songName: room.songName,
+                onTap: () => context.goNamed('room-join',
+                    queryParameters: {'room': room.id.value}),
               ),
             ),
           if (state.phase != JoinPhase.searching) ...[

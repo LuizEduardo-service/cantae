@@ -99,7 +99,7 @@ T7
 
 ---
 
-### T3: Entrar em sala with a preselected room [ ]
+### T3: Entrar em sala with a preselected room [x]
 
 **What**: `room-join?room=<id>` opens Entrar em sala with that room selected once found; a tile on the Ensaiar tab opens it.
 **Where**: `lib/presentation/providers/join_room_notifier.dart`
@@ -108,8 +108,8 @@ T7
 
 **Done when**:
 
-- [ ] Tapping a tile on Ensaiar opens Entrar em sala with that room selected ("…na tela de <Mestre>.")
-- [ ] A preselected room that never appears leaves the selection empty
+- [x] Tapping a tile on Ensaiar opens Entrar em sala with that room selected ("…na tela de <Mestre>.")
+- [x] A preselected room that never appears leaves the selection empty
 
 **Tests**: unit + widget
 **Gate**: build (end of phase)
