@@ -147,6 +147,10 @@
 **Decision:** `SongTrack.division` (1, 2 or null) divides a standard naipe; extras and Playback never divide. `song_rules` refuses a division other than 1 or 2, a division on an extra or Playback, and a naipe that is both whole and divided. `NaipeKey` carries the division, so each division is its own room choice and mix voice; lyrics, the profile's default naipe and the voice part colors stay on the six naipes. `Song.naipeTracks` is the single display order (naipe order, then division). Schema v9 adds `song_tracks.division` and `studio_segments.target_division`; the room protocol goes to 6 and the `.cantae` format to 3 (AD-015).
 **Rationale:** Issue #6 (user, 2026-12-22): arrangements split a naipe in two lines. Replacing the naipe (instead of adding divisions beside it) keeps one track per voice and the mix plan simple.
 
+### AD-026 — Three tabs in a StatefulShellRoute; second-level screens nest under their opener
+**Decision:** The router (AD-012) is a `StatefulShellRoute.indexedStack` with three branches: Biblioteca (`/`), Ensaiar (`/rehearse`), Perfil (`/profile`). Second-level routes are child routes of the screen that opens them (`/songs/:id`, `/songs/:id/studio`, `/rehearse/create`, `/profile/edit`…) with `parentNavigatorKey` = the root navigator, so they cover the bar and system back pops to their parent even when opened directly. Route names did not change; screens keep `goNamed`, except Criar sala from the Detalhe, which is pushed so leaving returns there. `AppShell` sends system back at the Ensaiar or Perfil root to the Biblioteca and turns the tabs' tickers off while a screen covers them (the Ensaiar search stops). Onboarding and the room screens stay top-level.
+**Rationale:** Issues #9 and #10 (user, 2026-12-22). Before, every route was flat: system back at any screen closed the app, and the Biblioteca was the only way to reach rooms and Perfil.
+
 ---
 
 ## Handoff

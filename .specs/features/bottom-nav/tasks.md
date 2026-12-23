@@ -176,7 +176,7 @@ T7
 
 ---
 
-### T7: Docs [ ]
+### T7: Docs [x]
 
 **What**: `docs/prd-cantae-ux-telas.md` §5 (map and the hub rule → three tabs); `UI_SPEC.md` (§6.2c tile → `room-join?room=`, §6.13 tab); `COMPONENTS.md` (`AppShell` bottom bar); AD-026 in `.specs/STATE.md` (shell + nested child routes, extends AD-012).
 **Where**: `docs/`, `.specs/STATE.md`
@@ -185,7 +185,7 @@ T7
 
 **Done when**:
 
-- [ ] Docs describe the tabs and the back rule; build gate green
+- [x] Docs describe the tabs and the back rule; build gate green
 
 **Tests**: none (docs only)
 **Gate**: build

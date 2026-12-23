@@ -142,6 +142,10 @@ Fontes empacotadas no app (não depender de rede). Toda medida escala com a font
 
 Rótulos de seção usam **frase normal** ("Naipes", "Seus dados"), não CAIXA ALTA.
 
+**Tetos de escala.** Toda medida segue a fonte do sistema, com duas exceções registradas:
+- Título do `CantaeScaffold` (`titlePage`): teto de 44 px (32 × 1,375).
+- Rótulos da barra inferior (`label`, `CantaeNavBar`): seguem a fonte até a maior escala em que "Biblioteca", "Ensaiar" e "Perfil" cabem inteiros na largura de cada item (um terço da tela, menos 8). Em 320 dp com fonte em 200% os três não cabem; o teto evita o corte. Aprovado pelo usuário em 2026-12-22 (issue #9).
+
 ---
 
 ## 4. Espaçamento e layout

@@ -43,21 +43,26 @@ Estes princípios nascem direto dos RNF-UX já definidos nos PRDs anteriores e d
 
 ```text
 Splash/Onboarding (1ª vez)
-  -> Biblioteca (tela inicial padrão)
+  -> Barra inferior com 3 abas: Biblioteca · Ensaiar · Perfil
+     Biblioteca (aba, tela inicial padrão)
        -> Detalhe da música
-            -> Cadastro/edição de música
-                 -> Studio (corte de áudio)
-                 -> Alinhamento de faixas
-                 -> Letra sincronizada (editor)
+            -> Faixas (cadastro/edição)
+            -> Studio (corte de áudio)
+            -> Alinhamento de faixas
+            -> Letra sincronizada (editor)
             -> Modo solo (player individual)
-            -> Entrar em sala (a partir desta música)
+            -> Criar sala (a partir desta música)
             -> Histórico da música
+       -> Nova música
+       -> Importar .cantae
+     Ensaiar (aba)
+       -> Salas neste Wi-Fi (tocar numa sala abre Entrar em sala com ela escolhida)
        -> Criar sala (como Mestre)
-       -> Entrar em sala (buscar por mDNS / código)
-       -> Perfil e Preferências
-            -> Backup
-            -> Importar/Exportar .cantae
-            -> Privacidade e exclusão de dados
+       -> Entrar em sala (código)
+     Perfil (aba)
+       -> Editar perfil
+       -> Privacidade e exclusão de dados
+       -> Backup (quando existir)
 
 Sala (após handshake)
   -> Sala do Mestre        (papel: mestre)
@@ -67,7 +72,7 @@ Sala (após handshake)
   -> Encerramento de sala -> volta para Biblioteca
 ```
 
-Regra de navegação: **Biblioteca é o hub.** Toda tela secundária tem caminho de volta para ela; nenhuma tela de sala é acessível fora de um fluxo de criar/entrar.
+Regra de navegação: **três abas na barra inferior**; a Biblioteca é a aba inicial. A barra aparece só na raiz de cada aba e some nas telas abertas a partir delas, nas salas e no Onboarding. Cada aba guarda onde estava; tocar na aba ativa volta ao começo dela. O voltar do sistema e o "‹" levam à tela que abriu a atual; na raiz de Ensaiar ou Perfil, à Biblioteca; na raiz da Biblioteca, fecham o app. Nenhuma tela de sala é acessível fora de um fluxo de criar/entrar; quando a sala acaba, o app volta à aba Biblioteca.
 
 ## 6. Inventário de telas
 
