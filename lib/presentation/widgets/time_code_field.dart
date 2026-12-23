@@ -102,6 +102,12 @@ class _TimeCodeFieldState extends State<TimeCodeField> {
       _controller.text = TimeCode.format(widget.ms);
     } else {
       onMs(ms);
+      // The parent may refuse it (a loop start after its end): revert then.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _focus.hasFocus || widget.ms == ms) return;
+        _sent = null;
+        _controller.text = TimeCode.format(widget.ms);
+      });
     }
   }
 

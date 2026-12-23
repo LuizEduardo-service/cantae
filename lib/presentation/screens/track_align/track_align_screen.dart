@@ -14,6 +14,7 @@ import '../../widgets/confirm_sheet.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/inline_banner.dart';
 import '../../widgets/nav_pill.dart';
+import '../../widgets/time_code_field.dart';
 import '../../widgets/toast.dart';
 import '../../widgets/track_align_row.dart';
 
@@ -275,18 +276,18 @@ class _LoadedScaffold extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _LoopField(
+                child: TimeCodeField.compact(
                   label: context.l10n.segmentStart,
-                  valueMs: state.loopStartMs,
-                  onChanged: notifier.setLoopStart,
+                  ms: state.loopStartMs,
+                  onSubmit: notifier.setLoopStart,
                 ),
               ),
               const SizedBox(width: CantaeSpacing.space3),
               Expanded(
-                child: _LoopField(
+                child: TimeCodeField.compact(
                   label: context.l10n.segmentEnd,
-                  valueMs: state.loopEndMs,
-                  onChanged: notifier.setLoopEnd,
+                  ms: state.loopEndMs,
+                  onSubmit: notifier.setLoopEnd,
                 ),
               ),
             ],
@@ -318,105 +319,6 @@ class _LoadedScaffold extends StatelessWidget {
               label: context.l10n.saveDelays,
               loading: state.saving,
               onPressed: onSave,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Inline `mm:ss.s` field for the loop region — screen-local, not shared
-/// (unlike `TrackAlignRow`'s own offset field, this has no mudo/solo UI).
-class _LoopField extends StatefulWidget {
-  const _LoopField({
-    required this.label,
-    required this.valueMs,
-    required this.onChanged,
-  });
-
-  final String label;
-  final int valueMs;
-  final ValueChanged<int> onChanged;
-
-  @override
-  State<_LoopField> createState() => _LoopFieldState();
-}
-
-class _LoopFieldState extends State<_LoopField> {
-  late final TextEditingController _controller;
-  late final FocusNode _focusNode;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(
-      text: TrackAlignDuration.format(widget.valueMs),
-    );
-    _focusNode = FocusNode();
-    _focusNode.addListener(_handleFocusChange);
-  }
-
-  @override
-  void didUpdateWidget(_LoopField oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.valueMs != widget.valueMs) {
-      final formatted = TrackAlignDuration.format(widget.valueMs);
-      if (_controller.text != formatted) {
-        _controller.text = formatted;
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _focusNode.removeListener(_handleFocusChange);
-    _focusNode.dispose();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _handleFocusChange() {
-    if (!_focusNode.hasFocus) {
-      _controller.text = TrackAlignDuration.format(widget.valueMs);
-    }
-  }
-
-  void _handleChanged(String value) {
-    final ms = TrackAlignDuration.parse(value);
-    if (ms != null) {
-      widget.onChanged(ms);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<CantaeColors>()!;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.fillField,
-        borderRadius: BorderRadius.circular(CantaeRadii.radiusSm),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: CantaeSpacing.space3),
-      child: Row(
-        children: [
-          Text(
-            widget.label,
-            style: CantaeTypography.caption.copyWith(color: colors.text2),
-          ),
-          const SizedBox(width: CantaeSpacing.space2),
-          Expanded(
-            child: TextField(
-              controller: _controller,
-              focusNode: _focusNode,
-              textAlign: TextAlign.right,
-              onChanged: _handleChanged,
-              style: CantaeTypography.mono.copyWith(color: colors.text),
-              decoration: const InputDecoration(
-                isDense: true,
-                border: InputBorder.none,
-              ),
             ),
           ),
         ],

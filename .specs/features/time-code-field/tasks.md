@@ -113,7 +113,7 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 ---
 
-### T5: "Testar trecho" uses `TimeCodeField` [ ]
+### T5: "Testar trecho" uses `TimeCodeField` [x]
 
 **What**: replace `_LoopField` with the `compact` variant; drop `TrackAlignDuration.parse` if nothing else uses it.
 **Where**: `lib/presentation/screens/track_align/track_align_screen.dart`, `lib/presentation/widgets/track_align_row.dart`
@@ -122,7 +122,7 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Test: a valid submit sets the loop start/end once; an invalid one reverts without a call
+- [x] Test: a valid submit sets the loop start/end once; an invalid one reverts without a call
 
 **Tests**: widget
 **Gate**: quick

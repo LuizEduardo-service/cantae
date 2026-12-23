@@ -197,11 +197,5 @@ void main() {
       expect(TrackAlignDuration.format(1500), '0:01.5');
       expect(TrackAlignDuration.format(65400), '1:05.4');
     });
-
-    test('parse rejects malformed or out-of-range input', () {
-      expect(TrackAlignDuration.parse('abc'), isNull);
-      expect(TrackAlignDuration.parse('0:60.0'), isNull);
-      expect(TrackAlignDuration.parse('0:01.5'), 1500);
-    });
   });
 }

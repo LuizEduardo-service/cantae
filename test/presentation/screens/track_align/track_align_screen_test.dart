@@ -11,6 +11,7 @@ import 'package:cantae/domain/entities/song_track.dart';
 import 'package:cantae/domain/repositories/song_repository.dart';
 import 'package:cantae/presentation/providers/audio_playback_engine_provider.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
+import 'package:cantae/presentation/providers/track_align_notifier.dart';
 import 'package:cantae/presentation/screens/track_align/track_align_screen.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/widgets/buttons.dart';
@@ -396,6 +397,56 @@ void main() {
 
       final opacity = tester.widget<Opacity>(find.byType(Opacity).first);
       expect(opacity.opacity, 0.25);
+    });
+
+    group('"Testar trecho" fields (TCF-17, TCF-18)', () {
+      Finder field(String label) => find.widgetWithText(TextField, label).last;
+      TrackAlignState state(WidgetTester tester) => ProviderScope.containerOf(
+              tester.element(find.byType(TrackAlignScreen)))
+          .read(trackAlignProvider('song-1'));
+
+      Future<void> submit(WidgetTester tester, String label, String digits,
+          {bool done = true}) async {
+        await tester.enterText(field(label), digits);
+        await tester.pump();
+        if (!done) return;
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pump();
+      }
+
+      testWidgets('typing sends nothing; done sets the start and the end',
+          (tester) async {
+        await tester.pumpWidget(_wrap(
+            engine: _FakeAudioPlaybackEngine(),
+            repo: _FakeSongRepository(initialSong: _songWith())));
+        await tester.pumpAndSettle();
+        expect(find.text('00:02.0'), findsOneWidget);
+
+        await submit(tester, 'Início', '00010', done: false);
+        expect(state(tester).loopStartMs, 0);
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pump();
+        expect(state(tester).loopStartMs, 1000);
+
+        await submit(tester, 'Fim', '00015');
+        expect(state(tester).loopEndMs, 1500);
+      });
+
+      testWidgets('an invalid or refused time reverts', (tester) async {
+        await tester.pumpWidget(_wrap(
+            engine: _FakeAudioPlaybackEngine(),
+            repo: _FakeSongRepository(initialSong: _songWith())));
+        await tester.pumpAndSettle();
+
+        await submit(tester, 'Início', '00999'); // 00:99.9
+        expect(state(tester).loopStartMs, 0);
+        expect(find.text('00:00.0'), findsWidgets);
+
+        await submit(tester, 'Início', '00050'); // after the end
+        await tester.pump();
+        expect(state(tester).loopStartMs, 0);
+        expect(find.text('00:05.0'), findsNothing);
+      });
     });
 
     testWidgets('"Ouvir em loop" vira "Parar" enquanto testando', (

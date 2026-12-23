@@ -12,10 +12,9 @@ import 'mute_solo_toggle.dart';
 import 'naipe_labels.dart';
 import 'time_code_field.dart';
 
-/// `mm:ss.s` formatting shared by [TrackAlignRow]'s offset field.
+/// `m:ss.s` display of a time (progress bar, lyrics); fields use
+/// `TimeCode` (TCF-14).
 abstract final class TrackAlignDuration {
-  static final RegExp _pattern = RegExp(r'^(\d+):([0-5]\d)\.(\d)$');
-
   static String format(int ms) {
     final clamped = ms < 0 ? 0 : ms;
     final totalTenths = clamped ~/ 100;
@@ -23,17 +22,6 @@ abstract final class TrackAlignDuration {
     final seconds = (totalTenths ~/ 10) % 60;
     final tenths = totalTenths % 10;
     return '$minutes:${seconds.toString().padLeft(2, '0')}.$tenths';
-  }
-
-  /// Returns the parsed milliseconds, or `null` if [text] doesn't match
-  /// `mm:ss.s` or would parse to a negative value.
-  static int? parse(String text) {
-    final match = _pattern.firstMatch(text.trim());
-    if (match == null) return null;
-    final minutes = int.parse(match.group(1)!);
-    final seconds = int.parse(match.group(2)!);
-    final tenths = int.parse(match.group(3)!);
-    return (minutes * 60 + seconds) * 1000 + tenths * 100;
   }
 }
 

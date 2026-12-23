@@ -342,5 +342,17 @@ void main() {
       expect(sent, isEmpty);
       expect(_text(tester), '00:01.5');
     });
+
+    testWidgets('compact: a time the parent refuses reverts (TCF-18)',
+        (tester) async {
+      final (sent, _) = await _compact(tester, ms: 1500);
+      await _focus(tester);
+      await _key(tester, '3');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      await tester.pump();
+      expect(sent, [300]);
+      expect(_text(tester), '00:01.5');
+    });
   });
 }
