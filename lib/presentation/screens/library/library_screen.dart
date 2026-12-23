@@ -30,16 +30,33 @@ class LibraryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final songsAsync = ref.watch(songsProvider);
+    final importPill = NavPill(
+      variant: NavPillVariant.action,
+      label: context.l10n.libraryImport,
+      onTap: () => context.goNamed('package-import'),
+    );
+    // Empty, "Cadastrar primeira música" is the way to Nova música (ABA-02).
+    final hasSongs = songsAsync.valueOrNull?.isNotEmpty ?? false;
 
     return _RoomExitNoticeToast(
         child: CantaeScaffold(
       title: context.l10n.library,
       // Perfil and the rooms are tabs of the bar now (NAV-14).
-      topRight: NavPill(
-        variant: NavPillVariant.action,
-        label: context.l10n.libraryImport,
-        onTap: () => context.goNamed('package-import'),
-      ),
+      topRight: !hasSongs
+          ? importPill
+          : Wrap(
+              alignment: WrapAlignment.end,
+              spacing: CantaeSpacing.space2,
+              runSpacing: CantaeSpacing.space2,
+              children: [
+                NavPill(
+                  variant: NavPillVariant.action,
+                  label: context.l10n.newSong,
+                  onTap: () => context.goNamed('song-create'),
+                ),
+                importPill,
+              ],
+            ),
       body: songsAsync.when(
         loading: () => const _LoadingBody(),
         error: (error, stackTrace) =>

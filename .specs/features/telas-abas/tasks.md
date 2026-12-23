@@ -80,7 +80,7 @@ T8 → T9 → T10 → T11
 
 ---
 
-### T2: "Nova música" beside "Importar" at the top [ ]
+### T2: "Nova música" beside "Importar" at the top [x]
 
 **What**: With songs, the top line shows the NavPills "Nova música" (→ `song-create`) and "Importar" (→ `package-import`), wrapping when narrow; with an empty library, only "Importar".
 **Where**: `lib/presentation/screens/library/library_screen.dart`
@@ -89,9 +89,9 @@ T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] With songs: both pills above the title; "Nova música" opens song-create; "Importar" opens package-import
-- [ ] Empty: no "Nova música" pill; "Cadastrar primeira música" and "Abrir pacote .cantae" stay
-- [ ] At 320 dp / 200 % both pills whole inside the screen
+- [x] With songs: both pills above the title; "Nova música" opens song-create; "Importar" opens package-import
+- [x] Empty: no "Nova música" pill; "Cadastrar primeira música" and "Abrir pacote .cantae" stay
+- [x] At 320 dp / 200 % both pills whole inside the screen
 
 **Tests**: widget
 **Gate**: quick

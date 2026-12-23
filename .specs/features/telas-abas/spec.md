@@ -90,8 +90,8 @@ Seven of these files still carry 168 UI texts outside the ARB; the l10n guard al
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| ABA-01 | P1: Biblioteca | T2, T11 | Pending |
-| ABA-02 | P1: Biblioteca | T2 | Pending |
+| ABA-01 | P1: Biblioteca | T2, T11 | Done |
+| ABA-02 | P1: Biblioteca | T2 | Done |
 | ABA-03 | P1: Biblioteca | T1 | Done |
 | ABA-04 | P1: Biblioteca | T3, T11 | Pending |
 | ABA-05 | P1: Biblioteca | T3 | Pending |

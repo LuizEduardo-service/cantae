@@ -197,6 +197,7 @@ void main() {
       oneLine.dispose();
 
       for (final finder in [
+        find.text('Nova música'),
         find.text('Importar'),
       ]) {
         final rect = tester.getRect(finder);
@@ -440,6 +441,41 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('route:song-detail:song-42'), findsOneWidget);
+    });
+
+    // ABA-01: with songs, "Nova música" and "Importar" on the top line.
+    testWidgets(
+        'with songs: "Nova música" and "Importar" above the title; '
+        '"Nova música" opens Nova música (ABA-01)', (tester) async {
+      await tester.pumpWidget(_wrap(_FakeSongRepository([
+        _song(id: '1', name: 'Ave Maria', author: 'x'),
+      ])));
+      await tester.pumpAndSettle();
+
+      final title = tester.getTopLeft(find.text('Biblioteca')).dy;
+      expect(tester.getBottomLeft(find.text('Nova música')).dy,
+          lessThanOrEqualTo(title));
+      expect(tester.getBottomLeft(find.text('Importar')).dy,
+          lessThanOrEqualTo(title));
+
+      await tester.tap(find.text('Nova música'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('route:song-create'), findsOneWidget);
+    });
+
+    // ABA-02: empty library, only "Importar" on top; the empty state keeps
+    // its two actions.
+    testWidgets(
+        'empty: only "Importar" on top; "Cadastrar primeira música" and '
+        '"Abrir pacote .cantae" stay (ABA-02)', (tester) async {
+      await tester.pumpWidget(_wrap(_FakeSongRepository(const [])));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Nova música'), findsNothing);
+      expect(find.text('Importar'), findsOneWidget);
+      expect(find.text('Cadastrar primeira música'), findsOneWidget);
+      expect(find.text('Abrir pacote .cantae'), findsOneWidget);
     });
 
     testWidgets('tapping Importar navigates to package-import', (tester) async {
