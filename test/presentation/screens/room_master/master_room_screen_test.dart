@@ -36,11 +36,13 @@ import 'package:cantae/presentation/widgets/playback_progress.dart';
 import 'package:cantae/presentation/widgets/segmented_control.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../fixtures/room_fakes.dart';
+import '../../../helpers/geist_fonts.dart';
 import '../../../helpers/layout_matrix.dart';
 
 // States of the Sala do Mestre (UI_SPEC §6.9) and what can go wrong:
@@ -1432,25 +1434,62 @@ void main() {
       }
     });
 
-    for (final size in layoutMatrixSizes) {
-      for (final scale in [1.0, 1.3]) {
-        testWidgets(
-            'with 8 people the primary and "Silenciar" are fully on screen '
-            'at ${size.width.toInt()}x${size.height.toInt()} $scale (SAL-04)',
-            (tester) async {
-          await pump(
-            tester,
-            _state(view: _view(people: eight, metronomeOn: true)),
-            size: size,
-            textScale: scale,
-          );
+    for (final (phase, icon) in [
+      (RoomPhase.stopped, Icons.play_arrow_rounded),
+      (RoomPhase.playing, Icons.pause_rounded),
+      (RoomPhase.paused, Icons.play_arrow_rounded),
+    ]) {
+      testWidgets('the primary shows $icon when $phase', (tester) async {
+        final semantics = tester.ensureSemantics();
+        await pump(tester, _state(view: _view(phase: phase)));
 
-          expect(tester.takeException(), isNull);
-          expectFullyVisible(tester, find.byType(PrimaryButton), size);
-          expectFullyVisible(tester, find.text('Silenciar'), size);
-        });
-      }
+        expect(
+          find.descendant(
+              of: find.byType(PrimaryButton), matching: find.byIcon(icon)),
+          findsOneWidget,
+        );
+        semantics.dispose();
+      });
     }
+
+    testWidgets('"Silenciar" shows a speaker; "Voltar o áudio" a crossed one',
+        (tester) async {
+      await pump(tester, _state());
+      expect(
+        find.descendant(
+            of: find.ancestor(
+                of: find.text('Silenciar'), matching: find.byType(TonalButton)),
+            matching: find.byIcon(Icons.volume_up_rounded)),
+        findsOneWidget,
+      );
+
+      await pump(
+          tester, _state(listening: const RoomListeningState(silenced: true)));
+      expect(
+        find.descendant(
+            of: find.ancestor(
+                of: find.text('Voltar o áudio'),
+                matching: find.byType(TonalButton)),
+            matching: find.byIcon(Icons.volume_off_rounded)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the requests button is a live region', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester,
+          _state(requests: const [RoomPersonView(id: _ana, name: 'Ana')]));
+
+      final node = tester.getSemantics(find.ancestor(
+          of: find.text('1 pedido para entrar'),
+          matching: find.byType(TonalButton)));
+      var live = false;
+      for (SemanticsNode? n = node; n != null; n = n.parent) {
+        if (n.flagsCollection.isLiveRegion) live = true;
+      }
+      expect(live, isTrue);
+      semantics.dispose();
+    });
 
     testWidgets('passes the layout matrix with 8 people and a request (SAL-11)',
         (tester) async {
@@ -1473,6 +1512,40 @@ void main() {
           child: const MasterRoomScreen(),
         ),
       );
+    });
+
+    // Measured with the real Geist font, as on a phone (the fake-font SAL-11
+    // matrix above still checks overflow and tap targets at every scale).
+    group('real font', () {
+      setUpAll(loadGeistFonts);
+
+      for (final size in layoutMatrixSizes) {
+        for (final scale in [1.0, 1.3]) {
+          testWidgets(
+              'with 8 people the loop and metronome row with its reasons, '
+              '"Silenciar" and the primary are fully on screen, both 56 dp, at '
+              '${size.width.toInt()}x${size.height.toInt()} $scale (SAL-04)',
+              (tester) async {
+            await pump(
+              tester,
+              _state(view: _view(people: eight, metronomeOn: true)),
+              size: size,
+              textScale: scale,
+            );
+
+            expect(tester.takeException(), isNull);
+            expectFullyVisible(tester, find.byType(MasterRoomControls), size);
+            expectFullyVisible(tester, find.byType(PrimaryButton), size);
+            expectFullyVisible(tester, find.text('Silenciar'), size);
+            final silence = find.ancestor(
+                of: find.text('Silenciar'), matching: find.byType(TonalButton));
+            for (final button in [find.byType(PrimaryButton), silence]) {
+              expect(tester.getSize(button).height,
+                  greaterThanOrEqualTo(CantaeSpacing.roomActionHeight));
+            }
+          });
+        }
+      }
     });
   });
 }

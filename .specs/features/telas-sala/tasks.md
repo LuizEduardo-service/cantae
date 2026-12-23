@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/telas-sala/spec.md`
 **Design**: none (layout and text source only; the spec, UI_SPEC §6.9/§6.10 and the approved preview are the design)
 **Branch**: `feature/telas-sala`
-**Status**: In Progress (fix round after Verifier FAIL and ui-reviewer REJECTED: T10–T14)
+**Status**: Done (fix round after Verifier FAIL and ui-reviewer REJECTED: T10–T14)
 
 **Rules for every task:** tests assert spec outcomes, not code; a text moved to the ARB keeps its words (SAL-13), so the existing tests that read it stay unchanged; new ARB keys are prefixed `masterRoom…`, `singerRoom…`, `roomLoop…` and sit beside the room keys, not at the end of the file (the parallel feature appends there); colors and sizes only from `theme/`; every bug found gets a red regression test in the fix commit.
 
@@ -281,38 +281,38 @@ T10 → T11 → T12 → T13 → T14
 
 ---
 
-### T13: Master room footer fits with 8 people [ ]
+### T13: Master room footer fits with 8 people [x]
 
-**What**: a shared `RoomLayout` (top block, middle, footer) sizes the footer to the room left after the top block and a minimum middle, instead of a fixed share; the requests button is a live region; the primary (play / pause icon) and "Silenciar" (speaker icon) are 56 dp. SAL-04 extended to `MasterRoomControls`.
+**What**: a shared `RoomLayout` (top block, middle, footer) sizes the footer to the room left after the top block and a minimum middle, instead of a fixed share; the requests button is a live region; the primary (play / pause icon) and "Silenciar" (speaker icon) are 56 dp; below 700 dp "Silenciar" sits beside the primary. SAL-04 extended to `MasterRoomControls` and measured with the real Geist font (with the fake test font the two disabled reasons alone take 8 lines at 320 dp 130 %; the fake-font SAL-11 matrix still checks overflow and tap targets).
 **Where**: `lib/presentation/screens/room_master/master_room_screen.dart`
 **Depends on**: T12
 **Requirement**: SAL-02, SAL-04, SAL-11
 
 **Done when**:
 
-- [ ] With 8 people, `MasterRoomControls`, "Silenciar" and the primary are whole at the 4 sizes at 100 % and 130 %
-- [ ] The requests button is a live region
-- [ ] Primary and "Silenciar" are ≥ 56 dp with their icons
-- [ ] Layout matrix passes
+- [x] With 8 people, `MasterRoomControls`, "Silenciar" and the primary are whole at the 4 sizes at 100 % and 130 %
+- [x] The requests button is a live region
+- [x] Primary and "Silenciar" are ≥ 56 dp with their icons
+- [x] Layout matrix passes
 
 **Tests**: widget
 **Gate**: quick
 
 ---
 
-### T14: Cantor lyrics never crushed [ ]
+### T14: Cantor lyrics never crushed [x]
 
-**What**: the Cantor uses `RoomLayout` with a minimum lyrics height that holds a whole two-line current line at the current scale (one line above 130 %); the footer gives way first and scrolls inside itself. Below 700 dp the compact mode collapses the naipe to the choice + "Trocar", hides "Seu naipe", puts "Silenciar" on the metronome row's line and tightens the current-line card. Primary and "Silenciar" with icons, 56 dp. SAL-09 reworded.
-**Where**: `lib/presentation/screens/room_singer/singer_room_screen.dart`
+**What**: the Cantor uses `RoomLayout` with a minimum lyrics height that holds a whole two-line current line at the current scale (one line above 130 %); the footer gives way first and scrolls inside itself. Below 700 dp the compact mode collapses the naipe to the choice + "Trocar" (`NaipeSelector.collapsed`), hides "Seu naipe", puts "Silenciar" on the metronome row's line (up to 130 %) or beside "Reconectar agora", tightens the current-line card (`LyricView.compact`), uses `listTitle` for the song name and puts the progress times on the bar's line (`PlaybackProgress.compact`, up to 130 %). `LyricView.currentLineHeight` measures the minimum. "Reconectar agora" and "Silenciar" 56 dp with icons. Bug found: "Sair" (`NavPill`) filled the top line, so the status always took a second line; the screen wraps it in `IntrinsicWidth` (regression test). SAL-09 reworded, SAL-10 extended. Committed together with T13: both move the room screens onto the shared `RoomLayout` and `RoomSilenceButton`, and either alone leaves the other screen's tests red.
+**Where**: `lib/presentation/screens/room_singer/singer_room_screen.dart`, `lib/presentation/widgets/lyric_view.dart`, `lib/presentation/widgets/playback_progress.dart`, `lib/presentation/widgets/naipe_selector.dart`
 **Depends on**: T13
 **Requirement**: SAL-06, SAL-09, SAL-10, SAL-11
 
 **Done when**:
 
-- [ ] With real two-line lyrics, the current line is whole in the lyrics area at the 4 sizes at 100 % and 130 %, with the metronome on, offline, and with a chosen naipe
-- [ ] Naipe, mix and "Silenciar" are whole on screen in the same states (metronome on included)
-- [ ] Compact mode below 700 dp is tested against a 844 dp screen (Verifier M15)
-- [ ] Layout matrix passes; full gate green
+- [x] With real two-line lyrics, the current line is whole in the lyrics area at the 4 sizes at 100 % and 130 %, with the metronome on, offline, and with a chosen naipe
+- [x] Naipe, mix and "Silenciar" are whole on screen in the same states (metronome on included)
+- [x] Compact mode below 700 dp is tested against a 844 dp screen (Verifier M15)
+- [x] Layout matrix passes; full gate green
 
 **Tests**: widget
 **Gate**: build (end of feature)

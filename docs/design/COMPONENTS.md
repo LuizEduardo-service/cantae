@@ -126,6 +126,7 @@ Slider nativo, cor `accent`, trilho `fillMuted`. Rótulos "Minha voz" (esquerda)
 - Cada divisão de um naipe é uma opção própria, na ordem do naipe ("Soprano 1", "Soprano 2"). As opções são `NaipeKey`; `naipeKeyName` (`naipe_labels.dart`) dá o nome.
 - Quando as opções cabem numa linha, trocar é um toque. Quando elas não cabem numa linha (segmento abaixo de 48 dp, ou letra ou palavra do nome que não cabe, regra de `SegmentedControl.stacks`) e já há escolha, mostra só o naipe escolhido (selo + nome) e o `TonalButton` "Trocar" (leitor de tela: "Trocar naipe, agora Soprano 2"); "Trocar" mostra as opções, e escolher uma volta ao naipe escolhido. Sem escolha, as opções aparecem todas, em grade ou uma embaixo da outra.
 - Cada opção tem pelo menos 56 dp de altura, na linha e empilhada: é a escolha mais frequente do Cantor na sala.
+- `collapsed` (padrão desligado): depois da escolha, mostra só o naipe escolhido e "Trocar" mesmo quando as opções cabem numa linha (Tela do Cantor em celular baixo, para a letra ter espaço).
 - Props: `options`, `selected` (nulo = nenhum), `onChanged`. Usos: "Seu naipe" na Sala do Mestre e na Tela do Cantor, com a frase "Escolha seu naipe" enquanto não há escolha.
 
 ---
@@ -214,6 +215,8 @@ Componente compartilhado por Cantor, Mestre, Visitante e Modo solo.
 - Antes da primeira linha, só "Próxima" + a primeira linha; na última linha, não há "Próxima".
 - Props: `lines` (só linhas com tempo, na ordem da letra), `cursor` (de `LyricCursor.at`, no domínio), `userVoicePart` (opcional; sem ele, não há "Próxima é sua"). "Próxima é sua" usa a cor do naipe (`VoicePartColors`, fundo do selo) e o texto diferente de "Próxima" diz o mesmo sem cor.
 - `keepCurrentInView` (padrão desligado): a cada nova linha atual, a área que rola anda, na hora e sem animação, até a linha ficar inteira à vista. Usado na Tela do Cantor, onde a letra é a única área que rola.
+- `compact` (padrão desligado): cartão da linha atual com recuo `space2` em vez de `space4`, para celular baixo.
+- `LyricView.currentLineHeight(context, lines:, compact:)` mede a altura do cartão da linha atual com o selo do naipe e `lines` linhas de letra, na escala da fonte: é o mínimo que a Tela do Cantor guarda para a letra.
 - Nas salas, só o `LyricView` (e o `PlaybackProgress`) se reconstrói a cada posição.
 
 ### `LyricLineRow`
@@ -235,7 +238,8 @@ Tempo atual e total em mono, trilho `divider/fillSecondary`, preenchido `accent`
 - Arrastar a barra mostra o tempo do dedo e só busca (`onSeek`) ao soltar, uma vez.
 - Leitor de tela: "Posição da música", valor em `m:ss.s`.
 - Sem `onSeek`, fica só leitura: acompanha a posição, não arrasta, mantém o preenchido `accent` e o leitor de tela não oferece mudar o valor (Tela do Cantor).
-- Props: `positionMs`, `durationMs`, `onSeek` (opcional), `loopStartMs`, `loopEndMs` (região só com os dois), `caption`.
+- `compact` (padrão desligado): os dois tempos ficam nas pontas da barra, na mesma linha, uma linha a menos (Tela do Cantor em celular baixo, até 130 %).
+- Props: `positionMs`, `durationMs`, `onSeek` (opcional), `loopStartMs`, `loopEndMs` (região só com os dois), `caption`, `compact`.
 
 ### `WaveformView`
 Studio: a forma de onda do áudio-fonte com os trechos.

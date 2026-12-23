@@ -17,13 +17,14 @@ import '../../widgets/buttons.dart';
 import '../../widgets/cantae_scaffold.dart';
 import '../../widgets/confirm_sheet.dart';
 import '../../widgets/inline_banner.dart';
+import '../../widgets/lyric_view.dart';
 import '../../widgets/mono_numbers_text.dart';
 import '../../widgets/nav_pill.dart';
 import '../../widgets/playback_progress.dart';
 import '../../widgets/status_pill.dart';
 import '../../widgets/toast.dart';
 import '../room_master/master_room_screen.dart'
-    show RoomFixedPanel, RoomListeningPanel, RoomLyrics;
+    show RoomLayout, RoomListeningPanel, RoomLyrics, RoomSilenceButton;
 
 /// Tela do Cantor (UI_SPEC §6.10 / §6.10b): the song as the room plays it,
 /// the singer's naipe, the lyrics, "minha voz × coro" and "Silenciar"; with
@@ -134,10 +135,14 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
         }
       },
       child: CantaeScaffold(
-        topLeft: NavPill(
-          variant: NavPillVariant.exit,
-          label: context.l10n.leave,
-          onTap: state.inRoom ? _confirmLeave : null,
+        // NavPill fills the width it gets; here it takes only its label's, so
+        // the status shares the top line.
+        topLeft: IntrinsicWidth(
+          child: NavPill(
+            variant: NavPillVariant.exit,
+            label: context.l10n.leave,
+            onTap: state.inRoom ? _confirmLeave : null,
+          ),
         ),
         topRight: state.inRoom
             ? StatusPill(
@@ -146,22 +151,30 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
               )
             : null,
         body: state.inRoom
-            ? _Body(state: state, notifier: _notifier)
-            : const SizedBox.shrink(),
-        footer: state.inRoom
-            ? RoomFixedPanel(
-                // Naipe, mix and "Silenciar" stay whole at 320×640 and 130 %
-                // even with the metronome row or "Reconectar agora" (SAL-10);
-                // the lyrics area gives way.
-                maxScreenShare: 0.7,
-                child: _Footer(
+            ? RoomLayout(
+                top: _Header(state: state, notifier: _notifier),
+                middle: _Body(state: state, notifier: _notifier),
+                // The lyrics area keeps a whole current line of two lines (one
+                // past 130 %); below that the footer gives way and scrolls
+                // (SAL-09, SAL-10).
+                minMiddle: LyricView.currentLineHeight(
+                  context,
+                  lines:
+                      MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 1 : 2,
+                  compact: _isCompact(context),
+                ),
+                // Without a naipe, the choice is the next step (REH-29).
+                footerFromTop: state.load == MemberLoad.ready &&
+                    state.listening.naipe == null &&
+                    state.primaryLabel == null,
+                footer: _Footer(
                   state: state,
                   notifier: _notifier,
                   onLeave: _leaveAfterFailure,
                   onAskAgain: () => _leaveTo('room-join'),
                 ),
               )
-            : null,
+            : const SizedBox.shrink(),
       ),
     );
   }
@@ -180,8 +193,54 @@ StatusPillVariant _pillOf(MemberConnection connection) => switch (connection) {
 bool _isCompact(BuildContext context) =>
     MediaQuery.sizeOf(context).height < CantaeSpacing.compactScreenHeight;
 
-/// The header above, then the banners and the lyrics: the only area that
-/// scrolls (SAL-07).
+/// The song name, the master line and the progress, fixed above the lyrics
+/// (SAL-07).
+class _Header extends StatelessWidget {
+  const _Header({required this.state, required this.notifier});
+
+  final SingerRoomState state;
+  final SingerRoomNotifier notifier;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<CantaeColors>()!;
+    final compact = _isCompact(context);
+    final gap = compact ? CantaeSpacing.space2 : CantaeSpacing.space4;
+    return Padding(
+      padding: EdgeInsets.only(top: gap),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            // Smaller than the current lyric line (SAL-08); on a short phone
+            // a list title, so a long name keeps to one line and the lyrics
+            // keep their room (SAL-09).
+            child: Text(
+              state.songName ?? context.l10n.roomOf(state.masterName),
+              style: (compact
+                      ? CantaeTypography.listTitle
+                      : CantaeTypography.titleRoom)
+                  .copyWith(color: colors.text),
+            ),
+          ),
+          const SizedBox(height: CantaeSpacing.space1),
+          Text(
+            state.masterLine,
+            style: CantaeTypography.body.copyWith(color: colors.text2),
+          ),
+          if (state.load == MemberLoad.ready) ...[
+            SizedBox(height: gap),
+            _Progress(state: state, position: notifier.position),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The banners and the lyrics: the only area that scrolls (SAL-07).
 class _Body extends StatelessWidget {
   const _Body({required this.state, required this.notifier});
 
@@ -190,84 +249,42 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<CantaeColors>()!;
     final ready = state.load == MemberLoad.ready;
     final gap =
         _isCompact(context) ? CantaeSpacing.space2 : CantaeSpacing.space4;
 
-    return LayoutBuilder(
-      builder: (context, box) => Column(
+    return SingleChildScrollView(
+      padding: EdgeInsets.symmetric(vertical: gap),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Fixed above the lyrics; with a large font on a short phone it
-          // scrolls inside itself (SAL-11).
-          ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: box.maxHeight / 2),
-            child: SingleChildScrollView(
-              padding: EdgeInsets.only(top: gap),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Semantics(
-                    header: true,
-                    // Smaller than the current lyric line (SAL-08).
-                    child: Text(
-                      state.songName ?? context.l10n.roomOf(state.masterName),
-                      style: CantaeTypography.titleRoom
-                          .copyWith(color: colors.text),
-                    ),
-                  ),
-                  const SizedBox(height: CantaeSpacing.space1),
-                  Text(
-                    state.masterLine,
-                    style: CantaeTypography.body.copyWith(color: colors.text2),
-                  ),
-                  if (ready) ...[
-                    SizedBox(height: gap),
-                    _Progress(state: state, position: notifier.position),
-                  ],
-                ],
+          if (state.rejoinFailed) ...[
+            Semantics(
+              liveRegion: true,
+              child: InlineBanner(
+                variant: InlineBannerVariant.error,
+                title: state.rejoinFailedText,
+                message: context.l10n.singerRoomRejoinHint,
               ),
             ),
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(vertical: gap),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (state.rejoinFailed) ...[
-                    Semantics(
-                      liveRegion: true,
-                      child: InlineBanner(
-                        variant: InlineBannerVariant.error,
-                        title: state.rejoinFailedText,
-                        message: context.l10n.singerRoomRejoinHint,
-                      ),
-                    ),
-                    SizedBox(height: gap),
-                  ],
-                  if (state.offline) ...[
-                    _OfflineCard(state: state),
-                    SizedBox(height: gap),
-                  ],
-                  if (state.clickFailedText != null) ...[
-                    Semantics(
-                      liveRegion: true,
-                      child: InlineBanner(
-                        variant: InlineBannerVariant.error,
-                        title: context.l10n.metronomeOff,
-                        message: state.clickFailedText,
-                      ),
-                    ),
-                    SizedBox(height: gap),
-                  ],
-                  _song(context, ready),
-                ],
+            SizedBox(height: gap),
+          ],
+          if (state.offline) ...[
+            _OfflineCard(state: state),
+            SizedBox(height: gap),
+          ],
+          if (state.clickFailedText != null) ...[
+            Semantics(
+              liveRegion: true,
+              child: InlineBanner(
+                variant: InlineBannerVariant.error,
+                title: context.l10n.metronomeOff,
+                message: state.clickFailedText,
               ),
             ),
-          ),
+            SizedBox(height: gap),
+          ],
+          _song(context, ready),
         ],
       ),
     );
@@ -316,6 +333,7 @@ class _Body extends StatelessWidget {
       naipe: state.listening.naipe,
       position: notifier.position,
       keepCurrentInView: true,
+      compact: _isCompact(context),
     );
   }
 }
@@ -337,6 +355,9 @@ class _Progress extends StatelessWidget {
           loopStartMs: state.loopStartMs,
           loopEndMs: state.loopEndMs,
           caption: state.loopCaption,
+          // Past 130 % the times and the bar no longer share a 320 dp line.
+          compact: _isCompact(context) &&
+              MediaQuery.textScalerOf(context).scale(1) <= 1.3,
         ),
       );
 }
@@ -423,6 +444,16 @@ class _Footer extends StatelessWidget {
     }
     final primary = state.primaryLabel;
     final ready = state.load == MemberLoad.ready;
+    // A short phone: "Silenciar" beside "Reconectar agora", one row less.
+    final silenceBesidePrimary =
+        ready && primary != null && _isCompact(context);
+    final primaryButton = primary == null
+        ? null
+        : PrimaryButton(
+            label: primary,
+            minHeight: CantaeSpacing.roomActionHeight,
+            onPressed: notifier.reconnectNow,
+          );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -434,14 +465,32 @@ class _Footer extends StatelessWidget {
             onNaipe: notifier.chooseNaipe,
             onMix: notifier.setMix,
             onSilence: notifier.toggleSilence,
+            showSilence: !silenceBesidePrimary,
             compact: _isCompact(context),
             showClickRow: state.showClickRow,
             onClickVolume: notifier.setClickVolume,
             onClickMuted: notifier.toggleClickMuted,
           ),
-        if (primary != null) ...[
+        if (primaryButton != null) ...[
           if (ready) const SizedBox(height: CantaeSpacing.space3),
-          PrimaryButton(label: primary, onPressed: notifier.reconnectNow),
+          if (silenceBesidePrimary)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: RoomSilenceButton(
+                      silenced: state.listening.silenced,
+                      onPressed: notifier.toggleSilence,
+                    ),
+                  ),
+                  const SizedBox(width: CantaeSpacing.space3),
+                  Expanded(child: primaryButton),
+                ],
+              ),
+            )
+          else
+            primaryButton,
         ],
       ],
     );

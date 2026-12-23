@@ -26,11 +26,16 @@ class NaipeSelector extends StatefulWidget {
     required this.options,
     required this.selected,
     required this.onChanged,
+    this.collapsed = false,
   });
 
   final List<NaipeKey> options;
   final NaipeKey? selected;
   final ValueChanged<NaipeKey> onChanged;
+
+  /// Once a naipe is chosen, only the choice and "Trocar", even when the
+  /// options fit (a short phone, where the lyrics need the room).
+  final bool collapsed;
 
   @override
   State<NaipeSelector> createState() => _NaipeSelectorState();
@@ -68,8 +73,9 @@ class _NaipeSelectorState extends State<NaipeSelector> {
         final selected = widget.selected;
         if (selected != null &&
             !_changing &&
-            SegmentedControl.stacks(context, constraints.maxWidth, letters,
-                sublabels: names)) {
+            (widget.collapsed ||
+                SegmentedControl.stacks(context, constraints.maxWidth, letters,
+                    sublabels: names))) {
           return _Chosen(
             choice: selected,
             onChange: () {

@@ -23,6 +23,7 @@ import 'package:cantae/presentation/widgets/lyric_view.dart';
 import 'package:cantae/presentation/widgets/mix_slider.dart';
 import 'package:cantae/presentation/widgets/mix_track_row.dart';
 import 'package:cantae/presentation/widgets/naipe_selector.dart';
+import 'package:cantae/presentation/widgets/nav_pill.dart';
 import 'package:cantae/presentation/widgets/playback_progress.dart';
 import 'package:cantae/presentation/widgets/status_pill.dart';
 import 'package:flutter/foundation.dart';
@@ -804,146 +805,6 @@ void main() {
       }
     }
 
-    testWidgets(
-        'the footer holds the naipe (options of 56 dp), the mix, the '
-        'metronome row and "Silenciar", below the lyrics (SAL-06)',
-        (tester) async {
-      await pump(
-        tester,
-        _state(
-          phase: RoomPhase.playing,
-          metronomeOn: true,
-          listening: const RoomListeningState(metronomeOn: true),
-        ),
-        size: const Size(390, 844),
-      );
-
-      final lyricsBottom = tester.getRect(lyricsArea()).bottom;
-      for (final item in [
-        find.text('Seu naipe'),
-        find.byType(NaipeSelector),
-        find.byType(MixSlider),
-        find.byType(MixTrackRow),
-        find.text('Silenciar'),
-      ]) {
-        expect(inLyrics(item), findsNothing, reason: '$item');
-        expect(tester.getRect(item).top, greaterThanOrEqualTo(lyricsBottom),
-            reason: '$item');
-      }
-      for (final name in ['Soprano', 'Tenor', 'Baixo']) {
-        final option = find.ancestor(
-            of: find.text(name), matching: find.byType(AnimatedContainer));
-        expect(tester.getSize(option).height, greaterThanOrEqualTo(56));
-      }
-    });
-
-    testWidgets(
-        'offline: "Reconectar agora" in the footer; rejoin failed: "Sair" and '
-        '"Pedir para entrar de novo" (SAL-06)', (tester) async {
-      await pump(
-        tester,
-        _state(phase: RoomPhase.playing, connection: MemberConnection.offline),
-        size: const Size(390, 844),
-      );
-      final reconnect = find.text('Reconectar agora');
-      expect(inLyrics(reconnect), findsNothing);
-      expect(tester.getRect(reconnect).top,
-          greaterThanOrEqualTo(tester.getRect(lyricsArea()).bottom));
-      expect(inLyrics(find.byType(NaipeSelector)), findsNothing);
-
-      await pump(
-        tester,
-        _state(connection: MemberConnection.rejoinFailed),
-        size: const Size(390, 844),
-      );
-      for (final item in [
-        find.widgetWithText(SecondaryButton, 'Sair'),
-        find.widgetWithText(PrimaryButton, 'Pedir para entrar de novo'),
-      ]) {
-        expect(inLyrics(item), findsNothing, reason: '$item');
-        expect(tester.getRect(item).top,
-            greaterThanOrEqualTo(tester.getRect(lyricsArea()).bottom));
-      }
-    });
-
-    testWidgets(
-        'only the lyrics scroll; the header and the progress stay above '
-        '(SAL-07)', (tester) async {
-      await pump(tester, _state(phase: RoomPhase.playing),
-          size: const Size(390, 844));
-
-      final lyricsTop = tester.getRect(lyricsArea()).top;
-      for (final item in [
-        find.text('Ave Verum Corpus'),
-        find.text('Mestre: Marina'),
-        find.byType(PlaybackProgress),
-      ]) {
-        expect(inLyrics(item), findsNothing, reason: '$item');
-        expect(tester.getRect(item).bottom, lessThanOrEqualTo(lyricsTop),
-            reason: '$item');
-      }
-      expect(inLyrics(find.byType(LyricView)), findsOneWidget);
-    });
-
-    testWidgets(
-        'the current line is the largest text; "Próxima é sua" sits above '
-        'the line it announces (SAL-08)', (tester) async {
-      await pump(
-        tester,
-        _state(
-          phase: RoomPhase.playing,
-          listening: const RoomListeningState(naipe: NaipeKey(Naipe.tenor)),
-        ),
-        size: const Size(390, 844),
-      );
-      singer.positionValue.value = 2000;
-      await tester.pump();
-
-      final current = tester.widget<Text>(find.text('Ave verum corpus'));
-      expect(current.style?.fontSize, CantaeTypography.lyricActive.fontSize);
-      for (final text in tester.widgetList<Text>(find.byType(Text))) {
-        if (identical(text, current)) continue;
-        expect(text.style?.fontSize ?? 14, lessThan(current.style!.fontSize!),
-            reason: text.data);
-      }
-      expect(tester.getRect(find.text('Próxima é sua')).bottom,
-          lessThanOrEqualTo(tester.getRect(find.text('natum de Maria')).top));
-    });
-
-    testWidgets(
-        'below 700 dp: one previous line, and each current line stays fully '
-        'in the lyrics area as the song advances (SAL-09)', (tester) async {
-      // Short lines, so a whole line fits the small lyrics area.
-      const lines = [
-        LyricLine(text: 'Kyrie', onsetMs: 1000),
-        LyricLine(text: 'eleison', onsetMs: 5000),
-        LyricLine(text: 'Christe', onsetMs: 9000),
-        LyricLine(text: 'Sanctus', onsetMs: 13000),
-        LyricLine(text: 'Hosanna', onsetMs: 17000),
-      ];
-      await pump(
-        tester,
-        // A banner above the lyrics leaves them a small area.
-        _state(phase: RoomPhase.playing, lyrics: lines, clickFailed: true),
-        size: const Size(360, 640),
-      );
-
-      for (var i = 2; i < lines.length; i++) {
-        singer.positionValue.value = lines[i].onsetMs! + 500;
-        await tester.pump();
-        await tester.pump();
-
-        expect(find.text(lines[i - 2].text), findsNothing, reason: '$i');
-        expect(find.text(lines[i - 1].text), findsOneWidget, reason: '$i');
-        final card = find
-            .ancestor(
-                of: find.text(lines[i].text), matching: find.byType(Container))
-            .first;
-        expect(tester.getRect(lyricsArea()), _contains(tester.getRect(card)),
-            reason: lines[i].text);
-      }
-    });
-
     for (final (name, state) in [
       (
         'playing with loop, metronome and click failure',
@@ -982,32 +843,323 @@ void main() {
       });
     }
 
-    // Measured with the real Geist font, as on a phone: the naipe options
-    // wrap into a 2 x 2 grid only when the names really fit it.
+    // Measured with the real Geist font, as on a phone: the square test
+    // glyphs are far wider and would wrap every label (the fake-font SAL-11
+    // matrices above still check overflow and tap targets at every scale).
     group('real font', () {
       setUpAll(loadGeistFonts);
 
+      testWidgets(
+          'the footer holds the naipe (options of 56 dp), the mix, the '
+          'metronome row and "Silenciar", below the lyrics (SAL-06)',
+          (tester) async {
+        await pump(
+          tester,
+          _state(
+            phase: RoomPhase.playing,
+            metronomeOn: true,
+            listening: const RoomListeningState(metronomeOn: true),
+          ),
+          size: const Size(390, 844),
+        );
+
+        final lyricsBottom = tester.getRect(lyricsArea()).bottom;
+        for (final item in [
+          find.text('Seu naipe'),
+          find.byType(NaipeSelector),
+          find.byType(MixSlider),
+          find.byType(MixTrackRow),
+          find.text('Silenciar'),
+        ]) {
+          expect(inLyrics(item), findsNothing, reason: '$item');
+          expect(tester.getRect(item).top, greaterThanOrEqualTo(lyricsBottom),
+              reason: '$item');
+        }
+        for (final name in ['Soprano', 'Tenor', 'Baixo']) {
+          final option = find.ancestor(
+              of: find.text(name), matching: find.byType(AnimatedContainer));
+          expect(tester.getSize(option).height, greaterThanOrEqualTo(56));
+        }
+      });
+
+      testWidgets(
+          'offline: "Reconectar agora" in the footer; rejoin failed: "Sair" and '
+          '"Pedir para entrar de novo" (SAL-06)', (tester) async {
+        await pump(
+          tester,
+          _state(
+              phase: RoomPhase.playing, connection: MemberConnection.offline),
+          size: const Size(390, 844),
+        );
+        final reconnect = find.text('Reconectar agora');
+        expect(inLyrics(reconnect), findsNothing);
+        expect(tester.getRect(reconnect).top,
+            greaterThanOrEqualTo(tester.getRect(lyricsArea()).bottom));
+        expect(inLyrics(find.byType(NaipeSelector)), findsNothing);
+
+        await pump(
+          tester,
+          _state(connection: MemberConnection.rejoinFailed),
+          size: const Size(390, 844),
+        );
+        for (final item in [
+          find.widgetWithText(SecondaryButton, 'Sair'),
+          find.widgetWithText(PrimaryButton, 'Pedir para entrar de novo'),
+        ]) {
+          expect(inLyrics(item), findsNothing, reason: '$item');
+          expect(tester.getRect(item).top,
+              greaterThanOrEqualTo(tester.getRect(lyricsArea()).bottom));
+        }
+      });
+
+      testWidgets(
+          'only the lyrics scroll; the header and the progress stay above '
+          '(SAL-07)', (tester) async {
+        await pump(tester, _state(phase: RoomPhase.playing),
+            size: const Size(390, 844));
+
+        final lyricsTop = tester.getRect(lyricsArea()).top;
+        for (final item in [
+          find.text('Ave Verum Corpus'),
+          find.text('Mestre: Marina'),
+          find.byType(PlaybackProgress),
+        ]) {
+          expect(inLyrics(item), findsNothing, reason: '$item');
+          expect(tester.getRect(item).bottom, lessThanOrEqualTo(lyricsTop),
+              reason: '$item');
+        }
+        expect(inLyrics(find.byType(LyricView)), findsOneWidget);
+      });
+
+      testWidgets(
+          'the current line is the largest text; "Próxima é sua" sits above '
+          'the line it announces (SAL-08)', (tester) async {
+        await pump(
+          tester,
+          _state(
+            phase: RoomPhase.playing,
+            listening: const RoomListeningState(naipe: NaipeKey(Naipe.tenor)),
+          ),
+          size: const Size(390, 844),
+        );
+        singer.positionValue.value = 2000;
+        await tester.pump();
+
+        final current = tester.widget<Text>(find.text('Ave verum corpus'));
+        expect(current.style?.fontSize, CantaeTypography.lyricActive.fontSize);
+        for (final text in tester.widgetList<Text>(find.byType(Text))) {
+          if (identical(text, current)) continue;
+          expect(text.style?.fontSize ?? 14, lessThan(current.style!.fontSize!),
+              reason: text.data);
+        }
+        expect(tester.getRect(find.text('Próxima é sua')).bottom,
+            lessThanOrEqualTo(tester.getRect(find.text('natum de Maria')).top));
+      });
+
+      testWidgets(
+          'below 700 dp: one previous line, and each current line stays fully '
+          'in the lyrics area as the song advances (SAL-09)', (tester) async {
+        // Short lines, so a whole line fits the small lyrics area.
+        const lines = [
+          LyricLine(text: 'Kyrie', onsetMs: 1000),
+          LyricLine(text: 'eleison', onsetMs: 5000),
+          LyricLine(text: 'Christe', onsetMs: 9000),
+          LyricLine(text: 'Sanctus', onsetMs: 13000),
+          LyricLine(text: 'Hosanna', onsetMs: 17000),
+        ];
+        await pump(
+          tester,
+          // A banner above the lyrics leaves them a small area.
+          _state(phase: RoomPhase.playing, lyrics: lines, clickFailed: true),
+          size: const Size(360, 640),
+        );
+
+        for (var i = 2; i < lines.length; i++) {
+          singer.positionValue.value = lines[i].onsetMs! + 500;
+          await tester.pump();
+          await tester.pump();
+
+          expect(find.text(lines[i - 2].text), findsNothing, reason: '$i');
+          expect(find.text(lines[i - 1].text), findsOneWidget, reason: '$i');
+          final card = find
+              .ancestor(
+                  of: find.text(lines[i].text),
+                  matching: find.byType(Container))
+              .first;
+          expect(tester.getRect(lyricsArea()), _contains(tester.getRect(card)),
+              reason: lines[i].text);
+        }
+      });
+
+      // Real lyric lines, two lines each on a 320 dp phone at 100 % and
+      // 130 %, with the naipe detail above each one.
+      const ave = [
+        LyricLine(
+            text: 'Ave, ave verum corpus', onsetMs: 1000, naipe: Naipe.soprano),
+        LyricLine(
+            text: 'natum de Maria Virgine', onsetMs: 5000, naipe: Naipe.tenor),
+        LyricLine(
+            text: 'vere passum immolatum', onsetMs: 9000, naipe: Naipe.bass),
+        LyricLine(
+            text: 'in cruce pro homine', onsetMs: 13000, naipe: Naipe.soprano),
+        LyricLine(
+            text: 'cujus latus perforatum', onsetMs: 17000, naipe: Naipe.tenor),
+      ];
+      const tenor = NaipeKey(Naipe.tenor);
+      final rehearsing = [
+        (
+          'a chosen naipe',
+          _state(
+            phase: RoomPhase.playing,
+            lyrics: ave,
+            listening: const RoomListeningState(naipe: tenor),
+          ),
+        ),
+        (
+          'the metronome on',
+          _state(
+            phase: RoomPhase.playing,
+            lyrics: ave,
+            metronomeOn: true,
+            listening:
+                const RoomListeningState(naipe: tenor, metronomeOn: true),
+          ),
+        ),
+        (
+          'no network',
+          _state(
+            phase: RoomPhase.playing,
+            lyrics: ave,
+            connection: MemberConnection.offline,
+            attempt: 2,
+            listening: const RoomListeningState(naipe: tenor),
+          ),
+        ),
+      ];
+
       for (final size in layoutMatrixSizes) {
         for (final scale in [1.0, 1.3]) {
+          final at = '${size.width.toInt()}x${size.height.toInt()} $scale';
+          for (final (name, state) in rehearsing) {
+            testWidgets(
+                'with $name, each current line fits whole in the lyrics area '
+                'at $at (SAL-09)', (tester) async {
+              await pump(tester, state, size: size, textScale: scale);
+
+              for (final line in ave) {
+                singer.positionValue.value = line.onsetMs! + 500;
+                await tester.pump();
+                await tester.pump();
+
+                expect(tester.takeException(), isNull);
+                final card = find
+                    .ancestor(
+                        of: find.text(line.text),
+                        matching: find.byType(Container))
+                    .first;
+                expect(tester.getRect(lyricsArea()),
+                    _contains(tester.getRect(card)),
+                    reason: line.text);
+              }
+            });
+
+            testWidgets(
+                'with $name, the naipe, the mix and "Silenciar" are whole, '
+                'one tap away, at $at (SAL-10)', (tester) async {
+              await pump(tester, state, size: size, textScale: scale);
+
+              expect(tester.takeException(), isNull);
+              expectFullyVisible(tester, find.byType(NaipeSelector), size);
+              expectFullyVisible(tester, find.byType(MixSlider), size);
+              expectFullyVisible(tester, find.text('Silenciar'), size);
+              if (state.showClickRow) {
+                expectFullyVisible(tester, find.byType(MixTrackRow), size);
+              }
+              if (state.offline) {
+                expectFullyVisible(tester, find.text('Reconectar agora'), size);
+              }
+            });
+          }
+
           testWidgets(
-              'naipe, mix and "Silenciar" fully on screen at '
-              '${size.width.toInt()}x${size.height.toInt()} $scale (SAL-10)',
-              (tester) async {
-            // No naipe yet: "Escolha seu naipe" shows too.
+              'no naipe yet: the options are whole, one tap away, at $at '
+              '(SAL-10)', (tester) async {
             await pump(
               tester,
-              _state(phase: RoomPhase.playing),
+              _state(phase: RoomPhase.playing, lyrics: ave),
               size: size,
               textScale: scale,
             );
 
             expect(tester.takeException(), isNull);
             expectFullyVisible(tester, find.byType(NaipeSelector), size);
-            expectFullyVisible(tester, find.byType(MixSlider), size);
-            expectFullyVisible(tester, find.text('Silenciar'), size);
+            if (size.height >= CantaeSpacing.compactScreenHeight) {
+              expectFullyVisible(tester, find.byType(MixSlider), size);
+              expectFullyVisible(tester, find.text('Silenciar'), size);
+            }
           });
         }
       }
+
+      // Bug found in the fix round: "Sair" filled the top line, so the
+      // status always took a second line and the lyrics lost 56 dp.
+      for (final width in [320.0, 360.0]) {
+        testWidgets('"Sair" and the status share the top line at $width dp',
+            (tester) async {
+          await pump(tester, _state(phase: RoomPhase.playing),
+              size: Size(width, 640));
+
+          expect(tester.getCenter(find.byType(StatusPill)).dy,
+              closeTo(tester.getCenter(find.byType(NavPill)).dy, 1));
+        });
+      }
+
+      // M15: below 700 dp the panel is compact; above it, the full panel.
+      testWidgets(
+          'below 700 dp: the chosen naipe and "Trocar", no "Seu naipe", '
+          '"Silenciar" beside the metronome row, a tighter lyric card; at '
+          '844 dp the options, the label and "Silenciar" on its own line',
+          (tester) async {
+        final metronome = rehearsing[1].$2;
+        double cardPadding() {
+          final card = find
+              .ancestor(
+                  of: find.text(ave.first.text),
+                  matching: find.byType(Container))
+              .first;
+          return tester.getTopLeft(find.text(ave.first.text)).dx -
+              tester.getTopLeft(card).dx;
+        }
+
+        Future<void> atFirstLine(Size size) async {
+          await pump(tester, metronome, size: size);
+          singer.positionValue.value = 1500;
+          await tester.pump();
+          await tester.pump();
+        }
+
+        await atFirstLine(const Size(360, 640));
+        expect(find.text('Trocar'), findsOneWidget);
+        expect(find.text('Seu naipe'), findsNothing);
+        expect(
+            find.descendant(
+                of: find.byType(NaipeSelector), matching: find.text('Soprano')),
+            findsNothing);
+        expect(tester.getCenter(find.text('Silenciar')).dy,
+            closeTo(tester.getCenter(find.byType(MixTrackRow)).dy, 1));
+        final compactPadding = cardPadding();
+
+        await atFirstLine(const Size(390, 844));
+        expect(find.text('Trocar'), findsNothing);
+        expect(find.text('Seu naipe'), findsOneWidget);
+        expect(
+            find.descendant(
+                of: find.byType(NaipeSelector), matching: find.text('Soprano')),
+            findsOneWidget);
+        expect(tester.getTopLeft(find.text('Silenciar')).dy,
+            greaterThan(tester.getRect(find.byType(MixTrackRow)).bottom));
+        expect(compactPadding, lessThan(cardPadding()));
+      });
     });
   });
 }

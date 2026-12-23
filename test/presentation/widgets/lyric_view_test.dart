@@ -6,7 +6,10 @@ import 'package:cantae/presentation/theme/voice_part_colors.dart';
 import 'package:cantae/presentation/widgets/lyric_view.dart';
 import 'package:cantae/presentation/widgets/voice_part_badge.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/geist_fonts.dart';
 
 const _lines = [
   LyricLine(text: 'Ave verum corpus', onsetMs: 2000),
@@ -243,5 +246,61 @@ void main() {
         expect(position.pixels, 0);
       });
     });
+  });
+  // SAL-09: the lyrics area a room keeps is the current-line card's real
+  // height, at each scale, roomy or compact, with the real Geist font.
+  group('currentLineHeight, real font', () {
+    setUpAll(loadGeistFonts);
+
+    for (final scale in [1.0, 1.3, 2.0]) {
+      for (final compact in [false, true]) {
+        testWidgets(
+            'matches the card of a line with a naipe at $scale '
+            '${compact ? 'compact' : 'roomy'}', (tester) async {
+          const line = LyricLine(
+              text: 'natum de Maria Virgine',
+              onsetMs: 1000,
+              naipe: Naipe.tenor);
+          late BuildContext context;
+          await tester.pumpWidget(MaterialApp(
+            theme: AppTheme.light,
+            home: MediaQuery(
+              data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+              child: Scaffold(
+                body: Align(
+                  alignment: Alignment.topLeft,
+                  child: SizedBox(
+                    width: 280,
+                    child: Builder(builder: (c) {
+                      context = c;
+                      return LyricView(
+                        lines: const [line],
+                        cursor: LyricCursor.at(const [line], 1500),
+                        compact: compact,
+                      );
+                    }),
+                  ),
+                ),
+              ),
+            ),
+          ));
+
+          final text = find.text(line.text);
+          final paragraph = tester.renderObject<RenderParagraph>(text);
+          final lines = (paragraph.size.height /
+                  paragraph.getMaxIntrinsicHeight(double.infinity))
+              .round();
+          expect(lines, greaterThanOrEqualTo(2));
+          final card =
+              find.ancestor(of: text, matching: find.byType(Container)).first;
+          expect(
+              tester.getSize(card).height,
+              closeTo(
+                  LyricView.currentLineHeight(context,
+                      lines: lines, compact: compact),
+                  0.5));
+        });
+      }
+    }
   });
 }

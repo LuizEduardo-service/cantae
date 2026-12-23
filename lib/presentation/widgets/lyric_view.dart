@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../domain/audio/lyric_cursor.dart';
@@ -25,6 +27,7 @@ class LyricView extends StatelessWidget {
     required this.cursor,
     this.userVoicePart,
     this.keepCurrentInView = false,
+    this.compact = false,
   });
 
   final List<LyricLine> lines;
@@ -34,6 +37,43 @@ class LyricView extends StatelessWidget {
   /// Each new current line scrolls the enclosing scroll view until the line
   /// is fully visible, at once (Tela do Cantor, SAL-09).
   final bool keepCurrentInView;
+
+  /// A tighter current-line card, for a short phone (Tela do Cantor).
+  final bool compact;
+
+  static double _cardPadding(bool compact) =>
+      compact ? CantaeSpacing.space2 : CantaeSpacing.space4;
+
+  /// The height of the current-line card with a naipe detail and [lines]
+  /// lines of lyrics, at the context's text scale: what a lyrics area needs
+  /// to show the current line whole (SAL-09).
+  static double currentLineHeight(BuildContext context,
+      {required int lines, bool compact = false}) {
+    final scaler = MediaQuery.textScalerOf(context);
+    double heightOf(TextStyle style, int count) {
+      final painter = TextPainter(
+        // Merged as `Text` does, so a style without a height takes the
+        // theme's. "Ág" is a measuring sample (accent and descender), not UI
+        // text.
+        text: TextSpan(
+          text: List.filled(count, 'Ág').join('\n'), // l10n-ignore
+          style: DefaultTextStyle.of(context).style.merge(style),
+        ),
+        textScaler: scaler,
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final height = painter.height;
+      painter.dispose();
+      return height;
+    }
+
+    final detail = math.max(heightOf(CantaeTypography.caption, 1),
+        scaler.scale(VoicePartBadge.defaultSize));
+    return 2 * _cardPadding(compact) +
+        detail +
+        CantaeSpacing.space2 +
+        heightOf(CantaeTypography.lyricActive, lines);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +99,7 @@ class LyricView extends StatelessWidget {
             key: ValueKey(current),
             line: lines[current],
             keepInView: keepCurrentInView,
+            padding: _cardPadding(compact),
           ),
           const SizedBox(height: CantaeSpacing.space3),
         ],
@@ -108,10 +149,16 @@ class _NextLabel extends StatelessWidget {
 }
 
 class _ActiveLine extends StatefulWidget {
-  const _ActiveLine({super.key, required this.line, required this.keepInView});
+  const _ActiveLine({
+    super.key,
+    required this.line,
+    required this.keepInView,
+    required this.padding,
+  });
 
   final LyricLine line;
   final bool keepInView;
+  final double padding;
 
   @override
   State<_ActiveLine> createState() => _ActiveLineState();
@@ -159,7 +206,7 @@ class _ActiveLineState extends State<_ActiveLine> {
       liveRegion: true,
       label: context.l10n.lyricCurrentLine,
       child: Container(
-        padding: const EdgeInsets.all(CantaeSpacing.space4),
+        padding: EdgeInsets.all(widget.padding),
         decoration: BoxDecoration(
           color: colors.surface,
           borderRadius: BorderRadius.circular(CantaeRadii.radiusMd),

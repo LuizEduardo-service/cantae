@@ -53,7 +53,7 @@ The preview (https://claude.ai/artifact/HRMDQdZP8HQV8ainyRZfFq) and UI_SPEC §6.
 1. SAL-01: The Mestre's top line SHALL show "Encerrar" on the left and "Sala 4827" on the right; while there are requests, a full-width "N pedidos para entrar" button SHALL show just below it and open the requests sheet; the footer SHALL NOT show "Encerrar".
 2. SAL-02: The fixed footer SHALL show, top to bottom: the 25-min warning and "Manter aberta" when due; "Trecho recusado" when due; with a song, `MasterRoomControls`; "Silenciar" / "Voltar o áudio"; and the primary "Iniciar para todos" / "Pausar para todos" / "Continuar para todos", with its disabled reason above it.
 3. SAL-03: Only the area between the top line and the footer SHALL scroll. It holds the song header, the summary, the loop progress, "Trocar música", the banners, "Pessoas / Letra", the list or the lyrics, and then "Seu naipe", the mix and the metronome row.
-4. SAL-04: WHILE 8 people are in the room, the primary action and "Silenciar" SHALL be fully visible without scrolling at 320×640, 360×640, 390×844 and 600×960 at 100 % and 130 %.
+4. SAL-04: WHILE 8 people are in the room, the loop and metronome row (`MasterRoomControls`, with its disabled reasons), the primary action and "Silenciar" SHALL be fully visible without scrolling at 320×640, 360×640, 390×844 and 600×960 at 100 % and 130 % (measured with the real Geist font), and the primary action and "Silenciar" SHALL be at least 56 dp tall. WHILE the screen height is below 700 dp, "Silenciar" SHALL sit beside the primary action.
 5. SAL-05: WHEN "Encerrar" or system back is used THEN the existing ConfirmSheet "Encerrar a sala?" SHALL show, as today.
 
 ### P1: Tela do Cantor ⭐ MVP
@@ -65,8 +65,8 @@ The preview (https://claude.ai/artifact/HRMDQdZP8HQV8ainyRZfFq) and UI_SPEC §6.
 1. SAL-06: The Cantor's fixed footer SHALL show "Seu naipe" (`NaipeSelector`, each option ≥ 56 dp tall), the mix, the metronome row when the room metronome is on, and "Silenciar" / "Voltar o áudio"; with no network, "Reconectar agora"; after the return failed, "Sair" and "Pedir para entrar de novo" as today.
 2. SAL-07: Only the lyrics area SHALL scroll; the top line, the song header and the progress SHALL stay above it.
 3. SAL-08: The current lyric line SHALL use the largest lyric style, and "Próxima é sua" SHALL show above the line it announces.
-4. SAL-09: WHILE the screen height is below 700 dp, the lyrics SHALL show one previous line, and the current line SHALL stay fully visible as the song advances.
-5. SAL-10: The naipe, the mix and "Silenciar" SHALL be fully visible without scrolling at 320×640, 360×640, 390×844 and 600×960 at 100 % and 130 %.
+4. SAL-09: The current line SHALL fit whole in the lyrics area at every size and scale of the matrix as the song advances (real two-line lyrics at 320 dp; one line past 130 %): the lyrics area keeps the current-line card's height, and the footer gives way first, scrolling inside itself past that. WHILE the screen height is below 700 dp (compact mode), the lyrics SHALL show one previous line in a tighter card, the song name SHALL use `listTitle`, the progress times SHALL sit on the bar's line (up to 130 %), and the footer SHALL hide the "Seu naipe" label, show the chosen naipe as the choice + "Trocar", and put "Silenciar" on the metronome row's line (up to 130 %) or beside "Reconectar agora".
+5. SAL-10: With a chosen naipe, with the metronome on and with no network, the naipe, the mix and "Silenciar" (and the metronome row, "Reconectar agora") SHALL be fully visible without scrolling, at one tap, at 320×640, 360×640, 390×844 and 600×960 at 100 % and 130 % (measured with the real Geist font); with no naipe chosen yet, the naipe options SHALL be fully visible, and on screens of 700 dp or taller the mix and "Silenciar" too.
 
 ### P1: Verification and texts ⭐ MVP
 
@@ -90,14 +90,14 @@ The preview (https://claude.ai/artifact/HRMDQdZP8HQV8ainyRZfFq) and UI_SPEC §6.
 | SAL-01 | P1: Mestre | T8 | Done |
 | SAL-02 | P1: Mestre | T8 | Done |
 | SAL-03 | P1: Mestre | T8 | Done |
-| SAL-04 | P1: Mestre | T8 | Done |
+| SAL-04 | P1: Mestre | T8, T11, T13 | Done |
 | SAL-05 | P1: Mestre | T8 | Done |
-| SAL-06 | P1: Cantor | T6, T9 | Done |
+| SAL-06 | P1: Cantor | T6, T9, T10, T12 | Done |
 | SAL-07 | P1: Cantor | T9 | Done |
 | SAL-08 | P1: Cantor | T9 | Done |
-| SAL-09 | P1: Cantor | T7, T9 | Done |
-| SAL-10 | P1: Cantor | T9 | Done |
-| SAL-11 | P1: Verificação | T8, T9 | Done |
+| SAL-09 | P1: Cantor | T7, T9, T14 | Done |
+| SAL-10 | P1: Cantor | T9, T11, T12, T14 | Done |
+| SAL-11 | P1: Verificação | T8, T9, T13, T14 | Done |
 | SAL-12 | P1: Verificação | T1-T5 | Done |
 | SAL-13 | P1: Verificação | T1-T5 | Done |
 | SAL-14 | Edge | T8, T9 | Done |

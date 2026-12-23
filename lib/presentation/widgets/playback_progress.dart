@@ -22,6 +22,7 @@ class PlaybackProgress extends StatefulWidget {
     this.loopStartMs,
     this.loopEndMs,
     this.caption,
+    this.compact = false,
   });
 
   final int positionMs;
@@ -33,6 +34,10 @@ class PlaybackProgress extends StatefulWidget {
   final int? loopStartMs;
   final int? loopEndMs;
   final String? caption;
+
+  /// The times at the bar's ends, on its line: one row less on a short
+  /// phone (Tela do Cantor).
+  final bool compact;
 
   @override
   State<PlaybackProgress> createState() => _PlaybackProgressState();
@@ -54,56 +59,62 @@ class _PlaybackProgressState extends State<PlaybackProgress> {
     final onSeek = widget.onSeek;
     final canSeek = onSeek != null && widget.durationMs > 0;
 
+    final current = Text(
+      TrackAlignDuration.format(shownMs.round()),
+      style: CantaeTypography.mono.copyWith(color: colors.text),
+    );
+    final total = Text(
+      TrackAlignDuration.format(widget.durationMs),
+      style: CantaeTypography.mono.copyWith(color: colors.text2),
+    );
+    final slider = SliderTheme(
+      data: SliderTheme.of(context).copyWith(
+        showValueIndicator: ShowValueIndicator.never,
+        // Read only, the bar keeps its colors instead of looking off.
+        disabledActiveTrackColor: colors.accent,
+        disabledInactiveTrackColor: colors.fillSecondary,
+        disabledThumbColor: colors.accent,
+        trackShape: PlaybackLoopTrackShape(
+          loopStart: hasLoop ? _fraction(widget.loopStartMs) : null,
+          loopEnd: hasLoop ? _fraction(widget.loopEndMs) : null,
+          loopColor: colors.accentTrack,
+        ),
+      ),
+      child: Slider(
+        label: context.l10n.songPosition,
+        value: shownMs,
+        max: _maxMs,
+        activeColor: colors.accent,
+        inactiveColor: colors.fillSecondary,
+        semanticFormatterCallback: (value) =>
+            TrackAlignDuration.format(value.round()),
+        onChanged: canSeek ? (value) => setState(() => _dragMs = value) : null,
+        onChangeEnd: canSeek
+            ? (value) {
+                setState(() => _dragMs = null);
+                onSeek(value.round());
+              }
+            : null,
+      ),
+    );
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Both times at the ends; with a large font on a narrow phone the
-        // total moves to the next line (UI_GUIDELINES §2.1).
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          children: [
-            Text(
-              TrackAlignDuration.format(shownMs.round()),
-              style: CantaeTypography.mono.copyWith(color: colors.text),
-            ),
-            Text(
-              TrackAlignDuration.format(widget.durationMs),
-              style: CantaeTypography.mono.copyWith(color: colors.text2),
-            ),
-          ],
-        ),
-        SliderTheme(
-          data: SliderTheme.of(context).copyWith(
-            showValueIndicator: ShowValueIndicator.never,
-            // Read only, the bar keeps its colors instead of looking off.
-            disabledActiveTrackColor: colors.accent,
-            disabledInactiveTrackColor: colors.fillSecondary,
-            disabledThumbColor: colors.accent,
-            trackShape: PlaybackLoopTrackShape(
-              loopStart: hasLoop ? _fraction(widget.loopStartMs) : null,
-              loopEnd: hasLoop ? _fraction(widget.loopEndMs) : null,
-              loopColor: colors.accentTrack,
-            ),
+        if (widget.compact)
+          Row(
+            children: [current, Expanded(child: slider), total],
+          )
+        else ...[
+          // Both times at the ends; with a large font on a narrow phone the
+          // total moves to the next line (UI_GUIDELINES §2.1).
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            children: [current, total],
           ),
-          child: Slider(
-            label: context.l10n.songPosition,
-            value: shownMs,
-            max: _maxMs,
-            activeColor: colors.accent,
-            inactiveColor: colors.fillSecondary,
-            semanticFormatterCallback: (value) =>
-                TrackAlignDuration.format(value.round()),
-            onChanged:
-                canSeek ? (value) => setState(() => _dragMs = value) : null,
-            onChangeEnd: canSeek
-                ? (value) {
-                    setState(() => _dragMs = null);
-                    onSeek(value.round());
-                  }
-                : null,
-          ),
-        ),
+          slider,
+        ],
         if (widget.caption != null) ...[
           const SizedBox(height: CantaeSpacing.space1),
           // The times in Geist Mono (CTL-08).
