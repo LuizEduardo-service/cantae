@@ -147,11 +147,11 @@ Os formatos divergem: o Studio usa `mm:ss.s` (`TimeCode`) e o alinhamento usa `m
 | TCF-16 | P1: Uso | T4 | Done |
 | TCF-17 | P1: Uso | T5 | Done |
 | TCF-18 | P1: Uso | T4, T5 | Done |
-| TCF-19 | P1: Uso | - | Pending |
+| TCF-19 | P1: Uso | T6 | Done |
 | TCF-20 | Edge | T2 | Done |
 | TCF-21 | Edge | T2 | Done |
 
-**Coverage:** 21 total, 0 mapped to tasks, 21 unmapped
+**Coverage:** 21 total, 21 mapped to tasks, 0 unmapped
 
 ---
 

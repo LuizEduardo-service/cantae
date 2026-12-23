@@ -16,9 +16,15 @@ import 'package:cantae/presentation/widgets/buttons.dart';
 import 'package:cantae/presentation/widgets/nav_pill.dart';
 import 'package:cantae/presentation/widgets/waveform_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
+import 'package:cantae/presentation/widgets/time_code_field.dart';
+
+import '../../../helpers/geist_fonts.dart';
+import '../../../helpers/layout_matrix.dart';
 
 // Failure modes (STU-02, 04..06, 15, 16, 18, 22, 28..31, 36, 38, 49, 50,
 // 53, 63, 64): a state shows other words than the spec's, or two primary
@@ -605,5 +611,84 @@ void main() {
       expect(tester.getSize(find.byType(PrimaryButton)).height,
           greaterThanOrEqualTo(44));
     });
+  }
+
+  // Measured with the real fonts, as on a phone.
+  group('with Geist', () {
+    setUpAll(loadGeistFonts);
+
+    testWidgets('segment time fields fit every size, scale and theme (TCF-19)',
+        (tester) async {
+      await expectLayoutMatrix(
+        tester,
+        (_) => ProviderScope(
+          overrides: [
+            studioProvider.overrideWith((ref, id) => _FakeStudio(_editing([
+                  _seg('a', 0, 300000, _sop),
+                  _seg('b', 300000, 600000, _alto),
+                ]))),
+            songByIdProvider
+                .overrideWith((ref, id) async => const Result.success(_song)),
+          ],
+          child: const StudioScreen(songId: _songId),
+        ),
+        verify: (_) => _expectTimesFit(tester),
+        settle: true,
+      );
+    });
+
+    // The list builds only what shows: scroll to the last field at the
+    // narrowest size with the largest fonts (TCF-19).
+    for (final scale in layoutMatrixScales) {
+      testWidgets('the last time field fits at 320x640, font $scale (TCF-19)',
+          (tester) async {
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = const Size(320, 640);
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(MediaQuery(
+          data: MediaQueryData.fromView(tester.view)
+              .copyWith(textScaler: TextScaler.linear(scale)),
+          child: ProviderScope(
+            overrides: [
+              studioProvider.overrideWith((ref, id) => _FakeStudio(_editing([
+                    _seg('a', 0, 300000, _sop),
+                    _seg('b', 300000, 600000, _alto),
+                  ]))),
+              songByIdProvider
+                  .overrideWith((ref, id) async => const Result.success(_song)),
+            ],
+            child: MaterialApp(
+                theme: AppTheme.light,
+                home: const StudioScreen(songId: _songId)),
+          ),
+        ));
+        await tester.pumpAndSettle();
+        // To the end of the page, where the last field is.
+        await tester.drag(
+            find.byType(Scrollable).first, const Offset(0, -5000));
+        await tester.pumpAndSettle();
+        expect(find.byType(TimeCodeField), findsWidgets);
+        expect(tester.takeException(), isNull);
+        _expectTimesFit(tester);
+      });
+    }
+  });
+}
+
+/// Every built time field shows its whole text, without scrolling inside.
+void _expectTimesFit(WidgetTester tester) {
+  for (final element in find
+      .descendant(
+          of: find.byType(TimeCodeField), matching: find.byType(EditableText))
+      .evaluate()) {
+    RenderEditable? editable;
+    void visit(RenderObject o) =>
+        o is RenderEditable ? editable = o : o.visitChildren(visit);
+    visit(element.renderObject!);
+    final e = editable!;
+    expect(e.getMaxIntrinsicWidth(double.infinity),
+        lessThanOrEqualTo(e.size.width + 0.5),
+        reason: 'time cut: "${e.text?.toPlainText()}"');
   }
 }

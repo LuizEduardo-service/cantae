@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/time-code-field/spec.md`
 **Design**: inline. One widget `TimeCodeField` in `lib/presentation/widgets/time_code_field.dart` with a `TimeCodeFieldVariant { pill, compact }`, a private digits-only stopwatch `TextInputFormatter`, `onSubmit(String text)`. The pill variant shows the invalid message given by its parent; the compact variant parses with `TimeCode.parse` and reverts itself when the text is refused, calling `onSubmit` only with valid text. No new dependency.
 **Branch**: `feature/time-code-field`
-**Status**: In progress
+**Status**: Done (awaiting verification)
 
 ---
 
@@ -129,7 +129,7 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 ---
 
-### T6: Layout matrix and UI_SPEC [ ]
+### T6: Layout matrix and UI_SPEC [x]
 
 **What**: `expectLayoutMatrix` over Studio and Alinhar entradas with the new fields; `UI_SPEC.md` (Studio and Alinhamento) cites the mask and submit on leave.
 **Where**: `test/presentation/screens/`, `docs/design/UI_SPEC.md`
@@ -138,7 +138,10 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Matrix green at 320/360/390/600 dp, 1.0/1.3/2.0, both themes
+- [x] Matrix green at 320/360/390/600 dp, 1.0/1.3/2.0, both themes
 
 **Tests**: widget
 **Gate**: build
+
+
+**Deviation (T6):** the matrix, measured with real Geist Mono, found the start/end pairs too narrow at 320 dp / 200 %; added `TimeCodeFieldPair` (stacks them) and the `timeFieldWidth` token (100). Geist Mono now loads in `test/helpers/geist_fonts.dart`.

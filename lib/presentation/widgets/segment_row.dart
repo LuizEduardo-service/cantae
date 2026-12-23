@@ -175,29 +175,21 @@ class SegmentRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: CantaeSpacing.space2),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: TimeCodeField.pill(
-                  key: ValueKey('${segment.id}-start'),
-                  label: context.l10n.segmentStart,
-                  ms: segment.startMs,
-                  invalid: startInvalid,
-                  onSubmit: (text) => onType(SegmentEdge.start, text),
-                ),
-              ),
-              const SizedBox(width: CantaeSpacing.space2),
-              Expanded(
-                child: TimeCodeField.pill(
-                  key: ValueKey('${segment.id}-end'),
-                  label: context.l10n.segmentEnd,
-                  ms: segment.endMs,
-                  invalid: endInvalid,
-                  onSubmit: (text) => onType(SegmentEdge.end, text),
-                ),
-              ),
-            ],
+          TimeCodeFieldPair(
+            start: TimeCodeField.pill(
+              key: ValueKey('${segment.id}-start'),
+              label: context.l10n.segmentStart,
+              ms: segment.startMs,
+              invalid: startInvalid,
+              onSubmit: (text) => onType(SegmentEdge.start, text),
+            ),
+            end: TimeCodeField.pill(
+              key: ValueKey('${segment.id}-end'),
+              label: context.l10n.segmentEnd,
+              ms: segment.endMs,
+              invalid: endInvalid,
+              onSubmit: (text) => onType(SegmentEdge.end, text),
+            ),
           ),
           for (final issue in issues) ...[
             const SizedBox(height: CantaeSpacing.space1),

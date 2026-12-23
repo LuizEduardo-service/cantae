@@ -73,8 +73,8 @@ class _TrackAlignRowState extends State<TrackAlignRow> {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final name = naipeLabel(context.l10n, widget.naipe,
         customNaipe: widget.customNaipe, division: widget.division);
-    final fieldWidth = MediaQuery.textScalerOf(context)
-        .scale(CantaeSpacing.timeFieldCompactWidth);
+    final fieldWidth =
+        MediaQuery.textScalerOf(context).scale(CantaeSpacing.timeFieldWidth);
     final delay = SizedBox(
       width: fieldWidth,
       child: TimeCodeField.compact(

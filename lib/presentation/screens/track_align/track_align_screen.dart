@@ -273,24 +273,17 @@ class _LoadedScaffold extends StatelessWidget {
             style: CantaeTypography.caption.copyWith(color: colors.text2),
           ),
           const SizedBox(height: CantaeSpacing.space2),
-          Row(
-            children: [
-              Expanded(
-                child: TimeCodeField.compact(
-                  label: context.l10n.segmentStart,
-                  ms: state.loopStartMs,
-                  onSubmit: notifier.setLoopStart,
-                ),
-              ),
-              const SizedBox(width: CantaeSpacing.space3),
-              Expanded(
-                child: TimeCodeField.compact(
-                  label: context.l10n.segmentEnd,
-                  ms: state.loopEndMs,
-                  onSubmit: notifier.setLoopEnd,
-                ),
-              ),
-            ],
+          TimeCodeFieldPair(
+            start: TimeCodeField.compact(
+              label: context.l10n.segmentStart,
+              ms: state.loopStartMs,
+              onSubmit: notifier.setLoopStart,
+            ),
+            end: TimeCodeField.compact(
+              label: context.l10n.segmentEnd,
+              ms: state.loopEndMs,
+              onSubmit: notifier.setLoopEnd,
+            ),
           ),
           const SizedBox(height: CantaeSpacing.space4),
           if (state.saveError != null) ...[

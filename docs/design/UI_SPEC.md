@@ -124,6 +124,7 @@ Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no 
 ## 6.5 Alinhamento de faixas
 - **Topo:** ‹ nome da música. Título "Alinhar entradas" + instrução.
 - **Conteúdo:** uma `TrackAlignRow` por faixa: os naipes padrão na ordem Soprano, Mezzo-soprano, Contralto, Tenor, Barítono, Baixo (divisões em seguida, "Soprano 1" antes de "Soprano 2"), e depois os naipes extras (selo neutro e nome).
+- **Campos de tempo:** atraso de cada faixa e "Testar trecho" (Início/Fim) são `TimeCodeField.compact`: teclado numérico, máscara `mm:ss.s` preenchida da direita, enviam ao confirmar ou ao sair do campo (tocar fora também sai). Tempo inválido ou recusado volta ao anterior. Com fonte grande o atraso desce para baixo do nome e Início/Fim ficam um sobre o outro.
 - **Rodapé:** [S] Ouvir em loop · [P] Salvar atrasos (toast "Atrasos salvos").
 - **Estados:**
   - *Sem faixas*: EmptyState que leva ao Studio ou ao upload.
@@ -379,4 +380,4 @@ Requisitos em `docs/prd-cantae-studio-corte-audio.md` (RF63–RF75) e `.specs/fe
   - "Descartar rascunho?" (fonte sumiu) — "Os trechos deste corte serão apagados. A música não muda." → [S] Cancelar · [D] Descartar rascunho.
 - **Toasts:** "Não deu para ler este áudio. Use MP3, M4A ou WAV." · "Este áudio é grande demais para o Studio." (mais de 400 MB ou 60 min) · "Falta espaço no celular para extrair as faixas.".
 - **Rascunho:** salvo a cada mudança, sem botão de salvar; reabrir mostra fonte, forma de onda e trechos como estavam. O Detalhe mostra o banner "Você tem um corte em andamento." com "Retomar corte" e "Descartar" ("Descartar corte?" — "O áudio e os trechos deste corte serão apagados. As faixas da música não mudam." → [S] Cancelar · [D] Descartar). Fonte e rascunho nunca entram numa sala, num `.cantae` ou num backup; "Apagar tudo" (§6.17) os apaga.
-- **Acessibilidade:** alças de 44 dp, lidas como slider ("Início de Soprano", "Fim de Soprano", passo de 0,1 s); campos `mm:ss.s` em mono; progresso e "Lendo o áudio…" como região viva; destino sempre com cor + letra + nome. Funciona nos dois temas, com fonte a 130 % em 360 dp.
+- **Acessibilidade:** alças de 44 dp, lidas como slider ("Início de Soprano", "Fim de Soprano", passo de 0,1 s); campos `mm:ss.s` em mono (`TimeCodeField.pill`: teclado numérico, máscara preenchida da direita, enviam ao confirmar ou ao sair; com fonte grande Início e Fim ficam um sobre o outro); progresso e "Lendo o áudio…" como região viva; destino sempre com cor + letra + nome. Funciona nos dois temas, com fonte a 130 % em 360 dp.

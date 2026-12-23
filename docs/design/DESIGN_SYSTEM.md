@@ -168,6 +168,7 @@ Base de **4 pt**.
 | `roomActionHeight` | 56 | Altura mínima da ação primária e de "Silenciar" no rodapé das salas |
 | `buttonIcon` | 20 | Ícone antes do rótulo de um botão |
 | `compactScreenHeight` | 700 | Abaixo desta altura de tela, as salas usam o layout compacto (`UI_SPEC.md` §6.10 "Telas baixas") |
+| `timeFieldWidth` | 100 | Menor largura de um `TimeCodeField` que mostra `00:00.0` inteiro a 100 % de fonte; escala com a fonte do sistema |
 
 - Layout de referência: **390 × 844** (celular); tem de funcionar de **320 dp** de largura em diante e com fonte do sistema em 200%. A partir de 600 dp, conteúdo com largura máxima centralizada. Tablet dedicado é melhoria futura. Regras: `UI_GUIDELINES.md` §2.1.
 - Rodapé de ação fixo: padding `12–16` em cima, `28–32` embaixo.

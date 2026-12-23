@@ -173,6 +173,37 @@ class _TimeCodeFieldState extends State<TimeCodeField> {
   }
 }
 
+/// A start and an end [TimeCodeField] side by side, or one above the other
+/// when the system font makes them too wide for the width (TCF-19).
+class TimeCodeFieldPair extends StatelessWidget {
+  const TimeCodeFieldPair({super.key, required this.start, required this.end});
+
+  final Widget start;
+  final Widget end;
+
+  @override
+  Widget build(BuildContext context) {
+    final field =
+        MediaQuery.textScalerOf(context).scale(CantaeSpacing.timeFieldWidth);
+    return LayoutBuilder(builder: (context, box) {
+      if (box.maxWidth >= 2 * field + CantaeSpacing.space2) {
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: start),
+            const SizedBox(width: CantaeSpacing.space2),
+            Expanded(child: end),
+          ],
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [start, const SizedBox(height: CantaeSpacing.space2), end],
+      );
+    });
+  }
+}
+
 /// Keeps `mm:ss.s` while digits come in from the right: the last five
 /// digits typed, zero-padded; an edit with anything else is refused (TCF-03..06, 20).
 class _StopwatchFormatter extends TextInputFormatter {

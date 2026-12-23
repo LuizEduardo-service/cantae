@@ -28,9 +28,9 @@ abstract final class CantaeSpacing {
   /// "Telas baixas").
   static const double compactScreenHeight = 700;
 
-  /// A compact `TimeCodeField` at 100 % font (`00:00.0` in mono plus its
-  /// padding); scale it with the system font.
-  static const double timeFieldCompactWidth = 92;
+  /// The narrowest a `TimeCodeField` shows `00:00.0` whole at 100 % font
+  /// (mono text plus padding); scale it with the system font.
+  static const double timeFieldWidth = 100;
 }
 
 /// Corner radii from `docs/design/DESIGN_SYSTEM.md` §5.

@@ -205,6 +205,7 @@ Campo de tempo `mm:ss.s` (Geist Mono), usado no Studio e no Alinhar entradas.
 - `TimeCodeField.compact`: caixa `fillSecondary`, borda 1 dp `divider`, raio `radiusMd`, rótulo pequeno (`caption`) acima do número, número à direita. Valida sozinho: tempo válido sai em ms, inválido volta ao anterior. Usado no atraso do `TrackAlignRow` e em "Testar trecho".
 - Altura mínima `minTouchTarget`. Foco: borda 2 px `accent`; erro: 2 px `dangerSolid`. Leitor de tela: campo de texto com `semanticLabel` ou o rótulo ("Atraso de Soprano").
 - Props: `label`, `ms`, `onSubmit`, `semanticLabel`; `invalid` só no `pill`.
+- `TimeCodeFieldPair`: Início e Fim lado a lado, ou um sobre o outro quando a fonte do sistema não deixa os dois caberem (largura mínima `timeFieldWidth` escalada).
 
 ### `MuteSoloToggle`
 Botão quadrado 48×48 (`minTouchTarget`) de mudo ("M") ou solo ("S") de uma faixa. Usado em `TrackAlignRow` e `MixTrackRow`.
