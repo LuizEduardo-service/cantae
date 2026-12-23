@@ -161,8 +161,8 @@ class _ErrorBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.topCenter,
+    // Scrolls: at 320 dp and 200 % the banner is taller than the screen.
+    return SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.only(top: CantaeSpacing.space4),
         child: InlineBanner(
@@ -268,84 +268,131 @@ class _PopulatedBodyState extends ConsumerState<_PopulatedBody> {
     final highlightedId = ref.watch(highlightedSongIdProvider);
     final l10n = context.l10n;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SearchField(
-          controller: _search,
-          onChanged: (value) =>
-              ref.read(searchQueryProvider.notifier).state = value,
+    final sort = SegmentedControl<LibrarySortOrder>(
+      options: [
+        SegmentedOption(
+          label: l10n.librarySortName,
+          value: LibrarySortOrder.name,
         ),
-        const SizedBox(height: CantaeSpacing.space3),
-        SegmentedControl<SongOrigin?>(
-          options: [
-            SegmentedOption(label: l10n.libraryFilterAll, value: null),
-            SegmentedOption(
-                label: l10n.libraryFilterCreated, value: SongOrigin.created),
-            SegmentedOption(
-                label: l10n.libraryFilterReceived, value: SongOrigin.received),
-          ],
-          selected: origin,
-          onChanged: (value) =>
-              ref.read(originFilterProvider.notifier).state = value,
-        ),
-        const SizedBox(height: CantaeSpacing.space3),
-        Row(
-          children: [
-            MonoNumbersText(
-              l10n.librarySongCount(visible.length),
-              style: CantaeTypography.caption.copyWith(color: colors.text2),
-            ),
-            const SizedBox(width: CantaeSpacing.space3),
-            Expanded(
-              child: SegmentedControl<LibrarySortOrder>(
-                options: [
-                  SegmentedOption(
-                    label: l10n.librarySortName,
-                    value: LibrarySortOrder.name,
-                  ),
-                  SegmentedOption(
-                    label: l10n.librarySortLastRehearsed,
-                    value: LibrarySortOrder.lastRehearsed,
-                  ),
-                ],
-                selected: sortOrder,
-                onChanged: (value) =>
-                    ref.read(sortOrderProvider.notifier).state = value,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: CantaeSpacing.space3),
-        Expanded(
-          child: visible.isEmpty
-              ? _FilteredEmptyBody(
-                  query: query,
-                  onClear: () {
-                    _search.clear();
-                    ref.read(searchQueryProvider.notifier).state = '';
-                    ref.read(originFilterProvider.notifier).state = null;
-                  },
-                )
-              : ListView.separated(
-                  itemCount: visible.length,
-                  separatorBuilder: (_, __) =>
-                      Divider(height: 1, color: colors.divider),
-                  itemBuilder: (context, index) {
-                    final song = visible[index];
-                    return SongRow(
-                      song: song,
-                      highlighted: song.id == highlightedId,
-                      onTap: () => context.goNamed(
-                        'song-detail',
-                        pathParameters: {'id': song.id},
-                      ),
-                    );
-                  },
-                ),
+        SegmentedOption(
+          label: l10n.librarySortLastRehearsed,
+          value: LibrarySortOrder.lastRehearsed,
         ),
       ],
+      selected: sortOrder,
+      onChanged: (value) => ref.read(sortOrderProvider.notifier).state = value,
     );
+    final countText = l10n.librarySongCount(visible.length);
+    final countStyle = CantaeTypography.caption.copyWith(color: colors.text2);
+
+    // One scroll area under the title: at 320 dp and 200 % a fixed header
+    // would leave no room for the list (ABA-04, ABA-05).
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SearchField(
+                controller: _search,
+                onChanged: (value) =>
+                    ref.read(searchQueryProvider.notifier).state = value,
+              ),
+              const SizedBox(height: CantaeSpacing.space3),
+              SegmentedControl<SongOrigin?>(
+                options: [
+                  SegmentedOption(label: l10n.libraryFilterAll, value: null),
+                  SegmentedOption(
+                      label: l10n.libraryFilterCreated,
+                      value: SongOrigin.created),
+                  SegmentedOption(
+                      label: l10n.libraryFilterReceived,
+                      value: SongOrigin.received),
+                ],
+                selected: origin,
+                onChanged: (value) =>
+                    ref.read(originFilterProvider.notifier).state = value,
+              ),
+              const SizedBox(height: CantaeSpacing.space3),
+              LayoutBuilder(builder: (context, constraints) {
+                final count = MonoNumbersText(countText, style: countStyle);
+                final besideWidth = constraints.maxWidth -
+                    _textWidth(context, countText, countStyle) -
+                    CantaeSpacing.space3;
+                // The sort goes below the count when its two options would
+                // stack beside it.
+                if (SegmentedControl.stacks(context, besideWidth, [
+                  l10n.librarySortName,
+                  l10n.librarySortLastRehearsed,
+                ])) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      count,
+                      const SizedBox(height: CantaeSpacing.space2),
+                      sort,
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    count,
+                    const SizedBox(width: CantaeSpacing.space3),
+                    Expanded(child: sort),
+                  ],
+                );
+              }),
+              const SizedBox(height: CantaeSpacing.space3),
+            ],
+          ),
+        ),
+        if (visible.isEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: CantaeSpacing.space6,
+              ),
+              child: _FilteredEmptyBody(
+                query: query,
+                onClear: () {
+                  _search.clear();
+                  ref.read(searchQueryProvider.notifier).state = '';
+                  ref.read(originFilterProvider.notifier).state = null;
+                },
+              ),
+            ),
+          )
+        else
+          SliverList.separated(
+            itemCount: visible.length,
+            separatorBuilder: (_, __) =>
+                Divider(height: 1, color: colors.divider),
+            itemBuilder: (context, index) {
+              final song = visible[index];
+              return SongRow(
+                song: song,
+                highlighted: song.id == highlightedId,
+                onTap: () => context.goNamed(
+                  'song-detail',
+                  pathParameters: {'id': song.id},
+                ),
+              );
+            },
+          ),
+      ],
+    );
+  }
+
+  static double _textWidth(BuildContext context, String text, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: Directionality.of(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
   }
 }
 

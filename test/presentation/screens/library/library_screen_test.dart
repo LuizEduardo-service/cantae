@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:cantae/domain/core/failures.dart';
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/core/unit.dart';
+import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_origin.dart';
+import 'package:cantae/domain/entities/song_track.dart';
 import 'package:cantae/domain/repositories/song_repository.dart';
 import 'package:cantae/presentation/providers/room_exit_notice.dart';
 import 'package:cantae/presentation/providers/room_providers.dart';
@@ -21,6 +23,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../fixtures/profile_fakes.dart';
 import '../../../helpers/geist_fonts.dart';
+import '../../../helpers/layout_matrix.dart';
 import '../../../fixtures/room_fakes.dart';
 
 class _FakeSongRepository implements SongRepository {
@@ -166,6 +169,26 @@ Widget _wrap(
   );
 }
 
+/// Songs with the four naipe tracks, so each row carries its badges.
+List<Song> _choir(int n) => [
+      for (var i = 0; i < n; i++)
+        Song(
+          id: 'c$i',
+          name: 'Jesus, alegria dos homens $i',
+          author: 'J. S. Bach',
+          tracks: [
+            for (final naipe in [
+              Naipe.soprano,
+              Naipe.contralto,
+              Naipe.tenor,
+              Naipe.bass,
+            ])
+              SongTrack(
+                  id: 't$i${naipe.name}', filePath: '/x.wav', naipe: naipe),
+          ],
+        ),
+    ];
+
 void main() {
   setUpAll(loadGeistFonts);
 
@@ -183,8 +206,7 @@ void main() {
       ]);
       await tester.pumpWidget(_wrap(repo));
       await tester.pumpAndSettle();
-      // Overflows inside the song list belong to the redesign (#14).
-      tester.takeException();
+      expect(tester.takeException(), isNull);
 
       final title = find.text('Biblioteca');
       final paragraph = tester.renderObject<RenderParagraph>(title);
@@ -204,6 +226,70 @@ void main() {
         expect(rect.left, greaterThanOrEqualTo(0), reason: '$finder');
         expect(rect.right, lessThanOrEqualTo(320), reason: '$finder');
       }
+    });
+
+    // ABA-04: search, filters, count, sort and list are one scroll area.
+    testWidgets('the search field scrolls away with the list (ABA-04)',
+        (tester) async {
+      await tester.pumpWidget(_wrap(_FakeSongRepository(_choir(12))));
+      await tester.pumpAndSettle();
+
+      final searchTop = tester.getTopLeft(find.byType(TextField)).dy;
+      final filterTop = tester.getTopLeft(find.text('Todas')).dy;
+      final rowTop = tester.getTopLeft(find.text(_choir(1).first.name)).dy;
+      await tester.drag(find.text(_choir(1).first.name), const Offset(0, -150));
+      await tester.pumpAndSettle();
+
+      final moved = searchTop - tester.getTopLeft(find.byType(TextField)).dy;
+      expect(moved, greaterThan(100));
+      expect(filterTop - tester.getTopLeft(find.text('Todas')).dy, moved);
+      expect(rowTop - tester.getTopLeft(find.text(_choir(1).first.name)).dy,
+          moved);
+    });
+
+    // ABA-05: at 320 dp and 200 %, nothing overflows and the first row is
+    // reached by scrolling.
+    testWidgets('320 dp at 200 %: no overflow, first row reached (ABA-05)',
+        (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 640);
+      tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(_wrap(_FakeSongRepository(_choir(3))));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expectTextNotCut(tester, find.text('Nome (A-Z)'));
+      expectTextNotCut(tester, find.text('Recebidas'));
+
+      final first = find.text(_choir(1).first.name);
+      await tester.scrollUntilVisible(first, 100,
+          scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      final rect = tester.getRect(first);
+      expect(rect.top, greaterThanOrEqualTo(0));
+      expect(rect.bottom, lessThanOrEqualTo(640));
+    });
+
+    // ABA-13: the filtered-empty state lives in the same scroll area.
+    testWidgets(
+        'filtered-empty: "Nada encontrado" and "Limpar busca" scroll with '
+        'the search field (ABA-13)', (tester) async {
+      await tester.pumpWidget(_wrap(_FakeSongRepository([
+        _song(id: '1', name: 'Ave Maria', author: 'x'),
+      ])));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'zzzz');
+      await tester.pumpAndSettle();
+
+      Scrollable scrollOf(Finder f) => tester.widget<Scrollable>(
+          find.ancestor(of: f, matching: find.byType(Scrollable)).first);
+      expect(scrollOf(find.text('Limpar busca')),
+          same(scrollOf(find.byType(TextField))));
+      expect(scrollOf(find.text('Nada encontrado para "zzzz"')),
+          same(scrollOf(find.byType(TextField))));
     });
 
     testWidgets('loading: renders a 5-row skeleton with SearchField disabled', (
