@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 70,
+  "next_id": 72,
   "lessons": [
     {
       "id": "L-003",
@@ -1212,6 +1212,42 @@
       ],
       "created": "2026-12-23T01:48:21Z",
       "last_seen": "2026-12-23T01:48:21Z"
+    },
+    {
+      "id": "L-070",
+      "key": "surviving_mutant::when a layout falls back by available width assert where the moved element lands not only that nothing overflows or cuts",
+      "text": "When a layout falls back by available width, assert where the moved element lands, not only that nothing overflows or cuts",
+      "signal": "surviving_mutant",
+      "scope": "presentation/layout",
+      "status": "candidate",
+      "features": [
+        "telas-abas"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M5 library_screen.dart:324 (presentation/layout)"
+      ],
+      "created": "2026-12-23T12:46:48Z",
+      "last_seen": "2026-12-23T12:46:48Z"
+    },
+    {
+      "id": "L-071",
+      "key": "spec_precision_gap::when one acceptance criterion covers several screens check its placement claim against each screen s ui spec section before approval",
+      "text": "When one acceptance criterion covers several screens, check its placement claim against each screen's UI_SPEC section before approval",
+      "signal": "spec_precision_gap",
+      "scope": "specs",
+      "status": "candidate",
+      "features": [
+        "telas-abas"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ABA-09 vs UI_SPEC §6.8 (specs)"
+      ],
+      "created": "2026-12-23T12:46:48Z",
+      "last_seen": "2026-12-23T12:46:48Z"
     }
   ]
 }

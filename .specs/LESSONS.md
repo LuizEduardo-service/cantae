@@ -414,6 +414,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: ui-reviewer (project)
 - last seen: 2026-12-23T01:48:21Z
 
+### L-070 - When a layout falls back by available width, assert where the moved element lands, not only that nothing overflows or cuts
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `presentation/layout` · harmful: 0
+- features: telas-abas
+- evidence: M5 library_screen.dart:324 (presentation/layout)
+- last seen: 2026-12-23T12:46:48Z
+
+### L-071 - When one acceptance criterion covers several screens, check its placement claim against each screen's UI_SPEC section before approval
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `specs` · harmful: 0
+- features: telas-abas
+- evidence: ABA-09 vs UI_SPEC §6.8 (specs)
+- last seen: 2026-12-23T12:46:48Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
