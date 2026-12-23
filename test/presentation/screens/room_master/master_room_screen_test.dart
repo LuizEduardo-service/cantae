@@ -1156,15 +1156,20 @@ void main() {
           expect(tester.getSize(button).height,
               greaterThanOrEqualTo(CantaeSpacing.minTouchTarget));
         }
+        // The body's list (the warning now sits in its own fixed block).
+        final list = find
+            .descendant(
+                of: find.byType(ListView), matching: find.byType(Scrollable))
+            .first;
         await tester.scrollUntilVisible(
           find.text('Passar mestre'),
           200,
-          scrollable: find.byType(Scrollable).first,
+          scrollable: list,
         );
         await tester.scrollUntilVisible(
           find.byType(MixTrackRow),
           200,
-          scrollable: find.byType(Scrollable).first,
+          scrollable: list,
         );
         expect(tester.takeException(), isNull);
       });
@@ -1377,9 +1382,9 @@ void main() {
     });
 
     testWidgets(
-        'the footer, top to bottom: warning, "Manter aberta", "Trecho '
-        'recusado", controls, "Silenciar", the reason, the primary (SAL-02)',
-        (tester) async {
+        'the warning and "Manter aberta" fixed above the list; the footer, '
+        'top to bottom: "Trecho recusado", controls, "Silenciar", the reason, '
+        'the primary (SAL-02)', (tester) async {
       await pump(
         tester,
         _state(
@@ -1388,9 +1393,16 @@ void main() {
         ),
       );
 
-      final order = [
+      final bodyTop = tester.getRect(body()).top;
+      for (final item in [
         find.text('A sala fecha em 5 min sem atividade'),
         find.text('Manter aberta'),
+      ]) {
+        expect(find.descendant(of: body(), matching: item), findsNothing);
+        expect(tester.getRect(item).bottom, lessThanOrEqualTo(bodyTop),
+            reason: '$item');
+      }
+      final order = [
         find.text('Trecho recusado'),
         find.text('Marcar início do loop'),
         find.text('Silenciar'),
@@ -1535,6 +1547,50 @@ void main() {
     // matrix above still checks overflow and tap targets at every scale).
     group('real font', () {
       setUpAll(loadGeistFonts);
+
+      // The 25-min warning sits in the fixed top block, not in the footer
+      // scroll (ui-reviewer round 2).
+      for (final size in layoutMatrixSizes) {
+        for (final scale in [1.0, 1.3, 2.0]) {
+          testWidgets(
+              'the closing warning and "Manter aberta" are whole at '
+              '${size.width.toInt()}x${size.height.toInt()} $scale',
+              (tester) async {
+            await pump(
+              tester,
+              _state(view: _view(people: eight, closingSoon: true)),
+              size: size,
+              textScale: scale,
+            );
+
+            expect(tester.takeException(), isNull);
+            expectFullyVisible(
+                tester, find.text('A sala fecha em 5 min sem atividade'), size);
+            expectFullyVisible(tester, find.text('Manter aberta'), size);
+          });
+        }
+      }
+
+      testWidgets(
+          'with a request and a refused loop too, "Manter aberta" is whole at '
+          '320x640 1.3', (tester) async {
+        const size = Size(320, 640);
+        await pump(
+          tester,
+          _state(
+            view: _view(people: eight, closingSoon: true),
+            requests: const [RoomPersonView(id: _ana, name: 'Ana')],
+            loopRefused: true,
+          ),
+          size: size,
+          textScale: 1.3,
+        );
+
+        expect(tester.takeException(), isNull);
+        expectFullyVisible(tester, find.text('Manter aberta'), size);
+        expectFullyVisible(
+            tester, find.text('A sala fecha em 5 min sem atividade'), size);
+      });
 
       for (final size in layoutMatrixSizes) {
         for (final scale in [1.0, 1.3]) {

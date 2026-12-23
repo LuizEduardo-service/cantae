@@ -172,18 +172,15 @@ class _MasterRoomScreenState extends ConsumerState<MasterRoomScreen> {
         body: RoomLayout(
           // Fixed below the top line; with a large font on a short phone it
           // scrolls inside itself (SAL-11).
-          top: requests > 0 && state.inRoom && view != null
-              ? Padding(
-                  padding: const EdgeInsets.only(top: CantaeSpacing.space3),
-                  child: Semantics(
-                    liveRegion: true,
-                    child: TonalButton(
-                      label: context.l10n.masterRoomRequests(requests),
-                      onPressed: _openRequests,
-                    ),
-                  ),
-                )
-              : null,
+          top: (requests == 0 || !state.inRoom || view == null) &&
+                  state.closingSoonText == null
+              ? null
+              : _TopBlock(
+                  requests: state.inRoom && view != null ? requests : 0,
+                  onRequests: _openRequests,
+                  closingSoon: state.closingSoonText,
+                  onKeepOpen: _notifier.keepOpen,
+                ),
           // Two rows of the people list stay in view (SAL-04).
           minMiddle: 2 * CantaeSpacing.minTouchTarget,
           middle: !state.inRoom || view == null
@@ -198,6 +195,61 @@ class _MasterRoomScreenState extends ConsumerState<MasterRoomScreen> {
           footer: _Footer(state: state, notifier: _notifier),
         ),
       ),
+    );
+  }
+}
+
+/// Fixed below the top line, out of the footer scroll: the requests button
+/// and the 25-min warning with "Manter aberta" (SAL-01, CTL-28). With a
+/// large font on a short phone it scrolls inside itself (SAL-11).
+class _TopBlock extends StatelessWidget {
+  const _TopBlock({
+    required this.requests,
+    required this.onRequests,
+    required this.closingSoon,
+    required this.onKeepOpen,
+  });
+
+  final int requests;
+  final VoidCallback onRequests;
+  final String? closingSoon;
+  final VoidCallback onKeepOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final closingSoon = this.closingSoon;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (requests > 0) ...[
+          const SizedBox(height: CantaeSpacing.space3),
+          Semantics(
+            liveRegion: true,
+            child: TonalButton(
+              label: context.l10n.masterRoomRequests(requests),
+              onPressed: onRequests,
+            ),
+          ),
+        ],
+        if (closingSoon != null) ...[
+          const SizedBox(height: CantaeSpacing.space3),
+          Semantics(
+            liveRegion: true,
+            child: InlineBanner(
+              variant: InlineBannerVariant.warning,
+              title: closingSoon,
+            ),
+          ),
+          const SizedBox(height: CantaeSpacing.space2),
+          // A tonal button, not the banner's text action: 44 dp to tap
+          // (CTL-28).
+          TonalButton(
+            label: context.l10n.masterRoomKeepOpen,
+            onPressed: onKeepOpen,
+          ),
+        ],
+      ],
     );
   }
 }
@@ -844,7 +896,6 @@ class _Footer extends StatelessWidget {
     final reason = state.song == null && !state.handingOver
         ? null
         : state.actionBlockedReason;
-    final closingSoon = state.closingSoonText;
     final refused = state.loopRefusedText;
     final loop = state.loop;
     final listening = state.song != null && (state.view?.localReady ?? false);
@@ -866,23 +917,6 @@ class _Footer extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (closingSoon != null) ...[
-          Semantics(
-            liveRegion: true,
-            child: InlineBanner(
-              variant: InlineBannerVariant.warning,
-              title: closingSoon,
-            ),
-          ),
-          const SizedBox(height: CantaeSpacing.space2),
-          // A tonal button, not the banner's text action: 44 dp to tap
-          // (CTL-28).
-          TonalButton(
-            label: context.l10n.masterRoomKeepOpen,
-            onPressed: notifier.keepOpen,
-          ),
-          const SizedBox(height: CantaeSpacing.space3),
-        ],
         if (refused != null) ...[
           Semantics(
             liveRegion: true,

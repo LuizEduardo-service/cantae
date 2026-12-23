@@ -52,7 +52,7 @@ The preview (https://claude.ai/artifact/HRMDQdZP8HQV8ainyRZfFq) and UI_SPEC §6.
 **Acceptance Criteria**:
 
 1. SAL-01: The Mestre's top line SHALL show "Encerrar" on the left and "Sala 4827" on the right; while there are requests, a full-width "N pedidos para entrar" button SHALL show just below it and open the requests sheet; the footer SHALL NOT show "Encerrar".
-2. SAL-02: The fixed footer SHALL show, top to bottom: the 25-min warning and "Manter aberta" when due; "Trecho recusado" when due; with a song, `MasterRoomControls`; "Silenciar" / "Voltar o áudio"; and the primary "Iniciar para todos" / "Pausar para todos" / "Continuar para todos", with its disabled reason above it.
+2. SAL-02: The 25-min warning and "Manter aberta" SHALL sit fixed below the top line (with the requests button), whole at every size and scale, out of the footer scroll. The fixed footer SHALL show, top to bottom: "Trecho recusado" when due; with a song, `MasterRoomControls`; "Silenciar" / "Voltar o áudio"; and the primary "Iniciar para todos" / "Pausar para todos" / "Continuar para todos", with its disabled reason above it.
 3. SAL-03: Only the area between the top line and the footer SHALL scroll. It holds the song header, the summary, the loop progress, "Trocar música", the banners, "Pessoas / Letra", the list or the lyrics, and then "Seu naipe", the mix and the metronome row.
 4. SAL-04: WHILE 8 people are in the room, the loop and metronome row (`MasterRoomControls`, with its disabled reasons), the primary action and "Silenciar" SHALL be fully visible without scrolling at 320×640, 360×640, 390×844 and 600×960 at 100 % and 130 % (measured with the real Geist font), and the primary action and "Silenciar" SHALL be at least 56 dp tall. WHILE the screen height is below 700 dp, "Silenciar" SHALL sit beside the primary action.
 5. SAL-05: WHEN "Encerrar" or system back is used THEN the existing ConfirmSheet "Encerrar a sala?" SHALL show, as today.
@@ -89,7 +89,7 @@ The preview (https://claude.ai/artifact/HRMDQdZP8HQV8ainyRZfFq) and UI_SPEC §6.
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
 | SAL-01 | P1: Mestre | T8 | Done |
-| SAL-02 | P1: Mestre | T8 | Done |
+| SAL-02 | P1: Mestre | T8, T17 | Done |
 | SAL-03 | P1: Mestre | T8 | Done |
 | SAL-04 | P1: Mestre | T8, T11, T13 | Done |
 | SAL-05 | P1: Mestre | T8 | Done |

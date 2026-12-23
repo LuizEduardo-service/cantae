@@ -359,7 +359,7 @@ T14 → T15 → T16 → T17 → T18 → T19 → T20
 
 ---
 
-### T17: Closing warning fixed above the Mestre footer [ ]
+### T17: Closing warning fixed above the Mestre footer [x]
 
 **What**: The 25-min warning and "Manter sala aberta" leave the footer scroll for a fixed strip in the top block (sev 2).
 **Where**: `lib/presentation/screens/room_master/master_room_screen.dart`
@@ -368,7 +368,7 @@ T14 → T15 → T16 → T17 → T18 → T19 → T20
 
 **Done when**:
 
-- [ ] Warning and "Manter sala aberta" whole at every size and scale, also with a request and a refused loop
+- [x] Warning and "Manter sala aberta" whole at every size and scale, also with a request and a refused loop
 
 **Tests**: widget
 **Gate**: quick
