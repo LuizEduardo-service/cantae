@@ -10,6 +10,7 @@ import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
 import 'buttons.dart';
+import 'time_code_field.dart';
 import 'naipe_labels.dart';
 import 'voice_part_badge.dart';
 
@@ -174,29 +175,21 @@ class SegmentRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: CantaeSpacing.space2),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _TimeField(
-                  key: ValueKey('${segment.id}-start'),
-                  label: context.l10n.segmentStart,
-                  ms: segment.startMs,
-                  invalid: startInvalid,
-                  onSubmit: (text) => onType(SegmentEdge.start, text),
-                ),
-              ),
-              const SizedBox(width: CantaeSpacing.space2),
-              Expanded(
-                child: _TimeField(
-                  key: ValueKey('${segment.id}-end'),
-                  label: context.l10n.segmentEnd,
-                  ms: segment.endMs,
-                  invalid: endInvalid,
-                  onSubmit: (text) => onType(SegmentEdge.end, text),
-                ),
-              ),
-            ],
+          TimeCodeFieldPair(
+            start: TimeCodeField.pill(
+              key: ValueKey('${segment.id}-start'),
+              label: context.l10n.segmentStart,
+              ms: segment.startMs,
+              invalid: startInvalid,
+              onSubmit: (text) => onType(SegmentEdge.start, text),
+            ),
+            end: TimeCodeField.pill(
+              key: ValueKey('${segment.id}-end'),
+              label: context.l10n.segmentEnd,
+              ms: segment.endMs,
+              invalid: endInvalid,
+              onSubmit: (text) => onType(SegmentEdge.end, text),
+            ),
           ),
           for (final issue in issues) ...[
             const SizedBox(height: CantaeSpacing.space1),
@@ -230,104 +223,6 @@ class SegmentRow extends StatelessWidget {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// A `mm:ss.s` field: sends the text when submitted or left, and follows
-/// the segment when it changes elsewhere (a drag) while not being edited.
-class _TimeField extends StatefulWidget {
-  const _TimeField({
-    super.key,
-    required this.label,
-    required this.ms,
-    required this.invalid,
-    required this.onSubmit,
-  });
-
-  final String label;
-  final int ms;
-  final bool invalid;
-  final ValueChanged<String> onSubmit;
-
-  @override
-  State<_TimeField> createState() => _TimeFieldState();
-}
-
-class _TimeFieldState extends State<_TimeField> {
-  late final _controller =
-      TextEditingController(text: TimeCode.format(widget.ms));
-  final _focus = FocusNode();
-
-  // Submitting also unfocuses: the same text is sent once.
-  String? _sent;
-
-  @override
-  void initState() {
-    super.initState();
-    _focus.addListener(() {
-      if (!_focus.hasFocus) _submit(_controller.text);
-    });
-  }
-
-  @override
-  void didUpdateWidget(_TimeField old) {
-    super.didUpdateWidget(old);
-    final text = TimeCode.format(widget.ms);
-    // A refusal (invalid flips) lets the same text be sent again (#1).
-    if (old.ms != widget.ms || old.invalid != widget.invalid) _sent = null;
-    if (old.ms != widget.ms && !_focus.hasFocus) _controller.text = text;
-  }
-
-  void _submit(String text) {
-    if (text == _sent) return;
-    if (text != TimeCode.format(widget.ms) || widget.invalid) {
-      _sent = text;
-      widget.onSubmit(text);
-    }
-  }
-
-  @override
-  void dispose() {
-    _focus.dispose();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<CantaeColors>()!;
-    final radius = BorderRadius.circular(CantaeRadii.radiusMd);
-    return TextField(
-      controller: _controller,
-      focusNode: _focus,
-      keyboardType: TextInputType.datetime,
-      onSubmitted: _submit,
-      style: CantaeTypography.mono.copyWith(color: colors.text),
-      decoration: InputDecoration(
-        labelText: widget.label,
-        labelStyle: CantaeTypography.body.copyWith(color: colors.text2),
-        errorText: widget.invalid ? context.l10n.invalidTime : null,
-        errorStyle: CantaeTypography.caption.copyWith(color: colors.onDanger),
-        filled: true,
-        fillColor: colors.fillField,
-        border: OutlineInputBorder(
-          borderRadius: radius,
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: radius,
-          borderSide: BorderSide(color: colors.accent, width: 2),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: radius,
-          borderSide: BorderSide(color: colors.dangerSolid, width: 2),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: radius,
-          borderSide: BorderSide(color: colors.dangerSolid, width: 2),
-        ),
       ),
     );
   }

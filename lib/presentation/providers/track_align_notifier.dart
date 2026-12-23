@@ -201,17 +201,32 @@ class TrackAlignNotifier extends StateNotifier<TrackAlignState> {
     await _engine.setTrackSolo(trackId, solo);
   }
 
-  void setLoopStart(int startMs) {
-    if (startMs < 0) return;
-    if (startMs >= state.loopEndMs) return;
-    state = state.copyWith(loopStartMs: startMs);
+  /// A start at or past the end pushes the end along, keeping the length,
+  /// up to the song end (TCF-22).
+  /// Returns false when the start is refused.
+  bool setLoopStart(int startMs) {
+    final durationMs = state.durationMs;
+    if (startMs < 0 || (durationMs != null && startMs >= durationMs)) {
+      return false;
+    }
+    var endMs = state.loopEndMs;
+    if (startMs >= endMs) {
+      endMs = startMs + (state.loopEndMs - state.loopStartMs);
+      if (durationMs != null && endMs > durationMs) endMs = durationMs;
+    }
+    state = state.copyWith(loopStartMs: startMs, loopEndMs: endMs);
+    return true;
   }
 
-  void setLoopEnd(int endMs) {
-    if (endMs <= state.loopStartMs) return;
+  /// An end past the song end becomes the song end (TCF-23).
+  /// Returns false when the end is refused (not after the start).
+  bool setLoopEnd(int endMs) {
     final durationMs = state.durationMs;
-    if (durationMs != null && endMs > durationMs) return;
-    state = state.copyWith(loopEndMs: endMs);
+    final capped =
+        durationMs != null && endMs > durationMs ? durationMs : endMs;
+    if (capped <= state.loopStartMs) return false;
+    state = state.copyWith(loopEndMs: capped);
+    return true;
   }
 
   Future<void> toggleTest() async {

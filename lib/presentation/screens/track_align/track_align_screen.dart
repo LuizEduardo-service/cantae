@@ -14,6 +14,7 @@ import '../../widgets/confirm_sheet.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/inline_banner.dart';
 import '../../widgets/nav_pill.dart';
+import '../../widgets/time_code_field.dart';
 import '../../widgets/toast.dart';
 import '../../widgets/track_align_row.dart';
 
@@ -61,10 +62,15 @@ class TrackAlignScreen extends ConsumerWidget {
     // System back asks like "‹" does (NAV-21).
     final unsaved = ref
         .watch(trackAlignProvider(songId).select((s) => s.hasUnsavedChanges));
-    return PopScope(
-      canPop: !unsaved,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _handleBack(context, ref.read(trackAlignProvider(songId)));
+    return _BackGuard(
+      unsaved: unsaved,
+      onBlocked: () {
+        final state = ref.read(trackAlignProvider(songId));
+        if (state.hasUnsavedChanges) {
+          _handleBack(context, state);
+        } else {
+          Navigator.maybePop(context);
+        }
       },
       child: _screen(context, ref),
     );
@@ -109,6 +115,53 @@ class TrackAlignScreen extends ConsumerWidget {
         );
     }
   }
+}
+
+/// Holds system back while there are unsaved changes or a field is being
+/// edited. An edit in progress loses the focus first, so its value is sent
+/// before [onBlocked] decides (TCF-25).
+class _BackGuard extends StatefulWidget {
+  const _BackGuard({
+    required this.unsaved,
+    required this.onBlocked,
+    required this.child,
+  });
+
+  final bool unsaved;
+  final VoidCallback onBlocked;
+  final Widget child;
+
+  @override
+  State<_BackGuard> createState() => _BackGuardState();
+}
+
+class _BackGuardState extends State<_BackGuard> {
+  bool _editing = false;
+
+  Future<void> _blocked() async {
+    if (_editing) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      // The focus change sends the value in a microtask; the next frame
+      // rebuilds the PopScope, so a clean pop is no longer held.
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return;
+    }
+    widget.onBlocked();
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+        canPop: !widget.unsaved && !_editing,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _blocked();
+        },
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onFocusChange: (editing) => setState(() => _editing = editing),
+          child: widget.child,
+        ),
+      );
 }
 
 class _StateScaffold extends StatelessWidget {
@@ -272,24 +325,17 @@ class _LoadedScaffold extends StatelessWidget {
             style: CantaeTypography.caption.copyWith(color: colors.text2),
           ),
           const SizedBox(height: CantaeSpacing.space2),
-          Row(
-            children: [
-              Expanded(
-                child: _LoopField(
-                  label: context.l10n.segmentStart,
-                  valueMs: state.loopStartMs,
-                  onChanged: notifier.setLoopStart,
-                ),
-              ),
-              const SizedBox(width: CantaeSpacing.space3),
-              Expanded(
-                child: _LoopField(
-                  label: context.l10n.segmentEnd,
-                  valueMs: state.loopEndMs,
-                  onChanged: notifier.setLoopEnd,
-                ),
-              ),
-            ],
+          TimeCodeFieldPair(
+            start: TimeCodeField.compact(
+              label: context.l10n.segmentStart,
+              ms: state.loopStartMs,
+              onSubmit: notifier.setLoopStart,
+            ),
+            end: TimeCodeField.compact(
+              label: context.l10n.segmentEnd,
+              ms: state.loopEndMs,
+              onSubmit: notifier.setLoopEnd,
+            ),
           ),
           const SizedBox(height: CantaeSpacing.space4),
           if (state.saveError != null) ...[
@@ -318,105 +364,6 @@ class _LoadedScaffold extends StatelessWidget {
               label: context.l10n.saveDelays,
               loading: state.saving,
               onPressed: onSave,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Inline `mm:ss.s` field for the loop region — screen-local, not shared
-/// (unlike `TrackAlignRow`'s own offset field, this has no mudo/solo UI).
-class _LoopField extends StatefulWidget {
-  const _LoopField({
-    required this.label,
-    required this.valueMs,
-    required this.onChanged,
-  });
-
-  final String label;
-  final int valueMs;
-  final ValueChanged<int> onChanged;
-
-  @override
-  State<_LoopField> createState() => _LoopFieldState();
-}
-
-class _LoopFieldState extends State<_LoopField> {
-  late final TextEditingController _controller;
-  late final FocusNode _focusNode;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(
-      text: TrackAlignDuration.format(widget.valueMs),
-    );
-    _focusNode = FocusNode();
-    _focusNode.addListener(_handleFocusChange);
-  }
-
-  @override
-  void didUpdateWidget(_LoopField oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.valueMs != widget.valueMs) {
-      final formatted = TrackAlignDuration.format(widget.valueMs);
-      if (_controller.text != formatted) {
-        _controller.text = formatted;
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _focusNode.removeListener(_handleFocusChange);
-    _focusNode.dispose();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _handleFocusChange() {
-    if (!_focusNode.hasFocus) {
-      _controller.text = TrackAlignDuration.format(widget.valueMs);
-    }
-  }
-
-  void _handleChanged(String value) {
-    final ms = TrackAlignDuration.parse(value);
-    if (ms != null) {
-      widget.onChanged(ms);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<CantaeColors>()!;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.fillField,
-        borderRadius: BorderRadius.circular(CantaeRadii.radiusSm),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: CantaeSpacing.space3),
-      child: Row(
-        children: [
-          Text(
-            widget.label,
-            style: CantaeTypography.caption.copyWith(color: colors.text2),
-          ),
-          const SizedBox(width: CantaeSpacing.space2),
-          Expanded(
-            child: TextField(
-              controller: _controller,
-              focusNode: _focusNode,
-              textAlign: TextAlign.right,
-              onChanged: _handleChanged,
-              style: CantaeTypography.mono.copyWith(color: colors.text),
-              decoration: const InputDecoration(
-                isDense: true,
-                border: InputBorder.none,
-              ),
             ),
           ),
         ],

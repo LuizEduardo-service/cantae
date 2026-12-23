@@ -1,9 +1,14 @@
 import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/theme/cantae_colors.dart';
+import 'package:cantae/l10n/l10n.dart';
+import 'package:cantae/presentation/widgets/naipe_labels.dart';
 import 'package:cantae/presentation/widgets/track_align_row.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/geist_fonts.dart';
 
 Widget _wrap(Widget child, {ThemeData? theme}) {
   return MaterialApp(
@@ -30,57 +35,57 @@ void main() {
       );
 
       expect(find.text('Soprano'), findsOneWidget);
-      expect(find.text('0:01.5'), findsOneWidget);
+      expect(find.text('00:01.5'), findsOneWidget);
+      expect(find.text('Atraso'), findsOneWidget);
       expect(find.widgetWithText(InkWell, 'M'), findsOneWidget);
       expect(find.widgetWithText(InkWell, 'S'), findsOneWidget);
     });
 
-    testWidgets('editing with a valid value calls onOffsetChanged in ms', (
-      tester,
-    ) async {
-      int? changedMs;
-      await tester.pumpWidget(
-        _wrap(
-          TrackAlignRow(
-            naipe: Naipe.soprano,
-            startDelayMs: 0,
-            muted: false,
-            solo: false,
-            onOffsetChanged: (ms) => changedMs = ms,
-            onMuteChanged: (_) {},
-            onSoloChanged: (_) {},
-          ),
-        ),
-      );
+    TrackAlignRow row(List<int> sent, {int ms = 0}) => TrackAlignRow(
+          naipe: Naipe.soprano,
+          startDelayMs: ms,
+          muted: false,
+          solo: false,
+          onOffsetChanged: sent.add,
+          onMuteChanged: (_) {},
+          onSoloChanged: (_) {},
+        );
 
-      await tester.enterText(find.byType(TextField), '0:01.5');
+    testWidgets(
+        'typing sends nothing; done sends the delay once in ms (TCF-16)',
+        (tester) async {
+      final sent = <int>[];
+      await tester.pumpWidget(_wrap(row(sent)));
+
+      await tester.enterText(find.byType(TextField), '00015');
+      await tester.pump();
+      expect(sent, isEmpty);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
 
-      expect(changedMs, 1500);
+      expect(sent, [1500]);
     });
 
-    testWidgets('editing with an invalid value does not call onOffsetChanged', (
-      tester,
-    ) async {
-      var called = false;
-      await tester.pumpWidget(
-        _wrap(
-          TrackAlignRow(
-            naipe: Naipe.soprano,
-            startDelayMs: 0,
-            muted: false,
-            solo: false,
-            onOffsetChanged: (_) => called = true,
-            onMuteChanged: (_) {},
-            onSoloChanged: (_) {},
-          ),
-        ),
-      );
+    testWidgets('an invalid delay reverts without a call (TCF-18)',
+        (tester) async {
+      final sent = <int>[];
+      await tester.pumpWidget(_wrap(row(sent, ms: 1500)));
 
-      await tester.enterText(find.byType(TextField), 'abc');
+      await tester.enterText(find.byType(TextField), '00999');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
 
-      expect(called, isFalse);
+      expect(sent, isEmpty);
+      expect(find.text('00:01.5'), findsOneWidget);
+      expect(find.text('Tempo inválido.'), findsOneWidget);
+    });
+
+    testWidgets('the screen reader says "Atraso de Soprano" (TCF-16)',
+        (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(_wrap(row([])));
+      expect(find.bySemanticsLabel('Atraso de Soprano'), findsOneWidget);
+      handle.dispose();
     });
 
     testWidgets('tapping M calls onMuteChanged with the toggled value', (
@@ -198,11 +203,41 @@ void main() {
       expect(TrackAlignDuration.format(1500), '0:01.5');
       expect(TrackAlignDuration.format(65400), '1:05.4');
     });
+  });
 
-    test('parse rejects malformed or out-of-range input', () {
-      expect(TrackAlignDuration.parse('abc'), isNull);
-      expect(TrackAlignDuration.parse('0:60.0'), isNull);
-      expect(TrackAlignDuration.parse('0:01.5'), 1500);
-    });
+  group('with Geist', () {
+    setUpAll(loadGeistFonts);
+
+    for (final width in [360.0, 390.0]) {
+      testWidgets('at $width dp no naipe name breaks beside the delay (TCF-26)',
+          (tester) async {
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = Size(width, 800);
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(_wrap(SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(children: [
+            for (final naipe in Naipe.values)
+              TrackAlignRow(
+                naipe: naipe,
+                startDelayMs: 0,
+                muted: false,
+                solo: false,
+                onOffsetChanged: (_) {},
+                onMuteChanged: (_) {},
+                onSoloChanged: (_) {},
+              ),
+          ]),
+        )));
+        for (final naipe in Naipe.values) {
+          final name = tester.renderObject<RenderParagraph>(
+              find.text(naipeLabel(l10nPtBr, naipe)));
+          expect(name.getMaxIntrinsicWidth(double.infinity),
+              lessThanOrEqualTo(name.size.width + 0.5),
+              reason: '${naipe.name} breaks');
+        }
+      });
+    }
   });
 }

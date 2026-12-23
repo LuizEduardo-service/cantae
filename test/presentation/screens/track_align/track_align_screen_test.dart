@@ -11,14 +11,21 @@ import 'package:cantae/domain/entities/song_track.dart';
 import 'package:cantae/domain/repositories/song_repository.dart';
 import 'package:cantae/presentation/providers/audio_playback_engine_provider.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
+import 'package:cantae/presentation/providers/track_align_notifier.dart';
 import 'package:cantae/presentation/screens/track_align/track_align_screen.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/widgets/buttons.dart';
 import 'package:cantae/presentation/widgets/voice_part_badge.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
+import 'package:cantae/presentation/widgets/time_code_field.dart';
+
+import '../../../helpers/geist_fonts.dart';
+import '../../../helpers/layout_matrix.dart';
 
 class _FakeAudioPlaybackEngine implements AudioPlaybackEngine {
   bool throwOnLoad = false;
@@ -375,10 +382,12 @@ void main() {
       await tester.pumpWidget(_wrap(engine: engine, repo: repo));
       await tester.pumpAndSettle();
 
-      await tester.enterText(find.byType(TextField).first, '0:01.5');
+      // The delay is sent on done (TCF-08, TCF-16).
+      await tester.enterText(find.byType(TextField).first, '00015');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
 
-      expect(find.text('0:01.5'), findsOneWidget);
+      expect(find.text('00:01.5'), findsOneWidget);
     });
 
     testWidgets('tocar mudo/solo reflete visualmente na linha', (
@@ -394,6 +403,106 @@ void main() {
 
       final opacity = tester.widget<Opacity>(find.byType(Opacity).first);
       expect(opacity.opacity, 0.25);
+    });
+
+    group('"Testar trecho" fields (TCF-17, TCF-18)', () {
+      Finder field(String label) => find.widgetWithText(TextField, label).last;
+      TrackAlignState state(WidgetTester tester) => ProviderScope.containerOf(
+              tester.element(find.byType(TrackAlignScreen)))
+          .read(trackAlignProvider('song-1'));
+
+      Future<void> submit(WidgetTester tester, String label, String digits,
+          {bool done = true}) async {
+        await tester.enterText(field(label), digits);
+        await tester.pump();
+        if (!done) return;
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pump();
+      }
+
+      testWidgets('typing sends nothing; done sets the start and the end',
+          (tester) async {
+        await tester.pumpWidget(_wrap(
+            engine: _FakeAudioPlaybackEngine(),
+            repo: _FakeSongRepository(initialSong: _songWith())));
+        await tester.pumpAndSettle();
+        expect(find.text('00:02.0'), findsOneWidget);
+
+        await submit(tester, 'Início', '00010', done: false);
+        expect(state(tester).loopStartMs, 0);
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pump();
+        expect(state(tester).loopStartMs, 1000);
+
+        await submit(tester, 'Fim', '00015');
+        expect(state(tester).loopEndMs, 1500);
+      });
+
+      // Regression (Verifier iteration 3): an end already at the song end,
+      // capped again, showed "Tempo inválido.".
+      testWidgets('an end past the song end, twice, shows no warning (TCF-23)',
+          (tester) async {
+        await tester.pumpWidget(_wrap(
+            engine: _FakeAudioPlaybackEngine(),
+            repo: _FakeSongRepository(initialSong: _songWith())));
+        await tester.pumpAndSettle();
+
+        await submit(tester, 'Fim', '00120'); // 12 s on a 10 s song
+        await tester.pump();
+        expect(state(tester).loopEndMs, 10000);
+        await submit(tester, 'Fim', '00150');
+        await tester.pump();
+        expect(state(tester).loopEndMs, 10000);
+        expect(find.text('00:10.0'), findsOneWidget);
+        expect(find.text('Tempo inválido.'), findsNothing);
+      });
+
+      // Regression (ui-reviewer round 3): the start pushed the end while the
+      // end had focus; leaving the end untouched showed "Tempo inválido.".
+      testWidgets('a pushed end that has focus shows the new end (TCF-22)',
+          (tester) async {
+        await tester.pumpWidget(_wrap(
+            engine: _FakeAudioPlaybackEngine(),
+            repo: _FakeSongRepository(initialSong: _songWith())));
+        await tester.pumpAndSettle();
+
+        await tester.enterText(field('Início'), '00050');
+        await tester.tap(field('Fim')); // the start leaves, pushing the end
+        await tester.pumpAndSettle();
+        expect(state(tester).loopEndMs, 7000);
+        expect(find.text('00:07.0'), findsOneWidget);
+
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pumpAndSettle();
+        expect(state(tester).loopEndMs, 7000);
+        expect(find.text('Tempo inválido.'), findsNothing);
+      });
+
+      testWidgets('an invalid or refused time reverts', (tester) async {
+        await tester.pumpWidget(_wrap(
+            engine: _FakeAudioPlaybackEngine(),
+            repo: _FakeSongRepository(initialSong: _songWith())));
+        await tester.pumpAndSettle();
+
+        await submit(tester, 'Início', '00999'); // 00:99.9
+        expect(state(tester).loopStartMs, 0);
+        expect(find.text('00:00.0'), findsWidgets);
+
+        // TCF-18: a refused end (before the start) reverts and says so.
+        await submit(tester, 'Fim', '00000');
+        await tester.pump();
+        expect(state(tester).loopEndMs, 2000);
+        expect(
+            find.descendant(
+                of: field('Fim'), matching: find.text('Tempo inválido.')),
+            findsOneWidget);
+
+        // TCF-22: a start past the end pushes the end along.
+        await submit(tester, 'Início', '00050');
+        await tester.pump();
+        expect(
+            (state(tester).loopStartMs, state(tester).loopEndMs), (5000, 7000));
+      });
     });
 
     testWidgets('"Ouvir em loop" vira "Parar" enquanto testando', (
@@ -462,7 +571,9 @@ void main() {
         await tester.pumpWidget(_wrap(engine: engine, repo: repo));
         await tester.pumpAndSettle();
 
-        await tester.enterText(find.byType(TextField).first, '0:01.5');
+        // The delay is sent on done (TCF-08, TCF-16).
+        await tester.enterText(find.byType(TextField).first, '00015');
+        await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pump();
 
         await tester.tap(find.text('‹ Ave Maria'));
@@ -485,7 +596,9 @@ void main() {
         await tester.pumpWidget(_wrap(engine: engine, repo: repo));
         await tester.pumpAndSettle();
 
-        await tester.enterText(find.byType(TextField).first, '0:01.5');
+        // The delay is sent on done (TCF-08, TCF-16).
+        await tester.enterText(find.byType(TextField).first, '00015');
+        await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pump();
 
         await tester.tap(find.text('‹ Ave Maria'));
@@ -498,9 +611,56 @@ void main() {
 
         expect(find.text('Descartar alterações?'), findsNothing);
         expect(find.text('route:song-detail:song-1'), findsNothing);
-        expect(find.text('0:01.5'), findsOneWidget);
+        expect(find.text('00:01.5'), findsOneWidget);
       },
     );
+
+    // Regression (ui-reviewer): the value being typed was lost on system
+    // back, and the screen left without asking.
+    testWidgets('system back sends the delay being typed, then asks (TCF-25)',
+        (tester) async {
+      await tester.pumpWidget(_wrap(
+          engine: _FakeAudioPlaybackEngine(),
+          repo: _FakeSongRepository(initialSong: _songWith())));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(TextField).first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, '00015');
+      await tester.pump();
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Descartar alterações?'), findsOneWidget);
+      expect(find.text('00:01.5'), findsOneWidget);
+    });
+
+    testWidgets(
+        'system back with a field focused and nothing changed leaves '
+        '(TCF-25)', (tester) async {
+      final router = _buildRouter();
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          audioPlaybackEngineProvider
+              .overrideWithValue(_FakeAudioPlaybackEngine()),
+          songRepositoryProvider
+              .overrideWithValue(_FakeSongRepository(initialSong: _songWith())),
+        ],
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      ));
+      router.go('/songs/song-1');
+      await tester.pumpAndSettle();
+      router.push('/track-align/song-1');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(TextField).first);
+      await tester.pumpAndSettle();
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Descartar alterações?'), findsNothing);
+      expect(find.text('route:song-detail:song-1'), findsOneWidget);
+    });
 
     testWidgets('system back with unsaved changes asks first too (NAV-21)',
         (tester) async {
@@ -508,7 +668,9 @@ void main() {
       final repo = _FakeSongRepository(initialSong: _songWith());
       await tester.pumpWidget(_wrap(engine: engine, repo: repo));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField).first, '0:01.5');
+      // The delay is sent on done (TCF-08, TCF-16).
+      await tester.enterText(find.byType(TextField).first, '00015');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
 
       await tester.binding.handlePopRoute();
@@ -548,4 +710,80 @@ void main() {
       expect(find.text('Soprano'), findsOneWidget);
     });
   });
+
+  // Measured with the real fonts, as on a phone.
+  group('with Geist', () {
+    setUpAll(loadGeistFonts);
+
+    testWidgets(
+        'delay and loop fields fit every size, scale and theme '
+        '(TCF-19)', (tester) async {
+      await expectLayoutMatrix(
+        tester,
+        (_) => ProviderScope(
+          overrides: [
+            audioPlaybackEngineProvider
+                .overrideWithValue(_FakeAudioPlaybackEngine()),
+            songRepositoryProvider.overrideWithValue(
+                _FakeSongRepository(initialSong: _songWith())),
+          ],
+          child: const TrackAlignScreen(songId: 'song-1'),
+        ),
+        verify: (_) => _expectTimesFit(tester),
+        settle: true,
+      );
+    });
+
+    // The list builds only what shows: scroll to the last field at the
+    // narrowest size with the largest fonts (TCF-19).
+    for (final scale in layoutMatrixScales) {
+      testWidgets('the last time field fits at 320x640, font $scale (TCF-19)',
+          (tester) async {
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = const Size(320, 640);
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(MediaQuery(
+          data: MediaQueryData.fromView(tester.view)
+              .copyWith(textScaler: TextScaler.linear(scale)),
+          child: ProviderScope(
+            overrides: [
+              audioPlaybackEngineProvider
+                  .overrideWithValue(_FakeAudioPlaybackEngine()),
+              songRepositoryProvider.overrideWithValue(
+                  _FakeSongRepository(initialSong: _songWith())),
+            ],
+            child: MaterialApp(
+                theme: AppTheme.light,
+                home: const TrackAlignScreen(songId: 'song-1')),
+          ),
+        ));
+        await tester.pumpAndSettle();
+        // To the end of the page, where the last field is.
+        await tester.drag(
+            find.byType(Scrollable).first, const Offset(0, -5000));
+        await tester.pumpAndSettle();
+        expect(find.byType(TimeCodeField), findsWidgets);
+        expect(tester.takeException(), isNull);
+        _expectTimesFit(tester);
+      });
+    }
+  });
+}
+
+/// Every built time field shows its whole text, without scrolling inside.
+void _expectTimesFit(WidgetTester tester) {
+  for (final element in find
+      .descendant(
+          of: find.byType(TimeCodeField), matching: find.byType(EditableText))
+      .evaluate()) {
+    RenderEditable? editable;
+    void visit(RenderObject o) =>
+        o is RenderEditable ? editable = o : o.visitChildren(visit);
+    visit(element.renderObject!);
+    final e = editable!;
+    expect(e.getMaxIntrinsicWidth(double.infinity),
+        lessThanOrEqualTo(e.size.width + 0.5),
+        reason: 'time cut: "${e.text?.toPlainText()}"');
+  }
 }

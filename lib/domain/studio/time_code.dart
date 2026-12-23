@@ -3,9 +3,9 @@ import 'package:cantae/domain/core/result.dart';
 
 /// `mm:ss.s` ↔ milliseconds (STU-12, STU-21).
 abstract final class TimeCode {
-  static final _pattern = RegExp(r'^(\d{2}):([0-5]\d)\.(\d)$');
+  static final _pattern = RegExp(r'^(\d{1,2}):([0-5]\d)\.(\d)$');
 
-  /// `time.format` when [text] is not exactly `mm:ss.s`.
+  /// `time.format` when [text] is not `m:ss.s` or `mm:ss.s` (TCF-13).
   static Result<int, ValidationFailure> parse(String text) {
     final match = _pattern.firstMatch(text);
     if (match == null) {

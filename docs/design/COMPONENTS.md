@@ -186,15 +186,26 @@ Círculo `accentSoft` com a foto de perfil ou a inicial do nome (`listTitle`, `o
 - Props: `name`, `photoPath` (caminho já resolvido; nulo sem foto), `size`. As telas usam `ProfilePhotoAvatar`, que resolve o arquivo guardado no perfil.
 
 ### `TrackAlignRow`
-Alinhamento de faixas: selo, nome, campo de atraso (`0:00.4`, mono), botões M (mudo) e S (solo) via `MuteSoloToggle`, forma de onda deslocada. Mudo esmaece a onda (25%); solo destaca o card com borda `accent`.
+Alinhamento de faixas: selo, nome, campo de atraso (`TimeCodeField.compact`, rótulo "Atraso", leitor "Atraso de Soprano"; com fonte grande desce para baixo do nome), botões M (mudo) e S (solo) via `MuteSoloToggle`, forma de onda deslocada. Mudo esmaece a onda (25%); solo destaca o card com borda `accent`.
 
 ### `SegmentRow`
 Studio: um trecho do áudio-fonte por card (`surface`, raio `radiusLg`).
 - Linha do destino (toque abre "Destino do trecho", ≥ 44 dp): `SegmentTargetBadge` + nome + seta; à direita, a duração em mono. Sem destino: selo "?" e "Escolher naipe"; Playback: selo neutro "P"; naipe extra: selo neutro com a inicial.
-- Campos "Início" e "Fim" em `mm:ss.s` (Geist Mono). Enviam ao confirmar ou ao sair do campo; seguem o arraste da alça quando não estão em edição. Valor inválido: "Tempo inválido." abaixo do campo e o valor anterior fica.
+- Campos "Início" e "Fim": `TimeCodeField.pill`. Enviam ao confirmar ou ao sair do campo; seguem o arraste da alça quando não estão em edição. Valor inválido: "Tempo inválido." abaixo do campo e o valor anterior fica.
 - Mensagens do trecho, uma por linha: as de bloqueio em `onDanger`, "Trechos sobrepostos" em `warningInline`.
 - `TonalButton`s "Ouvir" (vira "Parar", positivo, durante a prévia) e "Remover". Leitor de tela: "Destino: Soprano", "Ouvir trecho de Soprano", "Remover trecho de Soprano", "Duração 05:00.0".
 - Props: `segment`, `customNaipes`, `issues`, `startInvalid`, `endInvalid`, `playing`, `onTarget`, `onType(edge, text)`, `onPreview`, `onStop`, `onRemove`. `describeSegmentTarget` (mesmo arquivo) é o único lugar que converte um destino em cor, letra e nome.
+
+### `TimeCodeField`
+Campo de tempo `mm:ss.s` (Geist Mono), usado no Studio e no Alinhar entradas.
+- Teclado numérico; só dígitos. Os dígitos entram pela direita, como num cronômetro: `1`,`5`,`2`,`3`,`5` → `15:23.5`; apagar tira o último dígito; um 6º dígito empurra o mais antigo para fora (máximo `99:59.9`); tudo apagado mostra `00:00.0`.
+- Ao focar, seleciona o texto todo. Envia só ao confirmar ou ao sair do campo; tocar fora tira o foco. O mesmo valor de antes não é reenviado, salvo depois de recusado.
+- Segue o valor de fora (arraste, Fim empurrado) quando não está em foco, ou está em foco sem nada digitado (o valor novo fica selecionado).
+- `TimeCodeField.pill`: campo cheio `fillField`, raio `radiusMd`, rótulo flutuante; envia o texto e mostra "Tempo inválido." quando `invalid`. Usado em Início/Fim do `SegmentRow`.
+- `TimeCodeField.compact`: caixa `fillSecondary`, borda 1 dp `text3` (≥ 3:1 com `surface` nos dois temas), raio `radiusMd`, rótulo pequeno (`caption`) acima do número, número à direita. Valida sozinho: tempo válido sai em ms; inválido, ou recusado pela tela (`onSubmit` devolve `false`), volta ao anterior, mostra "Tempo inválido." e o anuncia ao leitor de tela; o aviso some na próxima edição ou quando o valor muda por fora. Um valor que a tela ajusta (Fim limitado ao fim da música) é aceito sem aviso. Usado no atraso do `TrackAlignRow` e em "Testar trecho".
+- Altura mínima `minTouchTarget`. Foco: borda 2 px `accent`; erro: 2 px `dangerSolid`. Leitor de tela: campo de texto com `semanticLabel` ou o rótulo ("Atraso de Soprano").
+- Props: `label`, `ms`, `onSubmit`, `semanticLabel`; `invalid` só no `pill`.
+- `TimeCodeFieldPair`: Início e Fim lado a lado, ou um sobre o outro quando a fonte do sistema não deixa os dois caberem (largura mínima `timeFieldWidth` escalada).
 
 ### `MuteSoloToggle`
 Botão quadrado 48×48 (`minTouchTarget`) de mudo ("M") ou solo ("S") de uma faixa. Usado em `TrackAlignRow` e `MixTrackRow`.

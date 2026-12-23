@@ -309,24 +309,60 @@ void main() {
           setup.container.read(trackAlignProvider('song-1').notifier);
       await _settle(setup.container, 'song-1');
 
-      notifier.setLoopEnd(0);
+      expect(notifier.setLoopEnd(0), isFalse);
 
       expect(
           setup.container.read(trackAlignProvider('song-1')).loopEndMs, 2000);
     });
 
-    test('rejects end > known duration', () async {
+    test('an end past the song end becomes the song end (TCF-23)', () async {
       final setup = _setUp();
       setup.engine.durationMsValue = 5000;
       addTearDown(setup.container.dispose);
-      final notifier =
-          setup.container.read(trackAlignProvider('song-1').notifier);
       await _settle(setup.container, 'song-1');
 
-      notifier.setLoopEnd(6000);
+      expect(
+          setup.container
+              .read(trackAlignProvider('song-1').notifier)
+              .setLoopEnd(6000),
+          isTrue);
 
       expect(
-          setup.container.read(trackAlignProvider('song-1')).loopEndMs, 2000);
+          setup.container.read(trackAlignProvider('song-1')).loopEndMs, 5000);
+    });
+
+    for (final (duration, end) in [(40000, 32000), (31000, 31000)]) {
+      test(
+          'a start past the end pushes the end, song of $duration ms '
+          '(TCF-22)', () async {
+        final setup = _setUp();
+        setup.engine.durationMsValue = duration;
+        addTearDown(setup.container.dispose);
+        await _settle(setup.container, 'song-1');
+
+        setup.container
+            .read(trackAlignProvider('song-1').notifier)
+            .setLoopStart(30000);
+
+        final state = setup.container.read(trackAlignProvider('song-1'));
+        expect((state.loopStartMs, state.loopEndMs), (30000, end));
+      });
+    }
+
+    test('a start at or past the song end is refused (TCF-22)', () async {
+      final setup = _setUp();
+      setup.engine.durationMsValue = 5000;
+      addTearDown(setup.container.dispose);
+      await _settle(setup.container, 'song-1');
+
+      expect(
+          setup.container
+              .read(trackAlignProvider('song-1').notifier)
+              .setLoopStart(5000),
+          isFalse);
+
+      final state = setup.container.read(trackAlignProvider('song-1'));
+      expect((state.loopStartMs, state.loopEndMs), (0, 2000));
     });
 
     test(

@@ -824,6 +824,15 @@
   "checkTrackFiles": "Verifique os arquivos das faixas e tente de novo.",
   "alignIntro": "Ajuste o atraso de entrada de cada naipe e teste com mudo, solo e loop.",
   "testSegment": "Testar trecho",
+  "delay": "Atraso",
+  "delayOf": "Atraso de {name}",
+  "@delayOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "listenInLoop": "Ouvir em loop",
   "saveDelays": "Salvar atrasos",
   "delaysSaveFailed": "Não foi possível salvar os atrasos.",
