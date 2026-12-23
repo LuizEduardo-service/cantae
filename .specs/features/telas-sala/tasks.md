@@ -164,7 +164,7 @@ T8 → T9
 
 ---
 
-### T7: Current lyric line kept in view [ ]
+### T7: Current lyric line kept in view [x]
 
 **What**: `LyricView` takes `keepCurrentInView` (default off): when the current line changes, it scrolls its scroll view so the line is fully visible, at once (no animation). COMPONENTS.md `LyricView` updated.
 **Where**: `lib/presentation/widgets/lyric_view.dart`
@@ -173,9 +173,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] In a scroll area shorter than the lyrics, each new current line ends fully inside the viewport
-- [ ] Off (the default), the scroll position does not move
-- [ ] Existing `LyricView` and Modo solo tests green
+- [x] In a scroll area shorter than the lyrics, each new current line ends fully inside the viewport
+- [x] Off (the default), the scroll position does not move
+- [x] Existing `LyricView` and Modo solo tests green
 
 **Tests**: widget
 **Gate**: build (end of phase)

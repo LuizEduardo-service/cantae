@@ -24,11 +24,16 @@ class LyricView extends StatelessWidget {
     required this.lines,
     required this.cursor,
     this.userVoicePart,
+    this.keepCurrentInView = false,
   });
 
   final List<LyricLine> lines;
   final LyricCursorResult cursor;
   final Naipe? userVoicePart;
+
+  /// Each new current line scrolls the enclosing scroll view until the line
+  /// is fully visible, at once (Tela do Cantor, SAL-09).
+  final bool keepCurrentInView;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +54,12 @@ class LyricView extends StatelessWidget {
           const SizedBox(height: CantaeSpacing.space3),
         ],
         if (current != null) ...[
-          _ActiveLine(line: lines[current]),
+          _ActiveLine(
+            // A new state per line: it scrolls once, when the line starts.
+            key: ValueKey(current),
+            line: lines[current],
+            keepInView: keepCurrentInView,
+          ),
           const SizedBox(height: CantaeSpacing.space3),
         ],
         if (next != null) ...[
@@ -97,13 +107,39 @@ class _NextLabel extends StatelessWidget {
   }
 }
 
-class _ActiveLine extends StatelessWidget {
-  const _ActiveLine({required this.line});
+class _ActiveLine extends StatefulWidget {
+  const _ActiveLine({super.key, required this.line, required this.keepInView});
 
   final LyricLine line;
+  final bool keepInView;
+
+  @override
+  State<_ActiveLine> createState() => _ActiveLineState();
+}
+
+class _ActiveLineState extends State<_ActiveLine> {
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.keepInView) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // Fully visible: aligned to the end when below the view, to the start
+      // when above it.
+      Scrollable.ensureVisible(
+        context,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+      Scrollable.ensureVisible(
+        context,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final line = widget.line;
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final naipe = line.naipe;
     final dynamics = line.dynamics;

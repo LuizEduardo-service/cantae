@@ -181,5 +181,67 @@ void main() {
 
       expect(tester.takeException(), isNull);
     });
+    // SAL-09: in a lyrics area shorter than its content, the current line
+    // stays fully in view as the song advances; off, nothing scrolls.
+    group('keepCurrentInView', () {
+      const viewport = 200.0;
+
+      Widget scrolled(int positionMs, {required bool keep}) => MaterialApp(
+            theme: AppTheme.light,
+            home: Scaffold(
+              body: Align(
+                alignment: Alignment.topCenter,
+                child: SizedBox(
+                  height: viewport,
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        // Banners above the lyrics push them out of view.
+                        const SizedBox(height: 2 * viewport),
+                        LyricView(
+                          lines: _lines,
+                          cursor: LyricCursor.at(_lines, positionMs),
+                          keepCurrentInView: keep,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+
+      // The current line's card.
+      void expectInView(WidgetTester tester, String text) {
+        final line = tester.getRect(find
+            .ancestor(of: find.text(text), matching: find.byType(Container))
+            .first);
+        expect(line.top, greaterThanOrEqualTo(0), reason: text);
+        expect(line.bottom, lessThanOrEqualTo(viewport), reason: text);
+      }
+
+      testWidgets('on: each new current line ends fully in view',
+          (tester) async {
+        for (final (ms, text) in [
+          (3000, 'Ave verum corpus'),
+          (6000, 'natum de Maria Virgine'),
+          (9500, 'vere passum immolatum'),
+        ]) {
+          await tester.pumpWidget(scrolled(ms, keep: true));
+          await tester.pump();
+          expectInView(tester, text);
+        }
+      });
+
+      testWidgets('off (the default): the scroll position does not move',
+          (tester) async {
+        await tester.pumpWidget(scrolled(6000, keep: false));
+        await tester.pump();
+
+        final position =
+            tester.state<ScrollableState>(find.byType(Scrollable)).position;
+        expect(position.pixels, 0);
+      });
+    });
   });
 }

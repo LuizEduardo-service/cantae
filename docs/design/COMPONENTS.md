@@ -209,6 +209,7 @@ Componente compartilhado por Cantor, Mestre, Visitante e Modo solo.
 - Sem dinâmica, o card mostra selo + nome do naipe; sem naipe, só a dinâmica. A linha atual é região viva com rótulo "Linha atual".
 - Antes da primeira linha, só "Próxima" + a primeira linha; na última linha, não há "Próxima".
 - Props: `lines` (só linhas com tempo, na ordem da letra), `cursor` (de `LyricCursor.at`, no domínio), `userVoicePart` (opcional; sem ele, não há "Próxima é sua"). "Próxima é sua" usa a cor do naipe (`VoicePartColors`, fundo do selo) e o texto diferente de "Próxima" diz o mesmo sem cor.
+- `keepCurrentInView` (padrão desligado): a cada nova linha atual, a área que rola anda, na hora e sem animação, até a linha ficar inteira à vista. Usado na Tela do Cantor, onde a letra é a única área que rola.
 - Nas salas, só o `LyricView` (e o `PlaybackProgress`) se reconstrói a cada posição.
 
 ### `LyricLineRow`
