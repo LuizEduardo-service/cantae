@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/time-code-field/spec.md`
 **Design**: inline. One widget `TimeCodeField` in `lib/presentation/widgets/time_code_field.dart` with a `TimeCodeFieldVariant { pill, compact }`, a private digits-only stopwatch `TextInputFormatter`, `onSubmit(String text)`. The pill variant shows the invalid message given by its parent; the compact variant parses with `TimeCode.parse` and reverts itself when the text is refused, calling `onSubmit` only with valid text. No new dependency.
 **Branch**: `feature/time-code-field`
-**Status**: Fix round 1 (Verifier FAIL M03 + ui-reviewer)
+**Status**: Fix round 2 (Verifier iteration 2 FAIL M03b, M29 + ui-reviewer round 2)
 
 ---
 
@@ -48,6 +48,12 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 ```
 T7 → T8 → T9 → T10 → T11 → T12
+```
+
+### Phase 3: Fix round 2 (sequential)
+
+```
+T13 → T14
 ```
 
 ---
@@ -246,4 +252,36 @@ T7 → T8 → T9 → T10 → T11 → T12
 - [x] Red first: loop 0–2 s, start 30 s → 30–32 s; with a 31 s song → 30–31 s; end 99 s on a 31 s song → end 31 s
 
 **Tests**: unit + widget
+**Gate**: build
+
+---
+
+### T13: Tests for the two surviving mutants [x]
+
+**What**: typed digits mixed with a letter at the cursor are refused (M03b); an invalid pill field resends its current value on done (M29). Test only.
+**Where**: `test/presentation/widgets/time_code_field_test.dart`
+**Depends on**: None (after Phase 2)
+**Requirement**: TCF-06, TCF-10
+
+**Done when**:
+
+- [x] Both pass on the real code; the Verifier probed that each fails under its mutant
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T14: The "Tempo inválido." warning tells the truth [ ]
+
+**What**: a compact field treats a submit as refused only when the parent left the value unchanged (a capped end is accepted, TCF-23); an outside change hides the warning; a refusal is announced to the screen reader.
+**Where**: `lib/presentation/widgets/time_code_field.dart`
+**Depends on**: T13
+**Requirement**: TCF-18
+
+**Done when**:
+
+- [ ] Red first: a capped value shows no warning; the warning goes on an outside change; the refusal is announced
+
+**Tests**: widget
 **Gate**: build

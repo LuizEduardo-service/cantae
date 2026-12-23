@@ -207,6 +207,17 @@ void main() {
       expect(_text(tester), '00:15.2');
     });
 
+    testWidgets('typed digits mixed with a letter are refused (TCF-06)',
+        (tester) async {
+      await _pill(tester, ms: 1500);
+      await _focus(tester);
+      tester.testTextInput.updateEditingValue(const TextEditingValue(
+          text: '00:01.5', selection: TextSelection.collapsed(offset: 7)));
+      await tester.pump();
+      await _key(tester, '1a2');
+      expect(_text(tester), '00:01.5');
+    });
+
     testWidgets('erasing everything shows 00:00.0 (TCF-20)', (tester) async {
       await _pill(tester, ms: 1500);
       await _focus(tester);
@@ -335,6 +346,22 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
       expect(sent, isEmpty);
+    });
+
+    testWidgets('an invalid field resends its current value (TCF-10)',
+        (tester) async {
+      final sent = <String>[];
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: TimeCodeField.pill(
+              label: 'Início', ms: 1500, invalid: true, onSubmit: sent.add),
+        ),
+      ));
+      await _focus(tester);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(sent, ['00:01.5']);
     });
 
     testWidgets('a refused text can be sent again (TCF-11)', (tester) async {
