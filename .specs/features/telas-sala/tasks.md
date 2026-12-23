@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/telas-sala/spec.md`
 **Design**: none (layout and text source only; the spec, UI_SPEC §6.9/§6.10 and the approved preview are the design)
 **Branch**: `feature/telas-sala`
-**Status**: Done (fix round after Verifier FAIL and ui-reviewer REJECTED: T10–T14)
+**Status**: In Progress (fix round 3 after Verifier iteration 2 FAIL and ui-reviewer round 2 REJECTED: T15–T20)
 
 **Rules for every task:** tests assert spec outcomes, not code; a text moved to the ARB keeps its words (SAL-13), so the existing tests that read it stay unchanged; new ARB keys are prefixed `masterRoom…`, `singerRoom…`, `roomLoop…` and sit beside the room keys, not at the end of the file (the parallel feature appends there); colors and sizes only from `theme/`; every bug found gets a red regression test in the fix commit.
 
@@ -62,6 +62,12 @@ T8 → T9
 
 ```
 T10 → T11 → T12 → T13 → T14
+```
+
+### Phase 5: Fix round 3 (ui-reviewer round 2, Verifier iteration 2)
+
+```
+T14 → T15 → T16 → T17 → T18 → T19 → T20
 ```
 
 ---
@@ -319,6 +325,107 @@ T10 → T11 → T12 → T13 → T14
 
 ---
 
+### T15: Naipe change stays one tap while the options fit [x]
+
+**What**: Drop the height-based collapse (sev 3, FUNDAMENTOS M1): after a choice the options stay on one line; the choice + "Trocar" only when they do not fit one line or, measured after layout, open they make the Cantor's fixed footer scroll. UI_SPEC §6.10, COMPONENTS and SAL-09 updated; item 7 user decision recorded in the spec.
+**Where**: `lib/presentation/screens/room_singer/singer_room_screen.dart`
+**Depends on**: T14
+**Requirement**: SAL-09, SAL-10
+
+**Done when**:
+
+- [x] At 320×640 and 360×640, 100 %, four naipes with one chosen: all options on one line, no "Trocar"
+- [x] SAL-10 loops still green (the measured collapse keeps the controls whole)
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T16: Primary widest; "Silenciar" beside it below 700 dp tested [ ]
+
+**What**: In compact mode the primary takes `flex: 2` beside "Silenciar" on the Mestre and beside "Reconectar agora" on the Cantor (sev 1); tests for both arrangements (Verifier gaps 1 and 2).
+**Where**: `lib/presentation/screens/room_master/master_room_screen.dart`
+**Depends on**: T15
+**Requirement**: SAL-04, SAL-06
+
+**Done when**:
+
+- [ ] Below 700 dp "Silenciar" sits on the primary's line on both screens, the primary wider
+- [ ] At 844 dp "Silenciar" sits above the primary
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T17: Closing warning fixed above the Mestre footer [ ]
+
+**What**: The 25-min warning and "Manter sala aberta" leave the footer scroll for a fixed strip in the top block (sev 2).
+**Where**: `lib/presentation/screens/room_master/master_room_screen.dart`
+**Depends on**: T16
+**Requirement**: SAL-02, SAL-11
+
+**Done when**:
+
+- [ ] Warning and "Manter sala aberta" whole at every size and scale, also with a request and a refused loop
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T18: Footer scroll cue and options in view [ ]
+
+**What**: A visible scrollbar while a room footer scrolls; "Trocar" brings the options into view; with no naipe chosen the options show first, offline too (sev 2).
+**Where**: `lib/presentation/screens/room_master/master_room_screen.dart`
+**Depends on**: T17
+**Requirement**: SAL-06, SAL-10
+
+**Done when**:
+
+- [ ] A scrollbar thumb shows when the footer scrolls
+- [ ] After "Trocar" every option is whole at 320×640 130 %
+- [ ] Offline with no naipe the options are whole at 320/360×640 100 %
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T19: Current line whole at 200 % [ ]
+
+**What**: The lyrics minimum is the measured height of the real current line at the lyrics width; on short phones above 130 % the title and master line scroll with the lyrics and the footer keeps only the naipe choice and "Silenciar" fixed; measured limits reported where the screen cannot hold them (sev 3, Verifier gap 3).
+**Where**: `lib/presentation/screens/room_singer/singer_room_screen.dart`
+**Depends on**: T18
+**Requirement**: SAL-09, SAL-10
+
+**Done when**:
+
+- [ ] Real-font SAL-09 loop at 2.0 passes where the screen can hold it; limits documented
+- [ ] `RoomLayout` ignoring `minMiddle` fails a test
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T20: Validation round 3 gate [ ]
+
+**What**: Full gate, docs and traceability for T15–T19.
+**Where**: `.specs/features/telas-sala/`
+**Depends on**: T19
+**Requirement**: SAL-01..15
+
+**Done when**:
+
+- [ ] Full gate green
+
+**Tests**: widget
+**Gate**: build
+
+---
+
 ## Diagram-Definition Cross-Check
 
 | Task | Depends On (task body) | Diagram Shows | Status |
@@ -337,6 +444,12 @@ T10 → T11 → T12 → T13 → T14
 | T12 | T11 | T11 → T12 | ✅ |
 | T13 | T12 | T12 → T13 | ✅ |
 | T14 | T13 | T13 → T14 | ✅ |
+| T15 | T14 | T14 → T15 | ✅ |
+| T16 | T15 | T15 → T16 | ✅ |
+| T17 | T16 | T16 → T17 | ✅ |
+| T18 | T17 | T17 → T18 | ✅ |
+| T19 | T18 | T18 → T19 | ✅ |
+| T20 | T19 | T19 → T20 | ✅ |
 
 ## Test Co-location Validation
 
@@ -356,3 +469,9 @@ T10 → T11 → T12 → T13 → T14
 | T12 | Room widget | widget | widget | ✅ |
 | T13 | Room screen | widget | widget | ✅ |
 | T14 | Room screen | widget | widget | ✅ |
+| T15 | Room screen | widget | widget | ✅ |
+| T16 | Room screen | widget | widget | ✅ |
+| T17 | Room screen | widget | widget | ✅ |
+| T18 | Room screen | widget | widget | ✅ |
+| T19 | Room screen | widget | widget | ✅ |
+| T20 | Room screen | widget | widget | ✅ |

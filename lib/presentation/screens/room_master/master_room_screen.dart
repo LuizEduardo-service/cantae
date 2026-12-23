@@ -563,6 +563,7 @@ class RoomListeningPanel extends StatelessWidget {
     this.showNaipe = true,
     this.showSilence = true,
     this.compact = false,
+    this.collapseNaipe = false,
     this.showClickRow = false,
     this.onClickVolume,
     this.onClickMuted,
@@ -581,9 +582,12 @@ class RoomListeningPanel extends StatelessWidget {
   final bool showSilence;
 
   /// A short phone (Tela do Cantor, UI_SPEC §6.10): smaller gaps, no "Seu
-  /// naipe" label, the chosen naipe as the choice and "Trocar", and
-  /// "Silenciar" at the end of the metronome row when it shows.
+  /// naipe" label, and "Silenciar" at the end of the metronome row when it
+  /// shows.
   final bool compact;
+
+  /// See [NaipeSelector.collapsed].
+  final bool collapseNaipe;
 
   /// The room metronome is on: the "Metrônomo" row with this phone's click
   /// volume and M (CTL-18).
@@ -630,6 +634,7 @@ class RoomListeningPanel extends StatelessWidget {
             selected: listening.naipe,
             onChanged: onNaipe,
             compact: compact,
+            collapseChoice: collapseNaipe,
           ),
           SizedBox(
               height: compact ? CantaeSpacing.space2 : CantaeSpacing.space4),
@@ -689,6 +694,7 @@ class RoomLayout extends StatelessWidget {
     required this.footer,
     required this.minMiddle,
     this.footerFromTop = false,
+    this.footerController,
   });
 
   final Widget? top;
@@ -699,6 +705,9 @@ class RoomLayout extends StatelessWidget {
   /// A footer that scrolls shows its first rows instead of its last: the
   /// Cantor who has not chosen a naipe sees the options first.
   final bool footerFromTop;
+
+  /// Lets the screen see whether the footer scrolls.
+  final ScrollController? footerController;
 
   @override
   Widget build(BuildContext context) {
@@ -720,6 +729,7 @@ class RoomLayout extends StatelessWidget {
               bottom: CantaeSpacing.safeBottom,
             ),
             child: SingleChildScrollView(
+              controller: footerController,
               reverse: !footerFromTop,
               child: footer,
             ),
@@ -776,15 +786,18 @@ class RoomNaipePicker extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.compact = false,
+    this.collapseChoice = false,
   });
 
   final List<NaipeKey> options;
   final NaipeKey? selected;
   final ValueChanged<NaipeKey> onChanged;
 
-  /// A short phone: no "Seu naipe" label, and once chosen only the choice
-  /// and "Trocar".
+  /// A short phone: no "Seu naipe" label.
   final bool compact;
+
+  /// See [NaipeSelector.collapsed].
+  final bool collapseChoice;
 
   @override
   Widget build(BuildContext context) {
@@ -798,7 +811,7 @@ class RoomNaipePicker extends StatelessWidget {
           options: options,
           selected: selected,
           onChanged: onChanged,
-          collapsed: compact,
+          collapsed: collapseChoice,
         ),
         if (selected == null) ...[
           const SizedBox(height: CantaeSpacing.space2),

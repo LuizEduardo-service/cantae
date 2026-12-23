@@ -34,7 +34,8 @@ class NaipeSelector extends StatefulWidget {
   final ValueChanged<NaipeKey> onChanged;
 
   /// Once a naipe is chosen, only the choice and "Trocar", even when the
-  /// options fit (a short phone, where the lyrics need the room).
+  /// options fit one line: set only when, measured, the expanded options
+  /// would push the room's fixed controls out of view.
   final bool collapsed;
 
   @override

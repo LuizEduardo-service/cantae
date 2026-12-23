@@ -73,6 +73,18 @@ const _ave = Song(
   ],
 );
 
+const _satbSong = Song(
+  id: 'ave-verum',
+  name: 'Ave Verum Corpus',
+  author: 'W. A. Mozart',
+  tracks: [
+    SongTrack(id: 't-s', filePath: 's.mp3', naipe: Naipe.soprano),
+    SongTrack(id: 't-c', filePath: 'c.mp3', naipe: Naipe.contralto),
+    SongTrack(id: 't-t', filePath: 't.mp3', naipe: Naipe.tenor),
+    SongTrack(id: 't-b', filePath: 'b.mp3', naipe: Naipe.bass),
+  ],
+);
+
 const _lyrics = [
   LyricLine(text: 'Ave verum corpus', onsetMs: 1000, naipe: Naipe.soprano),
   LyricLine(text: 'natum de Maria', onsetMs: 5000, naipe: Naipe.tenor),
@@ -1114,9 +1126,52 @@ void main() {
         });
       }
 
+      // M1 (FUNDAMENTOS_UX): changing naipe is one tap while the options fit
+      // one line, short phone or not.
+      for (final width in [320.0, 360.0]) {
+        testWidgets(
+            'four naipes, one chosen, at ${width.toInt()}x640 100 %: all '
+            'options on one line, no "Trocar"', (tester) async {
+          final four = _state(
+            phase: RoomPhase.playing,
+            lyrics: ave,
+            listening: const RoomListeningState(naipe: tenor),
+          );
+          await pump(
+            tester,
+            SingerRoomState(
+              inRoom: true,
+              masterName: 'Marina',
+              listening: four.listening,
+              view: RehearsalMemberView(
+                manifest: four.view!.manifest,
+                song: _satbSong,
+                load: MemberLoad.ready,
+                state: four.view!.state,
+                durationMs: 178000,
+              ),
+            ),
+            size: Size(width, 640),
+          );
+
+          expect(find.text('Trocar'), findsNothing);
+          final ys = [
+            for (final name in ['Soprano', 'Contralto', 'Tenor', 'Baixo'])
+              tester
+                  .getCenter(find.descendant(
+                      of: find.byType(NaipeSelector),
+                      matching: find.text(name)))
+                  .dy,
+          ];
+          expect(ys.toSet(), hasLength(1));
+          expectFullyVisible(
+              tester, find.byType(NaipeSelector), Size(width, 640));
+        });
+      }
+
       // M15: below 700 dp the panel is compact; above it, the full panel.
       testWidgets(
-          'below 700 dp: the chosen naipe and "Trocar", no "Seu naipe", '
+          'below 700 dp: no "Seu naipe", '
           '"Silenciar" beside the metronome row, a tighter lyric card; at '
           '844 dp the options, the label and "Silenciar" on its own line',
           (tester) async {
@@ -1139,12 +1194,13 @@ void main() {
         }
 
         await atFirstLine(const Size(360, 640));
-        expect(find.text('Trocar'), findsOneWidget);
+        // The options fit one line: still one tap to change (M1).
+        expect(find.text('Trocar'), findsNothing);
         expect(find.text('Seu naipe'), findsNothing);
         expect(
             find.descendant(
                 of: find.byType(NaipeSelector), matching: find.text('Soprano')),
-            findsNothing);
+            findsOneWidget);
         expect(tester.getCenter(find.text('Silenciar')).dy,
             closeTo(tester.getCenter(find.byType(MixTrackRow)).dy, 1));
         final compactPadding = cardPadding();

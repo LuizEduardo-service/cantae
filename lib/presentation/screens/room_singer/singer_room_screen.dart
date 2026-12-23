@@ -43,6 +43,37 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
   /// Leaving on purpose navigates by itself.
   bool _leaving = false;
 
+  final _footer = ScrollController();
+
+  /// Measured: the naipe options fit one line, but open they push the
+  /// footer past its room, so only the choice and "Trocar" show (M1 allows
+  /// the second tap only then). Measured again whenever what shapes the
+  /// footer changes.
+  bool _collapseNaipe = false;
+  Object? _footerShape;
+
+  void _measureFooter(SingerRoomState state) {
+    final shape = (
+      MediaQuery.sizeOf(context),
+      MediaQuery.textScalerOf(context).scale(1),
+      state.listening.naipe != null,
+      state.showClickRow,
+      state.offline,
+      state.primaryLabel,
+    );
+    if (shape != _footerShape) {
+      _footerShape = shape;
+      _collapseNaipe = false;
+    }
+    if (_collapseNaipe || state.listening.naipe == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_footer.hasClients || _collapseNaipe) return;
+      if (_footer.position.maxScrollExtent > 0) {
+        setState(() => _collapseNaipe = true);
+      }
+    });
+  }
+
   SingerRoomNotifier get _notifier => ref.read(singerRoomProvider.notifier);
 
   @override
@@ -71,6 +102,7 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
 
   @override
   void dispose() {
+    _footer.dispose();
     unawaited(_toasts?.cancel());
     super.dispose();
   }
@@ -123,6 +155,7 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
       (previous, next) => _onRoomChange(previous, next),
     );
     final state = ref.watch(singerRoomProvider);
+    _measureFooter(state);
 
     return PopScope(
       canPop: false,
@@ -164,12 +197,14 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
                   compact: _isCompact(context),
                 ),
                 // Without a naipe, the choice is the next step (REH-29).
+                footerController: _footer,
                 footerFromTop: state.load == MemberLoad.ready &&
                     state.listening.naipe == null &&
                     state.primaryLabel == null,
                 footer: _Footer(
                   state: state,
                   notifier: _notifier,
+                  collapseNaipe: _collapseNaipe,
                   onLeave: _leaveAfterFailure,
                   onAskAgain: () => _leaveTo('room-join'),
                 ),
@@ -413,12 +448,14 @@ class _Footer extends StatelessWidget {
     required this.notifier,
     required this.onLeave,
     required this.onAskAgain,
+    required this.collapseNaipe,
   });
 
   final SingerRoomState state;
   final SingerRoomNotifier notifier;
   final VoidCallback onLeave;
   final VoidCallback onAskAgain;
+  final bool collapseNaipe;
 
   @override
   Widget build(BuildContext context) {
@@ -467,6 +504,7 @@ class _Footer extends StatelessWidget {
             onSilence: notifier.toggleSilence,
             showSilence: !silenceBesidePrimary,
             compact: _isCompact(context),
+            collapseNaipe: collapseNaipe,
             showClickRow: state.showClickRow,
             onClickVolume: notifier.setClickVolume,
             onClickMuted: notifier.toggleClickMuted,

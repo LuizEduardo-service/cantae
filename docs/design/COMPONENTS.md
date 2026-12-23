@@ -126,7 +126,7 @@ Slider nativo, cor `accent`, trilho `fillMuted`. Rótulos "Minha voz" (esquerda)
 - Cada divisão de um naipe é uma opção própria, na ordem do naipe ("Soprano 1", "Soprano 2"). As opções são `NaipeKey`; `naipeKeyName` (`naipe_labels.dart`) dá o nome.
 - Quando as opções cabem numa linha, trocar é um toque. Quando elas não cabem numa linha (segmento abaixo de 48 dp, ou letra ou palavra do nome que não cabe, regra de `SegmentedControl.stacks`) e já há escolha, mostra só o naipe escolhido (selo + nome) e o `TonalButton` "Trocar" (leitor de tela: "Trocar naipe, agora Soprano 2"); "Trocar" mostra as opções, e escolher uma volta ao naipe escolhido. Sem escolha, as opções aparecem todas, em grade ou uma embaixo da outra.
 - Cada opção tem pelo menos 56 dp de altura, na linha e empilhada: é a escolha mais frequente do Cantor na sala.
-- `collapsed` (padrão desligado): depois da escolha, mostra só o naipe escolhido e "Trocar" mesmo quando as opções cabem numa linha (Tela do Cantor em celular baixo, para a letra ter espaço).
+- `collapsed` (padrão desligado): depois da escolha, mostra só o naipe escolhido e "Trocar" mesmo quando as opções cabem numa linha. A Tela do Cantor só liga quando mede que as opções abertas fazem o painel fixo rolar; a altura da tela sozinha não decide (FUNDAMENTOS M1: trocar é um toque enquanto as opções cabem).
 - Props: `options`, `selected` (nulo = nenhum), `onChanged`. Usos: "Seu naipe" na Sala do Mestre e na Tela do Cantor, com a frase "Escolha seu naipe" enquanto não há escolha.
 
 ---
