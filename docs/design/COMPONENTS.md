@@ -133,7 +133,7 @@ Slider nativo, cor `accent`, trilho `fillMuted`. Rótulos "Minha voz" (esquerda)
 
 ### `SongRow`
 Linha da Biblioteca.
-- Título `listTitle`, subtítulo "Autor · status". Status de atenção em `warningInline` 600.
+- Título `listTitle` em até 2 linhas (reticências depois), subtítulo "Autor · status". Status de atenção em `warningInline` 600.
 - Trailing: um `VoicePartBadge` cheio por naipe padrão com faixa, na ordem S Mz C T Br B (divisões com número, S1 S2); quando os selos tomariam mais da metade da linha (tela estreita, fonte grande), descem para baixo do título. O subtítulo acompanha a escala da fonte. Sem faixa de naipe, o status diz "Incompleta".
 - Item em destaque (último ensaio) com fundo `surface`.
 
