@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/time-code-field/spec.md`
 **Design**: inline. One widget `TimeCodeField` in `lib/presentation/widgets/time_code_field.dart` with a `TimeCodeFieldVariant { pill, compact }`, a private digits-only stopwatch `TextInputFormatter`, `onSubmit(String text)`. The pill variant shows the invalid message given by its parent; the compact variant parses with `TimeCode.parse` and reverts itself when the text is refused, calling `onSubmit` only with valid text. No new dependency.
 **Branch**: `feature/time-code-field`
-**Status**: Done (awaiting verification)
+**Status**: Fix round 1 (Verifier FAIL M03 + ui-reviewer)
 
 ---
 
@@ -42,6 +42,12 @@ Flutter lives at `D:\flutter\bin` (AD-007): prepend it to `PATH`.
 
 ```
 T1 → T2 → T3 → T4 → T5 → T6
+```
+
+### Phase 2: Fix round 1 (sequential)
+
+```
+T7 → T8 → T9 → T10 → T11 → T12
 ```
 
 ---
@@ -145,3 +151,99 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 
 **Deviation (T6):** the matrix, measured with real Geist Mono, found the start/end pairs too narrow at 320 dp / 200 %; added `TimeCodeFieldPair` (stacks them) and the `timeFieldWidth` token (100). Geist Mono now loads in `test/helpers/geist_fonts.dart`.
+
+---
+
+### T7: Edits keep the stopwatch: mixed input refused, mid-cursor digit appends [x]
+
+**What**: the formatter diffs old and new text: an insertion with any char outside `[0-9:.]` is refused whole; a pure insertion appends its digits on the right wherever the cursor is; a pure deletion removes the last digit; a replacement (whole selection, paste over a range) takes the new text's digits. Closes Verifier gap M03.
+**Where**: `lib/presentation/widgets/time_code_field.dart`
+**Depends on**: None (after Phase 1)
+**Requirement**: TCF-06, TCF-24
+
+**Done when**:
+
+- [x] Red first: `1a2` pasted over a selected `00:01.5` stays `00:01.5`; `9` typed with the cursor after the `1` of `00:15.2` gives `01:52.9`
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T8: The delay drops below a name that would break [ ]
+
+**What**: `TrackAlignRow` keeps the delay inline only when the naipe name fits on one line beside it (measured with the body style and the system font).
+**Where**: `lib/presentation/widgets/track_align_row.dart`
+**Depends on**: T7
+**Requirement**: TCF-26
+
+**Done when**:
+
+- [ ] Red first, with real Geist: at 360 dp, font 1.0, every standard naipe name is one line
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T9: Compact border visible in both themes [ ]
+
+**What**: the compact border uses `text3` (≥ 3:1 against `surface` in both themes); COMPONENTS.md says so.
+**Where**: `lib/presentation/widgets/time_code_field.dart`
+**Depends on**: T8
+**Requirement**: TCF-27
+
+**Done when**:
+
+- [ ] Red first: the compact border's contrast against `surface` is ≥ 3:1 in light and dark
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T10: System back sends the field being edited [ ]
+
+**What**: `TrackAlignScreen` blocks the pop while a field has focus; on a blocked pop it drops the focus (sending the value) and then asks if there is an unsaved change, else leaves.
+**Where**: `lib/presentation/screens/track_align/track_align_screen.dart`
+**Depends on**: T9
+**Requirement**: TCF-25
+
+**Done when**:
+
+- [ ] Red first: type a delay without done, system back → "Descartar alterações?"
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T11: Compact shows "Tempo inválido." on a refusal [ ]
+
+**What**: a compact field that reverts (bad format or refused by the screen) shows "Tempo inválido." below it until the next edit.
+**Where**: `lib/presentation/widgets/time_code_field.dart`
+**Depends on**: T10
+**Requirement**: TCF-18
+
+**Done when**:
+
+- [ ] Red first: `00:99.9` in the delay reverts and shows "Tempo inválido."; typing again hides it
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T12: A start past the end pushes the end [ ]
+
+**What**: `setLoopStart` past the end moves the end along keeping the length, capped at the song end; `setLoopEnd` past the song end becomes the song end; UI_SPEC §6.5 says so.
+**Where**: `lib/presentation/providers/track_align_notifier.dart`, `docs/design/UI_SPEC.md`
+**Depends on**: T11
+**Requirement**: TCF-22, TCF-23
+
+**Done when**:
+
+- [ ] Red first: loop 0–2 s, start 30 s → 30–32 s; with a 31 s song → 30–31 s; end 99 s on a 31 s song → end 31 s
+
+**Tests**: unit + widget
+**Gate**: build

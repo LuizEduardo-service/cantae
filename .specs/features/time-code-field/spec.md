@@ -25,7 +25,6 @@ Os formatos divergem: o Studio usa `mm:ss.s` (`TimeCode`) e o alinhamento usa `m
 | Posição e duração da música no alinhamento | É a #3 |
 | Formato `m:ss.s` da barra de progresso, do editor de letra e da linha de letra (`TrackAlignDuration.format`) | São exibições, não campos; a #7 só trata campos (decisão do usuário, 2026-12-23) |
 | Teclado cobrindo os campos | Tratado pelo layout-base (#2) |
-| Enviar o valor pendente ao sair da tela com o campo em foco | Comportamento atual igual nos três campos; não pedido |
 
 ---
 
@@ -34,11 +33,12 @@ Os formatos divergem: o Studio usa `mm:ss.s` (`TimeCode`) e o alinhamento usa `m
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --------------------- | -------------- | --------- | ---------- |
 | Quando enviar | Ao confirmar no teclado ou ao sair do campo, nos três campos | A máscara gera valores válidos a cada tecla; enviar a cada tecla faria a onda e o trecho pularem | y (usuário, 2026-12-23) |
-| Segundos de 60 a 99 | Ficam como digitados; ao enviar são "tempo inválido" (Studio mostra a mensagem; Atraso e Testar trecho voltam ao valor anterior) | Comportamento previsível que já existe | y (usuário, 2026-12-23) |
+| Segundos de 60 a 99 | Ficam como digitados; ao enviar são "tempo inválido": a mensagem aparece nos três campos; Atraso e Testar trecho voltam ao valor anterior (revisão de UI, 2026-12-23) | Comportamento previsível que já existe | y (usuário, 2026-12-23) |
 | Formato | `mm:ss.s` nos três campos; a leitura aceita minutos com 1 ou 2 dígitos | Pedido da #7 | y (usuário, 2026-12-23) |
 | Visual | Variante `pill` (Início/Fim do Studio, como hoje) e `compact` (Atraso e Testar trecho: caixa `fillSecondary`, borda 1 dp, raio `radiusMd`, altura mínima 44 dp, rótulo pequeno acima do número) | Comentário da #7 e protótipo aprovado; Testar trecho segue o Atraso | y (usuário, 2026-12-23) |
 | Tocar fora | O campo perde o foco (e envia) ao toque fora dele | No celular o Flutter não tira o foco ao toque fora (`EditableText.onTapOutside`, api.flutter.dev); o teclado numérico do iOS não tem tecla de confirmar | y (docs Flutter, Context7) |
 | Dígitos além de 5 | Cronômetro: o novo dígito entra à direita e o mais antigo sai pela esquerda; máximo `99:59.9` | Comportamento de cronômetro pedido na #7 | y (issue #7) |
+| Início depois do Fim em Testar trecho | O Fim anda junto, mesmo tamanho de trecho, limitado ao fim da música; Fim além da música vira o fim da música | Antes a tela recusava em silêncio e prendia quem digita na ordem de leitura (ui-reviewer, sev. 3) | y (usuário, 2026-12-23) |
 | Rótulo do Atraso | Visível "Atraso"; leitor de tela "Atraso de {naipe}" | Várias linhas com o mesmo rótulo ficariam ambíguas no leitor | y (AGENTS.md §3, semântica) |
 
 **Open questions:** none - all resolved or logged above.
@@ -60,7 +60,7 @@ Os formatos divergem: o Studio usa `mm:ss.s` (`TimeCode`) e o alinhamento usa `m
 3. WHEN o texto todo está selecionado e a pessoa digita `1`,`5`,`2`,`3`,`5` THEN o campo SHALL mostrar `00:00.1`, `00:01.5`, `00:15.2`, `01:52.3`, `15:23.5`, nessa ordem. <!-- TCF-03 -->
 4. WHEN a pessoa apaga um caractere THEN o campo SHALL remover o último dígito e manter a máscara (`15:23.5` → `01:52.3`). <!-- TCF-04 -->
 5. WHEN o campo já tem 5 dígitos e a pessoa digita outro THEN o dígito mais antigo SHALL sair pela esquerda (`15:23.5` + `6` → `52:35.6`). <!-- TCF-05 -->
-6. WHEN a pessoa digita ou cola algo que não é dígito THEN o texto SHALL ficar como estava. <!-- TCF-06 -->
+6. WHEN a pessoa digita ou cola algo com qualquer caractere que não é dígito, `:` ou `.` THEN a edição inteira SHALL ser recusada e o texto SHALL ficar como estava (`1a2` colado sobre `00:01.5` → `00:01.5`). <!-- TCF-06 -->
 7. The `TimeCodeField` SHALL mostrar o número em Geist Mono, ter área de toque de pelo menos 44 dp de altura e ser lido pelo leitor de tela como campo de texto com o rótulo dado. <!-- TCF-07 -->
 
 **Independent Test**: Teste de widget do `TimeCodeField` digitando a sequência da issue.
@@ -111,7 +111,12 @@ Os formatos divergem: o Studio usa `mm:ss.s` (`TimeCode`) e o alinhamento usa `m
 1. The `SegmentRow` SHALL usar o `TimeCodeField` na variante `pill` para Início e Fim; valor recusado mostra "Tempo inválido." abaixo do campo (STU-17 mantido). <!-- TCF-15 -->
 2. The `TrackAlignRow` SHALL usar o `TimeCodeField` na variante `compact` para o atraso, com rótulo visível "Atraso" e leitor de tela "Atraso de {naipe}"; um valor válido enviado SHALL chamar `onOffsetChanged` uma vez. <!-- TCF-16 -->
 3. The "Testar trecho" SHALL usar o `TimeCodeField` na variante `compact` para Início e Fim; um valor válido enviado SHALL chamar `setLoopStart`/`setLoopEnd` uma vez. <!-- TCF-17 -->
-4. WHEN um valor inválido é enviado no Atraso ou em Testar trecho THEN o campo SHALL voltar ao valor anterior sem chamar o callback. <!-- TCF-18 -->
+4. WHEN um valor inválido é enviado no Atraso ou em Testar trecho, ou a tela o recusa, THEN o campo SHALL voltar ao valor anterior e SHALL mostrar "Tempo inválido." abaixo dele até a próxima edição. <!-- TCF-18 -->
+6. WHEN o Início enviado em Testar trecho fica no Fim ou depois dele THEN o Fim SHALL andar junto, mantendo o tamanho do trecho, limitado ao fim da música (decisão do usuário, 2026-12-23). <!-- TCF-22 -->
+7. WHEN o Fim enviado em Testar trecho passa do fim da música THEN ele SHALL virar o fim da música. <!-- TCF-23 -->
+8. WHEN a pessoa usa o voltar do sistema com um campo de tempo em edição THEN o valor digitado SHALL ser enviado antes, e a tela SHALL pedir confirmação se houver alteração não salva. <!-- TCF-25 -->
+9. WHILE a largura não deixa o nome do naipe inteiro numa linha ao lado do Atraso THEN o Atraso SHALL ficar abaixo do nome (o nome não quebra no meio da palavra em 360 dp). <!-- TCF-26 -->
+10. The borda do `compact` SHALL ter contraste de pelo menos 3:1 com o `surface` nos dois temas (WCAG 1.4.11). <!-- TCF-27 -->
 5. The telas Studio e Alinhar entradas SHALL passar na matriz de layout (`expectLayoutMatrix`: 320/360/390/600 dp, fonte 1.0/1.3/2.0, dois temas) com os novos campos. <!-- TCF-19 -->
 
 **Independent Test**: Testes de widget de `SegmentRow`, `TrackAlignRow` e da tela de alinhamento.
@@ -121,6 +126,7 @@ Os formatos divergem: o Studio usa `mm:ss.s` (`TimeCode`) e o alinhamento usa `m
 ## Edge Cases
 
 - WHEN o campo está vazio (tudo apagado) THEN ele SHALL mostrar `00:00.0`. <!-- TCF-20 -->
+- WHEN o campo está em foco com o cursor no meio do número e a pessoa digita THEN o dígito SHALL entrar pela direita, como num cronômetro (`00:15.2` + `9` → `01:52.9`); apagar SHALL tirar o último dígito. <!-- TCF-24 -->
 - WHEN o valor vindo de fora passa de 99:59.9 (fonte de mais de 100 min) THEN o campo SHALL mostrar o que `TimeCode.format` devolve, sem cortar. <!-- TCF-21 -->
 
 ---
@@ -134,7 +140,7 @@ Os formatos divergem: o Studio usa `mm:ss.s` (`TimeCode`) e o alinhamento usa `m
 | TCF-03 | P1: Máscara | T2 | Done |
 | TCF-04 | P1: Máscara | T2 | Done |
 | TCF-05 | P1: Máscara | T2 | Done |
-| TCF-06 | P1: Máscara | T2 | Done |
+| TCF-06 | P1: Máscara | T2, T7 | Done |
 | TCF-07 | P1: Máscara | T2 | Done |
 | TCF-08 | P1: Envio | T2 | Done |
 | TCF-09 | P1: Envio | T2 | Done |
@@ -146,12 +152,18 @@ Os formatos divergem: o Studio usa `mm:ss.s` (`TimeCode`) e o alinhamento usa `m
 | TCF-15 | P1: Uso | T3 | Done |
 | TCF-16 | P1: Uso | T4 | Done |
 | TCF-17 | P1: Uso | T5 | Done |
-| TCF-18 | P1: Uso | T4, T5 | Done |
+| TCF-18 | P1: Uso | T4, T5, T11 | Pending |
 | TCF-19 | P1: Uso | T6 | Done |
 | TCF-20 | Edge | T2 | Done |
 | TCF-21 | Edge | T2 | Done |
+| TCF-22 | P1: Uso | T12 | Pending |
+| TCF-23 | P1: Uso | T12 | Pending |
+| TCF-24 | Edge | T7 | Done |
+| TCF-25 | P1: Uso | T10 | Pending |
+| TCF-26 | P1: Uso | T8 | Pending |
+| TCF-27 | P1: Uso | T9 | Pending |
 
-**Coverage:** 21 total, 21 mapped to tasks, 0 unmapped
+**Coverage:** 27 total, 27 mapped to tasks, 0 unmapped
 
 ---
 

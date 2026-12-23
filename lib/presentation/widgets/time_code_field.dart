@@ -204,16 +204,72 @@ class TimeCodeFieldPair extends StatelessWidget {
   }
 }
 
-/// Keeps `mm:ss.s` while digits come in from the right: the last five
-/// digits typed, zero-padded; an edit with anything else is refused (TCF-03..06, 20).
+/// Keeps `mm:ss.s` like a stopwatch, wherever the cursor is (TCF-03..06,
+/// 20, 24): typed digits enter on the right, a deletion removes the last
+/// digit, a replaced range takes the new digits; an edit with anything but
+/// digits, `:` or `.` is refused. The last five digits show, zero-padded.
 class _StopwatchFormatter extends TextInputFormatter {
   const _StopwatchFormatter();
+
+  static String _digits(String text) => text.replaceAll(RegExp(r'\D'), '');
 
   @override
   TextEditingValue formatEditUpdate(
       TextEditingValue oldValue, TextEditingValue newValue) {
-    if (RegExp(r'[^\d:.]').hasMatch(newValue.text)) return oldValue;
-    var digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    final before = oldValue.text, after = newValue.text;
+    final inRange = _replacedRange(oldValue.selection, before, after);
+    final digits = inRange == null
+        ? _typed(before, after)
+        : _bad(inRange)
+            ? null
+            : _digits(after);
+    if (digits == null) return oldValue;
+    return _show(digits);
+  }
+
+  /// What replaced a selected range (empty when it was erased), or `null`
+  /// when the edit was not on the selection.
+  static String? _replacedRange(
+      TextSelection sel, String before, String after) {
+    if (!sel.isValid || sel.isCollapsed) return null;
+    final head = before.substring(0, sel.start);
+    final tail = before.substring(sel.end);
+    if (after.length < head.length + tail.length ||
+        !after.startsWith(head) ||
+        !after.endsWith(tail)) {
+      return null;
+    }
+    return after.substring(head.length, after.length - tail.length);
+  }
+
+  /// A typed or erased character at the cursor, wherever it is: digits
+  /// enter on the right, an erasure removes the last digit. `null` refuses.
+  static String? _typed(String before, String after) {
+    var start = 0;
+    while (start < before.length &&
+        start < after.length &&
+        before[start] == after[start]) {
+      start++;
+    }
+    var end = 0;
+    while (end < before.length - start &&
+        end < after.length - start &&
+        before[before.length - 1 - end] == after[after.length - 1 - end]) {
+      end++;
+    }
+    final removed = before.substring(start, before.length - end);
+    final inserted = after.substring(start, after.length - end);
+    if (_bad(inserted)) return null;
+    final old = _digits(before);
+    if (removed.isEmpty) return old + _digits(inserted);
+    if (inserted.isEmpty) return old.substring(0, old.length - 1);
+    return _digits(after);
+  }
+
+  static bool _bad(String text) => RegExp(r'[^\d:.]').hasMatch(text);
+
+  static TextEditingValue _show(String typed) {
+    var digits = typed;
     if (digits.length > 5) digits = digits.substring(digits.length - 5);
     digits = digits.padLeft(5, '0');
     final text = '${digits.substring(0, 2)}:${digits.substring(2, 4)}'

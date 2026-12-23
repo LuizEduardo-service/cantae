@@ -181,6 +181,31 @@ void main() {
       expect(_text(tester), '00:00.1');
     });
 
+    testWidgets('a paste with a letter is refused whole (TCF-06)',
+        (tester) async {
+      await _pill(tester, ms: 1500);
+      await _focus(tester); // the whole text is selected
+      await _key(tester, '1a2');
+      expect(_text(tester), '00:01.5');
+    });
+
+    testWidgets('a digit typed mid-number enters on the right (TCF-24)',
+        (tester) async {
+      await _pill(tester, ms: 15200); // 00:15.2
+      await _focus(tester);
+      tester.testTextInput.updateEditingValue(const TextEditingValue(
+          text: '00:15.2', selection: TextSelection.collapsed(offset: 4)));
+      await tester.pump();
+      await _key(tester, '9');
+      expect(_text(tester), '01:52.9');
+      tester.testTextInput.updateEditingValue(TextEditingValue(
+          text: _text(tester),
+          selection: const TextSelection.collapsed(offset: 1)));
+      await tester.pump();
+      await _backspace(tester);
+      expect(_text(tester), '00:15.2');
+    });
+
     testWidgets('erasing everything shows 00:00.0 (TCF-20)', (tester) async {
       await _pill(tester, ms: 1500);
       await _focus(tester);
