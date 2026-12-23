@@ -676,22 +676,31 @@ class RoomListeningPanel extends StatelessWidget {
             IntrinsicWidth(child: silence),
           ],
         );
+    final naipe = RoomNaipePicker(
+      options: options,
+      selected: listening.naipe,
+      onChanged: onNaipe,
+      compact: compact,
+      collapseChoice: collapseNaipe,
+    );
+    final mix = MixSlider(mix: listening.mix, onChanged: onMix);
+    // A short phone: the mix first, then the naipe next to "Silenciar" and
+    // the primary, so a footer that scrolls (last rows in view) hides the
+    // mix before the naipe choice.
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (showNaipe) ...[
-          RoomNaipePicker(
-            options: options,
-            selected: listening.naipe,
-            onChanged: onNaipe,
-            compact: compact,
-            collapseChoice: collapseNaipe,
-          ),
-          SizedBox(
-              height: compact ? CantaeSpacing.space2 : CantaeSpacing.space4),
+        if (compact) ...[
+          mix,
+          if (showNaipe) ...[SizedBox(height: gap), naipe],
+        ] else ...[
+          if (showNaipe) ...[
+            naipe,
+            const SizedBox(height: CantaeSpacing.space4),
+          ],
+          mix,
         ],
-        MixSlider(mix: listening.mix, onChanged: onMix),
         if (showClickRow) ...[
           SizedBox(height: gap),
           if (silenceInline) withSilence(clickRow) else clickRow,
@@ -738,7 +747,7 @@ class RoomSilenceButton extends StatelessWidget {
 /// first unless [footerFromTop]. The middle gets the rest, never less than [minMiddle] while the
 /// screen holds it. Goes in `CantaeScaffold.body`, with no scaffold footer:
 /// the footer keeps the scaffold's footer spacing.
-class RoomLayout extends StatelessWidget {
+class RoomLayout extends StatefulWidget {
   const RoomLayout({
     super.key,
     this.top,
@@ -762,17 +771,31 @@ class RoomLayout extends StatelessWidget {
   final ScrollController? footerController;
 
   @override
+  State<RoomLayout> createState() => _RoomLayoutState();
+}
+
+class _RoomLayoutState extends State<RoomLayout> {
+  final _ownFooter = ScrollController();
+
+  @override
+  void dispose() {
+    _ownFooter.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final top = this.top;
+    final top = widget.top;
+    final footer = widget.footerController ?? _ownFooter;
     return CustomMultiChildLayout(
-      delegate: _RoomLayoutDelegate(minMiddle),
+      delegate: _RoomLayoutDelegate(widget.minMiddle),
       children: [
         if (top != null)
           LayoutId(
             id: _RoomSlot.top,
             child: SingleChildScrollView(child: top),
           ),
-        LayoutId(id: _RoomSlot.middle, child: middle),
+        LayoutId(id: _RoomSlot.middle, child: widget.middle),
         LayoutId(
           id: _RoomSlot.footer,
           child: Padding(
@@ -780,10 +803,15 @@ class RoomLayout extends StatelessWidget {
               top: CantaeSpacing.space3,
               bottom: CantaeSpacing.safeBottom,
             ),
-            child: SingleChildScrollView(
-              controller: footerController,
-              reverse: !footerFromTop,
-              child: footer,
+            // A footer that scrolls says so (no thumb when it fits).
+            child: Scrollbar(
+              controller: footer,
+              thumbVisibility: true,
+              child: SingleChildScrollView(
+                controller: footer,
+                reverse: !widget.footerFromTop,
+                child: widget.footer,
+              ),
             ),
           ),
         ),

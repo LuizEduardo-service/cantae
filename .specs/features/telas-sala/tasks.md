@@ -375,7 +375,7 @@ T14 → T15 → T16 → T17 → T18 → T19 → T20
 
 ---
 
-### T18: Footer scroll cue and options in view [ ]
+### T18: Footer scroll cue and options in view [x]
 
 **What**: A visible scrollbar while a room footer scrolls; "Trocar" brings the options into view; with no naipe chosen the options show first, offline too (sev 2).
 **Where**: `lib/presentation/screens/room_master/master_room_screen.dart`
@@ -384,9 +384,9 @@ T14 → T15 → T16 → T17 → T18 → T19 → T20
 
 **Done when**:
 
-- [ ] A scrollbar thumb shows when the footer scrolls
-- [ ] After "Trocar" every option is whole at 320×640 130 %
-- [ ] Offline with no naipe the options are whole at 320/360×640 100 %
+- [x] A scrollbar thumb shows when the footer scrolls
+- [x] After "Trocar" every option is whole at 320×640 130 %
+- [x] Offline with no naipe the options are whole at 320/360×640 100 %
 
 **Tests**: widget
 **Gate**: quick

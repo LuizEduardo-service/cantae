@@ -1189,6 +1189,96 @@ void main() {
             lessThanOrEqualTo(tester.getRect(reconnect).top));
       });
 
+      // ui-reviewer round 2: the footer scrolls with a cue and never hides
+      // the naipe choice.
+      for (final width in [320.0, 360.0]) {
+        final size = Size(width, 640);
+        testWidgets(
+            'offline with a naipe at ${width.toInt()}x640 130 %: the naipe '
+            'choice is whole', (tester) async {
+          await pump(
+            tester,
+            _state(
+              phase: RoomPhase.playing,
+              connection: MemberConnection.offline,
+              attempt: 3,
+              metronomeOn: true,
+              listening:
+                  const RoomListeningState(naipe: tenor, metronomeOn: true),
+            ),
+            size: size,
+            textScale: 1.3,
+          );
+
+          expectFullyVisible(tester, find.byType(NaipeSelector), size);
+        });
+
+        testWidgets(
+            'offline with no naipe at ${width.toInt()}x640 100 %: the options '
+            'show first, whole', (tester) async {
+          await pump(
+            tester,
+            _state(
+              phase: RoomPhase.playing,
+              connection: MemberConnection.offline,
+              attempt: 3,
+              metronomeOn: true,
+              listening: const RoomListeningState(metronomeOn: true),
+            ),
+            size: size,
+          );
+
+          expectFullyVisible(tester, find.byType(NaipeSelector), size);
+        });
+      }
+
+      testWidgets('after "Trocar" every option is whole at 320x640 130 %',
+          (tester) async {
+        const size = Size(320, 640);
+        await pump(
+          tester,
+          SingerRoomState(
+            inRoom: true,
+            masterName: 'Marina',
+            listening:
+                const RoomListeningState(naipe: tenor, metronomeOn: true),
+            view: RehearsalMemberView(
+              manifest: _manifest(),
+              song: _satbSong,
+              load: MemberLoad.ready,
+              state: const RoomPlaybackState(
+                songId: 'ave-verum',
+                phase: RoomPhase.playing,
+                metronomeOn: true,
+              ),
+              durationMs: 178000,
+            ),
+          ),
+          size: size,
+          textScale: 1.3,
+        );
+
+        await tester.tap(find.text('Trocar'));
+        await tester.pumpAndSettle();
+        for (final name in ['Soprano', 'Contralto', 'Tenor', 'Baixo']) {
+          expectFullyVisible(
+              tester,
+              find.descendant(
+                  of: find.byType(NaipeSelector), matching: find.text(name)),
+              size);
+        }
+      });
+
+      testWidgets('a footer that scrolls shows its scrollbar', (tester) async {
+        const size = Size(320, 640);
+        await pump(tester, rehearsing[1].$2, size: size, textScale: 2);
+
+        final bar = find.ancestor(
+            of: find.byType(MixSlider), matching: find.byType(Scrollbar));
+        expect(bar, findsOneWidget);
+        expect(tester.widget<Scrollbar>(bar).thumbVisibility, isTrue);
+      });
+
       // M15: below 700 dp the panel is compact; above it, the full panel.
       testWidgets(
           'below 700 dp: no "Seu naipe", '

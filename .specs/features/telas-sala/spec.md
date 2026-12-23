@@ -66,7 +66,7 @@ The preview (https://claude.ai/artifact/HRMDQdZP8HQV8ainyRZfFq) and UI_SPEC §6.
 1. SAL-06: The Cantor's fixed footer SHALL show "Seu naipe" (`NaipeSelector`, each option ≥ 56 dp tall), the mix, the metronome row when the room metronome is on, and "Silenciar" / "Voltar o áudio"; with no network, "Reconectar agora"; after the return failed, "Sair" and "Pedir para entrar de novo" as today.
 2. SAL-07: Only the lyrics area SHALL scroll; the top line, the song header and the progress SHALL stay above it.
 3. SAL-08: The current lyric line SHALL use the largest lyric style, and "Próxima é sua" SHALL show above the line it announces.
-4. SAL-09: The current line SHALL fit whole in the lyrics area at every size and scale of the matrix as the song advances (real two-line lyrics at 320 dp; one line past 130 %): the lyrics area keeps the current-line card's height, and the footer gives way first, scrolling inside itself past that. WHILE the screen height is below 700 dp (compact mode), the lyrics SHALL show one previous line in a tighter card, the song name SHALL use `listTitle`, the progress times SHALL sit on the bar's line (up to 130 %), and the footer SHALL hide the "Seu naipe" label and put "Silenciar" on the metronome row's line (up to 130 %) or beside "Reconectar agora". After a choice, the naipe options SHALL stay on one line (one tap to change, FUNDAMENTOS M1) unless they do not fit one line, or, measured, open they make the fixed footer scroll; only then the choice + "Trocar" shows.
+4. SAL-09: The current line SHALL fit whole in the lyrics area at every size and scale of the matrix as the song advances (real two-line lyrics at 320 dp; one line past 130 %): the lyrics area keeps the current-line card's height, and the footer gives way first, scrolling inside itself past that. WHILE the screen height is below 700 dp (compact mode), the lyrics SHALL show one previous line in a tighter card, the song name SHALL use `listTitle`, the progress times SHALL sit on the bar's line (up to 130 %), and the footer SHALL hide the "Seu naipe" label, put the mix first and the naipe just above "Silenciar" and the primary, and put "Silenciar" on the metronome row's line (up to 130 %) or beside "Reconectar agora". After a choice, the naipe options SHALL stay on one line (one tap to change, FUNDAMENTOS M1) unless they do not fit one line, or, measured, open they make the fixed footer scroll; only then the choice + "Trocar" shows. A footer that scrolls SHALL show a scrollbar; "Trocar" SHALL bring the options into view; with no naipe chosen the options SHALL show first, offline too.
 5. SAL-10: With a chosen naipe, with the metronome on and with no network, the naipe, the mix and "Silenciar" (and the metronome row, "Reconectar agora") SHALL be fully visible without scrolling, at one tap, at 320×640, 360×640, 390×844 and 600×960 at 100 % and 130 % (measured with the real Geist font); with no naipe chosen yet, the naipe options SHALL be fully visible, and on screens of 700 dp or taller the mix and "Silenciar" too.
 
 ### P1: Verification and texts ⭐ MVP
@@ -97,7 +97,7 @@ The preview (https://claude.ai/artifact/HRMDQdZP8HQV8ainyRZfFq) and UI_SPEC §6.
 | SAL-07 | P1: Cantor | T9 | Done |
 | SAL-08 | P1: Cantor | T9 | Done |
 | SAL-09 | P1: Cantor | T7, T9, T14 | Done |
-| SAL-10 | P1: Cantor | T9, T11, T12, T14 | Done |
+| SAL-10 | P1: Cantor | T9, T11, T12, T14, T15, T18 | Done |
 | SAL-11 | P1: Verificação | T8, T9, T13, T14 | Done |
 | SAL-12 | P1: Verificação | T1-T5 | Done |
 | SAL-13 | P1: Verificação | T1-T5 | Done |

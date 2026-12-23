@@ -81,6 +81,18 @@ class _NaipeSelectorState extends State<NaipeSelector> {
             choice: selected,
             onChange: () {
               setState(() => _changing = true);
+              // The options take more room: bring them into view in a
+              // footer that scrolls.
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (!mounted) return;
+                for (final policy in [
+                  ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+                  ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+                ]) {
+                  Scrollable.ensureVisible(this.context,
+                      alignmentPolicy: policy);
+                }
+              });
               SemanticsService.sendAnnouncement(View.of(context),
                   l10n.naipeOptionsShown, Directionality.of(context));
             },

@@ -198,9 +198,12 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
                 ),
                 // Without a naipe, the choice is the next step (REH-29).
                 footerController: _footer,
+                // Without a naipe, the choice is the next step (REH-29; user
+                // decision 2026-12-23). On a short phone the naipe already
+                // sits at the footer's end, in view first.
                 footerFromTop: state.load == MemberLoad.ready &&
                     state.listening.naipe == null &&
-                    state.primaryLabel == null,
+                    !_isCompact(context),
                 footer: _Footer(
                   state: state,
                   notifier: _notifier,
