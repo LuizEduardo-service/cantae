@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../domain/entities/local_profile.dart';
 import '../../../domain/entities/naipe.dart';
 import '../../../domain/session/room_entry_rules.dart';
+import '../../../l10n/l10n.dart';
 import '../../providers/profile_notifier.dart';
 import '../../theme/cantae_colors.dart';
 import '../../theme/cantae_spacing.dart';
@@ -56,10 +57,10 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     if (!mounted) return;
     if (failed != null) {
       setState(() => _saving = false);
-      Toast.show(context, 'Não deu para salvar. Tente de novo.');
+      Toast.show(context, context.l10n.saveFailedTryAgain);
       return;
     }
-    Toast.show(context, 'Perfil salvo.');
+    Toast.show(context, context.l10n.profileSaved);
     context.goNamed('profile');
   }
 
@@ -72,13 +73,13 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     return CantaeScaffold(
       topLeft: NavPill(
         variant: NavPillVariant.back,
-        label: 'Perfil',
+        label: context.l10n.profile,
         onTap: () => context.goNamed('profile'),
       ),
       body: !_filled
           ? Center(
               child: Text(
-                'Carregando seu perfil…',
+                context.l10n.profileLoading,
                 style: CantaeTypography.body.copyWith(color: colors.text2),
               ),
             )
@@ -89,7 +90,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Editar perfil',
+                    context.l10n.profileEditTitle,
                     style:
                         CantaeTypography.titlePage.copyWith(color: colors.text),
                   ),
@@ -107,7 +108,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
       footer: ValueListenableBuilder<TextEditingValue>(
         valueListenable: _name,
         builder: (context, value, _) => PrimaryButton(
-          label: 'Salvar perfil',
+          label: context.l10n.profileSave,
           loading: _saving,
           onPressed: !_filled || value.text.trim().isEmpty ? null : _save,
         ),

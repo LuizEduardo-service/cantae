@@ -1651,4 +1651,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get profileNoDefaultNaipe => 'Sem naipe padrão';
+
+  @override
+  String get profileSaved => 'Perfil salvo.';
+
+  @override
+  String get profileEditTitle => 'Editar perfil';
+
+  @override
+  String get profileSave => 'Salvar perfil';
 }

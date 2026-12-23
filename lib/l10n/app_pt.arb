@@ -1024,5 +1024,8 @@
       }
     }
   },
-  "profileNoDefaultNaipe": "Sem naipe padrão"
+  "profileNoDefaultNaipe": "Sem naipe padrão",
+  "profileSaved": "Perfil salvo.",
+  "profileEditTitle": "Editar perfil",
+  "profileSave": "Salvar perfil"
 }

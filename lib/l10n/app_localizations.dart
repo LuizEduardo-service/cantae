@@ -2955,6 +2955,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Sem naipe padrão'**
   String get profileNoDefaultNaipe;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perfil salvo.'**
+  String get profileSaved;
+
+  /// No description provided for @profileEditTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar perfil'**
+  String get profileEditTitle;
+
+  /// No description provided for @profileSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar perfil'**
+  String get profileSave;
 }
 
 class _AppLocalizationsDelegate
