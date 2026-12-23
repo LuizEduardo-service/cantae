@@ -5,6 +5,8 @@ import 'package:cantae/presentation/widgets/mix_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/layout_matrix.dart';
+
 // Failure modes (REH-32):
 // - the center label disagrees with the mix (thresholds 0,4 / 0,6 crossed
 //   the wrong way) or is missing;
@@ -106,5 +108,20 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(tester.getSize(find.byType(Slider)).height,
         greaterThanOrEqualTo(CantaeSpacing.minTouchTarget));
+  });
+
+  // Regression (telas-sala, SAL-11): at 320 dp and 200 % the labels row
+  // overflowed by 110 dp and squeezed the center label to nothing.
+  testWidgets('fits 320 dp at 200 % with every label whole', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await _pump(tester, 0.5, textScale: 2);
+
+    expect(tester.takeException(), isNull);
+    for (final text in ['Minha voz', 'meio a meio', 'Coro']) {
+      expectTextNotCut(tester, find.text(text));
+    }
   });
 }
