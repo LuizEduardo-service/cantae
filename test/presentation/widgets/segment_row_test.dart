@@ -161,6 +161,20 @@ void main() {
     expect(calls.typed, [(SegmentEdge.end, '00:09.5')]);
   });
 
+  // Regression #1: a refused time could not be sent again.
+  testWidgets('a refused time can be sent again', (tester) async {
+    final first = await _pump(tester);
+    await tester.enterText(find.byType(TextField).first, '01:10.0');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    expect(first.typed, [(SegmentEdge.start, '01:10.0')]);
+
+    final again = await _pump(tester, startInvalid: true);
+    await tester.enterText(find.byType(TextField).first, '01:10.0');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+
+    expect(again.typed, [(SegmentEdge.start, '01:10.0')]);
+  });
+
   testWidgets('a dragged limit shows in its field (STU-11)', (tester) async {
     await _pump(tester);
     await _pump(tester,
