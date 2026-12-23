@@ -31,6 +31,7 @@ class SegmentedControl<T> extends StatelessWidget {
     required this.options,
     required this.selected,
     required this.onChanged,
+    this.minSegmentHeight = CantaeSpacing.minTouchTarget,
   });
 
   /// Room between the track edge and the segments, on each side.
@@ -42,6 +43,9 @@ class SegmentedControl<T> extends StatelessWidget {
   final List<SegmentedOption<T>> options;
   final T selected;
   final ValueChanged<T>? onChanged;
+
+  /// Each segment is at least this tall (the naipe options use 56 dp).
+  final double minSegmentHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -119,9 +123,7 @@ class SegmentedControl<T> extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           curve: Curves.easeOut,
-          constraints: const BoxConstraints(
-            minHeight: CantaeSpacing.minTouchTarget,
-          ),
+          constraints: BoxConstraints(minHeight: minSegmentHeight),
           padding: const EdgeInsets.symmetric(
             horizontal: _labelPadding,
             vertical: CantaeSpacing.space1,

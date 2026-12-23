@@ -147,7 +147,7 @@ T8 → T9
 
 ---
 
-### T6: Naipe options at least 56 dp tall [ ]
+### T6: Naipe options at least 56 dp tall [x]
 
 **What**: `SegmentedControl` takes an optional `minSegmentHeight` (default 48, unchanged elsewhere); `NaipeSelector` passes 56, in a row and stacked. COMPONENTS.md `SegmentedControl` and `NaipeSelector` updated.
 **Where**: `lib/presentation/widgets/naipe_selector.dart`
@@ -156,8 +156,8 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Every `NaipeSelector` option is ≥ 56 dp tall in a row and when stacked
-- [ ] Existing `NaipeSelector` and `SegmentedControl` tests green
+- [x] Every `NaipeSelector` option is ≥ 56 dp tall in a row and when stacked
+- [x] Existing `NaipeSelector` and `SegmentedControl` tests green
 
 **Tests**: widget
 **Gate**: quick

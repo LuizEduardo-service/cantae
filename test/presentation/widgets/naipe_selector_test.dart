@@ -331,6 +331,38 @@ void main() {
     });
   });
 
+  // SAL-06: each naipe option is at least 56 dp tall, in a row and stacked.
+  for (final (what, width, scale, labels) in [
+    ('in a row', 800.0, 1.0, ['Soprano', 'Contralto', 'Tenor', 'Baixo']),
+    ('stacked', 320.0, 2.0, ['S', 'Mz', 'C', 'T', 'Br', 'B']),
+  ]) {
+    testWidgets('each option is at least 56 dp tall $what (SAL-06)',
+        (tester) async {
+      await _pump(
+        tester,
+        options: labels.length == 4
+            ? _satb
+            : [for (final n in standardNaipes) NaipeKey(n)],
+        width: width,
+        textScale: scale,
+      );
+
+      for (final label in labels) {
+        final option = find.ancestor(
+          of: find.text(label),
+          matching: find.byType(AnimatedContainer),
+        );
+        expect(tester.getSize(option).height, greaterThanOrEqualTo(56),
+            reason: label);
+      }
+      if (labels.length == 6) {
+        // Stacked: one under the other.
+        expect(tester.getTopLeft(find.text('Mz')).dy,
+            greaterThan(tester.getTopLeft(find.text('S')).dy));
+      }
+    });
+  }
+
   testWidgets('renders in the dark theme', (tester) async {
     await _pump(tester, theme: AppTheme.dark);
 
