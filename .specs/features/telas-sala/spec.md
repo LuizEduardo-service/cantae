@@ -87,23 +87,23 @@ The preview (https://claude.ai/artifact/HRMDQdZP8HQV8ainyRZfFq) and UI_SPEC §6.
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| SAL-01 | P1: Mestre | - | Pending |
-| SAL-02 | P1: Mestre | - | Pending |
-| SAL-03 | P1: Mestre | - | Pending |
-| SAL-04 | P1: Mestre | - | Pending |
-| SAL-05 | P1: Mestre | - | Pending |
-| SAL-06 | P1: Cantor | - | Pending |
-| SAL-07 | P1: Cantor | - | Pending |
-| SAL-08 | P1: Cantor | - | Pending |
-| SAL-09 | P1: Cantor | - | Pending |
-| SAL-10 | P1: Cantor | - | Pending |
-| SAL-11 | P1: Verificação | - | Pending |
-| SAL-12 | P1: Verificação | - | Pending |
-| SAL-13 | P1: Verificação | - | Pending |
-| SAL-14 | Edge | - | Pending |
-| SAL-15 | Edge | - | Pending |
+| SAL-01 | P1: Mestre | T8 | Pending |
+| SAL-02 | P1: Mestre | T8 | Pending |
+| SAL-03 | P1: Mestre | T8 | Pending |
+| SAL-04 | P1: Mestre | T8 | Pending |
+| SAL-05 | P1: Mestre | T8 | Pending |
+| SAL-06 | P1: Cantor | T6, T9 | Pending |
+| SAL-07 | P1: Cantor | T9 | Pending |
+| SAL-08 | P1: Cantor | T9 | Pending |
+| SAL-09 | P1: Cantor | T7, T9 | Pending |
+| SAL-10 | P1: Cantor | T9 | Pending |
+| SAL-11 | P1: Verificação | T8, T9 | Pending |
+| SAL-12 | P1: Verificação | T1-T5 | Pending |
+| SAL-13 | P1: Verificação | T1-T5 | Pending |
+| SAL-14 | Edge | T8, T9 | Pending |
+| SAL-15 | Edge | T8 | Pending |
 
-**Coverage:** 15 total, 0 mapped to tasks.
+**Coverage:** 15 total, 15 mapped to tasks.
 
 Implicit dimensions: state-transition integrity → SAL-05, SAL-14; concurrency (position ticks) → SAL-09 must keep rebuilds scoped to the lyrics, as today; persistence, external calls, auth N/A because the feature changes layout and text source only.
 
