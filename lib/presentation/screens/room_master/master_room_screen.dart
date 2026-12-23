@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -616,6 +617,7 @@ class RoomListeningPanel extends StatelessWidget {
     this.showSilence = true,
     this.compact = false,
     this.collapseNaipe = false,
+    this.part = RoomPanelPart.all,
     this.showClickRow = false,
     this.onClickVolume,
     this.onClickMuted,
@@ -640,6 +642,10 @@ class RoomListeningPanel extends StatelessWidget {
 
   /// See [NaipeSelector.collapsed].
   final bool collapseNaipe;
+
+  /// In compact mode, the rows that may scroll (the mix, the metronome row
+  /// past 130 %) or the ones that stay fixed (the naipe, "Silenciar").
+  final RoomPanelPart part;
 
   /// The room metronome is on: the "Metrônomo" row with this phone's click
   /// volume and M (CTL-18).
@@ -687,6 +693,27 @@ class RoomListeningPanel extends StatelessWidget {
     // A short phone: the mix (and the metronome row past 130 %) first, then
     // the naipe next to "Silenciar" and the primary, so a footer that
     // scrolls (last rows in view) hides the mix before the naipe choice.
+    final scrolling = [
+      mix,
+      if (showClickRow && !silenceInline) ...[SizedBox(height: gap), clickRow],
+    ];
+    final fixed = [
+      if (showNaipe) naipe,
+      if (showClickRow && silenceInline) ...[
+        if (showNaipe) SizedBox(height: gap),
+        withSilence(clickRow),
+      ] else if (showSilence) ...[
+        if (showNaipe) SizedBox(height: gap),
+        silence,
+      ],
+    ];
+    if (compact && part != RoomPanelPart.all) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: part == RoomPanelPart.scrolling ? scrolling : fixed,
+      );
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -717,6 +744,9 @@ class RoomListeningPanel extends StatelessWidget {
     );
   }
 }
+
+/// Which rows a compact [RoomListeningPanel] builds.
+enum RoomPanelPart { all, scrolling, fixed }
 
 /// "Silenciar" / "Voltar o áudio", a toggle read as on while silenced
 /// (REH-36).
@@ -760,12 +790,18 @@ class RoomLayout extends StatefulWidget {
     required this.minMiddle,
     this.footerFromTop = false,
     this.footerController,
+    this.footerFixed,
   });
 
   final Widget? top;
   final Widget middle;
   final Widget footer;
   final double minMiddle;
+
+  /// Rows below [footer] that never scroll and get their height first,
+  /// even below [minMiddle]: the controls that must stay at one tap (the
+  /// Cantor's naipe choice and "Silenciar", user decision 2026-12-23).
+  final Widget? footerFixed;
 
   /// A footer that scrolls shows its first rows instead of its last: the
   /// Cantor who has not chosen a naipe sees the options first.
@@ -790,6 +826,7 @@ class _RoomLayoutState extends State<RoomLayout> {
   @override
   Widget build(BuildContext context) {
     final top = widget.top;
+    final fixed = widget.footerFixed;
     final footer = widget.footerController ?? _ownFooter;
     return CustomMultiChildLayout(
       delegate: _RoomLayoutDelegate(widget.minMiddle),
@@ -803,9 +840,9 @@ class _RoomLayoutState extends State<RoomLayout> {
         LayoutId(
           id: _RoomSlot.footer,
           child: Padding(
-            padding: const EdgeInsets.only(
+            padding: EdgeInsets.only(
               top: CantaeSpacing.space3,
-              bottom: CantaeSpacing.safeBottom,
+              bottom: fixed == null ? CantaeSpacing.safeBottom : 0,
             ),
             // A footer that scrolls says so (no thumb when it fits).
             child: Scrollbar(
@@ -819,12 +856,25 @@ class _RoomLayoutState extends State<RoomLayout> {
             ),
           ),
         ),
+        if (fixed != null)
+          LayoutId(
+            id: _RoomSlot.fixed,
+            child: Padding(
+              padding: const EdgeInsets.only(
+                top: CantaeSpacing.space2,
+                bottom: CantaeSpacing.safeBottom,
+              ),
+              // Only if even the fixed rows outgrow the screen (fake test
+              // font, extreme scales) do they scroll.
+              child: SingleChildScrollView(reverse: true, child: fixed),
+            ),
+          ),
       ],
     );
   }
 }
 
-enum _RoomSlot { top, middle, footer }
+enum _RoomSlot { top, middle, footer, fixed }
 
 class _RoomLayoutDelegate extends MultiChildLayoutDelegate {
   _RoomLayoutDelegate(this.minMiddle);
@@ -842,15 +892,25 @@ class _RoomLayoutDelegate extends MultiChildLayoutDelegate {
       ).height;
       positionChild(_RoomSlot.top, Offset.zero);
     }
-    final footerMax =
-        (size.height - topHeight - minMiddle).clamp(0.0, size.height);
+    var fixedHeight = 0.0;
+    if (hasChild(_RoomSlot.fixed)) {
+      fixedHeight = layoutChild(
+        _RoomSlot.fixed,
+        BoxConstraints(maxHeight: math.max(0.0, size.height - topHeight))
+            .tighten(width: size.width),
+      ).height;
+      positionChild(_RoomSlot.fixed, Offset(0, size.height - fixedHeight));
+    }
+    final footerMax = (size.height - topHeight - minMiddle - fixedHeight)
+        .clamp(0.0, size.height);
     final footerHeight = layoutChild(
       _RoomSlot.footer,
       BoxConstraints(maxHeight: footerMax).tighten(width: size.width),
     ).height;
-    positionChild(_RoomSlot.footer, Offset(0, size.height - footerHeight));
-    final middleHeight =
-        (size.height - topHeight - footerHeight).clamp(0.0, size.height);
+    positionChild(
+        _RoomSlot.footer, Offset(0, size.height - fixedHeight - footerHeight));
+    final middleHeight = (size.height - topHeight - fixedHeight - footerHeight)
+        .clamp(0.0, size.height);
     layoutChild(
         _RoomSlot.middle, BoxConstraints.tight(Size(size.width, middleHeight)));
     positionChild(_RoomSlot.middle, Offset(0, topHeight));

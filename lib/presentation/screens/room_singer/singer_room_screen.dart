@@ -25,7 +25,12 @@ import '../../widgets/playback_progress.dart';
 import '../../widgets/status_pill.dart';
 import '../../widgets/toast.dart';
 import '../room_master/master_room_screen.dart'
-    show RoomLayout, RoomListeningPanel, RoomLyrics, RoomSilenceButton;
+    show
+        RoomLayout,
+        RoomListeningPanel,
+        RoomLyrics,
+        RoomPanelPart,
+        RoomSilenceButton;
 
 /// Tela do Cantor (UI_SPEC §6.10 / §6.10b): the song as the room plays it,
 /// the singer's naipe, the lyrics, "minha voz × coro" and "Silenciar"; with
@@ -53,6 +58,11 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
   bool _collapseNaipe = false;
   Object? _footerShape;
 
+  /// Measured: with the controls fixed, the lyrics area is under its
+  /// minimum, so the progress drops its times (user decision 2026-12-23).
+  bool _barOnly = false;
+  final _middle = GlobalKey();
+
   void _measureFooter(SingerRoomState state) {
     final shape = (
       MediaQuery.sizeOf(context),
@@ -65,6 +75,15 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
     if (shape != _footerShape) {
       _footerShape = shape;
       _collapseNaipe = false;
+      _barOnly = false;
+    }
+    if (!_barOnly && state.load == MemberLoad.ready) {
+      final minimum = _lyricsMinimum(context, state);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final height = _middle.currentContext?.size?.height;
+        if (!mounted || _barOnly || height == null) return;
+        if (height < minimum - 0.5) setState(() => _barOnly = true);
+      });
     }
     if (_collapseNaipe || state.listening.naipe == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -157,6 +176,19 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
     );
     final state = ref.watch(singerRoomProvider);
     _measureFooter(state);
+    // Compact: the naipe choice and "Silenciar" stay fixed and get their
+    // height first; the lyrics give way to them (user decision 2026-12-23).
+    final split = _isCompact(context) &&
+        state.load == MemberLoad.ready &&
+        !state.rejoinFailed;
+    Widget footer(RoomPanelPart part) => _Footer(
+          state: state,
+          notifier: _notifier,
+          collapseNaipe: _collapseNaipe,
+          part: part,
+          onLeave: _leaveAfterFailure,
+          onAskAgain: () => _leaveTo('room-join'),
+        );
 
     return PopScope(
       canPop: false,
@@ -186,8 +218,15 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
             : null,
         body: state.inRoom
             ? RoomLayout(
-                top: _Header(state: state, notifier: _notifier),
-                middle: _Body(state: state, notifier: _notifier),
+                top: _Header(
+                  state: state,
+                  notifier: _notifier,
+                  barOnly: _barOnly,
+                ),
+                middle: KeyedSubtree(
+                  key: _middle,
+                  child: _Body(state: state, notifier: _notifier),
+                ),
                 // The lyrics area keeps a whole current line of two lines (one
                 // past 130 %); below that the footer gives way and scrolls
                 // (SAL-09, SAL-10).
@@ -199,13 +238,9 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
                 footerFromTop: state.load == MemberLoad.ready &&
                     state.listening.naipe == null &&
                     !_isCompact(context),
-                footer: _Footer(
-                  state: state,
-                  notifier: _notifier,
-                  collapseNaipe: _collapseNaipe,
-                  onLeave: _leaveAfterFailure,
-                  onAskAgain: () => _leaveTo('room-join'),
-                ),
+                footer:
+                    footer(split ? RoomPanelPart.scrolling : RoomPanelPart.all),
+                footerFixed: split ? footer(RoomPanelPart.fixed) : null,
               )
             : const SizedBox.shrink(),
       ),
@@ -257,10 +292,17 @@ double _lyricsMinimum(BuildContext context, SingerRoomState state) {
 /// The song name, the master line and the progress, fixed above the lyrics
 /// (SAL-07).
 class _Header extends StatelessWidget {
-  const _Header({required this.state, required this.notifier});
+  const _Header({
+    required this.state,
+    required this.notifier,
+    required this.barOnly,
+  });
 
   final SingerRoomState state;
   final SingerRoomNotifier notifier;
+
+  /// No room for the times: only the bar (user decision 2026-12-23).
+  final bool barOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -276,7 +318,11 @@ class _Header extends StatelessWidget {
           if (!titleScrolls) _TitleLines(state: state),
           if (state.load == MemberLoad.ready) ...[
             if (!titleScrolls) SizedBox(height: gap),
-            _Progress(state: state, position: notifier.position),
+            _Progress(
+              state: state,
+              position: notifier.position,
+              showTimes: !barOnly,
+            ),
           ],
         ],
       ),
@@ -425,10 +471,15 @@ class _Body extends StatelessWidget {
 /// The room position, read only (REH-27), with the room loop's section
 /// and "Repetindo trecho 0:41–1:12 · Mestre: Marina" (CTL-08).
 class _Progress extends StatelessWidget {
-  const _Progress({required this.state, required this.position});
+  const _Progress({
+    required this.state,
+    required this.position,
+    required this.showTimes,
+  });
 
   final SingerRoomState state;
   final ValueListenable<int> position;
+  final bool showTimes;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<int>(
@@ -439,6 +490,7 @@ class _Progress extends StatelessWidget {
           loopStartMs: state.loopStartMs,
           loopEndMs: state.loopEndMs,
           caption: state.loopCaption,
+          showTimes: showTimes,
           // Past 130 % the times and the bar no longer share a 320 dp line.
           compact: _isCompact(context) &&
               MediaQuery.textScalerOf(context).scale(1) <= 1.3,
@@ -498,6 +550,7 @@ class _Footer extends StatelessWidget {
     required this.onLeave,
     required this.onAskAgain,
     required this.collapseNaipe,
+    required this.part,
   });
 
   final SingerRoomState state;
@@ -505,6 +558,7 @@ class _Footer extends StatelessWidget {
   final VoidCallback onLeave;
   final VoidCallback onAskAgain;
   final bool collapseNaipe;
+  final RoomPanelPart part;
 
   @override
   Widget build(BuildContext context) {
@@ -554,11 +608,12 @@ class _Footer extends StatelessWidget {
             showSilence: !silenceBesidePrimary,
             compact: _isCompact(context),
             collapseNaipe: collapseNaipe,
+            part: part,
             showClickRow: state.showClickRow,
             onClickVolume: notifier.setClickVolume,
             onClickMuted: notifier.toggleClickMuted,
           ),
-        if (primaryButton != null) ...[
+        if (primaryButton != null && part != RoomPanelPart.scrolling) ...[
           if (ready) const SizedBox(height: CantaeSpacing.space3),
           if (silenceBesidePrimary)
             IntrinsicHeight(

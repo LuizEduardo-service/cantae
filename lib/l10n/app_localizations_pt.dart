@@ -199,6 +199,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get songPosition => 'Posição da música';
 
   @override
+  String songPositionOf(String position, String duration) {
+    return '$position de $duration';
+  }
+
+  @override
   String get profilePhoto => 'Foto de perfil';
 
   @override

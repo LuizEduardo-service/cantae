@@ -240,7 +240,8 @@ Tempo atual e total em mono, trilho `divider/fillSecondary`, preenchido `accent`
 - Leitor de tela: "Posição da música", valor em `m:ss.s`.
 - Sem `onSeek`, fica só leitura: acompanha a posição, não arrasta, mantém o preenchido `accent` e o leitor de tela não oferece mudar o valor (Tela do Cantor).
 - `compact` (padrão desligado): os dois tempos ficam nas pontas da barra, na mesma linha, uma linha a menos (Tela do Cantor em celular baixo, até 130 %).
-- Props: `positionMs`, `durationMs`, `onSeek` (opcional), `loopStartMs`, `loopEndMs` (região só com os dois), `caption`, `compact`.
+- `showTimes` (padrão ligado): desligado, só a barra, sem os tempos; o leitor de tela diz "0:52 de 2:58" (Tela do Cantor quando falta espaço).
+- Props: `positionMs`, `durationMs`, `onSeek` (opcional), `loopStartMs`, `loopEndMs` (região só com os dois), `caption`, `compact`, `showTimes`.
 
 ### `WaveformView`
 Studio: a forma de onda do áudio-fonte com os trechos.

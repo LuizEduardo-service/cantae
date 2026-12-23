@@ -23,6 +23,7 @@ class PlaybackProgress extends StatefulWidget {
     this.loopEndMs,
     this.caption,
     this.compact = false,
+    this.showTimes = true,
   });
 
   final int positionMs;
@@ -38,6 +39,10 @@ class PlaybackProgress extends StatefulWidget {
   /// The times at the bar's ends, on its line: one row less on a short
   /// phone (Tela do Cantor).
   final bool compact;
+
+  /// False keeps only the bar, when the screen has no room for the times;
+  /// the screen reader still says "0:52 de 2:58".
+  final bool showTimes;
 
   @override
   State<PlaybackProgress> createState() => _PlaybackProgressState();
@@ -86,8 +91,11 @@ class _PlaybackProgressState extends State<PlaybackProgress> {
         max: _maxMs,
         activeColor: colors.accent,
         inactiveColor: colors.fillSecondary,
-        semanticFormatterCallback: (value) =>
-            TrackAlignDuration.format(value.round()),
+        semanticFormatterCallback: (value) => widget.showTimes
+            ? TrackAlignDuration.format(value.round())
+            : context.l10n.songPositionOf(
+                TrackAlignDuration.format(value.round()),
+                TrackAlignDuration.format(widget.durationMs)),
         onChanged: canSeek ? (value) => setState(() => _dragMs = value) : null,
         onChangeEnd: canSeek
             ? (value) {
@@ -102,7 +110,10 @@ class _PlaybackProgressState extends State<PlaybackProgress> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.compact)
+        if (!widget.showTimes)
+          // Its own node, so "0:52 de 2:58" is read with the bar.
+          Semantics(container: true, child: slider)
+        else if (widget.compact)
           Row(
             children: [current, Expanded(child: slider), total],
           )

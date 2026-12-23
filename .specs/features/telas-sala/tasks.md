@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/telas-sala/spec.md`
 **Design**: none (layout and text source only; the spec, UI_SPEC §6.9/§6.10 and the approved preview are the design)
 **Branch**: `feature/telas-sala`
-**Status**: Done (fix round 3 after Verifier iteration 2 FAIL and ui-reviewer round 2 REJECTED: T15–T20)
+**Status**: Done (fix round 3 after Verifier iteration 2 FAIL and ui-reviewer round 2 REJECTED: T15–T20; T21 user decision 2026-12-23, the controls win at 640 dp and 200 %)
 
 **Rules for every task:** tests assert spec outcomes, not code; a text moved to the ARB keeps its words (SAL-13), so the existing tests that read it stay unchanged; new ARB keys are prefixed `masterRoom…`, `singerRoom…`, `roomLoop…` and sit beside the room keys, not at the end of the file (the parallel feature appends there); colors and sizes only from `theme/`; every bug found gets a red regression test in the fix commit.
 
@@ -67,7 +67,7 @@ T10 → T11 → T12 → T13 → T14
 ### Phase 5: Fix round 3 (ui-reviewer round 2, Verifier iteration 2)
 
 ```
-T14 → T15 → T16 → T17 → T18 → T19 → T20
+T14 → T15 → T16 → T17 → T18 → T19 → T20 → T21
 ```
 
 ---
@@ -426,6 +426,23 @@ T14 → T15 → T16 → T17 → T18 → T19 → T20
 
 ---
 
+### T21: The controls win at 640 dp and 200 % [x]
+
+**What**: User decision 2026-12-23. On the Cantor, when the space is short, the naipe choice and "Silenciar" (and "Reconectar agora") sit in a fixed footer slot that gets its height first (`RoomLayout.footerFixed`, `RoomPanelPart`); the mix scrolls above them; the progress keeps only the bar (`PlaybackProgress.showTimes`, times in its semantics, ARB `songPositionOf`), measured after layout; the lyrics take the rest, scroll inside and keep the top of the current line in view.
+**Where**: `lib/presentation/screens/room_singer/singer_room_screen.dart`, `lib/presentation/screens/room_master/master_room_screen.dart`, `lib/presentation/widgets/playback_progress.dart`
+**Depends on**: T20
+**Requirement**: SAL-09, SAL-10
+
+**Done when**:
+
+- [x] Real-font tests at 320×640 and 360×640 at 200 %: naipe and "Silenciar" whole, no times on the progress but its semantics carry them, top of the current line inside the lyrics area (written red first)
+- [x] The 844/960 dp and 100/130 % tests pass unchanged; full gate green
+
+**Tests**: widget
+**Gate**: build
+
+---
+
 ## Diagram-Definition Cross-Check
 
 | Task | Depends On (task body) | Diagram Shows | Status |
@@ -450,6 +467,7 @@ T14 → T15 → T16 → T17 → T18 → T19 → T20
 | T18 | T17 | T17 → T18 | ✅ |
 | T19 | T18 | T18 → T19 | ✅ |
 | T20 | T19 | T19 → T20 | ✅ |
+| T21 | T20 | T20 → T21 | ✅ |
 
 ## Test Co-location Validation
 
@@ -475,3 +493,4 @@ T14 → T15 → T16 → T17 → T18 → T19 → T20
 | T18 | Room screen | widget | widget | ✅ |
 | T19 | Room screen | widget | widget | ✅ |
 | T20 | Room screen | widget | widget | ✅ |
+| T21 | Room screen | widget | widget | ✅ |

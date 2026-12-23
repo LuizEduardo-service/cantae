@@ -1126,10 +1126,12 @@ void main() {
         });
       }
 
-      // 200 %: the current line still fits whole, and the critical controls
-      // (the naipe choice and "Silenciar", "Reconectar agora" offline) stay
-      // whole; the mix may need the footer to scroll (SAL-09, SAL-10).
+      // 200 % on screens of 700 dp or taller: the current line still fits
+      // whole, and the critical controls (the naipe choice and "Silenciar",
+      // "Reconectar agora" offline) stay whole; the mix may need the footer
+      // to scroll (SAL-09, SAL-10). Shorter screens: the controls win, below.
       for (final size in layoutMatrixSizes) {
+        if (size.height < CantaeSpacing.compactScreenHeight) continue;
         final at = '${size.width.toInt()}x${size.height.toInt()} 2.0';
         for (final (name, state) in rehearsing) {
           testWidgets(
@@ -1154,11 +1156,6 @@ void main() {
             }
           });
 
-          // Measured limit, reported for a user decision: at 640 dp and
-          // 200 % the tallest current line (a 344 dp card) plus the top line
-          // and the progress leave the footer 0 dp at 320 wide and 56 dp at
-          // 360 wide, while the naipe choice and "Silenciar" need 155 dp.
-          if (size.height < CantaeSpacing.compactScreenHeight) continue;
           testWidgets(
               'with $name, the naipe choice and "Silenciar" are whole at $at '
               '(SAL-10)', (tester) async {
@@ -1170,6 +1167,60 @@ void main() {
             if (state.offline) {
               expectFullyVisible(tester, find.text('Reconectar agora'), size);
             }
+          });
+        }
+      }
+
+      // User decision 2026-12-23: at 640 dp and 200 % the controls win. The
+      // naipe choice and "Silenciar" stay whole; the progress keeps only the
+      // bar (its times read by the screen reader); the lyrics take the rest
+      // and keep the top of the current line in view (SAL-09, SAL-10).
+      for (final width in [320.0, 360.0]) {
+        final size = Size(width, 640);
+        final at = '${width.toInt()}x640 2.0';
+        for (final (name, state) in rehearsing) {
+          testWidgets('with $name at $at the controls win', (tester) async {
+            final semantics = tester.ensureSemantics();
+            await pump(tester, state, size: size, textScale: 2);
+
+            expect(tester.takeException(), isNull);
+            expectFullyVisible(tester, find.byType(NaipeSelector), size);
+            expectFullyVisible(tester, find.text('Silenciar'), size);
+            if (state.offline) {
+              expectFullyVisible(tester, find.text('Reconectar agora'), size);
+            }
+
+            final progress = find.byType(PlaybackProgress);
+            expect(
+                find.descendant(
+                    of: progress, matching: find.textContaining(':')),
+                findsNothing);
+            final bar = tester.getSemantics(
+                find.descendant(of: progress, matching: find.byType(Slider)));
+            // The slider's own node sits below the one its widget finds.
+            final values = <String>[bar.value];
+            bar.visitChildren((node) {
+              values.add(node.value);
+              return true;
+            });
+            expect(values.join(' '), contains('2:58'));
+
+            for (final line in ave) {
+              singer.positionValue.value = line.onsetMs! + 500;
+              await tester.pump();
+              await tester.pump();
+
+              final area = tester.getRect(lyricsArea());
+              final card = tester.getRect(find
+                  .ancestor(
+                      of: find.text(line.text),
+                      matching: find.byType(Container))
+                  .first);
+              expect(card.top, greaterThanOrEqualTo(area.top - 0.5),
+                  reason: line.text);
+              expect(card.top, lessThan(area.bottom), reason: line.text);
+            }
+            semantics.dispose();
           });
         }
       }

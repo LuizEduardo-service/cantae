@@ -142,6 +142,14 @@
     }
   },
   "songPosition": "Posição da música",
+  "songPositionOf": "{position} de {duration}",
+  "@songPositionOf": {
+    "description": "Screen reader value of the position bar when its times are hidden, e.g. 0:52 de 2:58.",
+    "placeholders": {
+      "position": {"type": "String"},
+      "duration": {"type": "String"}
+    }
+  },
   "profilePhoto": "Foto de perfil",
   "profilePhotoOf": "Foto de perfil de {name}",
   "@profilePhotoOf": {

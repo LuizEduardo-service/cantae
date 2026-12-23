@@ -430,6 +430,12 @@ abstract class AppLocalizations {
   /// **'Posição da música'**
   String get songPosition;
 
+  /// Screen reader value of the position bar when its times are hidden, e.g. 0:52 de 2:58.
+  ///
+  /// In pt, this message translates to:
+  /// **'{position} de {duration}'**
+  String songPositionOf(String position, String duration);
+
   /// No description provided for @profilePhoto.
   ///
   /// In pt, this message translates to:
