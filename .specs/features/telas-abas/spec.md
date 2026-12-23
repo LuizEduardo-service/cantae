@@ -69,7 +69,7 @@ Seven of these files still carry 168 UI texts outside the ARB; the l10n guard al
 
 **Acceptance Criteria**:
 
-1. ABA-09: Criar sala (§6.7), Entrar em sala (§6.8) and the song choice sheet SHALL keep their behavior, with the primary action in the fixed footer, visible without scrolling across the matrix.
+1. ABA-09: Criar sala (§6.7), Entrar em sala (§6.8) and the song choice sheet SHALL keep their behavior across the matrix: on Criar sala, "Começar a conduzir" SHALL stay in the fixed footer, visible without scrolling; on Entrar em sala, "Entrar como" SHALL stay in the fixed footer and the code field and "Entrar" (in the code card, §6.8) SHALL be reachable above the footer, and WHILE the keyboard is open they SHALL be fully visible above it with no overflow; on the song choice sheet, "Sem música" SHALL be reachable.
 
 ### P1: Verification and texts ⭐ MVP
 

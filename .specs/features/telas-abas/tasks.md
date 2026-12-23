@@ -258,7 +258,7 @@ T12 → T13 → T14 → T15 → T16 → T17
 
 ---
 
-### T12: ABA-09 wording for Entrar em sala [ ]
+### T12: ABA-09 wording for Entrar em sala [x]
 
 **What**: ABA-09 in spec.md says where each screen's action lives: Criar sala's "Começar a conduzir" in the fixed footer; Entrar em sala's "Entrar" in the code card and "Entrar como" in the fixed footer (UI_SPEC §6.8).
 **Where**: `.specs/features/telas-abas/spec.md`
@@ -267,7 +267,7 @@ T12 → T13 → T14 → T15 → T16 → T17
 
 **Done when**:
 
-- [ ] ABA-09 matches UI_SPEC §6.8 (Verifier spec-precision gap closed)
+- [x] ABA-09 matches UI_SPEC §6.8 (Verifier spec-precision gap closed)
 
 **Tests**: none
 **Gate**: quick
