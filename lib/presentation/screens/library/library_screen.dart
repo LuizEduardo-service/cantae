@@ -145,7 +145,8 @@ class _SkeletonRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     return Container(
-      height: 56,
+      // About a one-line SongRow.
+      height: CantaeSpacing.minTouchTarget + CantaeSpacing.space2,
       decoration: BoxDecoration(
         color: colors.fillMuted,
         borderRadius: BorderRadius.circular(CantaeRadii.radiusSm),
