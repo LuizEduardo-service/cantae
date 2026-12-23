@@ -295,7 +295,8 @@ class _HubScaffold extends StatelessWidget {
           Expanded(
             child: PrimaryButton(
               label: context.l10n.rehearseGroup,
-              onPressed: () => context.goNamed(
+              // Pushed, so leaving Criar sala comes back here (NAV-17).
+              onPressed: () => context.pushNamed(
                 'room-create',
                 queryParameters: {'songId': song.id},
               ),

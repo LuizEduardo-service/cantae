@@ -15,7 +15,6 @@ import '../../widgets/cantae_scaffold.dart';
 import '../../widgets/cantae_switch.dart';
 import '../../widgets/inline_banner.dart';
 import '../../widgets/naipe_labels.dart';
-import '../../widgets/nav_pill.dart';
 import '../../widgets/profile_avatar.dart';
 import '../../widgets/segmented_control.dart';
 import '../../widgets/toast.dart';
@@ -37,12 +36,8 @@ class ProfileScreen extends ConsumerWidget {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final profile = ref.watch(profileProvider);
 
+    // A tab root: the bar leads away, no "‹" (NAV-16).
     return CantaeScaffold(
-      topLeft: NavPill(
-        variant: NavPillVariant.back,
-        label: 'Biblioteca',
-        onTap: () => context.goNamed('library'),
-      ),
       body: profile.when(
         skipLoadingOnReload: true,
         loading: () => Center(

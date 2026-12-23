@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../domain/entities/song.dart';
 import '../../../domain/entities/song_origin.dart';
 import '../../providers/library_providers.dart';
-import '../../providers/profile_notifier.dart';
 import '../../providers/room_exit_notice.dart';
 import '../../theme/cantae_colors.dart';
 import '../../theme/cantae_spacing.dart';
@@ -19,7 +18,6 @@ import '../../widgets/search_field.dart';
 import '../../widgets/segmented_control.dart';
 import '../../widgets/song_row.dart';
 import '../../widgets/toast.dart';
-import '../profile/profile_photo_avatar.dart';
 
 /// The Biblioteca (library) screen — the app's home screen. Covers all 5
 /// states from `spec.md`'s P1 story: loading, populated, empty,
@@ -34,17 +32,11 @@ class LibraryScreen extends ConsumerWidget {
     return _RoomExitNoticeToast(
         child: CantaeScaffold(
       title: 'Biblioteca',
-      topRight: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          NavPill(
-            variant: NavPillVariant.action,
-            label: 'Importar',
-            onTap: () => context.goNamed('package-import'),
-          ),
-          const SizedBox(width: CantaeSpacing.space2),
-          _AvatarButton(onTap: () => context.goNamed('profile')),
-        ],
+      // Perfil and the rooms are tabs of the bar now (NAV-14).
+      topRight: NavPill(
+        variant: NavPillVariant.action,
+        label: 'Importar',
+        onTap: () => context.goNamed('package-import'),
       ),
       body: songsAsync.when(
         loading: () => const _LoadingBody(),
@@ -55,37 +47,13 @@ class LibraryScreen extends ConsumerWidget {
             return _EmptyBody(
               onCreateSong: () => context.goNamed('song-create'),
               onOpenPackage: () => context.goNamed('package-import'),
-              onJoinRoom: () => context.goNamed('room-join'),
+              onJoinRoom: () => context.goNamed('rehearse'),
             );
           }
           return const _PopulatedBody();
         },
       ),
-      footer: songsAsync.maybeWhen(
-        data: (songs) => songs.isEmpty ? null : _buildFooter(context),
-        orElse: () => _buildFooter(context),
-      ),
     ));
-  }
-
-  Widget _buildFooter(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: SecondaryButton(
-            label: 'Entrar em sala',
-            onPressed: () => context.goNamed('room-join'),
-          ),
-        ),
-        const SizedBox(width: CantaeSpacing.space3),
-        Expanded(
-          child: PrimaryButton(
-            label: 'Criar sala',
-            onPressed: () => context.goNamed('room-create'),
-          ),
-        ),
-      ],
-    );
   }
 }
 
@@ -123,35 +91,6 @@ class _RoomExitNoticeToastState extends ConsumerState<_RoomExitNoticeToast> {
       if (next != null) _show();
     });
     return widget.child;
-  }
-}
-
-/// The profile's photo or initial (PRF-12); opens Perfil.
-class _AvatarButton extends ConsumerWidget {
-  const _AvatarButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(profileProvider).valueOrNull;
-    return Semantics(
-      button: true,
-      label: 'Perfil',
-      excludeSemantics: true,
-      child: Material(
-        type: MaterialType.transparency,
-        shape: const CircleBorder(),
-        child: InkWell(
-          onTap: onTap,
-          customBorder: const CircleBorder(),
-          child: ProfilePhotoAvatar(
-            name: profile?.displayName,
-            photoFile: profile?.photoFile,
-          ),
-        ),
-      ),
-    );
   }
 }
 
@@ -233,46 +172,54 @@ class _EmptyBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
-    return Column(
-      children: [
-        Expanded(
-          child: EmptyState(
-            icon: Icons.library_music_outlined,
-            title: 'Nenhuma música ainda',
-            message:
-                'Cadastre sua primeira música ou importe um pacote .cantae '
-                'para começar.',
-            primaryLabel: 'Cadastrar primeira música',
-            onPrimary: onCreateSong,
-            secondaryLabel: 'Abrir pacote .cantae',
-            onSecondary: onOpenPackage,
-          ),
-        ),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(CantaeSpacing.space4),
-          margin: const EdgeInsets.only(bottom: CantaeSpacing.space4),
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(CantaeRadii.radiusLg),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Tem ensaio rolando por perto?',
-                style: CantaeTypography.bodySmall.copyWith(
-                  color: colors.textBody,
-                ),
+    // Centered when it fits; scrolls when the bar and a large font leave too
+    // little height.
+    return CustomScrollView(slivers: [
+      SliverFillRemaining(
+        hasScrollBody: false,
+        child: Column(
+          children: [
+            Expanded(
+              child: EmptyState(
+                icon: Icons.library_music_outlined,
+                title: 'Nenhuma música ainda',
+                message:
+                    'Cadastre sua primeira música ou importe um pacote .cantae '
+                    'para começar.',
+                primaryLabel: 'Cadastrar primeira música',
+                onPrimary: onCreateSong,
+                secondaryLabel: 'Abrir pacote .cantae',
+                onSecondary: onOpenPackage,
               ),
-              const SizedBox(height: CantaeSpacing.space3),
-              SecondaryButton(label: 'Entrar em sala', onPressed: onJoinRoom),
-            ],
-          ),
+            ),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(CantaeSpacing.space4),
+              margin: const EdgeInsets.only(bottom: CantaeSpacing.space4),
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(CantaeRadii.radiusLg),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Tem ensaio rolando por perto?',
+                    style: CantaeTypography.bodySmall.copyWith(
+                      color: colors.textBody,
+                    ),
+                  ),
+                  const SizedBox(height: CantaeSpacing.space3),
+                  SecondaryButton(
+                      label: 'Entrar em sala', onPressed: onJoinRoom),
+                ],
+              ),
+            ),
+          ],
         ),
-      ],
-    );
+      ),
+    ]);
   }
 }
 

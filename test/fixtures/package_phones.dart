@@ -219,7 +219,8 @@ Future<void> settlePackageE2e(
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 10)),
     );
-    await tester.pump();
+    // A frame's worth of time, so a back transition can finish.
+    await tester.pump(const Duration(milliseconds: 16));
   }
   expect(finder(), findsWidgets);
   await tester.pump(const Duration(milliseconds: 400));

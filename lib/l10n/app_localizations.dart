@@ -2601,6 +2601,90 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Escolha o naipe.'**
   String get naipeOptionsShown;
+
+  /// Title and tab label of the Ensaiar tab.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ensaiar'**
+  String get rehearseTitle;
+
+  /// Sentence under the Ensaiar title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ensaie com o grupo no mesmo Wi‑Fi. Cada um ouve o próprio naipe no fone.'**
+  String get rehearseIntro;
+
+  /// Heading of the rooms found on the local network.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salas neste Wi‑Fi'**
+  String get roomsOnWifi;
+
+  /// Hint under the rooms on the Ensaiar tab.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque numa sala e digite o código que aparece na tela do Mestre.'**
+  String get rehearseRoomHint;
+
+  /// Secondary action of the Ensaiar tab.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar com código'**
+  String get joinWithCode;
+
+  /// Primary action of the Ensaiar tab.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar sala'**
+  String get createRoom;
+
+  /// Live status while looking for rooms on the Ensaiar tab.
+  ///
+  /// In pt, this message translates to:
+  /// **'Procurando…'**
+  String get searchingRooms;
+
+  /// Banner title when no room was found.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma sala neste Wi‑Fi'**
+  String get noRoomsTitle;
+
+  /// Banner message when no room was found.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira se você está no mesmo Wi‑Fi do Mestre.'**
+  String get noRoomsMessage;
+
+  /// Banner message when no room was found, on iOS.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira se você está no mesmo Wi‑Fi do Mestre. Se você negou o acesso à rede local, libere nos ajustes.'**
+  String get noRoomsMessageIos;
+
+  /// Action that looks for rooms again.
+  ///
+  /// In pt, this message translates to:
+  /// **'Procurar de novo'**
+  String get searchAgain;
+
+  /// Banner title when the local network permission is denied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem acesso à rede local'**
+  String get noLocalNetworkTitle;
+
+  /// Banner message when the local network permission is denied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Libere o acesso à rede local para o Cantaê nos ajustes do aparelho.'**
+  String get noLocalNetworkMessage;
+
+  /// Action that opens the system settings.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir ajustes'**
+  String get openSettings;
 }
 
 class _AppLocalizationsDelegate

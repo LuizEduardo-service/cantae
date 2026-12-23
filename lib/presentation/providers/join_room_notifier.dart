@@ -120,9 +120,15 @@ class JoinRoomNotifier extends StateNotifier<JoinRoomState> {
   String _displayName = '';
   bool _joined = false;
 
-  /// Starts looking for rooms; requests go out as [displayName].
-  Future<void> start({required String displayName}) async {
+  /// A room to choose as soon as it is found (NAV-11); dropped once the
+  /// person picks one.
+  RoomId? _pending;
+
+  /// Starts looking for rooms; requests go out as [displayName]. [select],
+  /// a room tapped on the Ensaiar tab, is chosen when it shows up.
+  Future<void> start({required String displayName, RoomId? select}) async {
     _displayName = displayName;
+    _pending = select;
     await _restartSearch();
   }
 
@@ -132,6 +138,7 @@ class JoinRoomNotifier extends StateNotifier<JoinRoomState> {
   /// Tapping a tile picks the room for the code (ROOM-28).
   void selectRoom(RoomId id) {
     if (state.phase == JoinPhase.awaiting) return;
+    _pending = null;
     state = state.copyWith(selected: id);
   }
 
@@ -251,9 +258,13 @@ class JoinRoomNotifier extends StateNotifier<JoinRoomState> {
     }
     final selectedGone =
         state.selected != null && !_found.containsKey(state.selected);
+    final pending = _pending;
+    final pick = pending != null && _found.containsKey(pending);
+    if (pick) _pending = null;
     state = state.copyWith(
       rooms: [for (final r in _found.values) _tileOf(r)],
-      clearSelected: selectedGone,
+      selected: pick ? pending : null,
+      clearSelected: selectedGone && !pick,
       phase: state.phase == JoinPhase.noneFound && _found.isNotEmpty
           ? JoinPhase.searching
           : null,

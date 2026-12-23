@@ -130,7 +130,7 @@ void main() {
     await settlePackageE2e(tester, () => find.text('Ave Verum'));
 
     // Biblioteca → Perfil → Seus dados (PKG-30).
-    await tapPackageE2e(tester, find.bySemanticsLabel('Perfil'));
+    await tapPackageE2e(tester, find.text('Perfil'));
     await settlePackageE2e(
         tester, () => find.byKey(ProfileScreen.yourDataRowKey));
     await tapPackageE2e(tester, find.byKey(ProfileScreen.yourDataRowKey));

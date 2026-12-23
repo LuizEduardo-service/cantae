@@ -27,6 +27,7 @@ import 'package:cantae/presentation/screens/room_singer/singer_room_screen.dart'
 import 'package:cantae/presentation/screens/coming_soon/coming_soon_screen.dart';
 import 'package:cantae/presentation/screens/onboarding/onboarding_screen.dart';
 import 'package:cantae/presentation/screens/package_import/package_import_screen.dart';
+import 'package:cantae/presentation/screens/rehearse/rehearse_screen.dart';
 import 'package:cantae/presentation/screens/privacy/your_data_screen.dart';
 import 'package:cantae/presentation/screens/profile/profile_edit_screen.dart';
 import 'package:cantae/presentation/screens/profile/profile_screen.dart';
@@ -39,9 +40,11 @@ import 'package:cantae/presentation/screens/song_editor/song_editor_screen.dart'
 import 'package:cantae/presentation/screens/studio/studio_screen.dart';
 import 'package:cantae/presentation/screens/track_align/track_align_screen.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
+import 'package:cantae/presentation/widgets/nav_pill.dart';
 import 'package:cantae/infrastructure/database/app_database.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -49,19 +52,28 @@ import 'package:go_router/go_router.dart';
 import '../../fixtures/profile_fakes.dart';
 import '../../fixtures/recording_audio_engine.dart';
 import '../../fixtures/room_fakes.dart';
+import '../../fixtures/wifi_rooms.dart';
 
 class _EmptySongRepository implements SongRepository {
+  _EmptySongRepository([this.songs = const []]);
+
+  final List<Song> songs;
+
   @override
   Future<Result<List<Song>, StorageFailure>> getAll() async =>
-      const Result.success(<Song>[]);
+      Result.success(songs);
 
   @override
   Future<Result<Unit, StorageFailure>> save(Song song) =>
       throw UnimplementedError();
 
   @override
-  Future<Result<Song, Failure>> getById(String id) async =>
-      Result.failure(NotFoundFailure(code: 'song_not_found'));
+  Future<Result<Song, Failure>> getById(String id) async {
+    for (final song in songs) {
+      if (song.id == id) return Result.success(song);
+    }
+    return Result.failure(NotFoundFailure(code: 'song_not_found'));
+  }
 
   @override
   Future<Result<Unit, Failure>> delete(String id) => throw UnimplementedError();
@@ -97,19 +109,19 @@ Future<GoRouter> _pumpRouter(
   WidgetTester tester, {
   InMemoryLocalProfiles? profiles,
   List<Override> overrides = const [],
+  List<Song> songs = const [],
 }) async {
   final container = ProviderContainer(
     overrides: [
       if (profiles != null)
         localProfileRepositoryProvider.overrideWithValue(profiles),
       ...overrides,
-      songRepositoryProvider.overrideWithValue(_EmptySongRepository()),
+      songRepositoryProvider.overrideWithValue(_EmptySongRepository(songs)),
       profilePhotoFilesProvider.overrideWithValue(FakeProfilePhotoFiles()),
       storageUsageReaderProvider.overrideWithValue(FakeStorageUsageReader()),
       customNaipeRepositoryProvider.overrideWithValue(_NoCustomNaipes()),
-      activeRoomProvider.overrideWith(
-        (ref) => FakeActiveRoomNotifier(inRoom: false),
-      ),
+      // Not in a room; the Ensaiar tab searches this fake Wi‑Fi.
+      activeRoomProvider.overrideWith((ref) => _OffWifi()),
       roomRehearsalsProvider.overrideWithValue(RoomRehearsals(
         engine: RecordingAudioEngine(),
         store: ReceivedSongStore(
@@ -149,7 +161,288 @@ class _NameEraser implements LocalDataEraser {
   }
 }
 
+/// Not in a room, on a Wi‑Fi with no rooms, where hosting fails: no
+/// screen here touches the network.
+class _OffWifi extends WifiRooms {
+  @override
+  Future<Result<ActiveRoom, Failure>> host({
+    required String masterName,
+    String? songName,
+    Song? song,
+  }) async =>
+      Result.failure(NetworkFailure(code: 'test.no-network'));
+}
+
+NavigationBar _bar(WidgetTester tester) =>
+    tester.widget<NavigationBar>(find.byType(NavigationBar));
+
+Future<void> _tapTab(WidgetTester tester, String label) async {
+  await tester.tap(find.descendant(
+      of: find.byType(NavigationBar), matching: find.text(label)));
+  await tester.pumpAndSettle();
+}
+
+/// System back, as Android's back button sends it.
+Future<void> _systemBack(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  // NAV-17, NAV-20, NAV-24: system back and "‹" go to the screen that
+  // opened a second-level screen, also when it was opened directly.
+  group('back from a second-level screen', () {
+    InMemoryLocalProfiles named() =>
+        InMemoryLocalProfiles('ana-phone', displayName: 'Ana');
+    const ave = {'id': 'ave'};
+
+    for (final (name, params, parent) in <(String, Map<String, String>, Type)>[
+      ('song-detail', ave, LibraryScreen),
+      ('track-upload', ave, SongDetailScreen),
+      ('track-align', ave, SongDetailScreen),
+      ('lyrics-editor', ave, SongDetailScreen),
+      ('song-history', ave, SongDetailScreen),
+      ('solo-player', ave, SongDetailScreen),
+      ('studio', ave, SongDetailScreen),
+      ('song-create', {}, LibraryScreen),
+      ('package-import', {}, LibraryScreen),
+      ('profile-edit', {}, ProfileScreen),
+      ('your-data', {}, ProfileScreen),
+      ('room-create', {}, RehearseScreen),
+      ('room-join', {}, RehearseScreen),
+    ]) {
+      testWidgets('system back from $name shows $parent', (tester) async {
+        final router = await _pumpRouter(tester, profiles: named());
+        router.goNamed(name, pathParameters: params);
+        await tester.pumpAndSettle();
+
+        await _systemBack(tester);
+
+        expect(find.byType(parent), findsOneWidget);
+        await tester.pump(const Duration(minutes: 1));
+      });
+    }
+
+    for (final name in ['room-create', 'room-join']) {
+      testWidgets('"‹" on $name goes where system back goes (NAV-20)',
+          (tester) async {
+        final router = await _pumpRouter(tester, profiles: named());
+        router.goNamed(name);
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byType(NavPill));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(RehearseScreen), findsOneWidget);
+        await tester.pump(const Duration(minutes: 1));
+      });
+    }
+
+    testWidgets('Entrar em sala\'s "‹" names where it goes: Ensaiar (§6.8)',
+        (tester) async {
+      final router = await _pumpRouter(tester, profiles: named());
+      router.goNamed('room-join');
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(NavPill, '‹ Ensaiar'), findsOneWidget);
+      await tester.pump(const Duration(minutes: 1));
+    });
+
+    testWidgets('Detalhe → Criar sala → back → back: the Biblioteca tab',
+        (tester) async {
+      final router = await _pumpRouter(tester, profiles: named(), songs: const [
+        Song(id: 'ave', name: 'Ave Verum Corpus', author: 'Mozart'),
+      ]);
+      router.goNamed('song-detail', pathParameters: ave);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ensaiar em grupo'));
+      await tester.pumpAndSettle();
+
+      await _systemBack(tester);
+      await _systemBack(tester);
+
+      expect(find.byType(LibraryScreen), findsOneWidget);
+      expect(_bar(tester).selectedIndex, 0);
+      await tester.pump(const Duration(minutes: 1));
+    });
+
+    testWidgets('Criar sala opened from the Detalhe goes back to it',
+        (tester) async {
+      final router = await _pumpRouter(tester, profiles: named(), songs: const [
+        Song(id: 'ave', name: 'Ave Verum Corpus', author: 'Mozart'),
+      ]);
+      router.goNamed('song-detail', pathParameters: ave);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ensaiar em grupo'));
+      await tester.pumpAndSettle();
+      expect(find.byType(RoomCreateScreen), findsOneWidget);
+
+      await _systemBack(tester);
+
+      expect(find.byType(SongDetailScreen), findsOneWidget);
+      await tester.pump(const Duration(minutes: 1));
+    });
+  });
+
+  // NAV-01..07, NAV-18, NAV-19, NAV-22: the three tabs in the bottom bar.
+  group('bottom bar', () {
+    InMemoryLocalProfiles named() =>
+        InMemoryLocalProfiles('ana-phone', displayName: 'Ana');
+
+    testWidgets('opens on the Biblioteca tab, with the bar (NAV-07)',
+        (tester) async {
+      await _pumpRouter(tester, profiles: named());
+
+      expect(find.byType(LibraryScreen), findsOneWidget);
+      expect(_bar(tester).selectedIndex, 0);
+    });
+
+    testWidgets('each destination shows its tab root (NAV-02)', (tester) async {
+      await _pumpRouter(tester, profiles: named());
+
+      await _tapTab(tester, 'Perfil');
+      expect(find.byType(ProfileScreen), findsOneWidget);
+      expect(_bar(tester).selectedIndex, 2);
+
+      await _tapTab(tester, 'Ensaiar');
+      expect(find.byType(RehearseScreen), findsOneWidget);
+      expect(_bar(tester).selectedIndex, 1);
+
+      await _tapTab(tester, 'Biblioteca');
+      expect(find.byType(LibraryScreen), findsOneWidget);
+      expect(_bar(tester).selectedIndex, 0);
+    });
+
+    testWidgets('the Biblioteca search survives a trip to Perfil (NAV-03)',
+        (tester) async {
+      await _pumpRouter(tester, profiles: named(), songs: const [
+        Song(id: 'ave', name: 'Ave Verum Corpus', author: 'Mozart'),
+      ]);
+      await tester.enterText(
+          find.descendant(
+              of: find.byType(LibraryScreen), matching: find.byType(TextField)),
+          'ave');
+      await tester.pumpAndSettle();
+
+      await _tapTab(tester, 'Perfil');
+      await _tapTab(tester, 'Biblioteca');
+
+      final field = tester.widget<TextField>(find.descendant(
+          of: find.byType(LibraryScreen), matching: find.byType(TextField)));
+      expect(field.controller!.text, 'ave');
+    });
+
+    for (final (name, params, query) in [
+      ('song-detail', {'id': 'abc'}, <String, String>{}),
+      ('room-create', <String, String>{}, <String, String>{}),
+      ('room-join', <String, String>{}, <String, String>{}),
+      ('studio', {'id': 'abc'}, <String, String>{}),
+      ('profile-edit', <String, String>{}, <String, String>{}),
+    ]) {
+      testWidgets('no bar on $name (NAV-05)', (tester) async {
+        final router = await _pumpRouter(tester, profiles: named());
+
+        router.goNamed(name, pathParameters: params, queryParameters: query);
+        await tester.pump();
+        await tester.pump();
+
+        expect(find.byType(NavigationBar), findsNothing);
+        // Lets Entrar em sala's search time run out before the test ends.
+        await tester.pump(const Duration(minutes: 1));
+      });
+    }
+
+    testWidgets('no bar on a room screen (NAV-05)', (tester) async {
+      final router = await _pumpRouter(tester, profiles: named());
+
+      router.goNamed('room-host');
+      await tester.pump();
+
+      expect(find.byType(NavigationBar), findsNothing);
+    });
+
+    testWidgets(
+        'no bar on the onboarding; after it, the Biblioteca tab '
+        '(NAV-22)', (tester) async {
+      await _pumpRouter(tester, profiles: InMemoryLocalProfiles('ana-phone'));
+      expect(find.byType(NavigationBar), findsNothing);
+
+      await _container.read(profileProvider.notifier).completeOnboarding(
+            name: 'Ana Souza',
+            naipe: null,
+            photoFile: null,
+            showName: true,
+          );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LibraryScreen), findsOneWidget);
+      expect(_bar(tester).selectedIndex, 0);
+    });
+
+    testWidgets(
+        'the Ensaiar tab searches only while it shows: a screen over it '
+        'stops the search, coming back starts it again (NAV-13)',
+        (tester) async {
+      final router = await _pumpRouter(tester, profiles: named());
+      final wifi = _container.read(activeRoomProvider.notifier) as WifiRooms;
+      await _tapTab(tester, 'Ensaiar');
+      expect(wifi.wifi.hasListener, isTrue);
+
+      router.goNamed('room-create');
+      await tester.pumpAndSettle();
+      expect(wifi.wifi.hasListener, isFalse);
+
+      await _systemBack(tester);
+      expect(find.byType(RehearseScreen), findsOneWidget);
+      expect(wifi.wifi.hasListener, isTrue);
+
+      await _tapTab(tester, 'Perfil');
+      expect(wifi.wifi.hasListener, isFalse);
+      await tester.pump(const Duration(minutes: 1));
+    });
+
+    testWidgets(
+        'system back at the Ensaiar root opens the Biblioteca '
+        '(NAV-18)', (tester) async {
+      await _pumpRouter(tester, profiles: named());
+      await _tapTab(tester, 'Ensaiar');
+
+      await _systemBack(tester);
+
+      expect(find.byType(LibraryScreen), findsOneWidget);
+      expect(_bar(tester).selectedIndex, 0);
+    });
+
+    testWidgets(
+        'system back at the Perfil root opens the Biblioteca '
+        '(NAV-18)', (tester) async {
+      await _pumpRouter(tester, profiles: named());
+      await _tapTab(tester, 'Perfil');
+
+      await _systemBack(tester);
+
+      expect(find.byType(LibraryScreen), findsOneWidget);
+      expect(_bar(tester).selectedIndex, 0);
+    });
+
+    testWidgets('system back at the Biblioteca root leaves the app (NAV-19)',
+        (tester) async {
+      final calls = <String>[];
+      tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        calls.add(call.method);
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null));
+      await _pumpRouter(tester, profiles: named());
+
+      await _systemBack(tester);
+
+      expect(calls, contains('SystemNavigator.pop'));
+    });
+  });
+
   group('onboarding redirect (PRF-01/02/33)', () {
     testWidgets('no saved name: opens the onboarding, not the Biblioteca',
         (tester) async {

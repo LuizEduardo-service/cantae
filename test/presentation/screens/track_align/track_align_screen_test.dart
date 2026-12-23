@@ -502,6 +502,24 @@ void main() {
       },
     );
 
+    testWidgets('system back with unsaved changes asks first too (NAV-21)',
+        (tester) async {
+      final engine = _FakeAudioPlaybackEngine();
+      final repo = _FakeSongRepository(initialSong: _songWith());
+      await tester.pumpWidget(_wrap(engine: engine, repo: repo));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, '0:01.5');
+      await tester.pump();
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Descartar alterações?'), findsOneWidget);
+
+      await tester.tap(find.text('Descartar alterações'));
+      await tester.pumpAndSettle();
+      expect(find.text('route:song-detail:song-1'), findsOneWidget);
+    });
+
     testWidgets('voltar sem alterações navega direto, sem confirmação', (
       tester,
     ) async {

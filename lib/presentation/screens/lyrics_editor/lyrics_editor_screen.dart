@@ -87,6 +87,19 @@ class LyricsEditorScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // System back asks like "‹" does (NAV-21).
+    final unsaved = ref
+        .watch(lyricsEditorProvider(songId).select((s) => s.hasUnsavedChanges));
+    return PopScope(
+      canPop: !unsaved,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _handleBack(context, ref);
+      },
+      child: _screen(context, ref),
+    );
+  }
+
+  Widget _screen(BuildContext context, WidgetRef ref) {
     final view = ref.watch(lyricsEditorProvider(songId).select(_viewOf));
     final notifier = ref.read(lyricsEditorProvider(songId).notifier);
     final backLabel = view.song?.name ?? context.l10n.back;

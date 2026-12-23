@@ -1,11 +1,13 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../domain/entities/local_profile.dart';
 import '../providers/profile_notifier.dart';
+import 'app_shell.dart';
 
 import '../screens/studio/studio_screen.dart';
+import '../screens/rehearse/rehearse_screen.dart';
 import '../screens/onboarding/onboarding_screen.dart';
 import '../screens/package_import/package_import_screen.dart';
 import '../screens/privacy/your_data_screen.dart';
@@ -32,7 +34,20 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(profileProvider, (_, __) => profileChanged.value++);
   ref.onDispose(profileChanged.dispose);
 
+  // Second-level screens sit on the root navigator and cover the bar
+  // (NAV-05); their paths still nest under their tab.
+  final root = GlobalKey<NavigatorState>();
+  GoRoute top(String path, String name, GoRouterWidgetBuilder builder) =>
+      GoRoute(
+        path: path,
+        name: name,
+        parentNavigatorKey: root,
+        builder: builder,
+      );
+  String id(GoRouterState state) => state.pathParameters['id']!;
+
   return GoRouter(
+    navigatorKey: root,
     initialLocation: '/',
     refreshListenable: profileChanged,
     redirect: (context, state) =>
@@ -44,23 +59,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const OnboardingScreen(),
       ),
       GoRoute(
-        path: '/',
-        name: 'library',
-        builder: (context, state) => const LibraryScreen(),
-      ),
-      GoRoute(
-        path: '/songs/:id',
-        name: 'song-detail',
-        builder: (context, state) =>
-            SongDetailScreen(songId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/room/create',
-        name: 'room-create',
-        builder: (context, state) =>
-            RoomCreateScreen(songId: state.uri.queryParameters['songId']),
-      ),
-      GoRoute(
         path: '/room/host',
         name: 'room-host',
         builder: (context, state) => const MasterRoomScreen(),
@@ -70,76 +68,97 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'room-member',
         builder: (context, state) => const RoomMemberScreen(),
       ),
-      GoRoute(
-        path: '/room/join',
-        name: 'room-join',
-        builder: (context, state) => const RoomJoinScreen(),
-      ),
-      GoRoute(
-        path: '/profile',
-        name: 'profile',
-        builder: (context, state) => const ProfileScreen(),
-      ),
-      GoRoute(
-        path: '/profile/edit',
-        name: 'profile-edit',
-        builder: (context, state) => const ProfileEditScreen(),
-      ),
-      GoRoute(
-        path: '/profile/data',
-        name: 'your-data',
-        builder: (context, state) => const YourDataScreen(),
-      ),
-      GoRoute(
-        path: '/import',
-        name: 'package-import',
-        builder: (context, state) => const PackageImportScreen(),
-      ),
-      GoRoute(
-        path: '/solo-player/:id',
-        name: 'solo-player',
-        builder: (context, state) =>
-            SoloPlayerScreen(songId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/studio/:id',
-        name: 'studio',
-        builder: (context, state) =>
-            StudioScreen(songId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/track-align/:id',
-        name: 'track-align',
-        builder: (context, state) =>
-            TrackAlignScreen(songId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/lyrics-editor/:id',
-        name: 'lyrics-editor',
-        builder: (context, state) =>
-            LyricsEditorScreen(songId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/song-history/:id',
-        name: 'song-history',
-        builder: (context, state) =>
-            RehearsalHistoryScreen(songId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/song-editor',
-        name: 'song-create',
-        builder: (context, state) => const SongEditorScreen(),
-      ),
-      // "Enviar faixa": an existing song's tracks; `?naipe=tenor` opens the
-      // picker for that naipe.
-      GoRoute(
-        path: '/song-editor/:id',
-        name: 'track-upload',
-        builder: (context, state) => SongEditorScreen(
-          songId: state.pathParameters['id'],
-          initialNaipe:
-              Naipe.values.asNameMap()[state.uri.queryParameters['naipe']],
-        ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => AppShell(navigationShell: shell),
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/',
+              name: 'library',
+              builder: (context, state) => const LibraryScreen(),
+              routes: [
+                GoRoute(
+                  path: 'songs/:id',
+                  name: 'song-detail',
+                  parentNavigatorKey: root,
+                  builder: (context, state) =>
+                      SongDetailScreen(songId: id(state)),
+                  routes: [
+                    // "Enviar faixa": an existing song's tracks;
+                    // `?naipe=tenor` opens the picker for that naipe.
+                    top(
+                      'tracks',
+                      'track-upload',
+                      (context, state) => SongEditorScreen(
+                        songId: id(state),
+                        initialNaipe: Naipe.values
+                            .asNameMap()[state.uri.queryParameters['naipe']],
+                      ),
+                    ),
+                    top(
+                        'align',
+                        'track-align',
+                        (context, state) =>
+                            TrackAlignScreen(songId: id(state))),
+                    top(
+                        'lyrics',
+                        'lyrics-editor',
+                        (context, state) =>
+                            LyricsEditorScreen(songId: id(state))),
+                    top('studio', 'studio',
+                        (context, state) => StudioScreen(songId: id(state))),
+                    top(
+                        'history',
+                        'song-history',
+                        (context, state) =>
+                            RehearsalHistoryScreen(songId: id(state))),
+                    top(
+                        'solo',
+                        'solo-player',
+                        (context, state) =>
+                            SoloPlayerScreen(songId: id(state))),
+                  ],
+                ),
+                top('new-song', 'song-create',
+                    (context, state) => const SongEditorScreen()),
+                top('import', 'package-import',
+                    (context, state) => const PackageImportScreen()),
+              ],
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/rehearse',
+              name: 'rehearse',
+              builder: (context, state) => const RehearseScreen(),
+              routes: [
+                top(
+                    'create',
+                    'room-create',
+                    (context, state) => RoomCreateScreen(
+                        songId: state.uri.queryParameters['songId'])),
+                top(
+                    'join',
+                    'room-join',
+                    (context, state) => RoomJoinScreen(
+                        initialRoom: state.uri.queryParameters['room'])),
+              ],
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/profile',
+              name: 'profile',
+              builder: (context, state) => const ProfileScreen(),
+              routes: [
+                top('edit', 'profile-edit',
+                    (context, state) => const ProfileEditScreen()),
+                top('data', 'your-data',
+                    (context, state) => const YourDataScreen()),
+              ],
+            ),
+          ]),
+        ],
       ),
     ],
   );

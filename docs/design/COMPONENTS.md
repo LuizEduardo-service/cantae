@@ -16,6 +16,14 @@ Estrutura base de tela: topo, título opcional, conteúdo rolável, rodapé fixo
 - A partir de `maxContentWidth` (600), topo, título, conteúdo e rodapé ficam centralizados com essa largura.
 - Margem lateral 20; topo com área segura; rodapé `12/28`.
 
+### `CantaeNavBar`
+Barra inferior com as 3 abas: Biblioteca (`library_music`), Ensaiar (`groups`), Perfil (`person`), nessa ordem.
+- Props: `currentIndex`, `onTap(int)`.
+- Ícone + rótulo sempre visível; a aba ativa tem o ícone cheio e o indicador `accentSoft`, além da cor. O leitor de tela lê a aba ativa como selecionada.
+- Fundo `surface`; rótulo `label` em `text` (ativa) ou `text2`; ícone `onAccentSoft` (ativa) ou `text2`. Cada item tem ao menos 48 de altura.
+- Rótulos seguem a fonte do sistema até caberem inteiros (teto em `DESIGN_SYSTEM.md` §3).
+- Montada pelo `AppShell` (rotas), só na raiz das abas. O `AppShell` também leva o voltar do sistema na raiz de Ensaiar ou Perfil à Biblioteca, e para a busca de salas quando outra tela cobre as abas.
+
 ### `NavPill`
 Pílula de navegação no topo.
 - Variantes: `back` ("‹ Biblioteca", "‹ Voltar"), `exit` ("Sair"), `cancel` ("Cancelar"), `action` ("Exportar", "Importar").

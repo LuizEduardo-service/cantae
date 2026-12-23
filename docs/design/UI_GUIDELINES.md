@@ -46,9 +46,9 @@
 Base: Flutter *Adaptive and responsive design*, Material 3 *window size classes*, Apple HIG *Typography*, Android 14 *nonlinear font scaling*.
 
 - O layout depende da **largura disponível** (`MediaQuery.sizeOf`, `LayoutBuilder`), nunca do tipo de aparelho nem da orientação. Alvo: celular compacto (< 600 dp), de **320 a 599 dp**. A partir de 600 dp, o conteúdo ganha largura máxima e fica centralizado.
-- **Título grande nunca divide a linha com ações.** As pílulas do topo (voltar, "Importar", avatar) ficam na linha de cima; o título vem embaixo, com a largura toda.
+- **Título grande nunca divide a linha com ações.** As pílulas do topo (voltar, "Importar") ficam na linha de cima; o título vem embaixo, com a largura toda.
 - Texto em linha com outros elementos fica em `Expanded`/`Flexible`. Com fonte grande, a linha **reorganiza** (empilha ou quebra) em vez de cortar. Truncar só onde o texto completo está a um toque.
-- O app nunca substitui a escala de fonte do sistema. Só tokens de exibição (≥ 28) podem ter teto, aplicado só naquele widget e registrado no `DESIGN_SYSTEM.md`.
+- O app nunca substitui a escala de fonte do sistema. Só tokens de exibição (≥ 28) podem ter teto, aplicado só naquele widget e registrado no `DESIGN_SYSTEM.md`. Exceção única: os rótulos da barra inferior (§2.2).
 - Contêiner com texto não tem altura fixa; altura fixa só para ícone e área de toque.
 - Com o teclado aberto, o campo em foco continua visível.
 
@@ -60,7 +60,8 @@ Base: Material 3 *Navigation bar*, Apple HIG *Tab bars*.
 - Só navega: ações ("Criar sala", "Importar") ficam no rodapé ou no topo da tela, nunca como aba.
 - Aparece em todas as telas de primeiro nível e some em fluxos fechados (sala, Studio, onboarding). Aba nunca é escondida nem desabilitada; seção vazia explica por quê.
 - Cada aba guarda sua própria pilha e rolagem; tocar na aba ativa volta ao início dela.
-- Aguenta fonte em 200% sem cortar rótulo. Fica acima da área segura; o rodapé de ação da tela, quando existe, fica acima da barra.
+- Nunca corta rótulo: o rótulo segue a fonte do sistema até a maior escala em que os três cabem inteiros na largura de cada item; acima disso, para ali (`DESIGN_SYSTEM.md` §3). Fica acima da área segura; o rodapé de ação da tela, quando existe, fica acima da barra.
+- Voltar do sistema: na raiz de uma aba que não é a inicial, vai à aba inicial; na raiz da aba inicial, fecha o app. Fora da raiz, volta à tela que abriu a atual, como o "‹".
 
 ## 3. Botões
 

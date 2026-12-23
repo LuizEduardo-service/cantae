@@ -237,8 +237,8 @@ void main() {
     // STU-57: "Apagar tudo" removes library/studio and the draft rows.
     expect(await _studioRows(tester, phone), (sources: 1, segments: 3));
     phone.container.read(routerProvider).goNamed('library');
-    await settlePackageE2e(tester, () => find.bySemanticsLabel('Perfil'));
-    await tapPackageE2e(tester, find.bySemanticsLabel('Perfil'));
+    await settlePackageE2e(tester, () => find.text('Perfil'));
+    await tapPackageE2e(tester, find.text('Perfil'));
     await settlePackageE2e(tester, () => find.byType(ProfileScreen));
     await tapPackageE2e(tester, find.byKey(ProfileScreen.yourDataRowKey));
     await settlePackageE2e(tester, () => find.byType(YourDataScreen));

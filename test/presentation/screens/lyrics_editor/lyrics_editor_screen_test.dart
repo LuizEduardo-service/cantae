@@ -496,6 +496,22 @@ void main() {
       expect(find.text('route:song-detail:ave'), findsOneWidget);
     });
 
+    testWidgets('system back with unsaved changes asks first too (NAV-21)',
+        (tester) async {
+      await _open(tester);
+      await tester.ensureVisible(find.text('Acrescentar linha'));
+      await tester.tap(find.text('Acrescentar linha'));
+      await tester.pumpAndSettle();
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Descartar alterações?'), findsOneWidget);
+
+      await tester.tap(find.text('Descartar alterações'));
+      await tester.pumpAndSettle();
+      expect(find.text('route:song-detail:ave'), findsOneWidget);
+    });
+
     testWidgets('back with nothing changed goes straight to the song',
         (tester) async {
       await _open(tester);

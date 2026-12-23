@@ -26,6 +26,7 @@ import 'package:cantae/presentation/providers/room_providers.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
 import 'package:cantae/presentation/routing/app_router.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
+import 'package:cantae/presentation/screens/library/library_screen.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -100,11 +101,12 @@ void main() {
         routerConfig: ana.read(routerProvider),
       ),
     ));
-    await _settle(tester, () => find.text('Entrar em sala'));
+    await _settle(tester, () => find.text('Ensaiar'));
 
-    // Biblioteca → Entrar em sala; the name saved in the onboarding is used,
+    // Ensaiar → Entrar com código; the name saved in the onboarding is used,
     // so no name sheet.
-    await _tap(tester, find.text('Entrar em sala').last);
+    await _tap(tester, find.text('Ensaiar'));
+    await _tap(tester, find.text('Entrar com código'));
     await _settle(tester, () => find.text('Sala de Marina'));
     _step('Ana (name saved in the onboarding) sees "Sala de Marina" (no code '
         'on the tile: ${find.text(code).evaluate().isEmpty})');
@@ -174,7 +176,11 @@ void main() {
     await tester.runAsync(() => master.read(hostRoomProvider.notifier).end());
     await _settle(tester, () => find.text('O Mestre encerrou a sala.'));
     expect(find.text('Mestre: Marina'), findsNothing);
-    expect(find.text('Biblioteca'), findsOneWidget);
+    expect(find.byType(LibraryScreen), findsOneWidget);
+    // On the Biblioteca tab, with its bar (NAV-23).
+    expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        0);
     _step('Marina ended the room → Ana sees "O Mestre encerrou a sala." on '
         'the Biblioteca');
 
