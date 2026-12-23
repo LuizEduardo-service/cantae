@@ -1169,6 +1169,26 @@ void main() {
         });
       }
 
+      testWidgets(
+          'offline below 700 dp "Silenciar" sits beside "Reconectar agora", '
+          'which is wider; at 844 dp it sits above it', (tester) async {
+        final offline = rehearsing[2].$2;
+        Finder silence() => find.ancestor(
+            of: find.text('Silenciar'), matching: find.byType(TonalButton));
+        final reconnect =
+            find.widgetWithText(PrimaryButton, 'Reconectar agora');
+
+        await pump(tester, offline, size: const Size(360, 640));
+        expect(tester.getCenter(silence()).dy,
+            closeTo(tester.getCenter(reconnect).dy, 1));
+        expect(tester.getSize(reconnect).width,
+            greaterThan(tester.getSize(silence()).width));
+
+        await pump(tester, offline, size: const Size(390, 844));
+        expect(tester.getRect(silence()).bottom,
+            lessThanOrEqualTo(tester.getRect(reconnect).top));
+      });
+
       // M15: below 700 dp the panel is compact; above it, the full panel.
       testWidgets(
           'below 700 dp: no "Seu naipe", '

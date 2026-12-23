@@ -932,7 +932,8 @@ class _Footer extends StatelessWidget {
               children: [
                 Expanded(child: silence),
                 const SizedBox(width: CantaeSpacing.space3),
-                Expanded(child: primary),
+                // The primary is the widest button.
+                Expanded(flex: 2, child: primary),
               ],
             ),
           )

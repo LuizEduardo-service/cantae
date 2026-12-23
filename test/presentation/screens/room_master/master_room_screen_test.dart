@@ -1475,6 +1475,23 @@ void main() {
       );
     });
 
+    testWidgets(
+        'below 700 dp "Silenciar" sits beside the primary, which is wider; at '
+        '844 dp it sits above it', (tester) async {
+      Finder silence() => find.ancestor(
+          of: find.text('Silenciar'), matching: find.byType(TonalButton));
+
+      await pump(tester, _state(), size: const Size(360, 640));
+      expect(tester.getCenter(silence()).dy,
+          closeTo(tester.getCenter(find.byType(PrimaryButton)).dy, 1));
+      expect(tester.getSize(find.byType(PrimaryButton)).width,
+          greaterThan(tester.getSize(silence()).width));
+
+      await pump(tester, _state(), size: const Size(390, 844));
+      expect(tester.getRect(silence()).bottom,
+          lessThanOrEqualTo(tester.getRect(find.byType(PrimaryButton)).top));
+    });
+
     testWidgets('the requests button is a live region', (tester) async {
       final semantics = tester.ensureSemantics();
       await pump(tester,

@@ -342,7 +342,7 @@ T14 → T15 → T16 → T17 → T18 → T19 → T20
 
 ---
 
-### T16: Primary widest; "Silenciar" beside it below 700 dp tested [ ]
+### T16: Primary widest; "Silenciar" beside it below 700 dp tested [x]
 
 **What**: In compact mode the primary takes `flex: 2` beside "Silenciar" on the Mestre and beside "Reconectar agora" on the Cantor (sev 1); tests for both arrangements (Verifier gaps 1 and 2).
 **Where**: `lib/presentation/screens/room_master/master_room_screen.dart`
@@ -351,8 +351,8 @@ T14 → T15 → T16 → T17 → T18 → T19 → T20
 
 **Done when**:
 
-- [ ] Below 700 dp "Silenciar" sits on the primary's line on both screens, the primary wider
-- [ ] At 844 dp "Silenciar" sits above the primary
+- [x] Below 700 dp "Silenciar" sits on the primary's line on both screens, the primary wider
+- [x] At 844 dp "Silenciar" sits above the primary
 
 **Tests**: widget
 **Gate**: quick
