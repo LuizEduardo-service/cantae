@@ -58,13 +58,15 @@ class _PlaybackProgressState extends State<PlaybackProgress> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
+        // Both times at the ends; with a large font on a narrow phone the
+        // total moves to the next line (UI_GUIDELINES §2.1).
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
           children: [
             Text(
               TrackAlignDuration.format(shownMs.round()),
               style: CantaeTypography.mono.copyWith(color: colors.text),
             ),
-            const Spacer(),
             Text(
               TrackAlignDuration.format(widget.durationMs),
               style: CantaeTypography.mono.copyWith(color: colors.text2),
