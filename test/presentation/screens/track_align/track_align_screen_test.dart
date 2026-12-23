@@ -438,6 +438,25 @@ void main() {
         expect(state(tester).loopEndMs, 1500);
       });
 
+      // Regression (Verifier iteration 3): an end already at the song end,
+      // capped again, showed "Tempo inválido.".
+      testWidgets('an end past the song end, twice, shows no warning (TCF-23)',
+          (tester) async {
+        await tester.pumpWidget(_wrap(
+            engine: _FakeAudioPlaybackEngine(),
+            repo: _FakeSongRepository(initialSong: _songWith())));
+        await tester.pumpAndSettle();
+
+        await submit(tester, 'Fim', '00120'); // 12 s on a 10 s song
+        await tester.pump();
+        expect(state(tester).loopEndMs, 10000);
+        await submit(tester, 'Fim', '00150');
+        await tester.pump();
+        expect(state(tester).loopEndMs, 10000);
+        expect(find.text('00:10.0'), findsOneWidget);
+        expect(find.text('Tempo inválido.'), findsNothing);
+      });
+
       testWidgets('an invalid or refused time reverts', (tester) async {
         await tester.pumpWidget(_wrap(
             engine: _FakeAudioPlaybackEngine(),

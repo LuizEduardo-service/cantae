@@ -81,7 +81,10 @@ class _TrackAlignRowState extends State<TrackAlignRow> {
         label: context.l10n.delay,
         semanticLabel: context.l10n.delayOf(name),
         ms: widget.startDelayMs,
-        onSubmit: widget.onOffsetChanged,
+        onSubmit: (ms) {
+          widget.onOffsetChanged(ms);
+          return true;
+        },
       ),
     );
 

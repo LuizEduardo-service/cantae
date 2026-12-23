@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/time-code-field/spec.md`
 **Design**: inline. One widget `TimeCodeField` in `lib/presentation/widgets/time_code_field.dart` with a `TimeCodeFieldVariant { pill, compact }`, a private digits-only stopwatch `TextInputFormatter`, `onSubmit(String text)`. The pill variant shows the invalid message given by its parent; the compact variant parses with `TimeCode.parse` and reverts itself when the text is refused, calling `onSubmit` only with valid text. No new dependency.
 **Branch**: `feature/time-code-field`
-**Status**: Fix round 2 (Verifier iteration 2 FAIL M03b, M29 + ui-reviewer round 2)
+**Status**: Closing fixes after Verifier iteration 3 (user: fix now, close with the orchestrator's check, 2026-12-23)
 
 ---
 
@@ -53,7 +53,7 @@ T7 → T8 → T9 → T10 → T11 → T12
 ### Phase 3: Fix round 2 (sequential)
 
 ```
-T13 → T14
+T13 → T14 → T15 → T16
 ```
 
 ---
@@ -282,6 +282,38 @@ T13 → T14
 **Done when**:
 
 - [x] Red first: a capped value shows no warning; the warning goes on an outside change; the refusal is announced
+
+**Tests**: widget
+**Gate**: build
+
+---
+
+### T15: The screen says whether it took the value [x]
+
+**What**: the compact `onSubmit` returns `bool`; `setLoopStart`/`setLoopEnd` return false only when they refuse; the field reverts only on false and otherwise shows the value the screen kept (a cap to the current value is not a refusal). Closes Verifier iteration 3 gap (L-083).
+**Where**: `lib/presentation/widgets/time_code_field.dart`, `lib/presentation/providers/track_align_notifier.dart`
+**Depends on**: T14
+**Requirement**: TCF-18, TCF-23
+
+**Done when**:
+
+- [x] Red first: an end past the song end, twice, shows `00:10.0` and no warning
+
+**Tests**: widget + unit
+**Gate**: quick
+
+---
+
+### T16: A focused, untouched field follows an outside change [ ]
+
+**What**: when the value changes from outside while the field has focus but its text is still the old value, the field shows the new value selected; leaving it without typing sends nothing (ui-reviewer round 3, #2).
+**Where**: `lib/presentation/widgets/time_code_field.dart`
+**Depends on**: T15
+**Requirement**: TCF-12, TCF-22
+
+**Done when**:
+
+- [ ] Red first: start pushes the end while the end is focused untouched → it shows the new end; leaving shows no warning
 
 **Tests**: widget
 **Gate**: build

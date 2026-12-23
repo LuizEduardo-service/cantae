@@ -309,7 +309,7 @@ void main() {
           setup.container.read(trackAlignProvider('song-1').notifier);
       await _settle(setup.container, 'song-1');
 
-      notifier.setLoopEnd(0);
+      expect(notifier.setLoopEnd(0), isFalse);
 
       expect(
           setup.container.read(trackAlignProvider('song-1')).loopEndMs, 2000);
@@ -321,9 +321,11 @@ void main() {
       addTearDown(setup.container.dispose);
       await _settle(setup.container, 'song-1');
 
-      setup.container
-          .read(trackAlignProvider('song-1').notifier)
-          .setLoopEnd(6000);
+      expect(
+          setup.container
+              .read(trackAlignProvider('song-1').notifier)
+              .setLoopEnd(6000),
+          isTrue);
 
       expect(
           setup.container.read(trackAlignProvider('song-1')).loopEndMs, 5000);
@@ -353,9 +355,11 @@ void main() {
       addTearDown(setup.container.dispose);
       await _settle(setup.container, 'song-1');
 
-      setup.container
-          .read(trackAlignProvider('song-1').notifier)
-          .setLoopStart(5000);
+      expect(
+          setup.container
+              .read(trackAlignProvider('song-1').notifier)
+              .setLoopStart(5000),
+          isFalse);
 
       final state = setup.container.read(trackAlignProvider('song-1'));
       expect((state.loopStartMs, state.loopEndMs), (0, 2000));

@@ -67,14 +67,17 @@ Future<(List<String>, _HostState)> _pill(WidgetTester tester,
 }
 
 Future<(List<int>, _HostState)> _compact(WidgetTester tester,
-    {int ms = 0}) async {
+    {int ms = 0, bool accept = true}) async {
   final sent = <int>[];
   await tester.pumpWidget(_Host(
     field: (ms, _) => TimeCodeField.compact(
       label: 'Atraso',
       semanticLabel: 'Atraso de Soprano',
       ms: ms,
-      onSubmit: sent.add,
+      onSubmit: (v) {
+        sent.add(v);
+        return accept;
+      },
     ),
   ));
   final host = tester.state<_HostState>(find.byType(_Host))..set(ms: ms);
@@ -280,7 +283,8 @@ void main() {
       await tester.pumpWidget(MaterialApp(
         theme: theme,
         home: Scaffold(
-          body: TimeCodeField.compact(label: 'Atraso', ms: 0, onSubmit: (_) {}),
+          body: TimeCodeField.compact(
+              label: 'Atraso', ms: 0, onSubmit: (_) => true),
         ),
       ));
       final border = tester
@@ -429,7 +433,7 @@ void main() {
 
     testWidgets('compact: a time the parent refuses reverts (TCF-18)',
         (tester) async {
-      final (sent, _) = await _compact(tester, ms: 1500);
+      final (sent, _) = await _compact(tester, ms: 1500, accept: false);
       await _focus(tester);
       await _key(tester, '3');
       await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -451,7 +455,10 @@ void main() {
             builder: (context, setState) => TimeCodeField.compact(
               label: 'Fim',
               ms: ms,
-              onSubmit: (v) => setState(() => ms = v > 5000 ? 5000 : v),
+              onSubmit: (v) {
+                setState(() => ms = v > 5000 ? 5000 : v);
+                return true;
+              },
             ),
           ),
         ),
@@ -496,6 +503,32 @@ void main() {
       await tester.pump();
       expect(tester.takeAnnouncements(),
           contains(isAccessibilityAnnouncement('Tempo inválido.')));
+    });
+
+    // Regression (Verifier iteration 3): a value capped to what it already
+    // was looked like a refusal.
+    testWidgets(
+        'compact: a value capped to the current one is accepted, '
+        'no warning (TCF-18, TCF-23)', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: TimeCodeField.compact(
+            label: 'Fim',
+            ms: 5000,
+            onSubmit: (v) => true, // capped to 5000, unchanged
+          ),
+        ),
+      ));
+      await _focus(tester);
+      await _key(tester, '9');
+      await _key(tester, '0');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      await tester.pump();
+      expect(_text(tester), '00:05.0');
+      expect(find.text('Tempo inválido.'), findsNothing);
+      expect(tester.takeAnnouncements(), isEmpty);
     });
   });
 }

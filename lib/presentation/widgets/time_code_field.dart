@@ -15,7 +15,8 @@ import '../theme/cantae_typography.dart';
 ///
 /// [TimeCodeField.pill] sends the text and lets its parent judge it, showing
 /// "Tempo inválido." while [invalid]. [TimeCodeField.compact] judges the text
-/// itself: a valid time is sent as ms, an invalid one reverts.
+/// itself: a valid time is sent as ms, and one that is invalid or that the
+/// screen refuses (`onSubmit` returns false) reverts.
 class TimeCodeField extends StatefulWidget {
   const TimeCodeField.pill({
     super.key,
@@ -31,7 +32,7 @@ class TimeCodeField extends StatefulWidget {
     super.key,
     required this.label,
     required this.ms,
-    required ValueChanged<int> onSubmit,
+    required bool Function(int ms) onSubmit,
     this.semanticLabel,
   })  : _onText = null,
         _onMs = onSubmit,
@@ -45,7 +46,9 @@ class TimeCodeField extends StatefulWidget {
   final int ms;
   final bool invalid;
   final ValueChanged<String>? _onText;
-  final ValueChanged<int>? _onMs;
+
+  /// Returns whether the screen took the value (it may adjust it).
+  final bool Function(int ms)? _onMs;
 
   bool get _compact => _onMs != null;
 
@@ -118,13 +121,12 @@ class _TimeCodeFieldState extends State<TimeCodeField> {
     if (ms == null) {
       _revert();
     } else {
-      final before = widget.ms;
-      onMs(ms);
-      // A refusal leaves the value as it was (a loop end before its start);
-      // a value the parent adjusts (capped at the song end) is accepted.
+      if (!onMs(ms)) return _revert();
+      // An adjusted value (capped at the song end) may equal the old one:
+      // show what the screen kept.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || _focus.hasFocus || widget.ms != before) return;
-        _revert();
+        if (!mounted || _focus.hasFocus) return;
+        _controller.text = TimeCode.format(widget.ms);
       });
     }
   }
