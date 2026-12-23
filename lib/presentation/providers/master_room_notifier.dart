@@ -14,6 +14,7 @@ import '../../domain/rehearsal_room/room_playback_state.dart';
 import '../../domain/session/ids.dart';
 import '../../domain/session/participant_session.dart';
 import '../../domain/session/room_session_snapshot.dart';
+import '../../l10n/l10n.dart';
 import '../formatting/rehearsal_format.dart';
 import 'active_room_notifier.dart';
 import 'host_room_notifier.dart';
@@ -107,9 +108,9 @@ class MasterRoomState {
       };
 
   String get actionLabel => switch (action) {
-        MasterAction.start => 'Iniciar para todos',
-        MasterAction.pause => 'Pausar para todos',
-        MasterAction.resume => 'Continuar para todos',
+        MasterAction.start => l10nPtBr.masterRoomStartAll,
+        MasterAction.pause => l10nPtBr.masterRoomPauseAll,
+        MasterAction.resume => l10nPtBr.masterRoomResumeAll,
       };
 
   /// On once this device loaded the song, even with singers still loading
@@ -122,11 +123,9 @@ class MasterRoomState {
   String? get actionBlockedReason {
     if (actionEnabled) return null;
     if (handingOver) return handingOverText;
-    if (song == null) return 'Escolha a música do ensaio';
-    if (localLoadFailed) {
-      return 'Uma faixa desta música não abre neste aparelho.';
-    }
-    return 'Carregando a música neste aparelho';
+    if (song == null) return l10nPtBr.masterRoomChooseSongTitle;
+    if (localLoadFailed) return l10nPtBr.masterRoomTrackFailed;
+    return l10nPtBr.masterRoomLoadingHere;
   }
 
   /// The loop button (CTL-01..04, CTL-07, CTL-08).
@@ -138,21 +137,19 @@ class MasterRoomState {
   /// "Passando o mestre para Pedro…" (CTL-38).
   String? get handingOverText {
     final to = view?.handingOverTo;
-    return to == null ? null : 'Passando o mestre para $to…';
+    return to == null ? null : l10nPtBr.masterRoomHandingOver(to);
   }
 
   /// The warning banner at 25 min without activity (CTL-27).
-  String? get closingSoonText => (view?.closingSoon ?? false)
-      ? 'A sala fecha em 5 min sem atividade'
-      : null;
+  String? get closingSoonText =>
+      (view?.closingSoon ?? false) ? l10nPtBr.masterRoomClosingSoon : null;
 
   /// "Passar mestre" (CTL-31, CTL-38).
   bool get canPassMaster => !handingOver;
 
   /// The "Passar mestre" sheet with nobody to offer (CTL-32).
-  String? get passMasterEmptyText => passMasterCandidates.isEmpty
-      ? 'Ninguém pode receber agora. Só quem já carregou a música.'
-      : null;
+  String? get passMasterEmptyText =>
+      passMasterCandidates.isEmpty ? l10nPtBr.masterRoomNobodyToPass : null;
 
   /// The "Trecho recusado" banner's text (CTL-03).
   String? get loopRefusedText => loopRefused ? loopEndBeforeStartMessage : null;
@@ -162,7 +159,9 @@ class MasterRoomState {
   /// "Metrônomo ♩ 72", or "Metrônomo" for a song with no tempo (CTL-14).
   String get metronomeLabel {
     final tempo = _tempo;
-    return tempo == null ? 'Metrônomo' : 'Metrônomo ♩ ${tempo.bpm}';
+    return tempo == null
+        ? l10nPtBr.metronome
+        : l10nPtBr.metronomeBpm(tempo.bpm);
   }
 
   /// The room metronome is on: the button shows positive (CTL-14).
@@ -172,7 +171,7 @@ class MasterRoomState {
 
   /// CTL-17.
   String? get metronomeBlockedReason =>
-      song != null && _tempo == null ? 'Esta música não tem andamento.' : null;
+      song != null && _tempo == null ? l10nPtBr.masterRoomNoTempo : null;
 
   /// The "Metrônomo" row with this phone's click volume and M (CTL-18).
   bool get showClickRow => metronomeOn;
@@ -192,8 +191,7 @@ class MasterRoomState {
         .where((p) => p.weak && p.status != PersonStatus.offline)
         .firstOrNull;
     if (weak == null) return null;
-    return '${weak.name} está com conexão fraca. O áudio já carregou e '
-        'continua tocando. Peça para chegar perto do roteador.';
+    return l10nPtBr.masterRoomWeak(weak.name);
   }
 
   /// The header line (REH-07/21/23): "Tocando · 0:52 de 2:58" while
@@ -201,15 +199,18 @@ class MasterRoomState {
   String summaryAt(int positionMs) {
     final v = view;
     if (v == null || v.song == null) return '';
-    final time = '${formatDuration(positionMs)} de '
-        '${formatDuration(v.durationMs)}';
+    final l10n = l10nPtBr;
+    final time = l10n.masterRoomTimeOf(
+      formatDuration(positionMs),
+      formatDuration(v.durationMs),
+    );
     switch (v.state.phase) {
       case RoomPhase.playing:
-        return 'Tocando · $time';
+        return l10n.masterRoomPlaying(time);
       case RoomPhase.paused:
-        return 'Pausado · $time';
+        return l10n.masterRoomPaused(time);
       case RoomPhase.stopped:
-        final ready = '${v.readyCount} de ${v.totalCount} prontos';
+        final ready = l10n.masterRoomReadyCount(v.readyCount, v.totalCount);
         // A Visitante is not counted, so it is never "ainda carregando"
         // (VIS-14).
         final loading = [
@@ -224,8 +225,8 @@ class MasterRoomState {
         // Reason: naming everyone does not fit a header line.
         final who = loading.length == 1
             ? loading.single
-            : '${loading.first} e mais ${loading.length - 1}';
-        return '$ready · $who ainda carregando';
+            : l10n.masterRoomAndMore(loading.first, loading.length - 1);
+        return l10n.masterRoomStillLoading(ready, who);
     }
   }
 }
@@ -254,8 +255,10 @@ class MasterRoomNotifier extends StateNotifier<MasterRoomState> {
     _onView(host.current);
     _subscriptions
       ..add(host.view.listen(_onView))
-      ..add(host.departures.listen((name) => _toast('$name saiu da sala.')))
-      ..add(host.audioRequests.listen((name) => _toast('$name pediu áudio.')))
+      ..add(host.departures
+          .listen((name) => _toast(_l10n.masterRoomPersonLeft(name))))
+      ..add(host.audioRequests
+          .listen((name) => _toast(_l10n.masterRoomAskedAudio(name))))
       ..add(room.controller.snapshots.listen(_onSnapshot));
     _ref.listen<ActiveRoom?>(activeRoomProvider, (_, next) {
       if (_room != null && next?.controller != _room?.controller) _left();
@@ -282,6 +285,8 @@ class MasterRoomNotifier extends StateNotifier<MasterRoomState> {
   Stream<String> get toasts => _toasts.stream;
 
   RehearsalHost? get _host => _room?.host;
+
+  AppLocalizations get _l10n => _ref.read(l10nProvider);
 
   /// The primary action (REH-18/22/24).
   Future<void> primary() async {
@@ -334,8 +339,8 @@ class MasterRoomNotifier extends StateNotifier<MasterRoomState> {
     final result = host.toggleMetronome();
     if (result.isSuccess) {
       _toast(host.current.state.metronomeOn
-          ? 'Metrônomo ligado para todos'
-          : 'Metrônomo desligado para todos');
+          ? _l10n.masterRoomMetronomeOnAll
+          : _l10n.masterRoomMetronomeOffAll);
     }
     return result;
   }
@@ -394,7 +399,7 @@ class MasterRoomNotifier extends StateNotifier<MasterRoomState> {
   /// (CTL-39).
   Future<Result<Unit, Failure>> passMasterTo(ParticipantId id) async {
     final passed = await _ref.read(activeRoomProvider.notifier).handOver(id);
-    if (passed.isFailure) _toast('Não deu para passar o mestre.');
+    if (passed.isFailure) _toast(_l10n.masterRoomPassFailed);
     return passed;
   }
 

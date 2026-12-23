@@ -327,6 +327,114 @@
   "@roomLoopStartFirst": {
     "description": "Why the master's loop button is off: the room is not playing."
   },
+  "masterRoomStartAll": "Iniciar para todos",
+  "masterRoomPauseAll": "Pausar para todos",
+  "masterRoomResumeAll": "Continuar para todos",
+  "masterRoomChooseSongTitle": "Escolha a música do ensaio",
+  "@masterRoomChooseSongTitle": {
+    "description": "Sala do Mestre title without a song; also why the start is off."
+  },
+  "masterRoomTrackFailed": "Uma faixa desta música não abre neste aparelho.",
+  "masterRoomLoadingHere": "Carregando a música neste aparelho",
+  "masterRoomHandingOver": "Passando o mestre para {name}…",
+  "@masterRoomHandingOver": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomClosingSoon": "A sala fecha em 5 min sem atividade",
+  "masterRoomNobodyToPass": "Ninguém pode receber agora. Só quem já carregou a música.",
+  "masterRoomNoTempo": "Esta música não tem andamento.",
+  "masterRoomWeak": "{name} está com conexão fraca. O áudio já carregou e continua tocando. Peça para chegar perto do roteador.",
+  "@masterRoomWeak": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomTimeOf": "{position} de {duration}",
+  "@masterRoomTimeOf": {
+    "description": "Room position and song length, e.g. 0:52 de 2:58.",
+    "placeholders": {
+      "position": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomPlaying": "Tocando · {time}",
+  "@masterRoomPlaying": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomPaused": "Pausado · {time}",
+  "@masterRoomPaused": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomReadyCount": "{ready} de {total} prontos",
+  "@masterRoomReadyCount": {
+    "placeholders": {
+      "ready": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "masterRoomAndMore": "{name} e mais {count}",
+  "@masterRoomAndMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "masterRoomStillLoading": "{ready} · {who} ainda carregando",
+  "@masterRoomStillLoading": {
+    "placeholders": {
+      "ready": {
+        "type": "String"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomPersonLeft": "{name} saiu da sala.",
+  "@masterRoomPersonLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomAskedAudio": "{name} pediu áudio.",
+  "@masterRoomAskedAudio": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomMetronomeOnAll": "Metrônomo ligado para todos",
+  "masterRoomMetronomeOffAll": "Metrônomo desligado para todos",
+  "masterRoomPassFailed": "Não deu para passar o mestre.",
   "visitorNoAudio": "Você está sem áudio",
   "visitorRequestSent": "Pedido enviado",
   "visitorAudioGranted": "Áudio liberado",

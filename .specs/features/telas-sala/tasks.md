@@ -79,7 +79,7 @@ T8 → T9
 
 ---
 
-### T2: Master room notifier texts to the ARB [ ]
+### T2: Master room notifier texts to the ARB [x]
 
 **What**: `MasterRoomState` getters read `l10nPtBr`; `MasterRoomNotifier` toasts read `ref.read(l10nProvider)`; off the `redesign` list.
 **Where**: `lib/presentation/providers/master_room_notifier.dart`
@@ -88,8 +88,8 @@ T8 → T9
 
 **Done when**:
 
-- [ ] No UI literal in the file; the guard test passes without it on the list
-- [ ] Existing master room notifier and screen tests green, unchanged
+- [x] No UI literal in the file; the guard test passes without it on the list
+- [x] Existing master room notifier and screen tests green, unchanged
 
 **Tests**: unit (existing tests + guard)
 **Gate**: quick

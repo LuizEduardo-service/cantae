@@ -736,6 +736,138 @@ abstract class AppLocalizations {
   /// **'Inicie a música para marcar o loop.'**
   String get roomLoopStartFirst;
 
+  /// No description provided for @masterRoomStartAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Iniciar para todos'**
+  String get masterRoomStartAll;
+
+  /// No description provided for @masterRoomPauseAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausar para todos'**
+  String get masterRoomPauseAll;
+
+  /// No description provided for @masterRoomResumeAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar para todos'**
+  String get masterRoomResumeAll;
+
+  /// Sala do Mestre title without a song; also why the start is off.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha a música do ensaio'**
+  String get masterRoomChooseSongTitle;
+
+  /// No description provided for @masterRoomTrackFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Uma faixa desta música não abre neste aparelho.'**
+  String get masterRoomTrackFailed;
+
+  /// No description provided for @masterRoomLoadingHere.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando a música neste aparelho'**
+  String get masterRoomLoadingHere;
+
+  /// No description provided for @masterRoomHandingOver.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passando o mestre para {name}…'**
+  String masterRoomHandingOver(String name);
+
+  /// No description provided for @masterRoomClosingSoon.
+  ///
+  /// In pt, this message translates to:
+  /// **'A sala fecha em 5 min sem atividade'**
+  String get masterRoomClosingSoon;
+
+  /// No description provided for @masterRoomNobodyToPass.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém pode receber agora. Só quem já carregou a música.'**
+  String get masterRoomNobodyToPass;
+
+  /// No description provided for @masterRoomNoTempo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta música não tem andamento.'**
+  String get masterRoomNoTempo;
+
+  /// No description provided for @masterRoomWeak.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} está com conexão fraca. O áudio já carregou e continua tocando. Peça para chegar perto do roteador.'**
+  String masterRoomWeak(String name);
+
+  /// Room position and song length, e.g. 0:52 de 2:58.
+  ///
+  /// In pt, this message translates to:
+  /// **'{position} de {duration}'**
+  String masterRoomTimeOf(String position, String duration);
+
+  /// No description provided for @masterRoomPlaying.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tocando · {time}'**
+  String masterRoomPlaying(String time);
+
+  /// No description provided for @masterRoomPaused.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausado · {time}'**
+  String masterRoomPaused(String time);
+
+  /// No description provided for @masterRoomReadyCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{ready} de {total} prontos'**
+  String masterRoomReadyCount(int ready, int total);
+
+  /// No description provided for @masterRoomAndMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} e mais {count}'**
+  String masterRoomAndMore(String name, int count);
+
+  /// No description provided for @masterRoomStillLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'{ready} · {who} ainda carregando'**
+  String masterRoomStillLoading(String ready, String who);
+
+  /// No description provided for @masterRoomPersonLeft.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} saiu da sala.'**
+  String masterRoomPersonLeft(String name);
+
+  /// No description provided for @masterRoomAskedAudio.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} pediu áudio.'**
+  String masterRoomAskedAudio(String name);
+
+  /// No description provided for @masterRoomMetronomeOnAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Metrônomo ligado para todos'**
+  String get masterRoomMetronomeOnAll;
+
+  /// No description provided for @masterRoomMetronomeOffAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Metrônomo desligado para todos'**
+  String get masterRoomMetronomeOffAll;
+
+  /// No description provided for @masterRoomPassFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para passar o mestre.'**
+  String get masterRoomPassFailed;
+
   /// No description provided for @visitorNoAudio.
   ///
   /// In pt, this message translates to:
