@@ -93,17 +93,17 @@ Seven of these files still carry 168 UI texts outside the ARB; the l10n guard al
 | ABA-01 | P1: Biblioteca | T2, T11 | Done |
 | ABA-02 | P1: Biblioteca | T2 | Done |
 | ABA-03 | P1: Biblioteca | T1 | Done |
-| ABA-04 | P1: Biblioteca | T3, T11 | Pending |
-| ABA-05 | P1: Biblioteca | T3 | Pending |
-| ABA-06 | P1: Biblioteca | T1, T3 | Pending |
-| ABA-07 | P1: Perfil | T6 | Pending |
-| ABA-08 | P1: Perfil | T7 | Pending |
+| ABA-04 | P1: Biblioteca | T3, T11 | Done |
+| ABA-05 | P1: Biblioteca | T3 | Done |
+| ABA-06 | P1: Biblioteca | T1, T3 | Done |
+| ABA-07 | P1: Perfil | T6 | Done |
+| ABA-08 | P1: Perfil | T7 | Done |
 | ABA-09 | P1: Salas | T8, T9, T10 | Pending |
 | ABA-10 | P1: Verificação | T3, T6..T10 | Pending |
 | ABA-11 | P1: Verificação | T1, T5..T10 | Pending |
 | ABA-12 | P1: Verificação | T1, T5..T10 | Pending |
-| ABA-13 | Edge | T3 | Pending |
-| ABA-14 | Edge | T4 | Pending |
+| ABA-13 | Edge | T3 | Done |
+| ABA-14 | Edge | T4 | Done |
 
 **Coverage:** 14 total, 14 mapped to tasks.
 

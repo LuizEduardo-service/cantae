@@ -98,7 +98,7 @@ T8 → T9 → T10 → T11
 
 ---
 
-### T3: One scrolling area on the Biblioteca [ ]
+### T3: One scrolling area on the Biblioteca [x]
 
 **What**: Search, filters, count, sort and list scroll together under the title; count and sort wrap when they don't fit; filtered-empty shows inside the scroll area.
 **Where**: `lib/presentation/screens/library/library_screen.dart`
@@ -107,17 +107,17 @@ T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] Scrolling moves the search field and the song list together
-- [ ] At 320×640 / 200 % no overflow, and the first song row is reached by scrolling
-- [ ] "Nada encontrado para "…"" and "Limpar busca" are inside the scroll area; "Limpar busca" empties the field and the filter
-- [ ] `expectLayoutMatrix` passes for loading, populated, empty, filtered-empty and error
+- [x] Scrolling moves the search field and the song list together
+- [x] At 320×640 / 200 % no overflow, and the first song row is reached by scrolling
+- [x] "Nada encontrado para "…"" and "Limpar busca" are inside the scroll area; "Limpar busca" empties the field and the filter
+- [x] `expectLayoutMatrix` passes for loading, populated, empty, filtered-empty and error
 
 **Tests**: widget
 **Gate**: quick
 
 ---
 
-### T4: Long song title wraps to 2 lines [ ]
+### T4: Long song title wraps to 2 lines [x]
 
 **What**: `SongRow` title at most 2 lines, badges below it at 200 % with a long title.
 **Where**: `lib/presentation/widgets/song_row.dart`
@@ -126,15 +126,15 @@ T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] A long title at 320 dp / 200 % takes 2 lines at most, ellipsis after
-- [ ] The badges sit below the title
+- [x] A long title at 320 dp / 200 % takes 2 lines at most, ellipsis after
+- [x] The badges sit below the title
 
 **Tests**: widget
 **Gate**: build (end of phase)
 
 ---
 
-### T5: Profile form texts from the ARB [ ]
+### T5: Profile form texts from the ARB [x]
 
 **What**: Every `ProfileForm` text read from the ARB; the file leaves `redesign`.
 **Where**: `lib/presentation/screens/profile/profile_form.dart`
@@ -143,15 +143,15 @@ T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] Existing form tests pass untouched (texts word for word)
-- [ ] Guard test passes with the file out of `redesign`
+- [x] Existing form tests pass untouched (texts word for word)
+- [x] Guard test passes with the file out of `redesign`
 
 **Tests**: widget
 **Gate**: quick
 
 ---
 
-### T6: Perfil texts from the ARB and the layout matrix [ ]
+### T6: Perfil texts from the ARB and the layout matrix [x]
 
 **What**: Every Perfil text read from the ARB; the screen passes the matrix; the file leaves `redesign`.
 **Where**: `lib/presentation/screens/profile/profile_screen.dart`
@@ -160,15 +160,15 @@ T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] Existing Perfil tests pass untouched
-- [ ] `expectLayoutMatrix` passes with card, "Aparência", "Nas salas, mostrar" and "Seus dados" present
+- [x] Existing Perfil tests pass untouched
+- [x] `expectLayoutMatrix` passes with card, "Aparência", "Nas salas, mostrar" and "Seus dados" present
 
 **Tests**: widget
 **Gate**: quick
 
 ---
 
-### T7: Editar perfil texts and the fixed footer across the matrix [ ]
+### T7: Editar perfil texts and the fixed footer across the matrix [x]
 
 **What**: Every Editar perfil text read from the ARB; "Salvar perfil" visible without scrolling in every matrix cell; the file leaves `redesign`.
 **Where**: `lib/presentation/screens/profile/profile_edit_screen.dart`
@@ -177,15 +177,15 @@ T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] `expectLayoutMatrix` passes; in each cell "Salvar perfil" lies inside the screen
-- [ ] Existing tests pass untouched
+- [x] `expectLayoutMatrix` passes; in each cell "Salvar perfil" lies inside the screen
+- [x] Existing tests pass untouched
 
 **Tests**: widget
 **Gate**: build (end of phase)
 
 ---
 
-### T8: Song choice sheet texts and the matrix [ ]
+### T8: Song choice sheet texts and the matrix [x]
 
 **What**: Every "Música da sala" sheet text read from the ARB; the open sheet passes the matrix; the file leaves `redesign`.
 **Where**: `lib/presentation/screens/room_create/song_choice_sheet.dart`
@@ -194,15 +194,15 @@ T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] Existing sheet tests pass untouched
-- [ ] `expectLayoutMatrix` passes with the sheet open and "Sem música" reachable
+- [x] Existing sheet tests pass untouched
+- [x] `expectLayoutMatrix` passes with the sheet open and "Sem música" reachable
 
 **Tests**: widget
 **Gate**: quick
 
 ---
 
-### T9: Criar sala texts and the fixed footer across the matrix [ ]
+### T9: Criar sala texts and the fixed footer across the matrix [x]
 
 **What**: Every Criar sala text read from the ARB (public `HostSectionLabel`, `HostPeopleSections` unchanged); "Começar a conduzir" inside the screen in every cell; the file leaves `redesign`.
 **Where**: `lib/presentation/screens/room_create/room_create_screen.dart`
@@ -211,8 +211,8 @@ T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] `expectLayoutMatrix` passes on the ready room with a request and a person; "Começar a conduzir" inside the screen in each cell
-- [ ] Existing tests pass untouched
+- [x] `expectLayoutMatrix` passes on the ready room with a request and a person; "Começar a conduzir" inside the screen in each cell
+- [x] Existing tests pass untouched
 
 **Tests**: widget
 **Gate**: quick
