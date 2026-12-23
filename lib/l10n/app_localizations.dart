@@ -2841,6 +2841,120 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Naipe padrão (opcional)'**
   String get profileDefaultNaipe;
+
+  /// No description provided for @profileLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando seu perfil…'**
+  String get profileLoading;
+
+  /// No description provided for @profileLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir seu perfil.'**
+  String get profileLoadError;
+
+  /// No description provided for @profileThemeLight.
+  ///
+  /// In pt, this message translates to:
+  /// **'Claro'**
+  String get profileThemeLight;
+
+  /// No description provided for @profileThemeDark.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escuro'**
+  String get profileThemeDark;
+
+  /// No description provided for @profileThemeSystem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sistema'**
+  String get profileThemeSystem;
+
+  /// No description provided for @profileThemeLightHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fundo claro sempre.'**
+  String get profileThemeLightHelp;
+
+  /// No description provided for @profileThemeDarkHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fundo escuro, bom para ensaiar com pouca luz.'**
+  String get profileThemeDarkHelp;
+
+  /// No description provided for @profileThemeSystemHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Segue o tema do celular.'**
+  String get profileThemeSystemHelp;
+
+  /// No description provided for @profileThemeLightApplied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tema claro aplicado.'**
+  String get profileThemeLightApplied;
+
+  /// No description provided for @profileThemeDarkApplied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tema escuro aplicado.'**
+  String get profileThemeDarkApplied;
+
+  /// No description provided for @profileThemeSystemApplied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tema do sistema aplicado.'**
+  String get profileThemeSystemApplied;
+
+  /// No description provided for @profileNameShown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meu nome visível nas salas.'**
+  String get profileNameShown;
+
+  /// No description provided for @profileNameHidden.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meu nome oculto nas salas.'**
+  String get profileNameHidden;
+
+  /// No description provided for @profileAppearance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparência'**
+  String get profileAppearance;
+
+  /// No description provided for @profileInRoomsShow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nas salas, mostrar'**
+  String get profileInRoomsShow;
+
+  /// No description provided for @profileMyName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meu nome'**
+  String get profileMyName;
+
+  /// No description provided for @profilePrivacy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Privacidade e exclusão'**
+  String get profilePrivacy;
+
+  /// No description provided for @profilePrivacyWithSize.
+  ///
+  /// In pt, this message translates to:
+  /// **'Privacidade e exclusão, {size}'**
+  String profilePrivacyWithSize(String size);
+
+  /// No description provided for @profileNoDefaultNaipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem naipe padrão'**
+  String get profileNoDefaultNaipe;
 }
 
 class _AppLocalizationsDelegate

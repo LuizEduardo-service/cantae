@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -20,8 +22,6 @@ import '../../widgets/segmented_control.dart';
 import '../../widgets/toast.dart';
 import 'profile_photo_avatar.dart';
 
-const _saveFailed = 'Não deu para salvar. Tente de novo.';
-
 /// Perfil e Preferências (UI_SPEC §6.13, PRF-12..22, PRF-45): the profile
 /// card, Aparência, "Nas salas, mostrar" and the way into Seus dados. No
 /// primary action: every change saves on its own, with a toast.
@@ -42,7 +42,7 @@ class ProfileScreen extends ConsumerWidget {
         skipLoadingOnReload: true,
         loading: () => Center(
           child: Text(
-            'Carregando seu perfil…',
+            context.l10n.profileLoading,
             style: CantaeTypography.body.copyWith(color: colors.text2),
           ),
         ),
@@ -52,8 +52,8 @@ class ProfileScreen extends ConsumerWidget {
             padding: const EdgeInsets.only(top: CantaeSpacing.space5),
             child: InlineBanner(
               variant: InlineBannerVariant.error,
-              title: 'Não deu para abrir seu perfil.',
-              actionLabel: 'Tentar de novo',
+              title: context.l10n.profileLoadError,
+              actionLabel: context.l10n.tryAgain,
               onAction: () => ref.read(profileProvider.notifier).reload(),
             ),
           ),
@@ -69,22 +69,24 @@ class _Loaded extends ConsumerWidget {
 
   final LocalProfile profile;
 
-  static const _themes = [
-    SegmentedOption(label: 'Claro', value: ThemeChoice.light),
-    SegmentedOption(label: 'Escuro', value: ThemeChoice.dark),
-    SegmentedOption(label: 'Sistema', value: ThemeChoice.system),
-  ];
+  static List<SegmentedOption<ThemeChoice>> _themes(AppLocalizations l10n) => [
+        SegmentedOption(
+            label: l10n.profileThemeLight, value: ThemeChoice.light),
+        SegmentedOption(label: l10n.profileThemeDark, value: ThemeChoice.dark),
+        SegmentedOption(
+            label: l10n.profileThemeSystem, value: ThemeChoice.system),
+      ];
 
-  static String _help(ThemeChoice c) => switch (c) {
-        ThemeChoice.light => 'Fundo claro sempre.',
-        ThemeChoice.dark => 'Fundo escuro, bom para ensaiar com pouca luz.',
-        ThemeChoice.system => 'Segue o tema do celular.',
+  static String _help(AppLocalizations l10n, ThemeChoice c) => switch (c) {
+        ThemeChoice.light => l10n.profileThemeLightHelp,
+        ThemeChoice.dark => l10n.profileThemeDarkHelp,
+        ThemeChoice.system => l10n.profileThemeSystemHelp,
       };
 
-  static String _applied(ThemeChoice c) => switch (c) {
-        ThemeChoice.light => 'Tema claro aplicado.',
-        ThemeChoice.dark => 'Tema escuro aplicado.',
-        ThemeChoice.system => 'Tema do sistema aplicado.',
+  static String _applied(AppLocalizations l10n, ThemeChoice c) => switch (c) {
+        ThemeChoice.light => l10n.profileThemeLightApplied,
+        ThemeChoice.dark => l10n.profileThemeDarkApplied,
+        ThemeChoice.system => l10n.profileThemeSystemApplied,
       };
 
   Future<void> _setTheme(
@@ -94,7 +96,9 @@ class _Loaded extends ConsumerWidget {
   ) async {
     final failed = await ref.read(profileProvider.notifier).setTheme(choice);
     if (!context.mounted) return;
-    Toast.show(context, failed == null ? _applied(choice) : _saveFailed);
+    final l10n = context.l10n;
+    Toast.show(context,
+        failed == null ? _applied(l10n, choice) : l10n.saveFailedTryAgain);
   }
 
   Future<void> _setShowName(
@@ -107,10 +111,10 @@ class _Loaded extends ConsumerWidget {
     Toast.show(
       context,
       failed != null
-          ? _saveFailed
+          ? context.l10n.saveFailedTryAgain
           : show
-              ? 'Meu nome visível nas salas.'
-              : 'Meu nome oculto nas salas.',
+              ? context.l10n.profileNameShown
+              : context.l10n.profileNameHidden,
     );
   }
 
@@ -118,12 +122,13 @@ class _Loaded extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final usage = ref.watch(storageUsageProvider).valueOrNull;
+    final l10n = context.l10n;
 
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: CantaeSpacing.space4),
       children: [
         Text(
-          'Perfil',
+          l10n.profile,
           style: CantaeTypography.titlePage.copyWith(color: colors.text),
         ),
         const SizedBox(height: CantaeSpacing.space5),
@@ -131,58 +136,35 @@ class _Loaded extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  ProfilePhotoAvatar(
-                    name: profile.displayName,
-                    photoFile: profile.photoFile,
-                    size: ProfileAvatar.large,
-                  ),
-                  const SizedBox(width: CantaeSpacing.space4),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          profile.displayName ?? '',
-                          style: CantaeTypography.listTitle
-                              .copyWith(color: colors.text),
-                        ),
-                        const SizedBox(height: CantaeSpacing.space1),
-                        _NaipeLine(profile: profile),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+              _Identity(profile: profile),
               const SizedBox(height: CantaeSpacing.space3),
               TonalButton(
-                label: 'Editar',
+                label: l10n.edit,
                 onPressed: () => context.goNamed('profile-edit'),
               ),
             ],
           ),
         ),
-        const _Label('Aparência'),
+        _Label(l10n.profileAppearance),
         SegmentedControl<ThemeChoice>(
-          options: _themes,
+          options: _themes(l10n),
           selected: profile.themeChoice,
           onChanged: (c) => _setTheme(context, ref, c),
         ),
         const SizedBox(height: CantaeSpacing.space2),
         Text(
-          _help(profile.themeChoice),
+          _help(l10n, profile.themeChoice),
           style: CantaeTypography.bodySmall.copyWith(color: colors.text2),
         ),
-        const _Label('Nas salas, mostrar'),
+        _Label(l10n.profileInRoomsShow),
         _Card(
           child: CantaeSwitch(
-            label: 'Meu nome',
+            label: l10n.profileMyName,
             value: profile.showNameInRooms,
             onChanged: (v) => _setShowName(context, ref, v),
           ),
         ),
-        const _Label('Seus dados'),
+        _Label(l10n.yourDataTitle),
         Material(
           color: colors.surface,
           borderRadius: BorderRadius.circular(CantaeRadii.radiusLg),
@@ -193,8 +175,8 @@ class _Loaded extends ConsumerWidget {
             child: Semantics(
               button: true,
               label: usage == null
-                  ? 'Privacidade e exclusão'
-                  : 'Privacidade e exclusão, ${formatMegabytes(usage.total)}',
+                  ? l10n.profilePrivacy
+                  : l10n.profilePrivacyWithSize(formatMegabytes(usage.total)),
               excludeSemantics: true,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
@@ -209,7 +191,7 @@ class _Loaded extends ConsumerWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'Privacidade e exclusão',
+                          l10n.profilePrivacy,
                           style: CantaeTypography.body
                               .copyWith(color: colors.text),
                         ),
@@ -240,6 +222,80 @@ class _Loaded extends ConsumerWidget {
   }
 }
 
+/// Avatar with the name and naipe beside it; below it when a word of the
+/// name would not fit beside (large font, narrow phone: UI_GUIDELINES §2.1
+/// never breaks a word).
+class _Identity extends StatelessWidget {
+  const _Identity({required this.profile});
+
+  final LocalProfile profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<CantaeColors>()!;
+    final style = CantaeTypography.listTitle.copyWith(color: colors.text);
+    final name = profile.displayName ?? '';
+    final avatar = ProfilePhotoAvatar(
+      name: profile.displayName,
+      photoFile: profile.photoFile,
+      size: ProfileAvatar.large,
+    );
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(name, style: style),
+        const SizedBox(height: CantaeSpacing.space1),
+        _NaipeLine(profile: profile),
+      ],
+    );
+    final naipe = profile.defaultNaipe;
+    double longestWord(String text, TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textScaler: MediaQuery.textScalerOf(context),
+        textDirection: Directionality.of(context),
+      )..layout();
+      final width = painter.minIntrinsicWidth;
+      painter.dispose();
+      return width;
+    }
+
+    return LayoutBuilder(builder: (context, constraints) {
+      final needed = [
+        longestWord(name, style),
+        // The naipe line: dot, gap and the naipe name.
+        CantaeSpacing.space3 +
+            CantaeSpacing.space2 +
+            longestWord(
+              naipe == null
+                  ? context.l10n.profileNoDefaultNaipe
+                  : naipeDisplayName(context.l10n, naipe),
+              CantaeTypography.bodySmall,
+            ),
+      ].reduce(math.max);
+      final beside =
+          constraints.maxWidth - ProfileAvatar.large - CantaeSpacing.space4;
+      if (needed > beside) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            avatar,
+            const SizedBox(height: CantaeSpacing.space3),
+            text
+          ],
+        );
+      }
+      return Row(
+        children: [
+          avatar,
+          const SizedBox(width: CantaeSpacing.space4),
+          Expanded(child: text),
+        ],
+      );
+    });
+  }
+}
+
 /// Color dot and name of the naipe padrão, or "Sem naipe padrão".
 class _NaipeLine extends StatelessWidget {
   const _NaipeLine({required this.profile});
@@ -252,7 +308,9 @@ class _NaipeLine extends StatelessWidget {
     final colors = theme.extension<CantaeColors>()!;
     final style = CantaeTypography.bodySmall.copyWith(color: colors.text2);
     final naipe = profile.defaultNaipe;
-    if (naipe == null) return Text('Sem naipe padrão', style: style);
+    if (naipe == null) {
+      return Text(context.l10n.profileNoDefaultNaipe, style: style);
+    }
     return Row(
       children: [
         Container(

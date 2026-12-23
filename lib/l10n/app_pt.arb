@@ -998,5 +998,31 @@
   "profileRemovePhoto": "Remover foto",
   "profileDisplayName": "Nome de exibição",
   "profileNameHint": "Digite seu nome para continuar.",
-  "profileDefaultNaipe": "Naipe padrão (opcional)"
+  "profileDefaultNaipe": "Naipe padrão (opcional)",
+  "profileLoading": "Carregando seu perfil…",
+  "profileLoadError": "Não deu para abrir seu perfil.",
+  "profileThemeLight": "Claro",
+  "profileThemeDark": "Escuro",
+  "profileThemeSystem": "Sistema",
+  "profileThemeLightHelp": "Fundo claro sempre.",
+  "profileThemeDarkHelp": "Fundo escuro, bom para ensaiar com pouca luz.",
+  "profileThemeSystemHelp": "Segue o tema do celular.",
+  "profileThemeLightApplied": "Tema claro aplicado.",
+  "profileThemeDarkApplied": "Tema escuro aplicado.",
+  "profileThemeSystemApplied": "Tema do sistema aplicado.",
+  "profileNameShown": "Meu nome visível nas salas.",
+  "profileNameHidden": "Meu nome oculto nas salas.",
+  "profileAppearance": "Aparência",
+  "profileInRoomsShow": "Nas salas, mostrar",
+  "profileMyName": "Meu nome",
+  "profilePrivacy": "Privacidade e exclusão",
+  "profilePrivacyWithSize": "Privacidade e exclusão, {size}",
+  "@profilePrivacyWithSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "profileNoDefaultNaipe": "Sem naipe padrão"
 }

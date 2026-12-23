@@ -38,6 +38,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../fixtures/profile_fakes.dart';
 import '../../../fixtures/room_fakes.dart';
+import '../../../helpers/layout_matrix.dart';
 
 /// A profile read held by [gate].
 class _SlowProfiles extends InMemoryLocalProfiles {
@@ -407,4 +408,31 @@ void main() {
       }
     });
   }
+
+  // ABA-07, ABA-10: the Perfil in every size, font scale and theme. The
+  // test font draws every glyph 1 em wide (about twice Geist), so the words
+  // checked for cuts are short ones a real name and naipe would hold.
+  testWidgets('fits every size, font scale and theme (ABA-07, ABA-10)',
+      (tester) async {
+    await expectLayoutMatrix(
+      tester,
+      (_) => ProviderScope(
+        overrides: [
+          localProfileRepositoryProvider.overrideWithValue(
+              InMemoryLocalProfiles('ana', displayName: 'Ana Paula Souza')
+                ..defaultNaipe = Naipe.bass),
+          profilePhotoFilesProvider.overrideWithValue(_photos),
+          storageUsageReaderProvider.overrideWithValue(_usage),
+        ],
+        child: const ProfileScreen(),
+      ),
+      settle: true,
+      verify: (_) {
+        expectTextNotCut(tester, find.text('Ana Paula Souza'));
+        expectTextNotCut(tester, find.text('Baixo'));
+        expectTextNotCut(tester, find.text('Editar'));
+        expectTextNotCut(tester, find.text('Aparência'));
+      },
+    );
+  });
 }

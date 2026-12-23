@@ -1591,4 +1591,64 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get profileDefaultNaipe => 'Naipe padrão (opcional)';
+
+  @override
+  String get profileLoading => 'Carregando seu perfil…';
+
+  @override
+  String get profileLoadError => 'Não deu para abrir seu perfil.';
+
+  @override
+  String get profileThemeLight => 'Claro';
+
+  @override
+  String get profileThemeDark => 'Escuro';
+
+  @override
+  String get profileThemeSystem => 'Sistema';
+
+  @override
+  String get profileThemeLightHelp => 'Fundo claro sempre.';
+
+  @override
+  String get profileThemeDarkHelp =>
+      'Fundo escuro, bom para ensaiar com pouca luz.';
+
+  @override
+  String get profileThemeSystemHelp => 'Segue o tema do celular.';
+
+  @override
+  String get profileThemeLightApplied => 'Tema claro aplicado.';
+
+  @override
+  String get profileThemeDarkApplied => 'Tema escuro aplicado.';
+
+  @override
+  String get profileThemeSystemApplied => 'Tema do sistema aplicado.';
+
+  @override
+  String get profileNameShown => 'Meu nome visível nas salas.';
+
+  @override
+  String get profileNameHidden => 'Meu nome oculto nas salas.';
+
+  @override
+  String get profileAppearance => 'Aparência';
+
+  @override
+  String get profileInRoomsShow => 'Nas salas, mostrar';
+
+  @override
+  String get profileMyName => 'Meu nome';
+
+  @override
+  String get profilePrivacy => 'Privacidade e exclusão';
+
+  @override
+  String profilePrivacyWithSize(String size) {
+    return 'Privacidade e exclusão, $size';
+  }
+
+  @override
+  String get profileNoDefaultNaipe => 'Sem naipe padrão';
 }
