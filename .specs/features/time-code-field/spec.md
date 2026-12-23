@@ -156,8 +156,8 @@ Os formatos divergem: o Studio usa `mm:ss.s` (`TimeCode`) e o alinhamento usa `m
 | TCF-19 | P1: Uso | T6 | Done |
 | TCF-20 | Edge | T2 | Done |
 | TCF-21 | Edge | T2 | Done |
-| TCF-22 | P1: Uso | T12 | Pending |
-| TCF-23 | P1: Uso | T12 | Pending |
+| TCF-22 | P1: Uso | T12 | Done |
+| TCF-23 | P1: Uso | T12 | Done |
 | TCF-24 | Edge | T7 | Done |
 | TCF-25 | P1: Uso | T10 | Done |
 | TCF-26 | P1: Uso | T8 | Done |

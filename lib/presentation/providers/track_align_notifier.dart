@@ -201,17 +201,26 @@ class TrackAlignNotifier extends StateNotifier<TrackAlignState> {
     await _engine.setTrackSolo(trackId, solo);
   }
 
+  /// A start at or past the end pushes the end along, keeping the length,
+  /// up to the song end (TCF-22).
   void setLoopStart(int startMs) {
-    if (startMs < 0) return;
-    if (startMs >= state.loopEndMs) return;
-    state = state.copyWith(loopStartMs: startMs);
+    final durationMs = state.durationMs;
+    if (startMs < 0 || (durationMs != null && startMs >= durationMs)) return;
+    var endMs = state.loopEndMs;
+    if (startMs >= endMs) {
+      endMs = startMs + (state.loopEndMs - state.loopStartMs);
+      if (durationMs != null && endMs > durationMs) endMs = durationMs;
+    }
+    state = state.copyWith(loopStartMs: startMs, loopEndMs: endMs);
   }
 
+  /// An end past the song end becomes the song end (TCF-23).
   void setLoopEnd(int endMs) {
-    if (endMs <= state.loopStartMs) return;
     final durationMs = state.durationMs;
-    if (durationMs != null && endMs > durationMs) return;
-    state = state.copyWith(loopEndMs: endMs);
+    final capped =
+        durationMs != null && endMs > durationMs ? durationMs : endMs;
+    if (capped <= state.loopStartMs) return;
+    state = state.copyWith(loopEndMs: capped);
   }
 
   Future<void> toggleTest() async {

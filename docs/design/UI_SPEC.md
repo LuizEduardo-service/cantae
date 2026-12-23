@@ -124,7 +124,7 @@ Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no 
 ## 6.5 Alinhamento de faixas
 - **Topo:** ‹ nome da música. Título "Alinhar entradas" + instrução.
 - **Conteúdo:** uma `TrackAlignRow` por faixa: os naipes padrão na ordem Soprano, Mezzo-soprano, Contralto, Tenor, Barítono, Baixo (divisões em seguida, "Soprano 1" antes de "Soprano 2"), e depois os naipes extras (selo neutro e nome).
-- **Campos de tempo:** atraso de cada faixa e "Testar trecho" (Início/Fim) são `TimeCodeField.compact`: teclado numérico, máscara `mm:ss.s` preenchida da direita, enviam ao confirmar ou ao sair do campo (tocar fora também sai). Tempo inválido ou recusado volta ao anterior. Com fonte grande o atraso desce para baixo do nome e Início/Fim ficam um sobre o outro.
+- **Campos de tempo:** atraso de cada faixa e "Testar trecho" (Início/Fim) são `TimeCodeField.compact`: teclado numérico, máscara `mm:ss.s` preenchida da direita, enviam ao confirmar ou ao sair do campo (tocar fora também sai). Tempo inválido ou recusado volta ao anterior e mostra "Tempo inválido." abaixo do campo. Em "Testar trecho", um Início no Fim ou depois dele empurra o Fim junto (mesmo tamanho de trecho, até o fim da música), e um Fim depois da música vira o fim da música. O voltar do sistema com um campo em edição envia o valor antes e pede confirmação se houver alteração. O atraso desce para baixo do nome quando o nome não caberia inteiro ao lado dele; com fonte grande, Início/Fim ficam um sobre o outro.
 - **Rodapé:** [S] Ouvir em loop · [P] Salvar atrasos (toast "Atrasos salvos").
 - **Estados:**
   - *Sem faixas*: EmptyState que leva ao Studio ou ao upload.

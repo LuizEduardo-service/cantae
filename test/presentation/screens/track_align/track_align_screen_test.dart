@@ -448,10 +448,20 @@ void main() {
         expect(state(tester).loopStartMs, 0);
         expect(find.text('00:00.0'), findsWidgets);
 
-        await submit(tester, 'Início', '00050'); // after the end
+        // TCF-18: a refused end (before the start) reverts and says so.
+        await submit(tester, 'Fim', '00000');
         await tester.pump();
-        expect(state(tester).loopStartMs, 0);
-        expect(find.text('00:05.0'), findsNothing);
+        expect(state(tester).loopEndMs, 2000);
+        expect(
+            find.descendant(
+                of: field('Fim'), matching: find.text('Tempo inválido.')),
+            findsOneWidget);
+
+        // TCF-22: a start past the end pushes the end along.
+        await submit(tester, 'Início', '00050');
+        await tester.pump();
+        expect(
+            (state(tester).loopStartMs, state(tester).loopEndMs), (5000, 7000));
       });
     });
 

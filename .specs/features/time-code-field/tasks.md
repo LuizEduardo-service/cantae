@@ -234,7 +234,7 @@ T7 → T8 → T9 → T10 → T11 → T12
 
 ---
 
-### T12: A start past the end pushes the end [ ]
+### T12: A start past the end pushes the end [x]
 
 **What**: `setLoopStart` past the end moves the end along keeping the length, capped at the song end; `setLoopEnd` past the song end becomes the song end; UI_SPEC §6.5 says so.
 **Where**: `lib/presentation/providers/track_align_notifier.dart`, `docs/design/UI_SPEC.md`
@@ -243,7 +243,7 @@ T7 → T8 → T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Red first: loop 0–2 s, start 30 s → 30–32 s; with a 31 s song → 30–31 s; end 99 s on a 31 s song → end 31 s
+- [x] Red first: loop 0–2 s, start 30 s → 30–32 s; with a 31 s song → 30–31 s; end 99 s on a 31 s song → end 31 s
 
 **Tests**: unit + widget
 **Gate**: build
