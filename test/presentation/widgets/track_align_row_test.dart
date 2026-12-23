@@ -1,9 +1,14 @@
 import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/theme/cantae_colors.dart';
+import 'package:cantae/l10n/l10n.dart';
+import 'package:cantae/presentation/widgets/naipe_labels.dart';
 import 'package:cantae/presentation/widgets/track_align_row.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/geist_fonts.dart';
 
 Widget _wrap(Widget child, {ThemeData? theme}) {
   return MaterialApp(
@@ -197,5 +202,41 @@ void main() {
       expect(TrackAlignDuration.format(1500), '0:01.5');
       expect(TrackAlignDuration.format(65400), '1:05.4');
     });
+  });
+
+  group('with Geist', () {
+    setUpAll(loadGeistFonts);
+
+    for (final width in [360.0, 390.0]) {
+      testWidgets('at $width dp no naipe name breaks beside the delay (TCF-26)',
+          (tester) async {
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = Size(width, 800);
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(_wrap(SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(children: [
+            for (final naipe in Naipe.values)
+              TrackAlignRow(
+                naipe: naipe,
+                startDelayMs: 0,
+                muted: false,
+                solo: false,
+                onOffsetChanged: (_) {},
+                onMuteChanged: (_) {},
+                onSoloChanged: (_) {},
+              ),
+          ]),
+        )));
+        for (final naipe in Naipe.values) {
+          final name = tester.renderObject<RenderParagraph>(
+              find.text(naipeLabel(l10nPtBr, naipe)));
+          expect(name.getMaxIntrinsicWidth(double.infinity),
+              lessThanOrEqualTo(name.size.width + 0.5),
+              reason: '${naipe.name} breaks');
+        }
+      });
+    }
   });
 }

@@ -85,11 +85,25 @@ class _TrackAlignRowState extends State<TrackAlignRow> {
       ),
     );
 
+    final scaler = MediaQuery.textScalerOf(context);
+    final nameWidth = (TextPainter(
+      text: TextSpan(text: name, style: CantaeTypography.body),
+      textScaler: scaler,
+      textDirection: Directionality.of(context),
+      maxLines: 1,
+    )..layout())
+        .width;
     return LayoutBuilder(builder: (context, box) {
-      // With a large font the delay drops below the name instead of
-      // squeezing it (TCF-19).
-      final inline = box.maxWidth - 2 * CantaeSpacing.space3 >=
-          2 * fieldWidth + 2 * CantaeSpacing.minTouchTarget;
+      // The delay sits beside the name only when the whole name still fits
+      // on one line; otherwise it drops below (TCF-19, TCF-26).
+      final beside = NaipeBadge.defaultSize +
+          nameWidth +
+          fieldWidth +
+          2 * CantaeSpacing.minTouchTarget +
+          3 * CantaeSpacing.space2 +
+          CantaeSpacing.space1;
+      // Card padding plus its widest (solo) border on both sides.
+      final inline = box.maxWidth - 2 * (CantaeSpacing.space3 + 2) >= beside;
       return _card(colors, name, delay, inline);
     });
   }

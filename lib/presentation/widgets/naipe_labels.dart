@@ -73,8 +73,10 @@ class NaipeBadge extends StatelessWidget {
     this.customNaipe,
     this.division,
     this.missing = false,
-    this.size = 22,
+    this.size = defaultSize,
   });
+
+  static const double defaultSize = 22;
 
   final Naipe naipe;
   final CustomNaipe? customNaipe;

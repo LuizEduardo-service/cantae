@@ -160,7 +160,7 @@ Os formatos divergem: o Studio usa `mm:ss.s` (`TimeCode`) e o alinhamento usa `m
 | TCF-23 | P1: Uso | T12 | Pending |
 | TCF-24 | Edge | T7 | Done |
 | TCF-25 | P1: Uso | T10 | Pending |
-| TCF-26 | P1: Uso | T8 | Pending |
+| TCF-26 | P1: Uso | T8 | Done |
 | TCF-27 | P1: Uso | T9 | Pending |
 
 **Coverage:** 27 total, 27 mapped to tasks, 0 unmapped

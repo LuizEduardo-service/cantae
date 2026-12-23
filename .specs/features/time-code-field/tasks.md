@@ -170,7 +170,7 @@ T7 → T8 → T9 → T10 → T11 → T12
 
 ---
 
-### T8: The delay drops below a name that would break [ ]
+### T8: The delay drops below a name that would break [x]
 
 **What**: `TrackAlignRow` keeps the delay inline only when the naipe name fits on one line beside it (measured with the body style and the system font).
 **Where**: `lib/presentation/widgets/track_align_row.dart`
@@ -179,7 +179,7 @@ T7 → T8 → T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Red first, with real Geist: at 360 dp, font 1.0, every standard naipe name is one line
+- [x] Red first, with real Geist: at 360 dp, font 1.0, every standard naipe name is one line
 
 **Tests**: widget
 **Gate**: quick
