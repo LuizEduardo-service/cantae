@@ -83,9 +83,10 @@ Linha de controles da Sala do Mestre (CTL-01/04/14/17): loop e metrônomo, dois 
 
 ### `SegmentedControl`
 - Trilho `fillField`, raio 12, padding 3. Segmento ativo `segmentSelected` + sombra leve; inativo transparente `text2`.
-- Segmento com altura mínima 48 (`minTouchTarget`; `minSegmentHeight` muda o mínimo, o `NaipeSelector` usa 56), que cresce com a fonte. Quando algum rótulo não cabe inteiro na sua parte da largura (fonte grande, tela estreita), ou quando essa parte fica abaixo de 48 dp, as opções ficam uma embaixo da outra, com a largura toda, em vez de quebrar a palavra. Expõe semântica de tab ou radio.
+- Segmento com altura mínima 48 (`minTouchTarget`; `minSegmentHeight` muda o mínimo, o `NaipeSelector` usa 56), que cresce com a fonte. Quando algum rótulo não cabe inteiro na sua parte da largura (fonte grande, tela estreita), ou quando essa parte fica abaixo de 48 dp, as opções saem da linha única em vez de quebrar a palavra: primeiro numa grade com o maior número de colunas que divide as opções igualmente e em que tudo cabe (quatro naipes em 2 × 2), senão uma embaixo da outra, com a largura toda. Expõe semântica de tab ou radio.
 - Usos: filtros da Biblioteca, tema, naipe do Cantor (com ponto de cor + nome), "Entrar como" (Cantor / Visitante) em Entrar em sala.
 - Opção com rótulo curto visível (ex.: letra do naipe "S") pode ter um `semanticLabel` com o nome completo ("Soprano"): o leitor de tela anuncia o nome completo, não a letra.
+- Opção pode ter um `sublabel`: segunda linha, em `caption`, abaixo do rótulo, que quebra entre palavras. Com `sublabel`, o recuo lateral do segmento cai para `space1`, e só a palavra mais longa do `sublabel` precisa caber na parte da largura.
 - Desativado (sem `onChanged`): tocar não faz nada, os rótulos ficam em `textDisabled` (o segmento escolhido continua marcado) e o leitor de tela diz que está desativado. Uso: "Entrar como" em Entrar em sala enquanto o pedido espera o Mestre.
 
 ### `SearchField`
@@ -121,9 +122,9 @@ Slider nativo, cor `accent`, trilho `fillMuted`. Rótulos "Minha voz" (esquerda)
 
 ### `NaipeSelector`
 `SegmentedControl` do naipe na sala, com só os naipes que têm faixa na música (Soprano, Mezzo-soprano, Contralto, Tenor, Barítono, Baixo, depois os próprios) e nenhum escolhido até a pessoa tocar.
-- Mostra os nomes quando todos cabem; numa tela estreita ou com fonte grande, cada segmento mostra a letra do selo (S, Mz, C, T, Br, B ou a inicial do naipe próprio; S1, S2 numa divisão) e o leitor de tela diz o nome completo ("Soprano 2").
+- Cada opção mostra duas linhas: em cima a letra do selo (S, Mz, C, T, Br, B ou a inicial do naipe próprio; S1, S2 numa divisão) e embaixo o nome completo em `caption`, que quebra entre palavras (`sublabel`). O leitor de tela diz só o nome ("Soprano 2"), uma vez.
 - Cada divisão de um naipe é uma opção própria, na ordem do naipe ("Soprano 1", "Soprano 2"). As opções são `NaipeKey`; `naipeKeyName` (`naipe_labels.dart`) dá o nome.
-- Quando as opções cabem numa linha, trocar é um toque. Quando elas empilhariam (segmento abaixo de 48 dp ou letra que não cabe, regra de `SegmentedControl.stacks`) e já há escolha, mostra só o naipe escolhido (selo + nome) e o `TonalButton` "Trocar" (leitor de tela: "Trocar naipe, agora Soprano 2"); "Trocar" mostra as opções empilhadas, e escolher uma volta ao naipe escolhido. Sem escolha, as opções aparecem todas.
+- Quando as opções cabem numa linha, trocar é um toque. Quando elas não cabem numa linha (segmento abaixo de 48 dp, ou letra ou palavra do nome que não cabe, regra de `SegmentedControl.stacks`) e já há escolha, mostra só o naipe escolhido (selo + nome) e o `TonalButton` "Trocar" (leitor de tela: "Trocar naipe, agora Soprano 2"); "Trocar" mostra as opções, e escolher uma volta ao naipe escolhido. Sem escolha, as opções aparecem todas, em grade ou uma embaixo da outra.
 - Cada opção tem pelo menos 56 dp de altura, na linha e empilhada: é a escolha mais frequente do Cantor na sala.
 - Props: `options`, `selected` (nulo = nenhum), `onChanged`. Usos: "Seu naipe" na Sala do Mestre e na Tela do Cantor, com a frase "Escolha seu naipe" enquanto não há escolha.
 

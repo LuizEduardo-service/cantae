@@ -32,6 +32,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../fixtures/room_fakes.dart';
+import '../../../helpers/geist_fonts.dart';
 import '../../../helpers/layout_matrix.dart';
 
 // States of the Tela do Cantor (UI_SPEC §6.10 / §6.10b) and what can go
@@ -943,28 +944,6 @@ void main() {
       }
     });
 
-    for (final size in layoutMatrixSizes) {
-      for (final scale in [1.0, 1.3]) {
-        testWidgets(
-            'naipe, mix and "Silenciar" fully on screen at '
-            '${size.width.toInt()}x${size.height.toInt()} $scale (SAL-10)',
-            (tester) async {
-          // No naipe yet: "Escolha seu naipe" shows too.
-          await pump(
-            tester,
-            _state(phase: RoomPhase.playing),
-            size: size,
-            textScale: scale,
-          );
-
-          expect(tester.takeException(), isNull);
-          expectFullyVisible(tester, find.byType(NaipeSelector), size);
-          expectFullyVisible(tester, find.byType(MixSlider), size);
-          expectFullyVisible(tester, find.text('Silenciar'), size);
-        });
-      }
-    }
-
     for (final (name, state) in [
       (
         'playing with loop, metronome and click failure',
@@ -1002,6 +981,34 @@ void main() {
         );
       });
     }
+
+    // Measured with the real Geist font, as on a phone: the naipe options
+    // wrap into a 2 x 2 grid only when the names really fit it.
+    group('real font', () {
+      setUpAll(loadGeistFonts);
+
+      for (final size in layoutMatrixSizes) {
+        for (final scale in [1.0, 1.3]) {
+          testWidgets(
+              'naipe, mix and "Silenciar" fully on screen at '
+              '${size.width.toInt()}x${size.height.toInt()} $scale (SAL-10)',
+              (tester) async {
+            // No naipe yet: "Escolha seu naipe" shows too.
+            await pump(
+              tester,
+              _state(phase: RoomPhase.playing),
+              size: size,
+              textScale: scale,
+            );
+
+            expect(tester.takeException(), isNull);
+            expectFullyVisible(tester, find.byType(NaipeSelector), size);
+            expectFullyVisible(tester, find.byType(MixSlider), size);
+            expectFullyVisible(tester, find.text('Silenciar'), size);
+          });
+        }
+      }
+    });
   });
 }
 

@@ -263,18 +263,18 @@ T10 → T11 → T12 → T13 → T14
 
 ---
 
-### T12: Naipe option with letter and name [ ]
+### T12: Naipe option with letter and name [x]
 
-**What**: each `NaipeSelector` option shows the letter on top and the full name below in caption, wrapping, inside the 56 dp option; when the names' words do not fit their segment, the options stack (none chosen) or collapse to the choice + "Trocar"; a `collapsed` flag forces the choice + "Trocar" (compact room). `SegmentedOption.sublabel` in `SegmentedControl`. COMPONENTS.md updated.
-**Where**: `lib/presentation/widgets/naipe_selector.dart`
+**What**: each `NaipeSelector` option shows the letter on top and the full name below in caption, wrapping, inside the 56 dp option; when the names' words do not fit one row, the options go to a 2 x 2 grid or stack (none chosen) or collapse to the choice + "Trocar". `SegmentedOption.sublabel` and the even-split grid in `SegmentedControl`. The singer screen's SAL-10 loop measures with the real Geist font (a nested group, so the fake-font SAL-11 matrices stay strict). COMPONENTS.md and UI_SPEC §6.10 updated.
+**Where**: `lib/presentation/widgets/naipe_selector.dart`, `lib/presentation/widgets/segmented_control.dart`
 **Depends on**: T11
 **Requirement**: SAL-06, UI_SPEC "Naipe sempre com cor, letra e nome"
 
 **Done when**:
 
-- [ ] At 320, 360 and 390 dp at 100 % the four SATB options show letter and name
-- [ ] No name breaks mid-word; when a word does not fit, the options stack or collapse
-- [ ] `collapsed` with a choice shows the choice and "Trocar"
+- [x] At 320, 360 and 390 dp at 100 % the four SATB options show letter and name
+- [x] No name breaks mid-word; when a word does not fit, the options form a grid, stack or collapse
+- [x] A name that does not fit, with a choice, shows the choice and "Trocar"
 
 **Tests**: widget
 **Gate**: quick

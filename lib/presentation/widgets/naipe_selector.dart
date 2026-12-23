@@ -14,11 +14,12 @@ import 'voice_part_badge.dart';
 
 /// The naipe a person sings in a room (COMPONENTS.md `NaipeSelector`): a
 /// [SegmentedControl] with only the song's naipes and none chosen until the
-/// person picks one (REH-29/30). The names show when they all fit; on a
-/// narrow screen or a large font each segment shows its letter and the
-/// screen reader still says the full name. When the options would stack and
-/// one is chosen, only the choice and "Trocar" show (DIV-26), so the lyrics
-/// keep their room; options that fit stay one tap away (DIV-27).
+/// person picks one (REH-29/30). Each option shows its letter and, below it,
+/// the full name in caption, wrapping between words; the screen reader says
+/// the name once. When the names do not fit and one is chosen, only the
+/// choice and "Trocar" show (DIV-26), so the lyrics keep their room; with
+/// nothing chosen the options stack. Options that fit stay one tap away
+/// (DIV-27).
 class NaipeSelector extends StatefulWidget {
   const NaipeSelector({
     super.key,
@@ -26,12 +27,6 @@ class NaipeSelector extends StatefulWidget {
     required this.selected,
     required this.onChanged,
   });
-
-  /// Horizontal room a name needs inside its segment.
-  static const double _segmentPadding = CantaeSpacing.space2 * 2;
-
-  /// The [SegmentedControl] track padding, on both sides.
-  static const double _trackPadding = SegmentedControl.trackPadding * 2;
 
   final List<NaipeKey> options;
   final NaipeKey? selected;
@@ -61,39 +56,20 @@ class _NaipeSelectorState extends State<NaipeSelector> {
   static String nameOf(AppLocalizations l10n, NaipeKey key) =>
       NaipeSelector.nameOf(l10n, key);
 
-  bool _namesFit(BuildContext context, double width) {
-    if (options.isEmpty) return true;
-    final segment = (width - NaipeSelector._trackPadding) / options.length -
-        NaipeSelector._segmentPadding;
-    final scaler = MediaQuery.textScalerOf(context);
-    for (final key in options) {
-      final painter = TextPainter(
-        text: TextSpan(
-            text: nameOf(context.l10n, key), style: CantaeTypography.label),
-        textDirection: TextDirection.ltr,
-        textScaler: scaler,
-        maxLines: 1,
-      )..layout();
-      final fits = painter.width <= segment;
-      painter.dispose();
-      if (!fits) return false;
-    }
-    return true;
-  }
-
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final l10n = context.l10n;
-        final names = _namesFit(context, constraints.maxWidth);
-        String labelOf(NaipeKey key) =>
-            names ? nameOf(l10n, key) : NaipeSelector._letterOf(l10n, key);
+        final letters = [
+          for (final key in options) NaipeSelector._letterOf(l10n, key),
+        ];
+        final names = [for (final key in options) nameOf(l10n, key)];
         final selected = widget.selected;
         if (selected != null &&
             !_changing &&
-            SegmentedControl.stacks(context, constraints.maxWidth,
-                [for (final key in options) labelOf(key)])) {
+            SegmentedControl.stacks(context, constraints.maxWidth, letters,
+                sublabels: names)) {
           return _Chosen(
             choice: selected,
             onChange: () {
@@ -105,11 +81,12 @@ class _NaipeSelectorState extends State<NaipeSelector> {
         }
         return SegmentedControl<NaipeKey?>(
           options: [
-            for (final key in options)
+            for (var i = 0; i < options.length; i++)
               SegmentedOption(
-                label: labelOf(key),
-                value: key,
-                semanticLabel: names ? null : nameOf(l10n, key),
+                label: letters[i],
+                sublabel: names[i],
+                value: options[i],
+                semanticLabel: names[i],
               ),
           ],
           selected: selected,
