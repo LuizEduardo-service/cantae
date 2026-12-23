@@ -868,6 +868,132 @@ abstract class AppLocalizations {
   /// **'Não deu para passar o mestre.'**
   String get masterRoomPassFailed;
 
+  /// No description provided for @masterRoomPassTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passar mestre para {name}?'**
+  String masterRoomPassTitle(String name);
+
+  /// No description provided for @masterRoomPassMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} passa a controlar a sala. Você continua cantando.'**
+  String masterRoomPassMessage(String name);
+
+  /// No description provided for @masterRoomKeepMaster.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar como mestre'**
+  String get masterRoomKeepMaster;
+
+  /// No description provided for @masterRoomEndTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar a sala?'**
+  String get masterRoomEndTitle;
+
+  /// No description provided for @masterRoomEndMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos saem e o áudio para.'**
+  String get masterRoomEndMessage;
+
+  /// No description provided for @masterRoomEndConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar sala'**
+  String get masterRoomEndConfirm;
+
+  /// No description provided for @masterRoomEnd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar'**
+  String get masterRoomEnd;
+
+  /// Button that opens the join requests sheet.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{0 pedidos para entrar} =1{1 pedido para entrar} other{{count} pedidos para entrar}}'**
+  String masterRoomRequests(int count);
+
+  /// No description provided for @masterRoomRequestsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedidos para entrar'**
+  String get masterRoomRequestsTitle;
+
+  /// No description provided for @masterRoomNoRequests.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém pediu para entrar ainda'**
+  String get masterRoomNoRequests;
+
+  /// Sala do Mestre top line; the code shows in Geist Mono.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sala {code}'**
+  String masterRoomCode(String code);
+
+  /// No description provided for @masterRoomChooseSong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher música'**
+  String get masterRoomChooseSong;
+
+  /// No description provided for @masterRoomChangeSong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar música'**
+  String get masterRoomChangeSong;
+
+  /// No description provided for @masterRoomChooseOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha outra música para o ensaio.'**
+  String get masterRoomChooseOther;
+
+  /// No description provided for @masterRoomPeople.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pessoas'**
+  String get masterRoomPeople;
+
+  /// No description provided for @masterRoomInRoom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na sala · {count} de 8'**
+  String masterRoomInRoom(int count);
+
+  /// No description provided for @masterRoomYou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você'**
+  String get masterRoomYou;
+
+  /// No description provided for @masterRoomRoleMaster.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mestre'**
+  String get masterRoomRoleMaster;
+
+  /// No description provided for @masterRoomRoleSinger.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cantor'**
+  String get masterRoomRoleSinger;
+
+  /// No description provided for @masterRoomYourNaipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu naipe'**
+  String get masterRoomYourNaipe;
+
+  /// No description provided for @masterRoomKeepOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter aberta'**
+  String get masterRoomKeepOpen;
+
   /// No description provided for @singerRoomMasterLine.
   ///
   /// In pt, this message translates to:

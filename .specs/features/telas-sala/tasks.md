@@ -113,7 +113,7 @@ T8 → T9
 
 ---
 
-### T4: Sala do Mestre texts to the ARB [ ]
+### T4: Sala do Mestre texts to the ARB [x]
 
 **What**: every text of `master_room_screen.dart` from `context.l10n`; "N pedidos para entrar" as an ARB plural with `=0`; off the `redesign` list. No layout change.
 **Where**: `lib/presentation/screens/room_master/master_room_screen.dart`
@@ -122,8 +122,8 @@ T8 → T9
 
 **Done when**:
 
-- [ ] No UI literal in the file; the guard test passes without it on the list
-- [ ] Existing master room screen tests and Visitor tests green, unchanged
+- [x] No UI literal in the file; the guard test passes without it on the list
+- [x] Existing master room screen tests and Visitor tests green, unchanged
 
 **Tests**: widget (existing tests + guard)
 **Gate**: quick

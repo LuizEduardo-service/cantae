@@ -475,6 +475,86 @@ class AppLocalizationsPt extends AppLocalizations {
   String get masterRoomPassFailed => 'Não deu para passar o mestre.';
 
   @override
+  String masterRoomPassTitle(String name) {
+    return 'Passar mestre para $name?';
+  }
+
+  @override
+  String masterRoomPassMessage(String name) {
+    return '$name passa a controlar a sala. Você continua cantando.';
+  }
+
+  @override
+  String get masterRoomKeepMaster => 'Continuar como mestre';
+
+  @override
+  String get masterRoomEndTitle => 'Encerrar a sala?';
+
+  @override
+  String get masterRoomEndMessage => 'Todos saem e o áudio para.';
+
+  @override
+  String get masterRoomEndConfirm => 'Encerrar sala';
+
+  @override
+  String get masterRoomEnd => 'Encerrar';
+
+  @override
+  String masterRoomRequests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pedidos para entrar',
+      one: '1 pedido para entrar',
+      zero: '0 pedidos para entrar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get masterRoomRequestsTitle => 'Pedidos para entrar';
+
+  @override
+  String get masterRoomNoRequests => 'Ninguém pediu para entrar ainda';
+
+  @override
+  String masterRoomCode(String code) {
+    return 'Sala $code';
+  }
+
+  @override
+  String get masterRoomChooseSong => 'Escolher música';
+
+  @override
+  String get masterRoomChangeSong => 'Trocar música';
+
+  @override
+  String get masterRoomChooseOther => 'Escolha outra música para o ensaio.';
+
+  @override
+  String get masterRoomPeople => 'Pessoas';
+
+  @override
+  String masterRoomInRoom(int count) {
+    return 'Na sala · $count de 8';
+  }
+
+  @override
+  String get masterRoomYou => 'Você';
+
+  @override
+  String get masterRoomRoleMaster => 'Mestre';
+
+  @override
+  String get masterRoomRoleSinger => 'Cantor';
+
+  @override
+  String get masterRoomYourNaipe => 'Seu naipe';
+
+  @override
+  String get masterRoomKeepOpen => 'Manter aberta';
+
+  @override
   String singerRoomMasterLine(String name) {
     return 'Mestre: $name';
   }

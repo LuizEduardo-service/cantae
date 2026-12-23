@@ -435,6 +435,64 @@
   "masterRoomMetronomeOnAll": "Metrônomo ligado para todos",
   "masterRoomMetronomeOffAll": "Metrônomo desligado para todos",
   "masterRoomPassFailed": "Não deu para passar o mestre.",
+  "masterRoomPassTitle": "Passar mestre para {name}?",
+  "@masterRoomPassTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomPassMessage": "{name} passa a controlar a sala. Você continua cantando.",
+  "@masterRoomPassMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomKeepMaster": "Continuar como mestre",
+  "masterRoomEndTitle": "Encerrar a sala?",
+  "masterRoomEndMessage": "Todos saem e o áudio para.",
+  "masterRoomEndConfirm": "Encerrar sala",
+  "masterRoomEnd": "Encerrar",
+  "masterRoomRequests": "{count, plural, =0{0 pedidos para entrar} =1{1 pedido para entrar} other{{count} pedidos para entrar}}",
+  "@masterRoomRequests": {
+    "description": "Button that opens the join requests sheet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "masterRoomRequestsTitle": "Pedidos para entrar",
+  "masterRoomNoRequests": "Ninguém pediu para entrar ainda",
+  "masterRoomCode": "Sala {code}",
+  "@masterRoomCode": {
+    "description": "Sala do Mestre top line; the code shows in Geist Mono.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomChooseSong": "Escolher música",
+  "masterRoomChangeSong": "Trocar música",
+  "masterRoomChooseOther": "Escolha outra música para o ensaio.",
+  "masterRoomPeople": "Pessoas",
+  "masterRoomInRoom": "Na sala · {count} de 8",
+  "@masterRoomInRoom": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "masterRoomYou": "Você",
+  "masterRoomRoleMaster": "Mestre",
+  "masterRoomRoleSinger": "Cantor",
+  "masterRoomYourNaipe": "Seu naipe",
+  "masterRoomKeepOpen": "Manter aberta",
   "singerRoomMasterLine": "Mestre: {name}",
   "@singerRoomMasterLine": {
     "placeholders": {

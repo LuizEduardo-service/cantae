@@ -11,6 +11,7 @@ import '../../../domain/entities/lyric_line.dart';
 import '../../../domain/entities/naipe.dart';
 import '../../../domain/rehearsal_room/room_mix_plan.dart';
 import '../../../domain/session/participant_session.dart' show MemberRole;
+import '../../../l10n/l10n.dart';
 import '../../providers/active_room_notifier.dart';
 import '../../providers/master_room_notifier.dart';
 import '../../providers/room_exit_notice.dart';
@@ -98,13 +99,13 @@ class _MasterRoomScreenState extends ConsumerState<MasterRoomScreen> {
       emptyText: state.passMasterEmptyText ?? '',
     );
     if (chosen == null || !mounted) return;
+    final l10n = context.l10n;
     final confirmed = await ConfirmSheet.show(
       context,
-      title: 'Passar mestre para ${chosen.name}?',
-      message: '${chosen.name} passa a controlar a sala. Você continua '
-          'cantando.',
-      safeLabel: 'Continuar como mestre',
-      destructiveLabel: 'Passar mestre',
+      title: l10n.masterRoomPassTitle(chosen.name),
+      message: l10n.masterRoomPassMessage(chosen.name),
+      safeLabel: l10n.masterRoomKeepMaster,
+      destructiveLabel: l10n.passMaster,
     );
     if (!confirmed || !mounted) return;
     await _notifier.passMasterTo(chosen.id);
@@ -118,12 +119,13 @@ class _MasterRoomScreenState extends ConsumerState<MasterRoomScreen> {
 
   /// "Encerrar" and system back (REH-53/54).
   Future<void> _end() async {
+    final l10n = context.l10n;
     final confirmed = await ConfirmSheet.show(
       context,
-      title: 'Encerrar a sala?',
-      message: 'Todos saem e o áudio para.',
-      safeLabel: 'Continuar na sala',
-      destructiveLabel: 'Encerrar sala',
+      title: l10n.masterRoomEndTitle,
+      message: l10n.masterRoomEndMessage,
+      safeLabel: l10n.stayInRoom,
+      destructiveLabel: l10n.masterRoomEndConfirm,
     );
     if (!confirmed || !mounted) return;
     await _notifier.end();
@@ -165,9 +167,7 @@ class _MasterRoomScreenState extends ConsumerState<MasterRoomScreen> {
             ? null
             : NavPill(
                 variant: NavPillVariant.action,
-                label: requests == 1
-                    ? '1 pedido para entrar'
-                    : '$requests pedidos para entrar',
+                label: context.l10n.masterRoomRequests(requests),
                 onTap: _openRequests,
               ),
         body: !state.inRoom || view == null
@@ -197,7 +197,7 @@ class _RoomTitle extends StatelessWidget {
     return Semantics(
       header: true,
       child: MonoNumbersText(
-        'Sala $code',
+        context.l10n.masterRoomCode(code),
         style: CantaeTypography.listTitle.copyWith(color: colors.text),
       ),
     );
@@ -222,6 +222,7 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
+    final l10n = context.l10n;
     final song = view.song;
     final weak = state.weakBanner;
     final clickFailed = state.clickFailedText;
@@ -237,7 +238,7 @@ class _Body extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            song?.name ?? 'Escolha a música do ensaio',
+            song?.name ?? l10n.masterRoomChooseSongTitle,
             style: CantaeTypography.titlePage.copyWith(color: colors.text),
           ),
         ),
@@ -246,7 +247,7 @@ class _Body extends StatelessWidget {
           _Summary(state: state, position: notifier.position)
         else ...[
           const SizedBox(height: CantaeSpacing.space3),
-          TonalButton(label: 'Escolher música', onPressed: chooseSong),
+          TonalButton(label: l10n.masterRoomChooseSong, onPressed: chooseSong),
         ],
         if (song != null && view.state.hasLoop) ...[
           const SizedBox(height: CantaeSpacing.space3),
@@ -256,14 +257,15 @@ class _Body extends StatelessWidget {
           const SizedBox(height: CantaeSpacing.space4),
           InlineBanner(
             variant: InlineBannerVariant.error,
-            title: 'Uma faixa desta música não abre neste aparelho.',
-            message: 'Escolha outra música para o ensaio.',
-            actionLabel: 'Trocar música',
+            title: l10n.masterRoomTrackFailed,
+            message: l10n.masterRoomChooseOther,
+            actionLabel: l10n.masterRoomChangeSong,
             onAction: chooseSong,
           ),
         ] else if (song != null && state.canChangeSong) ...[
           const SizedBox(height: CantaeSpacing.space3),
-          TonalButton(label: 'Trocar música', onPressed: onChooseSong),
+          TonalButton(
+              label: l10n.masterRoomChangeSong, onPressed: onChooseSong),
         ],
         if (clickFailed != null) ...[
           const SizedBox(height: CantaeSpacing.space4),
@@ -271,7 +273,7 @@ class _Body extends StatelessWidget {
             liveRegion: true,
             child: InlineBanner(
               variant: InlineBannerVariant.error,
-              title: 'Metrônomo desligado',
+              title: l10n.metronomeOff,
               message: clickFailed,
             ),
           ),
@@ -282,7 +284,7 @@ class _Body extends StatelessWidget {
             liveRegion: true,
             child: InlineBanner(
               variant: InlineBannerVariant.warning,
-              title: 'Conexão fraca',
+              title: l10n.connectionWeakTitle,
               message: weak,
             ),
           ),
@@ -292,9 +294,10 @@ class _Body extends StatelessWidget {
           _People(state: state, notifier: notifier, onPassMaster: onPassMaster)
         else ...[
           SegmentedControl<MasterTab>(
-            options: const [
-              SegmentedOption(label: 'Pessoas', value: MasterTab.people),
-              SegmentedOption(label: 'Letra', value: MasterTab.lyrics),
+            options: [
+              SegmentedOption(
+                  label: l10n.masterRoomPeople, value: MasterTab.people),
+              SegmentedOption(label: l10n.lyricsTitle, value: MasterTab.lyrics),
             ],
             selected: state.tab,
             onChanged: notifier.selectTab,
@@ -383,8 +386,8 @@ ParticipantState _participantState(PersonStatus status) => switch (status) {
       PersonStatus.offline => ParticipantState.offline,
     };
 
-String _roleName(MemberRole role) =>
-    role == MemberRole.visitor ? 'Visitante' : 'Cantor';
+String _roleName(AppLocalizations l10n, MemberRole role) =>
+    role == MemberRole.visitor ? l10n.roleVisitor : l10n.masterRoomRoleSinger;
 
 /// "Pessoas": the master and every person, with naipe, state and latency
 /// (REH-07/08/09/34/42/51). Without a song there is no state to show yet.
@@ -402,12 +405,13 @@ class _People extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
+    final l10n = context.l10n;
     final view = state.view!;
     // "Passar mestre" at the top of "Pessoas" (CTL-31), off while passing
     // (CTL-38).
     final passMaster = [
       TonalButton(
-        label: 'Passar mestre',
+        label: l10n.passMaster,
         onPressed: state.canPassMaster ? onPassMaster : null,
       ),
       const SizedBox(height: CantaeSpacing.space3),
@@ -417,10 +421,16 @@ class _People extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ...passMaster,
-          HostSectionLabel('Na sala · ${view.people.length} de 8'),
-          const RoomPersonRow(name: 'Você', role: 'Mestre'),
+          HostSectionLabel(l10n.masterRoomInRoom(view.people.length)),
+          RoomPersonRow(
+            name: l10n.masterRoomYou,
+            role: l10n.masterRoomRoleMaster,
+          ),
           for (final person in view.people)
-            RoomPersonRow(name: person.name, role: _roleName(person.role)),
+            RoomPersonRow(
+              name: person.name,
+              role: _roleName(l10n, person.role),
+            ),
         ],
       );
     }
@@ -434,8 +444,8 @@ class _People extends StatelessWidget {
       children: [
         ...passMaster,
         ParticipantRow(
-          name: 'Você',
-          role: 'Mestre',
+          name: l10n.masterRoomYou,
+          role: l10n.masterRoomRoleMaster,
           state: self,
           naipe: state.listening.naipe,
         ),
@@ -455,7 +465,7 @@ class _People extends StatelessWidget {
             ParticipantRow(
               key: ValueKey(person.id.value),
               name: person.name,
-              role: 'Cantor',
+              role: l10n.masterRoomRoleSinger,
               state: _participantState(person.status),
               naipe: person.naipe,
               latencyMs: person.latencyMs,
@@ -465,7 +475,7 @@ class _People extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: CantaeSpacing.space3),
             child: Text(
-              'Ninguém pediu para entrar ainda',
+              l10n.masterRoomNoRequests,
               style: CantaeTypography.body.copyWith(color: colors.text2),
             ),
           ),
@@ -493,7 +503,7 @@ class RoomLyrics extends StatelessWidget {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     if (lines.isEmpty) {
       return Text(
-        'Esta música não tem letra sincronizada.',
+        context.l10n.noSyncedLyrics,
         style: CantaeTypography.body.copyWith(color: colors.text2),
       );
     }
@@ -562,7 +572,7 @@ class RoomListeningPanel extends StatelessWidget {
         if (showClickRow) ...[
           MixTrackRow(
             naipe: null,
-            label: 'Metrônomo',
+            label: context.l10n.metronome,
             volume: listening.clickVolume,
             muted: listening.clickMuted,
             solo: false,
@@ -576,7 +586,7 @@ class RoomListeningPanel extends StatelessWidget {
         Semantics(
           toggled: silenced,
           child: TonalButton(
-            label: silenced ? 'Voltar o áudio' : 'Silenciar',
+            label: silenced ? context.l10n.audioBack : context.l10n.silence,
             positive: silenced,
             onPressed: onSilence,
           ),
@@ -607,7 +617,7 @@ class RoomNaipePicker extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const HostSectionLabel('Seu naipe'),
+        HostSectionLabel(context.l10n.masterRoomYourNaipe),
         NaipeSelector(
           options: options,
           selected: selected,
@@ -618,7 +628,7 @@ class RoomNaipePicker extends StatelessWidget {
           Semantics(
             liveRegion: true,
             child: Text(
-              'Escolha seu naipe',
+              context.l10n.singerRoomChooseNaipe,
               style: CantaeTypography.body.copyWith(color: colors.text2),
             ),
           ),
@@ -666,7 +676,10 @@ class _Footer extends StatelessWidget {
           const SizedBox(height: CantaeSpacing.space2),
           // A tonal button, not the banner's text action: 44 dp to tap
           // (CTL-28).
-          TonalButton(label: 'Manter aberta', onPressed: notifier.keepOpen),
+          TonalButton(
+            label: context.l10n.masterRoomKeepOpen,
+            onPressed: notifier.keepOpen,
+          ),
           const SizedBox(height: CantaeSpacing.space3),
         ],
         if (refused != null) ...[
@@ -674,7 +687,7 @@ class _Footer extends StatelessWidget {
             liveRegion: true,
             child: InlineBanner(
               variant: InlineBannerVariant.error,
-              title: 'Trecho recusado',
+              title: context.l10n.loopRefused,
               message: refused,
             ),
           ),
@@ -709,7 +722,7 @@ class _Footer extends StatelessWidget {
           children: [
             Expanded(
               child: DestructiveButton(
-                label: 'Encerrar',
+                label: context.l10n.masterRoomEnd,
                 onPressed: state.inRoom ? onEnd : null,
               ),
             ),
@@ -754,14 +767,14 @@ class _RequestsSheet extends ConsumerWidget {
             Semantics(
               header: true,
               child: Text(
-                'Pedidos para entrar',
+                context.l10n.masterRoomRequestsTitle,
                 style: CantaeTypography.titleSheet.copyWith(color: colors.text),
               ),
             ),
             const SizedBox(height: CantaeSpacing.space4),
             if (state.requests.isEmpty)
               Text(
-                'Ninguém pediu para entrar ainda',
+                context.l10n.masterRoomNoRequests,
                 style: CantaeTypography.body.copyWith(color: colors.text2),
               ),
             for (final person in state.requests)
