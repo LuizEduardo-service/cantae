@@ -14,6 +14,19 @@ abstract final class CantaeSpacing {
   static const double maxContentWidth = 600;
   static const double safeTop = 52;
   static const double safeBottom = 28;
+
+  /// A naipe option in a room: the singer's most frequent choice (SAL-06).
+  static const double roomOptionHeight = 56;
+
+  /// The primary action and "Silenciar" in a room footer (COMPONENTS.md).
+  static const double roomActionHeight = 56;
+
+  /// An icon inside a button, before its label.
+  static const double buttonIcon = 20;
+
+  /// Below this screen height a room uses its compact layout (UI_SPEC §6.10
+  /// "Telas baixas").
+  static const double compactScreenHeight = 700;
 }
 
 /// Corner radii from `docs/design/DESIGN_SYSTEM.md` §5.

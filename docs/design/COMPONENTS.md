@@ -51,6 +51,8 @@ Rótulo de seção ("Naipes", "Seus dados"). `caption` 13/600 `text2`. Pode ter 
 ### `PrimaryButton`
 - Fundo `accent`, texto `onAccent`, altura mínima 54 (56–60 no rodapé de sala), pílula. Um rótulo que quebra com a fonte grande aumenta a altura em vez de ser cortado.
 - Estados: normal, pressionado (−6% luminosidade), carregando (texto + indicador), desabilitado (`fillField`/`text2`).
+- `icon` opcional: ícone de 20 (`buttonIcon`) antes do rótulo, na cor do texto, fora da semântica (o leitor de tela lê só o rótulo). Na sala: ▶ "Iniciar/Continuar para todos", ⏸ "Pausar para todos".
+- `minHeight` opcional (padrão 54): no rodapé de sala, `roomActionHeight` (56).
 
 ### `SecondaryButton`
 Fundo `fillSecondary`, texto `text`. Mesmas medidas do primário.
@@ -60,7 +62,8 @@ Dentro de cards ou ao lado do botão primário (ações de loop do Modo solo). F
 - Desabilitado (sem `onPressed`): fundo `fillField`, texto `textDisabled`, semântica "não habilitado".
 - `semanticLabel` opcional: o leitor de tela lê esse texto no lugar do visível quando o botão precisa de contexto ("Aprovar Marina" num botão "Aprovar").
 - `monoNumbers` opcional: os números do rótulo em Geist Mono ("Metrônomo ♩ 72").
-- Props: `label`, `onPressed`, `positive`, `semanticLabel`, `monoNumbers`.
+- `icon` e `minHeight` opcionais, como no `PrimaryButton` (padrão 48). "Silenciar" (alto-falante) / "Voltar o áudio" (alto-falante riscado) usam `roomActionHeight` no rodapé das salas.
+- Props: `label`, `onPressed`, `positive`, `semanticLabel`, `monoNumbers`, `icon`, `minHeight`.
 
 ### `MasterRoomControls`
 Linha de controles da Sala do Mestre (CTL-01/04/14/17): loop e metrônomo, dois `TonalButton` lado a lado; cabe em 360 dp com a fonte a 130 %.
@@ -80,9 +83,10 @@ Linha de controles da Sala do Mestre (CTL-01/04/14/17): loop e metrônomo, dois 
 
 ### `SegmentedControl`
 - Trilho `fillField`, raio 12, padding 3. Segmento ativo `segmentSelected` + sombra leve; inativo transparente `text2`.
-- Segmento com altura mínima 48 (`minTouchTarget`), que cresce com a fonte. Quando algum rótulo não cabe inteiro na sua parte da largura (fonte grande, tela estreita), ou quando essa parte fica abaixo de 48 dp, as opções ficam uma embaixo da outra, com a largura toda, em vez de quebrar a palavra. Expõe semântica de tab ou radio.
+- Segmento com altura mínima 48 (`minTouchTarget`; `minSegmentHeight` muda o mínimo, o `NaipeSelector` usa 56), que cresce com a fonte. Quando algum rótulo não cabe inteiro na sua parte da largura (fonte grande, tela estreita), ou quando essa parte fica abaixo de 48 dp, as opções saem da linha única em vez de quebrar a palavra: primeiro numa grade com o maior número de colunas que divide as opções igualmente e em que tudo cabe (quatro naipes em 2 × 2), senão uma embaixo da outra, com a largura toda. Expõe semântica de tab ou radio.
 - Usos: filtros da Biblioteca, tema, naipe do Cantor (com ponto de cor + nome), "Entrar como" (Cantor / Visitante) em Entrar em sala.
 - Opção com rótulo curto visível (ex.: letra do naipe "S") pode ter um `semanticLabel` com o nome completo ("Soprano"): o leitor de tela anuncia o nome completo, não a letra.
+- Opção pode ter um `sublabel`: segunda linha, em `caption`, abaixo do rótulo, que quebra entre palavras. Com `sublabel`, o recuo lateral do segmento cai para `space1`, e só a palavra mais longa do `sublabel` precisa caber na parte da largura.
 - Desativado (sem `onChanged`): tocar não faz nada, os rótulos ficam em `textDisabled` (o segmento escolhido continua marcado) e o leitor de tela diz que está desativado. Uso: "Entrar como" em Entrar em sala enquanto o pedido espera o Mestre.
 
 ### `SearchField`
@@ -118,9 +122,11 @@ Slider nativo, cor `accent`, trilho `fillMuted`. Rótulos "Minha voz" (esquerda)
 
 ### `NaipeSelector`
 `SegmentedControl` do naipe na sala, com só os naipes que têm faixa na música (Soprano, Mezzo-soprano, Contralto, Tenor, Barítono, Baixo, depois os próprios) e nenhum escolhido até a pessoa tocar.
-- Mostra os nomes quando todos cabem; numa tela estreita ou com fonte grande, cada segmento mostra a letra do selo (S, Mz, C, T, Br, B ou a inicial do naipe próprio; S1, S2 numa divisão) e o leitor de tela diz o nome completo ("Soprano 2").
+- Cada opção mostra duas linhas: em cima a letra do selo (S, Mz, C, T, Br, B ou a inicial do naipe próprio; S1, S2 numa divisão) e embaixo o nome completo em `caption`, que quebra entre palavras (`sublabel`). O leitor de tela diz só o nome ("Soprano 2"), uma vez.
 - Cada divisão de um naipe é uma opção própria, na ordem do naipe ("Soprano 1", "Soprano 2"). As opções são `NaipeKey`; `naipeKeyName` (`naipe_labels.dart`) dá o nome.
-- Quando as opções cabem numa linha, trocar é um toque. Quando elas empilhariam (segmento abaixo de 48 dp ou letra que não cabe, regra de `SegmentedControl.stacks`) e já há escolha, mostra só o naipe escolhido (selo + nome) e o `TonalButton` "Trocar" (leitor de tela: "Trocar naipe, agora Soprano 2"); "Trocar" mostra as opções empilhadas, e escolher uma volta ao naipe escolhido. Sem escolha, as opções aparecem todas.
+- Quando as opções cabem numa linha, trocar é um toque. Quando elas não cabem numa linha (segmento abaixo de 48 dp, ou letra ou palavra do nome que não cabe, regra de `SegmentedControl.stacks`) e já há escolha, mostra só o naipe escolhido (selo + nome) e o `TonalButton` "Trocar" (leitor de tela: "Trocar naipe, agora Soprano 2"); "Trocar" mostra as opções e as traz para a vista numa área que rola, e escolher uma volta ao naipe escolhido. Sem escolha, as opções aparecem todas, em grade ou uma embaixo da outra.
+- Cada opção tem pelo menos 56 dp de altura, na linha e empilhada: é a escolha mais frequente do Cantor na sala.
+- `collapsed` (padrão desligado): depois da escolha, mostra só o naipe escolhido e "Trocar" mesmo quando as opções cabem numa linha. A Tela do Cantor só liga quando mede que as opções abertas fazem o painel fixo rolar; a altura da tela sozinha não decide (FUNDAMENTOS M1: trocar é um toque enquanto as opções cabem).
 - Props: `options`, `selected` (nulo = nenhum), `onChanged`. Usos: "Seu naipe" na Sala do Mestre e na Tela do Cantor, com a frase "Escolha seu naipe" enquanto não há escolha.
 
 ---
@@ -208,6 +214,10 @@ Componente compartilhado por Cantor, Mestre, Visitante e Modo solo.
 - Sem dinâmica, o card mostra selo + nome do naipe; sem naipe, só a dinâmica. A linha atual é região viva com rótulo "Linha atual".
 - Antes da primeira linha, só "Próxima" + a primeira linha; na última linha, não há "Próxima".
 - Props: `lines` (só linhas com tempo, na ordem da letra), `cursor` (de `LyricCursor.at`, no domínio), `userVoicePart` (opcional; sem ele, não há "Próxima é sua"). "Próxima é sua" usa a cor do naipe (`VoicePartColors`, fundo do selo) e o texto diferente de "Próxima" diz o mesmo sem cor.
+- `keepCurrentInView` (padrão desligado): a cada nova linha atual, a área que rola anda, na hora e sem animação, até a linha ficar inteira à vista. Usado na Tela do Cantor, onde a letra é a única área que rola.
+- `compact` (padrão desligado): cartão da linha atual com recuo `space2` em vez de `space4`, para celular baixo.
+- `LyricView.linesOf(context, text, width:, compact:)` diz quantas linhas um texto ocupa como linha atual num cartão dessa largura.
+- `LyricView.currentLineHeight(context, lines:, compact:)` mede a altura do cartão da linha atual com o selo do naipe e `lines` linhas de letra, na escala da fonte: é o mínimo que a Tela do Cantor guarda para a letra.
 - Nas salas, só o `LyricView` (e o `PlaybackProgress`) se reconstrói a cada posição.
 
 ### `LyricLineRow`
@@ -229,7 +239,9 @@ Tempo atual e total em mono, trilho `divider/fillSecondary`, preenchido `accent`
 - Arrastar a barra mostra o tempo do dedo e só busca (`onSeek`) ao soltar, uma vez.
 - Leitor de tela: "Posição da música", valor em `m:ss.s`.
 - Sem `onSeek`, fica só leitura: acompanha a posição, não arrasta, mantém o preenchido `accent` e o leitor de tela não oferece mudar o valor (Tela do Cantor).
-- Props: `positionMs`, `durationMs`, `onSeek` (opcional), `loopStartMs`, `loopEndMs` (região só com os dois), `caption`.
+- `compact` (padrão desligado): os dois tempos ficam nas pontas da barra, na mesma linha, uma linha a menos (Tela do Cantor em celular baixo, até 130 %).
+- `showTimes` (padrão ligado): desligado, só a barra, sem os tempos; o leitor de tela diz "0:52 de 2:58" (Tela do Cantor quando falta espaço).
+- Props: `positionMs`, `durationMs`, `onSeek` (opcional), `loopStartMs`, `loopEndMs` (região só com os dois), `caption`, `compact`, `showTimes`.
 
 ### `WaveformView`
 Studio: a forma de onda do áudio-fonte com os trechos.

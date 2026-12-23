@@ -199,6 +199,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get songPosition => 'Posição da música';
 
   @override
+  String songPositionOf(String position, String duration) {
+    return '$position de $duration';
+  }
+
+  @override
   String get profilePhoto => 'Foto de perfil';
 
   @override
@@ -382,6 +387,221 @@ class AppLocalizationsPt extends AppLocalizations {
   String loopRepeating(String start, String end) {
     return 'Repetindo trecho $start–$end';
   }
+
+  @override
+  String get roomLoopStartFirst => 'Inicie a música para marcar o loop.';
+
+  @override
+  String get masterRoomStartAll => 'Iniciar para todos';
+
+  @override
+  String get masterRoomPauseAll => 'Pausar para todos';
+
+  @override
+  String get masterRoomResumeAll => 'Continuar para todos';
+
+  @override
+  String get masterRoomChooseSongTitle => 'Escolha a música do ensaio';
+
+  @override
+  String get masterRoomTrackFailed =>
+      'Uma faixa desta música não abre neste aparelho.';
+
+  @override
+  String get masterRoomLoadingHere => 'Carregando a música neste aparelho';
+
+  @override
+  String masterRoomHandingOver(String name) {
+    return 'Passando o mestre para $name…';
+  }
+
+  @override
+  String get masterRoomClosingSoon => 'A sala fecha em 5 min sem atividade';
+
+  @override
+  String get masterRoomNobodyToPass =>
+      'Ninguém pode receber agora. Só quem já carregou a música.';
+
+  @override
+  String get masterRoomNoTempo => 'Esta música não tem andamento.';
+
+  @override
+  String masterRoomWeak(String name) {
+    return '$name está com conexão fraca. O áudio já carregou e continua tocando. Peça para chegar perto do roteador.';
+  }
+
+  @override
+  String masterRoomTimeOf(String position, String duration) {
+    return '$position de $duration';
+  }
+
+  @override
+  String masterRoomPlaying(String time) {
+    return 'Tocando · $time';
+  }
+
+  @override
+  String masterRoomPaused(String time) {
+    return 'Pausado · $time';
+  }
+
+  @override
+  String masterRoomReadyCount(int ready, int total) {
+    return '$ready de $total prontos';
+  }
+
+  @override
+  String masterRoomAndMore(String name, int count) {
+    return '$name e mais $count';
+  }
+
+  @override
+  String masterRoomStillLoading(String ready, String who) {
+    return '$ready · $who ainda carregando';
+  }
+
+  @override
+  String masterRoomPersonLeft(String name) {
+    return '$name saiu da sala.';
+  }
+
+  @override
+  String masterRoomAskedAudio(String name) {
+    return '$name pediu áudio.';
+  }
+
+  @override
+  String get masterRoomMetronomeOnAll => 'Metrônomo ligado para todos';
+
+  @override
+  String get masterRoomMetronomeOffAll => 'Metrônomo desligado para todos';
+
+  @override
+  String get masterRoomPassFailed => 'Não deu para passar o mestre.';
+
+  @override
+  String masterRoomPassTitle(String name) {
+    return 'Passar mestre para $name?';
+  }
+
+  @override
+  String masterRoomPassMessage(String name) {
+    return '$name passa a controlar a sala. Você continua cantando.';
+  }
+
+  @override
+  String get masterRoomKeepMaster => 'Continuar como mestre';
+
+  @override
+  String get masterRoomEndTitle => 'Encerrar a sala?';
+
+  @override
+  String get masterRoomEndMessage => 'Todos saem e o áudio para.';
+
+  @override
+  String get masterRoomEndConfirm => 'Encerrar sala';
+
+  @override
+  String get masterRoomEnd => 'Encerrar';
+
+  @override
+  String masterRoomRequests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pedidos para entrar',
+      one: '1 pedido para entrar',
+      zero: '0 pedidos para entrar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get masterRoomRequestsTitle => 'Pedidos para entrar';
+
+  @override
+  String get masterRoomNoRequests => 'Ninguém pediu para entrar ainda';
+
+  @override
+  String masterRoomCode(String code) {
+    return 'Sala $code';
+  }
+
+  @override
+  String get masterRoomChooseSong => 'Escolher música';
+
+  @override
+  String get masterRoomChangeSong => 'Trocar música';
+
+  @override
+  String get masterRoomChooseOther => 'Escolha outra música para o ensaio.';
+
+  @override
+  String get masterRoomPeople => 'Pessoas';
+
+  @override
+  String masterRoomInRoom(int count) {
+    return 'Na sala · $count de 8';
+  }
+
+  @override
+  String get masterRoomYou => 'Você';
+
+  @override
+  String get masterRoomRoleMaster => 'Mestre';
+
+  @override
+  String get masterRoomRoleSinger => 'Cantor';
+
+  @override
+  String get masterRoomYourNaipe => 'Seu naipe';
+
+  @override
+  String get masterRoomKeepOpen => 'Manter aberta';
+
+  @override
+  String singerRoomMasterLine(String name) {
+    return 'Mestre: $name';
+  }
+
+  @override
+  String singerRoomLoopCaption(String loop, String masterLine) {
+    return '$loop · $masterLine';
+  }
+
+  @override
+  String get singerRoomChooseNaipe => 'Escolha seu naipe';
+
+  @override
+  String get singerRoomSynced => 'Sincronizado';
+
+  @override
+  String get singerRoomAudioGoesOn => 'Seu áudio continua tocando';
+
+  @override
+  String get singerRoomAudioPaused => 'Seu áudio está pausado.';
+
+  @override
+  String get singerRoomOfflineBody =>
+      'A faixa já está no aparelho. Pausas e loops do Mestre chegam quando a rede voltar.';
+
+  @override
+  String singerRoomAttempt(int attempt) {
+    return 'Reconectando… tentativa $attempt';
+  }
+
+  @override
+  String get singerRoomReconnect => 'Reconectar agora';
+
+  @override
+  String get singerRoomLeaveMessage => 'Seu áudio para.';
+
+  @override
+  String get singerRoomRejoinHint =>
+      'Peça para entrar de novo ou saia da sala.';
+
+  @override
+  String get singerRoomAskAgain => 'Pedir para entrar de novo';
 
   @override
   String get visitorNoAudio => 'Você está sem áudio';

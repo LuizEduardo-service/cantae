@@ -11,6 +11,14 @@ void main() {
       expect(CantaeSpacing.space5, 20);
       expect(CantaeSpacing.space6, 24);
     });
+
+    // DESIGN_SYSTEM §4: the room sizes (telas-sala).
+    test('exposes the room sizes', () {
+      expect(CantaeSpacing.roomOptionHeight, 56);
+      expect(CantaeSpacing.roomActionHeight, 56);
+      expect(CantaeSpacing.buttonIcon, 20);
+      expect(CantaeSpacing.compactScreenHeight, 700);
+    });
   });
 
   group('CantaeRadii.radiusPill', () {

@@ -8,6 +8,7 @@ import '../../data/session/room_application_message.dart';
 import '../../domain/entities/lyric_line.dart';
 import '../../domain/rehearsal_room/room_mix_plan.dart';
 import '../../domain/rehearsal_room/room_playback_state.dart';
+import '../../l10n/l10n.dart';
 import '../formatting/rehearsal_format.dart';
 import 'active_room_notifier.dart';
 import 'library_providers.dart';
@@ -71,10 +72,10 @@ class SingerRoomState {
 
   /// Why the room ended, for the toast and the Biblioteca (REH-55, CTL-29).
   String get endedText =>
-      endedForInactivity ? roomIdleClosedNotice : 'O Mestre encerrou a sala.';
+      endedForInactivity ? roomIdleClosedNotice : l10nPtBr.roomEndedByMaster;
 
   /// "Mestre: Marina".
-  String get masterLine => 'Mestre: $masterName';
+  String get masterLine => l10nPtBr.singerRoomMasterLine(masterName);
 
   /// The room loop, for the `PlaybackProgress` region (CTL-08).
   int? get loopStartMs => view?.loopStartMs;
@@ -85,8 +86,10 @@ class SingerRoomState {
     final start = loopStartMs;
     final end = loopEndMs;
     if (start == null || end == null) return null;
-    return 'Repetindo trecho ${formatDuration(start)}–${formatDuration(end)}'
-        ' · $masterLine';
+    return l10nPtBr.singerRoomLoopCaption(
+      l10nPtBr.loopRepeating(formatDuration(start), formatDuration(end)),
+      masterLine,
+    );
   }
 
   /// The room metronome is on: the "Metrônomo" row with this phone's
@@ -98,13 +101,12 @@ class SingerRoomState {
       (view?.clickFailed ?? false) ? metronomeFailedMessage : null;
 
   /// REH-11.
-  String? get waitingText => load == MemberLoad.waiting
-      ? 'Aguardando o Mestre escolher a música'
-      : null;
+  String? get waitingText =>
+      load == MemberLoad.waiting ? l10nPtBr.waitingMasterSong : null;
 
   /// REH-09; "Tentar de novo" retries.
   String? get loadFailedText =>
-      load == MemberLoad.failed ? 'Não deu para carregar a música.' : null;
+      load == MemberLoad.failed ? l10nPtBr.songLoadFailed : null;
 
   /// The naipes of the loaded song, S/C/T/B then the custom ones (REH-29).
   List<NaipeKey> get naipeOptions {
@@ -114,7 +116,7 @@ class SingerRoomState {
 
   /// REH-30.
   String? get naipePrompt => load == MemberLoad.ready && listening.naipe == null
-      ? 'Escolha seu naipe'
+      ? l10nPtBr.singerRoomChooseNaipe
       : null;
 
   /// The lines with a time, for the `LyricView` (REH-37).
@@ -125,16 +127,18 @@ class SingerRoomState {
 
   /// REH-38.
   String? get noLyricsText => load == MemberLoad.ready && timedLyrics.isEmpty
-      ? 'Esta música não tem letra sincronizada.'
+      ? l10nPtBr.noSyncedLyrics
       : null;
 
   /// The `StatusPill` (REH-40/41/45).
   String get statusLabel => switch (connection) {
-        MemberConnection.synced || MemberConnection.ended => 'Sincronizado',
-        MemberConnection.weak => 'Conexão fraca',
+        MemberConnection.synced ||
+        MemberConnection.ended =>
+          l10nPtBr.singerRoomSynced,
+        MemberConnection.weak => l10nPtBr.connectionWeakTitle,
         MemberConnection.offline ||
         MemberConnection.rejoinFailed =>
-          '× Sem rede',
+          l10nPtBr.statusOffline,
       };
 
   /// The no-network card (§6.10b) is shown.
@@ -142,22 +146,21 @@ class SingerRoomState {
 
   /// REH-45 / REH-68.
   String get offlineTitle => phase == RoomPhase.playing
-      ? 'Seu áudio continua tocando'
-      : 'Seu áudio está pausado.';
+      ? l10nPtBr.singerRoomAudioGoesOn
+      : l10nPtBr.singerRoomAudioPaused;
 
-  String get offlineBody => 'A faixa já está no aparelho. Pausas e loops do '
-      'Mestre chegam quando a rede voltar.';
+  String get offlineBody => l10nPtBr.singerRoomOfflineBody;
 
   /// "Reconectando… tentativa N" (REH-46).
-  String get attemptLine => 'Reconectando… tentativa ${view?.attempt ?? 0}';
+  String get attemptLine => l10nPtBr.singerRoomAttempt(view?.attempt ?? 0);
 
   /// The one primary action: "Reconectar agora" while offline (REH-46).
-  String? get primaryLabel => offline ? 'Reconectar agora' : null;
+  String? get primaryLabel => offline ? l10nPtBr.singerRoomReconnect : null;
 
   /// REH-50: "Sair" and "Pedir para entrar de novo" are offered.
   bool get rejoinFailed => connection == MemberConnection.rejoinFailed;
 
-  String get rejoinFailedText => 'Não deu para voltar à sala.';
+  String get rejoinFailedText => l10nPtBr.roomRejoinFailed;
 }
 
 /// The singer's room: the member rehearsal's view, this phone's naipe, mix
@@ -184,7 +187,7 @@ class SingerRoomNotifier extends StateNotifier<SingerRoomState> {
     _subscriptions
       ..add(member.view.listen(_onView))
       ..add(member.masterChanges.listen((name) {
-        _toast('$name agora é o Mestre.');
+        _toast(_ref.read(l10nProvider).roleNoticeNewMaster(name));
         if (mounted) state = state.copyWith(masterName: name);
       }));
     _ref.listen<ActiveRoom?>(activeRoomProvider, (_, next) {

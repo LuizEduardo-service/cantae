@@ -7,17 +7,21 @@ import '../theme/cantae_typography.dart';
 /// One option of a [SegmentedControl]: a visible [label] and the [value] it
 /// selects. [semanticLabel], when set, is what screen readers announce
 /// instead of [label] — for short visible labels like a naipe letter ("S").
+/// [sublabel], when set, shows below [label] in caption and may wrap
+/// between words (the naipe name under its letter).
 @immutable
 class SegmentedOption<T> {
   const SegmentedOption({
     required this.label,
     required this.value,
     this.semanticLabel,
+    this.sublabel,
   });
 
   final String label;
   final T value;
   final String? semanticLabel;
+  final String? sublabel;
 }
 
 /// Generic 2+ option segmented control. Track `fillField`, active segment
@@ -31,6 +35,7 @@ class SegmentedControl<T> extends StatelessWidget {
     required this.options,
     required this.selected,
     required this.onChanged,
+    this.minSegmentHeight = CantaeSpacing.minTouchTarget,
   });
 
   /// Room between the track edge and the segments, on each side.
@@ -39,9 +44,16 @@ class SegmentedControl<T> extends StatelessWidget {
   /// Room between a segment's edge and its label.
   static const double _labelPadding = CantaeSpacing.space2;
 
+  /// Narrower side room when options carry a [SegmentedOption.sublabel], so
+  /// a naipe name fits under its letter on a 320 dp phone.
+  static const double _sublabelPadding = CantaeSpacing.space1;
+
   final List<SegmentedOption<T>> options;
   final T selected;
   final ValueChanged<T>? onChanged;
+
+  /// Each segment is at least this tall (the naipe options use 56 dp).
+  final double minSegmentHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -49,10 +61,18 @@ class SegmentedControl<T> extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final stacked = stacks(context, constraints.maxWidth,
-            [for (final option in options) option.label]);
+        final labels = [for (final option in options) option.label];
+        final sublabels = [
+          for (final option in options)
+            if (option.sublabel != null) option.sublabel!,
+        ];
+        final columns = _columns(context, constraints.maxWidth, labels,
+            sublabels: sublabels);
+        final padding = options.any((option) => option.sublabel != null)
+            ? _sublabelPadding
+            : _labelPadding;
         final segments = [
-          for (final option in options) _segment(colors, option),
+          for (final option in options) _segment(colors, option, padding),
         ];
 
         return Container(
@@ -61,19 +81,21 @@ class SegmentedControl<T> extends StatelessWidget {
             color: colors.fillField,
             borderRadius: BorderRadius.circular(CantaeRadii.radiusSm),
           ),
-          child: stacked
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: segments,
-                )
-              : IntrinsicHeight(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < segments.length; i += columns)
+                IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (final segment in segments) Expanded(child: segment),
+                      for (final segment in segments.skip(i).take(columns))
+                        Expanded(child: segment),
                     ],
                   ),
                 ),
+            ],
+          ),
         );
       },
     );
@@ -81,18 +103,57 @@ class SegmentedControl<T> extends StatelessWidget {
 
   /// Whether [labels] stack in [width]: a label that does not fit its share
   /// would break mid-word, and a share under 48 dp is too small to tap, so
-  /// the options stack full width instead (UI_GUIDELINES §2.1).
-  static bool stacks(BuildContext context, double width, List<String> labels) {
-    final share = (width - 2 * trackPadding) / labels.length;
-    return share < CantaeSpacing.minTouchTarget ||
-        labels.any(
-          (label) => _labelWidth(context, label) + 2 * _labelPadding > share,
+  /// the options leave the single row (UI_GUIDELINES §2.1). A [sublabels]
+  /// entry wraps between words, so only its longest word must fit.
+  static bool stacks(
+    BuildContext context,
+    double width,
+    List<String> labels, {
+    List<String> sublabels = const [],
+  }) =>
+      !_fits(context, width, labels, labels.length, sublabels);
+
+  /// How many options share a row: all of them when they fit, else the
+  /// largest even split that fits (four naipes as 2 x 2), else one per row.
+  static int _columns(
+    BuildContext context,
+    double width,
+    List<String> labels, {
+    List<String> sublabels = const [],
+  }) {
+    for (var columns = labels.length; columns > 1; columns--) {
+      if (labels.length % columns == 0 &&
+          _fits(context, width, labels, columns, sublabels)) {
+        return columns;
+      }
+    }
+    return 1;
+  }
+
+  static bool _fits(BuildContext context, double width, List<String> labels,
+      int columns, List<String> sublabels) {
+    final share = (width - 2 * trackPadding) / columns;
+    final padding = 2 * (sublabels.isEmpty ? _labelPadding : _sublabelPadding);
+    final words = [
+      for (final sublabel in sublabels) ...sublabel.split(RegExp(r'\s+')),
+    ];
+    return share >= CantaeSpacing.minTouchTarget &&
+        labels.every(
+          (label) =>
+              _textWidth(context, label, CantaeTypography.label) + padding <=
+              share,
+        ) &&
+        words.every(
+          (word) =>
+              _textWidth(context, word, CantaeTypography.caption) + padding <=
+              share,
         );
   }
 
-  static double _labelWidth(BuildContext context, String label) {
+  static double _textWidth(
+      BuildContext context, String label, TextStyle style) {
     final painter = TextPainter(
-      text: TextSpan(text: label, style: CantaeTypography.label),
+      text: TextSpan(text: label, style: style),
       textScaler: MediaQuery.textScalerOf(context),
       textDirection: Directionality.of(context),
       maxLines: 1,
@@ -102,9 +163,21 @@ class SegmentedControl<T> extends StatelessWidget {
     return width;
   }
 
-  Widget _segment(CantaeColors colors, SegmentedOption<T> option) {
+  Widget _segment(
+      CantaeColors colors, SegmentedOption<T> option, double padding) {
     final onChanged = this.onChanged;
     final isSelected = option.value == selected;
+    final color = onChanged == null
+        ? colors.textDisabled
+        : isSelected
+            ? colors.text
+            : colors.text2;
+    final label = Text(
+      option.label,
+      textAlign: TextAlign.center,
+      style: CantaeTypography.label.copyWith(color: color),
+    );
+    final sublabel = option.sublabel;
     return Semantics(
       button: true,
       enabled: onChanged != null,
@@ -119,11 +192,9 @@ class SegmentedControl<T> extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           curve: Curves.easeOut,
-          constraints: const BoxConstraints(
-            minHeight: CantaeSpacing.minTouchTarget,
-          ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: _labelPadding,
+          constraints: BoxConstraints(minHeight: minSegmentHeight),
+          padding: EdgeInsets.symmetric(
+            horizontal: padding,
             vertical: CantaeSpacing.space1,
           ),
           decoration: BoxDecoration(
@@ -140,17 +211,19 @@ class SegmentedControl<T> extends StatelessWidget {
                 : null,
           ),
           alignment: Alignment.center,
-          child: Text(
-            option.label,
-            textAlign: TextAlign.center,
-            style: CantaeTypography.label.copyWith(
-              color: onChanged == null
-                  ? colors.textDisabled
-                  : isSelected
-                      ? colors.text
-                      : colors.text2,
-            ),
-          ),
+          child: sublabel == null
+              ? label
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    label,
+                    Text(
+                      sublabel,
+                      textAlign: TextAlign.center,
+                      style: CantaeTypography.caption.copyWith(color: color),
+                    ),
+                  ],
+                ),
         ),
       ),
     );

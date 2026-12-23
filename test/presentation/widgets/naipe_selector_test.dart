@@ -8,6 +8,7 @@ import 'package:cantae/presentation/widgets/naipe_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/geist_fonts.dart';
 import '../../helpers/layout_matrix.dart';
 
 // Failure modes (REH-29, REH-30, REH-31):
@@ -107,18 +108,24 @@ void main() {
   });
 
   testWidgets(
-      '360 dp at 130 %: letters on screen, full names for the screen reader',
-      (tester) async {
+      '360 dp at 130 %, nothing chosen: options stack, letter and name, '
+      'each name read once', (tester) async {
     final semantics = tester.ensureSemantics();
     await _pump(tester, width: 360, textScale: 1.3);
 
     expect(tester.takeException(), isNull);
-    expect(find.text('Contralto'), findsNothing);
-    for (final letter in ['S', 'C', 'T', 'B']) {
+    for (final (letter, name) in [
+      ('S', 'Soprano'),
+      ('C', 'Contralto'),
+      ('T', 'Tenor'),
+      ('B', 'Baixo'),
+    ]) {
       expect(find.text(letter), findsOneWidget);
+      expect(find.text(name), findsOneWidget);
+      expect(find.bySemanticsLabel(name), findsOneWidget);
     }
-    expect(find.bySemanticsLabel('Contralto'), findsOneWidget);
-    expect(find.bySemanticsLabel('Baixo'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('C')).dy,
+        greaterThan(tester.getTopLeft(find.text('S')).dy));
     semantics.dispose();
   });
 
@@ -331,10 +338,86 @@ void main() {
     });
   });
 
+  // SAL-06: each naipe option is at least 56 dp tall, in a row and stacked.
+  for (final (what, width, scale, labels) in [
+    ('in a row', 800.0, 1.0, ['Soprano', 'Contralto', 'Tenor', 'Baixo']),
+    ('stacked', 320.0, 2.0, ['S', 'Mz', 'C', 'T', 'Br', 'B']),
+  ]) {
+    testWidgets('each option is at least 56 dp tall $what (SAL-06)',
+        (tester) async {
+      await _pump(
+        tester,
+        options: labels.length == 4
+            ? _satb
+            : [for (final n in standardNaipes) NaipeKey(n)],
+        width: width,
+        textScale: scale,
+      );
+
+      for (final label in labels) {
+        final option = find.ancestor(
+          of: find.text(label),
+          matching: find.byType(AnimatedContainer),
+        );
+        expect(tester.getSize(option).height, greaterThanOrEqualTo(56),
+            reason: label);
+      }
+      if (labels.length == 6) {
+        // Stacked: one under the other.
+        expect(tester.getTopLeft(find.text('Mz')).dy,
+            greaterThan(tester.getTopLeft(find.text('S')).dy));
+      }
+    });
+  }
+
   testWidgets('renders in the dark theme', (tester) async {
     await _pump(tester, theme: AppTheme.dark);
 
     expect(tester.takeException(), isNull);
     expect(find.text('Soprano'), findsOneWidget);
+  });
+  // Fix 2 (telas-sala): an option shows its letter and, below it, the name,
+  // measured with the real Geist font as on a phone.
+  group('letter and name, real font', () {
+    setUpAll(loadGeistFonts);
+
+    for (final width in [320.0, 360.0, 390.0]) {
+      testWidgets('SATB at $width dp, 100 %: letter over the whole name',
+          (tester) async {
+        await _pump(tester,
+            width: width, selected: const NaipeKey(Naipe.tenor));
+
+        expect(find.text('Trocar'), findsNothing);
+        for (final (letter, name) in [
+          ('S', 'Soprano'),
+          ('C', 'Contralto'),
+          ('T', 'Tenor'),
+          ('B', 'Baixo'),
+        ]) {
+          expect(find.text(letter), findsOneWidget, reason: letter);
+          expect(find.text(name), findsOneWidget, reason: name);
+          expect(tester.getBottomLeft(find.text(letter)).dy,
+              lessThanOrEqualTo(tester.getTopLeft(find.text(name)).dy),
+              reason: '$letter above $name');
+          expectTextNotCut(tester, find.text(name));
+        }
+        // One row: Soprano and Baixo side by side.
+        expect(tester.getTopLeft(find.text('S')).dy,
+            tester.getTopLeft(find.text('B')).dy);
+      });
+    }
+
+    testWidgets('a name that does not fit, chosen: the choice and "Trocar"',
+        (tester) async {
+      await _pump(
+        tester,
+        width: 320,
+        textScale: 1.3,
+        selected: const NaipeKey(Naipe.tenor),
+      );
+
+      expect(find.text('Trocar'), findsOneWidget);
+      expect(find.text('Contralto'), findsNothing);
+    });
   });
 }

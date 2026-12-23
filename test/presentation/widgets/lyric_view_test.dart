@@ -6,7 +6,10 @@ import 'package:cantae/presentation/theme/voice_part_colors.dart';
 import 'package:cantae/presentation/widgets/lyric_view.dart';
 import 'package:cantae/presentation/widgets/voice_part_badge.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/geist_fonts.dart';
 
 const _lines = [
   LyricLine(text: 'Ave verum corpus', onsetMs: 2000),
@@ -181,5 +184,123 @@ void main() {
 
       expect(tester.takeException(), isNull);
     });
+    // SAL-09: in a lyrics area shorter than its content, the current line
+    // stays fully in view as the song advances; off, nothing scrolls.
+    group('keepCurrentInView', () {
+      const viewport = 200.0;
+
+      Widget scrolled(int positionMs, {required bool keep}) => MaterialApp(
+            theme: AppTheme.light,
+            home: Scaffold(
+              body: Align(
+                alignment: Alignment.topCenter,
+                child: SizedBox(
+                  height: viewport,
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        // Banners above the lyrics push them out of view.
+                        const SizedBox(height: 2 * viewport),
+                        LyricView(
+                          lines: _lines,
+                          cursor: LyricCursor.at(_lines, positionMs),
+                          keepCurrentInView: keep,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+
+      // The current line's card.
+      void expectInView(WidgetTester tester, String text) {
+        final line = tester.getRect(find
+            .ancestor(of: find.text(text), matching: find.byType(Container))
+            .first);
+        expect(line.top, greaterThanOrEqualTo(0), reason: text);
+        expect(line.bottom, lessThanOrEqualTo(viewport), reason: text);
+      }
+
+      testWidgets('on: each new current line ends fully in view',
+          (tester) async {
+        for (final (ms, text) in [
+          (3000, 'Ave verum corpus'),
+          (6000, 'natum de Maria Virgine'),
+          (9500, 'vere passum immolatum'),
+        ]) {
+          await tester.pumpWidget(scrolled(ms, keep: true));
+          await tester.pump();
+          expectInView(tester, text);
+        }
+      });
+
+      testWidgets('off (the default): the scroll position does not move',
+          (tester) async {
+        await tester.pumpWidget(scrolled(6000, keep: false));
+        await tester.pump();
+
+        final position =
+            tester.state<ScrollableState>(find.byType(Scrollable)).position;
+        expect(position.pixels, 0);
+      });
+    });
+  });
+  // SAL-09: the lyrics area a room keeps is the current-line card's real
+  // height, at each scale, roomy or compact, with the real Geist font.
+  group('currentLineHeight, real font', () {
+    setUpAll(loadGeistFonts);
+
+    for (final scale in [1.0, 1.3, 2.0]) {
+      for (final compact in [false, true]) {
+        testWidgets(
+            'matches the card of a line with a naipe at $scale '
+            '${compact ? 'compact' : 'roomy'}', (tester) async {
+          const line = LyricLine(
+              text: 'natum de Maria Virgine',
+              onsetMs: 1000,
+              naipe: Naipe.tenor);
+          late BuildContext context;
+          await tester.pumpWidget(MaterialApp(
+            theme: AppTheme.light,
+            home: MediaQuery(
+              data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+              child: Scaffold(
+                body: Align(
+                  alignment: Alignment.topLeft,
+                  child: SizedBox(
+                    width: 280,
+                    child: Builder(builder: (c) {
+                      context = c;
+                      return LyricView(
+                        lines: const [line],
+                        cursor: LyricCursor.at(const [line], 1500),
+                        compact: compact,
+                      );
+                    }),
+                  ),
+                ),
+              ),
+            ),
+          ));
+
+          final text = find.text(line.text);
+          final paragraph = tester.renderObject<RenderParagraph>(text);
+          final lines = (paragraph.size.height /
+                  paragraph.getMaxIntrinsicHeight(double.infinity))
+              .round();
+          expect(lines, greaterThanOrEqualTo(2));
+          final card =
+              find.ancestor(of: text, matching: find.byType(Container)).first;
+          expect(
+              tester.getSize(card).height,
+              closeTo(
+                  LyricView.currentLineHeight(context,
+                      lines: lines, compact: compact),
+                  0.5));
+        });
+      }
+    }
   });
 }

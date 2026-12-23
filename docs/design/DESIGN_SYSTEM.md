@@ -164,6 +164,10 @@ Base de **4 pt**.
 | `maxContentWidth` | 600 | Largura máxima do conteúdo; a partir dela, topo, conteúdo e rodapé ficam centralizados |
 | `safeTop` | 52–56 | Topo (inclui área segura) |
 | `safeBottom` | 28–32 | Rodapé (inclui área segura) |
+| `roomOptionHeight` | 56 | Altura mínima de cada opção do seletor de naipe na sala |
+| `roomActionHeight` | 56 | Altura mínima da ação primária e de "Silenciar" no rodapé das salas |
+| `buttonIcon` | 20 | Ícone antes do rótulo de um botão |
+| `compactScreenHeight` | 700 | Abaixo desta altura de tela, as salas usam o layout compacto (`UI_SPEC.md` §6.10 "Telas baixas") |
 
 - Layout de referência: **390 × 844** (celular); tem de funcionar de **320 dp** de largura em diante e com fonte do sistema em 200%. A partir de 600 dp, conteúdo com largura máxima centralizada. Tablet dedicado é melhoria futura. Regras: `UI_GUIDELINES.md` §2.1.
 - Rodapé de ação fixo: padding `12–16` em cima, `28–32` embaixo.

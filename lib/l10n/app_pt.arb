@@ -142,6 +142,14 @@
     }
   },
   "songPosition": "Posição da música",
+  "songPositionOf": "{position} de {duration}",
+  "@songPositionOf": {
+    "description": "Screen reader value of the position bar when its times are hidden, e.g. 0:52 de 2:58.",
+    "placeholders": {
+      "position": {"type": "String"},
+      "duration": {"type": "String"}
+    }
+  },
   "profilePhoto": "Foto de perfil",
   "profilePhotoOf": "Foto de perfil de {name}",
   "@profilePhotoOf": {
@@ -323,6 +331,213 @@
       }
     }
   },
+  "roomLoopStartFirst": "Inicie a música para marcar o loop.",
+  "@roomLoopStartFirst": {
+    "description": "Why the master's loop button is off: the room is not playing."
+  },
+  "masterRoomStartAll": "Iniciar para todos",
+  "masterRoomPauseAll": "Pausar para todos",
+  "masterRoomResumeAll": "Continuar para todos",
+  "masterRoomChooseSongTitle": "Escolha a música do ensaio",
+  "@masterRoomChooseSongTitle": {
+    "description": "Sala do Mestre title without a song; also why the start is off."
+  },
+  "masterRoomTrackFailed": "Uma faixa desta música não abre neste aparelho.",
+  "masterRoomLoadingHere": "Carregando a música neste aparelho",
+  "masterRoomHandingOver": "Passando o mestre para {name}…",
+  "@masterRoomHandingOver": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomClosingSoon": "A sala fecha em 5 min sem atividade",
+  "masterRoomNobodyToPass": "Ninguém pode receber agora. Só quem já carregou a música.",
+  "masterRoomNoTempo": "Esta música não tem andamento.",
+  "masterRoomWeak": "{name} está com conexão fraca. O áudio já carregou e continua tocando. Peça para chegar perto do roteador.",
+  "@masterRoomWeak": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomTimeOf": "{position} de {duration}",
+  "@masterRoomTimeOf": {
+    "description": "Room position and song length, e.g. 0:52 de 2:58.",
+    "placeholders": {
+      "position": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomPlaying": "Tocando · {time}",
+  "@masterRoomPlaying": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomPaused": "Pausado · {time}",
+  "@masterRoomPaused": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomReadyCount": "{ready} de {total} prontos",
+  "@masterRoomReadyCount": {
+    "placeholders": {
+      "ready": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "masterRoomAndMore": "{name} e mais {count}",
+  "@masterRoomAndMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "masterRoomStillLoading": "{ready} · {who} ainda carregando",
+  "@masterRoomStillLoading": {
+    "placeholders": {
+      "ready": {
+        "type": "String"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomPersonLeft": "{name} saiu da sala.",
+  "@masterRoomPersonLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomAskedAudio": "{name} pediu áudio.",
+  "@masterRoomAskedAudio": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomMetronomeOnAll": "Metrônomo ligado para todos",
+  "masterRoomMetronomeOffAll": "Metrônomo desligado para todos",
+  "masterRoomPassFailed": "Não deu para passar o mestre.",
+  "masterRoomPassTitle": "Passar mestre para {name}?",
+  "@masterRoomPassTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomPassMessage": "{name} passa a controlar a sala. Você continua cantando.",
+  "@masterRoomPassMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomKeepMaster": "Continuar como mestre",
+  "masterRoomEndTitle": "Encerrar a sala?",
+  "masterRoomEndMessage": "Todos saem e o áudio para.",
+  "masterRoomEndConfirm": "Encerrar sala",
+  "masterRoomEnd": "Encerrar",
+  "masterRoomRequests": "{count, plural, =0{0 pedidos para entrar} =1{1 pedido para entrar} other{{count} pedidos para entrar}}",
+  "@masterRoomRequests": {
+    "description": "Button that opens the join requests sheet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "masterRoomRequestsTitle": "Pedidos para entrar",
+  "masterRoomNoRequests": "Ninguém pediu para entrar ainda",
+  "masterRoomCode": "Sala {code}",
+  "@masterRoomCode": {
+    "description": "Sala do Mestre top line; the code shows in Geist Mono.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "masterRoomChooseSong": "Escolher música",
+  "masterRoomChangeSong": "Trocar música",
+  "masterRoomChooseOther": "Escolha outra música para o ensaio.",
+  "masterRoomPeople": "Pessoas",
+  "masterRoomInRoom": "Na sala · {count} de 8",
+  "@masterRoomInRoom": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "masterRoomYou": "Você",
+  "masterRoomRoleMaster": "Mestre",
+  "masterRoomRoleSinger": "Cantor",
+  "masterRoomYourNaipe": "Seu naipe",
+  "masterRoomKeepOpen": "Manter aberta",
+  "singerRoomMasterLine": "Mestre: {name}",
+  "@singerRoomMasterLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "singerRoomLoopCaption": "{loop} · {masterLine}",
+  "@singerRoomLoopCaption": {
+    "description": "The room loop caption with who repeats it: Repetindo trecho 0:41–1:12 · Mestre: Marina.",
+    "placeholders": {
+      "loop": {
+        "type": "String"
+      },
+      "masterLine": {
+        "type": "String"
+      }
+    }
+  },
+  "singerRoomChooseNaipe": "Escolha seu naipe",
+  "singerRoomSynced": "Sincronizado",
+  "singerRoomAudioGoesOn": "Seu áudio continua tocando",
+  "singerRoomAudioPaused": "Seu áudio está pausado.",
+  "singerRoomOfflineBody": "A faixa já está no aparelho. Pausas e loops do Mestre chegam quando a rede voltar.",
+  "singerRoomAttempt": "Reconectando… tentativa {attempt}",
+  "@singerRoomAttempt": {
+    "placeholders": {
+      "attempt": {
+        "type": "int"
+      }
+    }
+  },
+  "singerRoomReconnect": "Reconectar agora",
+  "singerRoomLeaveMessage": "Seu áudio para.",
+  "singerRoomRejoinHint": "Peça para entrar de novo ou saia da sala.",
+  "singerRoomAskAgain": "Pedir para entrar de novo",
   "visitorNoAudio": "Você está sem áudio",
   "visitorRequestSent": "Pedido enviado",
   "visitorAudioGranted": "Áudio liberado",

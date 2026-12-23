@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ import '../../../domain/entities/lyric_line.dart';
 import '../../../domain/entities/naipe.dart';
 import '../../../domain/rehearsal_room/room_mix_plan.dart';
 import '../../../domain/session/participant_session.dart' show MemberRole;
+import '../../../l10n/l10n.dart';
 import '../../providers/active_room_notifier.dart';
 import '../../providers/master_room_notifier.dart';
 import '../../providers/room_exit_notice.dart';
@@ -30,7 +32,6 @@ import '../../widgets/mix_slider.dart';
 import '../../widgets/mix_track_row.dart';
 import '../../widgets/mono_numbers_text.dart';
 import '../../widgets/naipe_selector.dart';
-import '../../widgets/nav_pill.dart';
 import '../../widgets/participant_row.dart';
 import '../../widgets/pass_master_sheet.dart';
 import '../../widgets/playback_progress.dart';
@@ -98,13 +99,13 @@ class _MasterRoomScreenState extends ConsumerState<MasterRoomScreen> {
       emptyText: state.passMasterEmptyText ?? '',
     );
     if (chosen == null || !mounted) return;
+    final l10n = context.l10n;
     final confirmed = await ConfirmSheet.show(
       context,
-      title: 'Passar mestre para ${chosen.name}?',
-      message: '${chosen.name} passa a controlar a sala. Você continua '
-          'cantando.',
-      safeLabel: 'Continuar como mestre',
-      destructiveLabel: 'Passar mestre',
+      title: l10n.masterRoomPassTitle(chosen.name),
+      message: l10n.masterRoomPassMessage(chosen.name),
+      safeLabel: l10n.masterRoomKeepMaster,
+      destructiveLabel: l10n.passMaster,
     );
     if (!confirmed || !mounted) return;
     await _notifier.passMasterTo(chosen.id);
@@ -118,12 +119,13 @@ class _MasterRoomScreenState extends ConsumerState<MasterRoomScreen> {
 
   /// "Encerrar" and system back (REH-53/54).
   Future<void> _end() async {
+    final l10n = context.l10n;
     final confirmed = await ConfirmSheet.show(
       context,
-      title: 'Encerrar a sala?',
-      message: 'Todos saem e o áudio para.',
-      safeLabel: 'Continuar na sala',
-      destructiveLabel: 'Encerrar sala',
+      title: l10n.masterRoomEndTitle,
+      message: l10n.masterRoomEndMessage,
+      safeLabel: l10n.stayInRoom,
+      destructiveLabel: l10n.masterRoomEndConfirm,
     );
     if (!confirmed || !mounted) return;
     await _notifier.end();
@@ -160,27 +162,95 @@ class _MasterRoomScreenState extends ConsumerState<MasterRoomScreen> {
         if (!didPop && state.inRoom) _end();
       },
       child: CantaeScaffold(
-        topLeft: _RoomTitle(code: state.code ?? ''),
-        topRight: requests == 0
-            ? null
-            : NavPill(
-                variant: NavPillVariant.action,
-                label: requests == 1
-                    ? '1 pedido para entrar'
-                    : '$requests pedidos para entrar',
-                onTap: _openRequests,
-              ),
-        body: !state.inRoom || view == null
-            ? const SizedBox.shrink()
-            : _Body(
-                state: state,
-                view: view,
-                notifier: _notifier,
-                onChooseSong: () => _chooseSong(view.song?.id),
-                onPassMaster: _passMaster,
-              ),
-        footer: _Footer(state: state, notifier: _notifier, onEnd: _end),
+        // "Encerrar" far from the primary action (Fitts, §6.9).
+        topLeft: IntrinsicWidth(
+          child: DestructiveButton(
+            label: context.l10n.masterRoomEnd,
+            onPressed: state.inRoom ? _end : null,
+          ),
+        ),
+        topRight: _RoomTitle(code: state.code ?? ''),
+        body: RoomLayout(
+          // Fixed below the top line; with a large font on a short phone it
+          // scrolls inside itself (SAL-11).
+          top: (requests == 0 || !state.inRoom || view == null) &&
+                  state.closingSoonText == null
+              ? null
+              : _TopBlock(
+                  requests: state.inRoom && view != null ? requests : 0,
+                  onRequests: _openRequests,
+                  closingSoon: state.closingSoonText,
+                  onKeepOpen: _notifier.keepOpen,
+                ),
+          // Two rows of the people list stay in view (SAL-04).
+          minMiddle: 2 * CantaeSpacing.minTouchTarget,
+          middle: !state.inRoom || view == null
+              ? const SizedBox.shrink()
+              : _Body(
+                  state: state,
+                  view: view,
+                  notifier: _notifier,
+                  onChooseSong: () => _chooseSong(view.song?.id),
+                  onPassMaster: _passMaster,
+                ),
+          footer: _Footer(state: state, notifier: _notifier),
+        ),
       ),
+    );
+  }
+}
+
+/// Fixed below the top line, out of the footer scroll: the requests button
+/// and the 25-min warning with "Manter aberta" (SAL-01, CTL-28). With a
+/// large font on a short phone it scrolls inside itself (SAL-11).
+class _TopBlock extends StatelessWidget {
+  const _TopBlock({
+    required this.requests,
+    required this.onRequests,
+    required this.closingSoon,
+    required this.onKeepOpen,
+  });
+
+  final int requests;
+  final VoidCallback onRequests;
+  final String? closingSoon;
+  final VoidCallback onKeepOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final closingSoon = this.closingSoon;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (requests > 0) ...[
+          const SizedBox(height: CantaeSpacing.space3),
+          Semantics(
+            liveRegion: true,
+            child: TonalButton(
+              label: context.l10n.masterRoomRequests(requests),
+              onPressed: onRequests,
+            ),
+          ),
+        ],
+        if (closingSoon != null) ...[
+          const SizedBox(height: CantaeSpacing.space3),
+          Semantics(
+            liveRegion: true,
+            child: InlineBanner(
+              variant: InlineBannerVariant.warning,
+              title: closingSoon,
+            ),
+          ),
+          const SizedBox(height: CantaeSpacing.space2),
+          // A tonal button, not the banner's text action: 44 dp to tap
+          // (CTL-28).
+          TonalButton(
+            label: context.l10n.masterRoomKeepOpen,
+            onPressed: onKeepOpen,
+          ),
+        ],
+      ],
     );
   }
 }
@@ -197,7 +267,7 @@ class _RoomTitle extends StatelessWidget {
     return Semantics(
       header: true,
       child: MonoNumbersText(
-        'Sala $code',
+        context.l10n.masterRoomCode(code),
         style: CantaeTypography.listTitle.copyWith(color: colors.text),
       ),
     );
@@ -222,6 +292,7 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
+    final l10n = context.l10n;
     final song = view.song;
     final weak = state.weakBanner;
     final clickFailed = state.clickFailedText;
@@ -237,7 +308,7 @@ class _Body extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            song?.name ?? 'Escolha a música do ensaio',
+            song?.name ?? l10n.masterRoomChooseSongTitle,
             style: CantaeTypography.titlePage.copyWith(color: colors.text),
           ),
         ),
@@ -246,7 +317,7 @@ class _Body extends StatelessWidget {
           _Summary(state: state, position: notifier.position)
         else ...[
           const SizedBox(height: CantaeSpacing.space3),
-          TonalButton(label: 'Escolher música', onPressed: chooseSong),
+          TonalButton(label: l10n.masterRoomChooseSong, onPressed: chooseSong),
         ],
         if (song != null && view.state.hasLoop) ...[
           const SizedBox(height: CantaeSpacing.space3),
@@ -256,14 +327,15 @@ class _Body extends StatelessWidget {
           const SizedBox(height: CantaeSpacing.space4),
           InlineBanner(
             variant: InlineBannerVariant.error,
-            title: 'Uma faixa desta música não abre neste aparelho.',
-            message: 'Escolha outra música para o ensaio.',
-            actionLabel: 'Trocar música',
+            title: l10n.masterRoomTrackFailed,
+            message: l10n.masterRoomChooseOther,
+            actionLabel: l10n.masterRoomChangeSong,
             onAction: chooseSong,
           ),
         ] else if (song != null && state.canChangeSong) ...[
           const SizedBox(height: CantaeSpacing.space3),
-          TonalButton(label: 'Trocar música', onPressed: onChooseSong),
+          TonalButton(
+              label: l10n.masterRoomChangeSong, onPressed: onChooseSong),
         ],
         if (clickFailed != null) ...[
           const SizedBox(height: CantaeSpacing.space4),
@@ -271,7 +343,7 @@ class _Body extends StatelessWidget {
             liveRegion: true,
             child: InlineBanner(
               variant: InlineBannerVariant.error,
-              title: 'Metrônomo desligado',
+              title: l10n.metronomeOff,
               message: clickFailed,
             ),
           ),
@@ -282,7 +354,7 @@ class _Body extends StatelessWidget {
             liveRegion: true,
             child: InlineBanner(
               variant: InlineBannerVariant.warning,
-              title: 'Conexão fraca',
+              title: l10n.connectionWeakTitle,
               message: weak,
             ),
           ),
@@ -292,9 +364,10 @@ class _Body extends StatelessWidget {
           _People(state: state, notifier: notifier, onPassMaster: onPassMaster)
         else ...[
           SegmentedControl<MasterTab>(
-            options: const [
-              SegmentedOption(label: 'Pessoas', value: MasterTab.people),
-              SegmentedOption(label: 'Letra', value: MasterTab.lyrics),
+            options: [
+              SegmentedOption(
+                  label: l10n.masterRoomPeople, value: MasterTab.people),
+              SegmentedOption(label: l10n.lyricsTitle, value: MasterTab.lyrics),
             ],
             selected: state.tab,
             onChanged: notifier.selectTab,
@@ -321,6 +394,8 @@ class _Body extends StatelessWidget {
             onNaipe: notifier.chooseNaipe,
             onMix: notifier.setMix,
             onSilence: notifier.toggleSilence,
+            // "Silenciar" is in the fixed footer (DEC-1).
+            showSilence: false,
             showClickRow: state.showClickRow,
             onClickVolume: notifier.setClickVolume,
             onClickMuted: notifier.toggleClickMuted,
@@ -383,8 +458,8 @@ ParticipantState _participantState(PersonStatus status) => switch (status) {
       PersonStatus.offline => ParticipantState.offline,
     };
 
-String _roleName(MemberRole role) =>
-    role == MemberRole.visitor ? 'Visitante' : 'Cantor';
+String _roleName(AppLocalizations l10n, MemberRole role) =>
+    role == MemberRole.visitor ? l10n.roleVisitor : l10n.masterRoomRoleSinger;
 
 /// "Pessoas": the master and every person, with naipe, state and latency
 /// (REH-07/08/09/34/42/51). Without a song there is no state to show yet.
@@ -402,12 +477,13 @@ class _People extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
+    final l10n = context.l10n;
     final view = state.view!;
     // "Passar mestre" at the top of "Pessoas" (CTL-31), off while passing
     // (CTL-38).
     final passMaster = [
       TonalButton(
-        label: 'Passar mestre',
+        label: l10n.passMaster,
         onPressed: state.canPassMaster ? onPassMaster : null,
       ),
       const SizedBox(height: CantaeSpacing.space3),
@@ -417,10 +493,16 @@ class _People extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ...passMaster,
-          HostSectionLabel('Na sala · ${view.people.length} de 8'),
-          const RoomPersonRow(name: 'Você', role: 'Mestre'),
+          HostSectionLabel(l10n.masterRoomInRoom(view.people.length)),
+          RoomPersonRow(
+            name: l10n.masterRoomYou,
+            role: l10n.masterRoomRoleMaster,
+          ),
           for (final person in view.people)
-            RoomPersonRow(name: person.name, role: _roleName(person.role)),
+            RoomPersonRow(
+              name: person.name,
+              role: _roleName(l10n, person.role),
+            ),
         ],
       );
     }
@@ -434,8 +516,8 @@ class _People extends StatelessWidget {
       children: [
         ...passMaster,
         ParticipantRow(
-          name: 'Você',
-          role: 'Mestre',
+          name: l10n.masterRoomYou,
+          role: l10n.masterRoomRoleMaster,
           state: self,
           naipe: state.listening.naipe,
         ),
@@ -455,7 +537,7 @@ class _People extends StatelessWidget {
             ParticipantRow(
               key: ValueKey(person.id.value),
               name: person.name,
-              role: 'Cantor',
+              role: l10n.masterRoomRoleSinger,
               state: _participantState(person.status),
               naipe: person.naipe,
               latencyMs: person.latencyMs,
@@ -465,7 +547,7 @@ class _People extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: CantaeSpacing.space3),
             child: Text(
-              'Ninguém pediu para entrar ainda',
+              l10n.masterRoomNoRequests,
               style: CantaeTypography.body.copyWith(color: colors.text2),
             ),
           ),
@@ -482,18 +564,26 @@ class RoomLyrics extends StatelessWidget {
     required this.lines,
     required this.naipe,
     required this.position,
+    this.keepCurrentInView = false,
+    this.compact = false,
   });
 
   final List<LyricLine> lines;
   final NaipeKey? naipe;
   final ValueListenable<int> position;
 
+  /// The Tela do Cantor keeps the current line in view (SAL-09).
+  final bool keepCurrentInView;
+
+  /// A tighter current-line card on a short phone.
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     if (lines.isEmpty) {
       return Text(
-        'Esta música não tem letra sincronizada.',
+        context.l10n.noSyncedLyrics,
         style: CantaeTypography.body.copyWith(color: colors.text2),
       );
     }
@@ -506,6 +596,8 @@ class RoomLyrics extends StatelessWidget {
         lines: lines,
         cursor: LyricCursor.at(lines, ms),
         userVoicePart: part,
+        keepCurrentInView: keepCurrentInView,
+        compact: compact,
       ),
     );
   }
@@ -522,6 +614,12 @@ class RoomListeningPanel extends StatelessWidget {
     required this.onMix,
     required this.onSilence,
     this.showNaipe = true,
+    this.showSilence = true,
+    this.compact = false,
+    this.collapseNaipe = false,
+    this.part = RoomPanelPart.all,
+    this.mixFixed = false,
+    this.mixKey,
     this.showClickRow = false,
     this.onClickVolume,
     this.onClickMuted,
@@ -533,8 +631,30 @@ class RoomListeningPanel extends StatelessWidget {
   final ValueChanged<double> onMix;
   final VoidCallback onSilence;
 
-  /// The Tela do Cantor shows the naipe above the lyrics instead.
+  /// Without it, the panel shows no "Seu naipe".
   final bool showNaipe;
+
+  /// The Sala do Mestre puts "Silenciar" in its fixed footer instead.
+  final bool showSilence;
+
+  /// A short phone (Tela do Cantor, UI_SPEC §6.10): smaller gaps, no "Seu
+  /// naipe" label, and "Silenciar" at the end of the metronome row when it
+  /// shows.
+  final bool compact;
+
+  /// See [NaipeSelector.collapsed].
+  final bool collapseNaipe;
+
+  /// In compact mode, the rows that may scroll (the mix, the metronome row
+  /// past 130 %) or the ones that stay fixed (the naipe, "Silenciar").
+  final RoomPanelPart part;
+
+  /// In compact mode, the mix joins the fixed rows: the screen has no room
+  /// for a whole mix above them, and a mix in a 0 dp scroll is unreachable.
+  final bool mixFixed;
+
+  /// Lets the screen measure the mix.
+  final Key? mixKey;
 
   /// The room metronome is on: the "Metrônomo" row with this phone's click
   /// volume and M (CTL-18).
@@ -544,46 +664,294 @@ class RoomListeningPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final silenced = listening.silenced;
+    final gap = compact ? CantaeSpacing.space2 : CantaeSpacing.space3;
+    final clickRow = MixTrackRow(
+      naipe: null,
+      label: context.l10n.metronome,
+      volume: listening.clickVolume,
+      muted: listening.clickMuted,
+      solo: false,
+      showSolo: false,
+      onVolumeChanged: onClickVolume ?? (_) {},
+      onMuteToggled: onClickMuted ?? () {},
+      onSoloToggled: () {},
+    );
+    final silence =
+        RoomSilenceButton(silenced: listening.silenced, onPressed: onSilence);
+    // A short phone: "Silenciar" ends the metronome row instead of taking a
+    // line of its own. Past 130 % the two no longer share a 320 dp line.
+    final silenceInline = showSilence &&
+        showClickRow &&
+        compact &&
+        MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+    Widget withSilence(Widget row) => Row(
+          children: [
+            Expanded(child: row),
+            const SizedBox(width: CantaeSpacing.space2),
+            IntrinsicWidth(child: silence),
+          ],
+        );
+    final naipe = RoomNaipePicker(
+      options: options,
+      selected: listening.naipe,
+      onChanged: onNaipe,
+      compact: compact,
+      collapseChoice: collapseNaipe,
+    );
+    final mix = MixSlider(key: mixKey, mix: listening.mix, onChanged: onMix);
+    // A short phone: the mix (and the metronome row past 130 %) first, then
+    // the naipe next to "Silenciar" and the primary, so a footer that
+    // scrolls (last rows in view) hides the mix before the naipe choice.
+    final scrolling = [
+      if (!mixFixed) mix,
+      if (showClickRow && !silenceInline) ...[
+        if (!mixFixed) SizedBox(height: gap),
+        clickRow,
+      ],
+    ];
+    final fixed = [
+      if (mixFixed) ...[mix, SizedBox(height: gap)],
+      if (showNaipe) naipe,
+      if (showClickRow && silenceInline) ...[
+        if (showNaipe) SizedBox(height: gap),
+        withSilence(clickRow),
+      ] else if (showSilence) ...[
+        if (showNaipe) SizedBox(height: gap),
+        silence,
+      ],
+    ];
+    if (compact && part != RoomPanelPart.all) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: part == RoomPanelPart.scrolling ? scrolling : fixed,
+      );
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (showNaipe) ...[
-          RoomNaipePicker(
-            options: options,
-            selected: listening.naipe,
-            onChanged: onNaipe,
-          ),
-          const SizedBox(height: CantaeSpacing.space4),
+        if (compact) ...[
+          mix,
+          if (showClickRow && !silenceInline) ...[
+            SizedBox(height: gap),
+            clickRow,
+          ],
+          if (showNaipe) ...[SizedBox(height: gap), naipe],
+        ] else ...[
+          if (showNaipe) ...[
+            naipe,
+            const SizedBox(height: CantaeSpacing.space4),
+          ],
+          mix,
         ],
-        MixSlider(mix: listening.mix, onChanged: onMix),
-        const SizedBox(height: CantaeSpacing.space3),
-        if (showClickRow) ...[
-          MixTrackRow(
-            naipe: null,
-            label: 'Metrônomo',
-            volume: listening.clickVolume,
-            muted: listening.clickMuted,
-            solo: false,
-            showSolo: false,
-            onVolumeChanged: onClickVolume ?? (_) {},
-            onMuteToggled: onClickMuted ?? () {},
-            onSoloToggled: () {},
-          ),
-          const SizedBox(height: CantaeSpacing.space3),
+        if (showClickRow && (silenceInline || !compact)) ...[
+          SizedBox(height: gap),
+          if (silenceInline) withSilence(clickRow) else clickRow,
         ],
-        Semantics(
-          toggled: silenced,
-          child: TonalButton(
-            label: silenced ? 'Voltar o áudio' : 'Silenciar',
-            positive: silenced,
-            onPressed: onSilence,
-          ),
-        ),
+        if (showSilence && !silenceInline) ...[
+          SizedBox(height: gap),
+          silence,
+        ],
       ],
     );
   }
+}
+
+/// Which rows a compact [RoomListeningPanel] builds.
+enum RoomPanelPart { all, scrolling, fixed }
+
+/// "Silenciar" / "Voltar o áudio", a toggle read as on while silenced
+/// (REH-36).
+class RoomSilenceButton extends StatelessWidget {
+  const RoomSilenceButton({
+    super.key,
+    required this.silenced,
+    required this.onPressed,
+  });
+
+  final bool silenced;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        toggled: silenced,
+        child: TonalButton(
+          label: silenced ? context.l10n.audioBack : context.l10n.silence,
+          icon: silenced ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+          minHeight: CantaeSpacing.roomActionHeight,
+          positive: silenced,
+          onPressed: onPressed,
+        ),
+      );
+}
+
+/// A room screen's body (UI_SPEC "Regras de layout comuns"): an optional
+/// [top] block fixed below the top line, the [middle] that scrolls, and the
+/// fixed [footer] in the thumb zone. The top takes at most half the height;
+/// the footer takes what is left after the top and [minMiddle], and past
+/// that scrolls inside itself, its last row (the primary action) in view
+/// first unless [footerFromTop]. The middle gets the rest, never less than [minMiddle] while the
+/// screen holds it. Goes in `CantaeScaffold.body`, with no scaffold footer:
+/// the footer keeps the scaffold's footer spacing.
+class RoomLayout extends StatefulWidget {
+  const RoomLayout({
+    super.key,
+    this.top,
+    required this.middle,
+    required this.footer,
+    required this.minMiddle,
+    this.footerFromTop = false,
+    this.footerController,
+    this.footerFixed,
+    this.minFooter = 0,
+    this.fixedController,
+  });
+
+  final Widget? top;
+  final Widget middle;
+  final Widget footer;
+  final double minMiddle;
+
+  /// Rows below [footer] that never scroll and get their height first,
+  /// even below [minMiddle]: the controls that must stay at one tap (the
+  /// Cantor's naipe choice and "Silenciar", user decision 2026-12-23).
+  final Widget? footerFixed;
+
+  /// With [footerFixed], the scrolling footer's height before [minMiddle]:
+  /// one whole mix, so it can be dragged (controls, then the mix, then the
+  /// lyrics).
+  final double minFooter;
+
+  /// Lets the screen see whether even [footerFixed] scrolls.
+  final ScrollController? fixedController;
+
+  /// A footer that scrolls shows its first rows instead of its last: the
+  /// Cantor who has not chosen a naipe sees the options first.
+  final bool footerFromTop;
+
+  /// Lets the screen see whether the footer scrolls.
+  final ScrollController? footerController;
+
+  @override
+  State<RoomLayout> createState() => _RoomLayoutState();
+}
+
+class _RoomLayoutState extends State<RoomLayout> {
+  final _ownFooter = ScrollController();
+
+  @override
+  void dispose() {
+    _ownFooter.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final top = widget.top;
+    final fixed = widget.footerFixed;
+    final footer = widget.footerController ?? _ownFooter;
+    return CustomMultiChildLayout(
+      delegate: _RoomLayoutDelegate(widget.minMiddle, widget.minFooter),
+      children: [
+        if (top != null)
+          LayoutId(
+            id: _RoomSlot.top,
+            child: SingleChildScrollView(child: top),
+          ),
+        LayoutId(id: _RoomSlot.middle, child: widget.middle),
+        LayoutId(
+          id: _RoomSlot.footer,
+          child: Padding(
+            padding: EdgeInsets.only(
+              top: CantaeSpacing.space3,
+              bottom: fixed == null ? CantaeSpacing.safeBottom : 0,
+            ),
+            // A footer that scrolls says so (no thumb when it fits).
+            child: Scrollbar(
+              controller: footer,
+              thumbVisibility: true,
+              child: SingleChildScrollView(
+                controller: footer,
+                reverse: !widget.footerFromTop,
+                child: widget.footer,
+              ),
+            ),
+          ),
+        ),
+        if (fixed != null)
+          LayoutId(
+            id: _RoomSlot.fixed,
+            child: Padding(
+              padding: const EdgeInsets.only(
+                top: CantaeSpacing.space2,
+                bottom: CantaeSpacing.safeBottom,
+              ),
+              // Only if even the fixed rows outgrow the screen (fake test
+              // font, extreme scales) do they scroll.
+              child: SingleChildScrollView(
+                controller: widget.fixedController,
+                reverse: true,
+                child: fixed,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+enum _RoomSlot { top, middle, footer, fixed }
+
+class _RoomLayoutDelegate extends MultiChildLayoutDelegate {
+  _RoomLayoutDelegate(this.minMiddle, this.minFooter);
+
+  final double minMiddle;
+  final double minFooter;
+
+  @override
+  void performLayout(Size size) {
+    var topHeight = 0.0;
+    if (hasChild(_RoomSlot.top)) {
+      topHeight = layoutChild(
+        _RoomSlot.top,
+        BoxConstraints(maxWidth: size.width, maxHeight: size.height / 2)
+            .tighten(width: size.width),
+      ).height;
+      positionChild(_RoomSlot.top, Offset.zero);
+    }
+    var fixedHeight = 0.0;
+    if (hasChild(_RoomSlot.fixed)) {
+      fixedHeight = layoutChild(
+        _RoomSlot.fixed,
+        BoxConstraints(maxHeight: math.max(0.0, size.height - topHeight))
+            .tighten(width: size.width),
+      ).height;
+      positionChild(_RoomSlot.fixed, Offset(0, size.height - fixedHeight));
+    }
+    final rest = math.max(0.0, size.height - topHeight - fixedHeight);
+    final footerMax = math
+        .max(
+          rest - minMiddle,
+          hasChild(_RoomSlot.fixed) ? math.min(minFooter, rest) : 0.0,
+        )
+        .clamp(0.0, size.height);
+    final footerHeight = layoutChild(
+      _RoomSlot.footer,
+      BoxConstraints(maxHeight: footerMax).tighten(width: size.width),
+    ).height;
+    positionChild(
+        _RoomSlot.footer, Offset(0, size.height - fixedHeight - footerHeight));
+    final middleHeight = (size.height - topHeight - fixedHeight - footerHeight)
+        .clamp(0.0, size.height);
+    layoutChild(
+        _RoomSlot.middle, BoxConstraints.tight(Size(size.width, middleHeight)));
+    positionChild(_RoomSlot.middle, Offset(0, topHeight));
+  }
+
+  @override
+  bool shouldRelayout(_RoomLayoutDelegate oldDelegate) =>
+      oldDelegate.minMiddle != minMiddle || oldDelegate.minFooter != minFooter;
 }
 
 /// "Seu naipe" with only the song's naipes and "Escolha seu naipe" until
@@ -594,11 +962,19 @@ class RoomNaipePicker extends StatelessWidget {
     required this.options,
     required this.selected,
     required this.onChanged,
+    this.compact = false,
+    this.collapseChoice = false,
   });
 
   final List<NaipeKey> options;
   final NaipeKey? selected;
   final ValueChanged<NaipeKey> onChanged;
+
+  /// A short phone: no "Seu naipe" label.
+  final bool compact;
+
+  /// See [NaipeSelector.collapsed].
+  final bool collapseChoice;
 
   @override
   Widget build(BuildContext context) {
@@ -607,18 +983,19 @@ class RoomNaipePicker extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const HostSectionLabel('Seu naipe'),
+        if (!compact) HostSectionLabel(context.l10n.masterRoomYourNaipe),
         NaipeSelector(
           options: options,
           selected: selected,
           onChanged: onChanged,
+          collapsed: collapseChoice,
         ),
         if (selected == null) ...[
           const SizedBox(height: CantaeSpacing.space2),
           Semantics(
             liveRegion: true,
             child: Text(
-              'Escolha seu naipe',
+              context.l10n.singerRoomChooseNaipe,
               style: CantaeTypography.body.copyWith(color: colors.text2),
             ),
           ),
@@ -628,17 +1005,13 @@ class RoomNaipePicker extends StatelessWidget {
   }
 }
 
-/// "Encerrar" and the one primary action, with why it is off.
+/// The fixed footer (SAL-02): the warnings, the room controls,
+/// "Silenciar" and the one primary action, with why it is off.
 class _Footer extends StatelessWidget {
-  const _Footer({
-    required this.state,
-    required this.notifier,
-    required this.onEnd,
-  });
+  const _Footer({required this.state, required this.notifier});
 
   final MasterRoomState state;
   final MasterRoomNotifier notifier;
-  final VoidCallback onEnd;
 
   @override
   Widget build(BuildContext context) {
@@ -648,33 +1021,33 @@ class _Footer extends StatelessWidget {
     final reason = state.song == null && !state.handingOver
         ? null
         : state.actionBlockedReason;
-    final closingSoon = state.closingSoonText;
     final refused = state.loopRefusedText;
     final loop = state.loop;
+    final listening = state.song != null && (state.view?.localReady ?? false);
+    final compact =
+        MediaQuery.sizeOf(context).height < CantaeSpacing.compactScreenHeight;
+    final silence = RoomSilenceButton(
+      silenced: state.listening.silenced,
+      onPressed: notifier.toggleSilence,
+    );
+    final primary = PrimaryButton(
+      label: state.actionLabel,
+      icon: state.action == MasterAction.pause
+          ? Icons.pause_rounded
+          : Icons.play_arrow_rounded,
+      minHeight: CantaeSpacing.roomActionHeight,
+      onPressed: state.inRoom && state.actionEnabled ? notifier.primary : null,
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (closingSoon != null) ...[
-          Semantics(
-            liveRegion: true,
-            child: InlineBanner(
-              variant: InlineBannerVariant.warning,
-              title: closingSoon,
-            ),
-          ),
-          const SizedBox(height: CantaeSpacing.space2),
-          // A tonal button, not the banner's text action: 44 dp to tap
-          // (CTL-28).
-          TonalButton(label: 'Manter aberta', onPressed: notifier.keepOpen),
-          const SizedBox(height: CantaeSpacing.space3),
-        ],
         if (refused != null) ...[
           Semantics(
             liveRegion: true,
             child: InlineBanner(
               variant: InlineBannerVariant.error,
-              title: 'Trecho recusado',
+              title: context.l10n.loopRefused,
               message: refused,
             ),
           ),
@@ -694,6 +1067,10 @@ class _Footer extends StatelessWidget {
           ),
           const SizedBox(height: CantaeSpacing.space3),
         ],
+        if (listening && !compact) ...[
+          silence,
+          const SizedBox(height: CantaeSpacing.space3),
+        ],
         if (reason != null) ...[
           Semantics(
             liveRegion: true,
@@ -705,26 +1082,22 @@ class _Footer extends StatelessWidget {
           ),
           const SizedBox(height: CantaeSpacing.space2),
         ],
-        Row(
-          children: [
-            Expanded(
-              child: DestructiveButton(
-                label: 'Encerrar',
-                onPressed: state.inRoom ? onEnd : null,
-              ),
+        if (listening && compact)
+          // A short phone: "Silenciar" beside the primary, one row less
+          // (SAL-04).
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: silence),
+                const SizedBox(width: CantaeSpacing.space3),
+                // The primary is the widest button.
+                Expanded(flex: 2, child: primary),
+              ],
             ),
-            const SizedBox(width: CantaeSpacing.space2),
-            Expanded(
-              flex: 2,
-              child: PrimaryButton(
-                label: state.actionLabel,
-                onPressed: state.inRoom && state.actionEnabled
-                    ? notifier.primary
-                    : null,
-              ),
-            ),
-          ],
-        ),
+          )
+        else
+          primary,
       ],
     );
   }
@@ -754,14 +1127,14 @@ class _RequestsSheet extends ConsumerWidget {
             Semantics(
               header: true,
               child: Text(
-                'Pedidos para entrar',
+                context.l10n.masterRoomRequestsTitle,
                 style: CantaeTypography.titleSheet.copyWith(color: colors.text),
               ),
             ),
             const SizedBox(height: CantaeSpacing.space4),
             if (state.requests.isEmpty)
               Text(
-                'Ninguém pediu para entrar ainda',
+                context.l10n.masterRoomNoRequests,
                 style: CantaeTypography.body.copyWith(color: colors.text2),
               ),
             for (final person in state.requests)

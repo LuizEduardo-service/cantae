@@ -218,5 +218,33 @@ void main() {
 
       expect(tester.takeException(), isNull);
     });
+
+    // Regression (telas-sala, SAL-11): at 320 dp and 200 % the two times
+    // overflowed their row by 56 dp.
+    testWidgets('320 dp at 200% font: the times fit, whole', (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.light,
+        home: const MediaQuery(
+          data: MediaQueryData(
+            size: Size(320, 640),
+            textScaler: TextScaler.linear(2),
+          ),
+          child: Scaffold(
+            body: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20),
+              child: PlaybackProgress(positionMs: 52000, durationMs: 178000),
+            ),
+          ),
+        ),
+      ));
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('0:52.0'), findsOneWidget);
+      expect(find.text('2:58.0'), findsOneWidget);
+    });
   });
 }

@@ -309,5 +309,46 @@ void main() {
       expect(recebidas.center.dy, todas.center.dy);
       expect(recebidas.left, greaterThan(todas.right));
     });
+    testWidgets(
+        'four options that do not fit one row but fit two: a 2 x 2 grid, '
+        'each at least 56 dp', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 640);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _wrap(
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: SegmentedControl<String>(
+              options: const [
+                SegmentedOption(label: 'Soprano', value: 's'),
+                SegmentedOption(label: 'Contralto', value: 'c'),
+                SegmentedOption(label: 'Tenor', value: 't'),
+                SegmentedOption(label: 'Baixo', value: 'b'),
+              ],
+              selected: 's',
+              minSegmentHeight: 56,
+              onChanged: (_) {},
+            ),
+          ),
+          theme: AppTheme.light,
+        ),
+      );
+
+      final s = tester.getRect(find.text('Soprano'));
+      final c = tester.getRect(find.text('Contralto'));
+      final t = tester.getRect(find.text('Tenor'));
+      final b = tester.getRect(find.text('Baixo'));
+      expect(c.center.dy, s.center.dy);
+      expect(b.center.dy, t.center.dy);
+      expect(t.top, greaterThan(s.bottom));
+      expect(t.center.dx, closeTo(s.center.dx, 0.5));
+      for (final label in ['Soprano', 'Contralto', 'Tenor', 'Baixo']) {
+        final segment = find.ancestor(
+            of: find.text(label), matching: find.byType(AnimatedContainer));
+        expect(tester.getSize(segment).height, greaterThanOrEqualTo(56));
+        expectTextNotCut(tester, find.text(label));
+      }
+    });
   });
 }

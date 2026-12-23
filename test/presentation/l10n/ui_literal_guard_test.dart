@@ -7,13 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'ui_literal_guard.dart';
 
 /// Screens the redesign (#14) rewrites; they migrate there.
-const redesign = <String>[
-  'lib/presentation/providers/master_loop_control.dart',
-  'lib/presentation/providers/master_room_notifier.dart',
-  'lib/presentation/providers/singer_room_notifier.dart',
-  'lib/presentation/screens/room_master/master_room_screen.dart',
-  'lib/presentation/screens/room_singer/singer_room_screen.dart',
-];
+const redesign = <String>[];
 
 Map<String, List<UiLiteral>> _scan() {
   final result = <String, List<UiLiteral>>{};

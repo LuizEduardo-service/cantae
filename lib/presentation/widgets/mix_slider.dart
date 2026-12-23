@@ -33,16 +33,19 @@ class MixSlider extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        // One row while the three labels fit; with a large font on a narrow
+        // phone they stack instead of overflowing (UI_GUIDELINES §2.1).
         ExcludeSemantics(
-          child: Row(
+          child: OverflowBar(
+            alignment: MainAxisAlignment.spaceBetween,
+            overflowAlignment: OverflowBarAlignment.center,
+            spacing: CantaeSpacing.space2,
             children: [
               Text(context.l10n.mixMyVoice, style: side),
-              Expanded(
-                child: Text(
-                  mixLabelText(context.l10n, RoomMixPlan.label(mix)),
-                  textAlign: TextAlign.center,
-                  style: CantaeTypography.label.copyWith(color: colors.text),
-                ),
+              Text(
+                mixLabelText(context.l10n, RoomMixPlan.label(mix)),
+                textAlign: TextAlign.center,
+                style: CantaeTypography.label.copyWith(color: colors.text),
               ),
               Text(context.l10n.mixChoir, style: side),
             ],
