@@ -1,4 +1,5 @@
 import 'package:cantae/presentation/theme/app_theme.dart';
+import 'package:cantae/presentation/theme/cantae_colors.dart';
 import 'package:cantae/presentation/theme/cantae_typography.dart';
 import 'package:cantae/presentation/widgets/time_code_field.dart';
 import 'package:flutter/material.dart';
@@ -259,6 +260,31 @@ void main() {
       handle.dispose();
     });
   });
+
+  for (final dark in [false, true]) {
+    testWidgets(
+        'compact border is at least 3:1 against the surface, '
+        '${dark ? 'dark' : 'light'} (TCF-27)', (tester) async {
+      final theme = dark ? AppTheme.dark : AppTheme.light;
+      await tester.pumpWidget(MaterialApp(
+        theme: theme,
+        home: Scaffold(
+          body: TimeCodeField.compact(label: 'Atraso', ms: 0, onSubmit: (_) {}),
+        ),
+      ));
+      final border = tester
+          .widget<InputDecorator>(find.byType(InputDecorator))
+          .decoration
+          .enabledBorder!
+          .borderSide
+          .color;
+      final surface = theme.extension<CantaeColors>()!.surface;
+      final l1 = border.computeLuminance(), l2 = surface.computeLuminance();
+      final ratio =
+          (l1 > l2 ? l1 + 0.05 : l2 + 0.05) / (l1 > l2 ? l2 + 0.05 : l1 + 0.05);
+      expect(ratio, greaterThanOrEqualTo(3));
+    });
+  }
 
   group('submit', () {
     testWidgets(

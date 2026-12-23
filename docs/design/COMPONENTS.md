@@ -202,7 +202,7 @@ Campo de tempo `mm:ss.s` (Geist Mono), usado no Studio e no Alinhar entradas.
 - Ao focar, seleciona o texto todo. Envia só ao confirmar ou ao sair do campo; tocar fora tira o foco. O mesmo valor de antes não é reenviado, salvo depois de recusado.
 - Segue o valor de fora (arraste) quando não está em edição.
 - `TimeCodeField.pill`: campo cheio `fillField`, raio `radiusMd`, rótulo flutuante; envia o texto e mostra "Tempo inválido." quando `invalid`. Usado em Início/Fim do `SegmentRow`.
-- `TimeCodeField.compact`: caixa `fillSecondary`, borda 1 dp `divider`, raio `radiusMd`, rótulo pequeno (`caption`) acima do número, número à direita. Valida sozinho: tempo válido sai em ms, inválido volta ao anterior. Usado no atraso do `TrackAlignRow` e em "Testar trecho".
+- `TimeCodeField.compact`: caixa `fillSecondary`, borda 1 dp `text3` (≥ 3:1 com `surface` nos dois temas), raio `radiusMd`, rótulo pequeno (`caption`) acima do número, número à direita. Valida sozinho: tempo válido sai em ms, inválido volta ao anterior. Usado no atraso do `TrackAlignRow` e em "Testar trecho".
 - Altura mínima `minTouchTarget`. Foco: borda 2 px `accent`; erro: 2 px `dangerSolid`. Leitor de tela: campo de texto com `semanticLabel` ou o rótulo ("Atraso de Soprano").
 - Props: `label`, `ms`, `onSubmit`, `semanticLabel`; `invalid` só no `pill`.
 - `TimeCodeFieldPair`: Início e Fim lado a lado, ou um sobre o outro quando a fonte do sistema não deixa os dois caberem (largura mínima `timeFieldWidth` escalada).

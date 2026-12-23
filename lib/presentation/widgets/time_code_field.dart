@@ -162,8 +162,9 @@ class _TimeCodeFieldState extends State<TimeCodeField> {
           errorStyle: CantaeTypography.caption.copyWith(color: colors.onDanger),
           filled: true,
           fillColor: compact ? colors.fillSecondary : colors.fillField,
-          border: border(colors.divider, compact ? 1 : 0),
-          enabledBorder: border(colors.divider, compact ? 1 : 0),
+          // text3: at least 3:1 against surface in both themes (TCF-27).
+          border: border(colors.text3, compact ? 1 : 0),
+          enabledBorder: border(colors.text3, compact ? 1 : 0),
           focusedBorder: border(colors.accent, 2),
           errorBorder: border(colors.dangerSolid, 2),
           focusedErrorBorder: border(colors.dangerSolid, 2),

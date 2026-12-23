@@ -186,7 +186,7 @@ T7 → T8 → T9 → T10 → T11 → T12
 
 ---
 
-### T9: Compact border visible in both themes [ ]
+### T9: Compact border visible in both themes [x]
 
 **What**: the compact border uses `text3` (≥ 3:1 against `surface` in both themes); COMPONENTS.md says so.
 **Where**: `lib/presentation/widgets/time_code_field.dart`
@@ -195,7 +195,7 @@ T7 → T8 → T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Red first: the compact border's contrast against `surface` is ≥ 3:1 in light and dark
+- [x] Red first: the compact border's contrast against `surface` is ≥ 3:1 in light and dark
 
 **Tests**: widget
 **Gate**: quick
