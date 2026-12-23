@@ -1042,5 +1042,38 @@
         "type": "String"
       }
     }
-  }
+  },
+  "roomCreateEndTitle": "Encerrar sala?",
+  "roomCreateEndMessage": "Quem está na sala ou pedindo para entrar vai sair dela.",
+  "roomCreateEnd": "Encerrar sala",
+  "roomCreateFailedTitle": "Não foi possível criar a sala.",
+  "roomCreateFailedMessage": "Confira se o Wi‑Fi está ligado e tente de novo.",
+  "roomCreateVisible": "Visível neste Wi‑Fi",
+  "roomCreateStart": "Começar a conduzir",
+  "roomCreateGenerating": "Gerando código",
+  "roomCreateNoSong": "Nenhuma música escolhida",
+  "roomCreateChooseSong": "Escolher música",
+  "roomCreateChangeSong": "Trocar música",
+  "roomCreateNobodyAsked": "Ninguém pediu para entrar ainda",
+  "roomCreateAsking": "Pedindo para entrar · {count}",
+  "@roomCreateAsking": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomCreateInRoom": "Na sala · {count} de 8",
+  "@roomCreateInRoom": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomCreateYou": "Você",
+  "roomCreateMaster": "Mestre",
+  "roomCreateSinger": "Cantor",
+  "roomCreateSongSection": "Música",
+  "roomCreateChange": "Trocar"
 }

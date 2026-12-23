@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../domain/session/ids.dart';
 import '../../../domain/session/participant_session.dart' show MemberRole;
+import '../../../l10n/l10n.dart';
 import '../../providers/host_room_notifier.dart';
 import '../../theme/cantae_colors.dart';
 import '../../theme/cantae_spacing.dart';
@@ -59,10 +60,10 @@ class _RoomCreateScreenState extends ConsumerState<RoomCreateScreen> {
     if (state.status == HostRoomStatus.ready && state.people.hasPeople) {
       final confirmed = await ConfirmSheet.show(
         context,
-        title: 'Encerrar sala?',
-        message: 'Quem está na sala ou pedindo para entrar vai sair dela.',
-        safeLabel: 'Continuar na sala',
-        destructiveLabel: 'Encerrar sala',
+        title: context.l10n.roomCreateEndTitle,
+        message: context.l10n.roomCreateEndMessage,
+        safeLabel: context.l10n.stayInRoom,
+        destructiveLabel: context.l10n.roomCreateEnd,
       );
       if (!confirmed) return;
     }
@@ -87,19 +88,18 @@ class _RoomCreateScreenState extends ConsumerState<RoomCreateScreen> {
       HostRoomStatus.permissionDenied => Center(
           child: InlineBanner(
             variant: InlineBannerVariant.error,
-            title: 'Sem acesso à rede local',
-            message: 'Libere o acesso à rede local para o Cantaê nos ajustes '
-                'do aparelho.',
-            actionLabel: 'Abrir ajustes',
+            title: context.l10n.noLocalNetworkTitle,
+            message: context.l10n.noLocalNetworkMessage,
+            actionLabel: context.l10n.openSettings,
             onAction: _notifier.openSettings,
           ),
         ),
       HostRoomStatus.failed => Center(
           child: InlineBanner(
             variant: InlineBannerVariant.error,
-            title: 'Não foi possível criar a sala.',
-            message: 'Confira se o Wi‑Fi está ligado e tente de novo.',
-            actionLabel: 'Tentar de novo',
+            title: context.l10n.roomCreateFailedTitle,
+            message: context.l10n.roomCreateFailedMessage,
+            actionLabel: context.l10n.tryAgain,
             onAction: _notifier.retry,
           ),
         ),
@@ -120,18 +120,18 @@ class _RoomCreateScreenState extends ConsumerState<RoomCreateScreen> {
       child: CantaeScaffold(
         topLeft: NavPill(
           variant: NavPillVariant.cancel,
-          label: 'Cancelar',
+          label: context.l10n.cancel,
           onTap: _leave,
         ),
         topRight: ready
-            ? const StatusPill(
-                label: 'Visível neste Wi‑Fi',
+            ? StatusPill(
+                label: context.l10n.roomCreateVisible,
                 variant: StatusPillVariant.synced,
               )
             : null,
         body: body,
         footer: PrimaryButton(
-          label: 'Começar a conduzir',
+          label: context.l10n.roomCreateStart,
           onPressed: ready ? () => context.goNamed('room-host') : null,
         ),
       ),
@@ -154,7 +154,7 @@ class _Generating extends StatelessWidget {
             const CircularProgressIndicator(),
             const SizedBox(height: CantaeSpacing.space4),
             Text(
-              'Gerando código',
+              context.l10n.roomCreateGenerating,
               style: CantaeTypography.body.copyWith(color: colors.text2),
             ),
           ],
@@ -185,21 +185,25 @@ class _Room extends StatelessWidget {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final people = state.people;
     final song = state.songName;
+    final l10n = context.l10n;
     return ListView(
       padding: const EdgeInsets.only(top: CantaeSpacing.space4),
       children: [
         RoomCodeDisplay(code: state.code ?? ''),
         const SizedBox(height: CantaeSpacing.space6),
-        const HostSectionLabel('Música'),
+        HostSectionLabel(l10n.roomCreateSongSection),
         Text(
-          song ?? 'Nenhuma música escolhida',
+          song ?? l10n.roomCreateNoSong,
           style: CantaeTypography.body
               .copyWith(color: song == null ? colors.text2 : colors.text),
         ),
         const SizedBox(height: CantaeSpacing.space2),
         TonalButton(
-          label: song == null ? 'Escolher música' : 'Trocar',
-          semanticLabel: song == null ? 'Escolher música' : 'Trocar música',
+          label:
+              song == null ? l10n.roomCreateChooseSong : l10n.roomCreateChange,
+          semanticLabel: song == null
+              ? l10n.roomCreateChooseSong
+              : l10n.roomCreateChangeSong,
           onPressed: onChooseSong,
         ),
         const SizedBox(height: CantaeSpacing.space6),
@@ -235,11 +239,12 @@ class HostPeopleSections extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (people.pending.isNotEmpty) ...[
-          HostSectionLabel('Pedindo para entrar · ${people.pending.length}'),
+          HostSectionLabel(l10n.roomCreateAsking(people.pending.length)),
           for (final person in people.pending)
             JoinRequestRow(
               name: person.name,
@@ -257,19 +262,19 @@ class HostPeopleSections extends StatelessWidget {
               container: true,
               liveRegion: true,
               child: Text(
-                'Ninguém pediu para entrar ainda',
+                l10n.roomCreateNobodyAsked,
                 style: CantaeTypography.body.copyWith(color: colors.text2),
               ),
             ),
           ),
-        HostSectionLabel('Na sala · ${people.members.length} de 8'),
-        const RoomPersonRow(name: 'Você', role: 'Mestre'),
+        HostSectionLabel(l10n.roomCreateInRoom(people.members.length)),
+        RoomPersonRow(name: l10n.roomCreateYou, role: l10n.roomCreateMaster),
         for (final person in people.members)
           RoomPersonRow(
             name: person.name,
             role: person.memberRole == MemberRole.visitor
-                ? 'Visitante'
-                : 'Cantor',
+                ? l10n.roleVisitor
+                : l10n.roomCreateSinger,
           ),
       ],
     );

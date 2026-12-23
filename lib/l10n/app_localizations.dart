@@ -3003,6 +3003,120 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{title}, {subtitle}'**
   String songChoiceRowLabel(String title, String subtitle);
+
+  /// No description provided for @roomCreateEndTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar sala?'**
+  String get roomCreateEndTitle;
+
+  /// No description provided for @roomCreateEndMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem está na sala ou pedindo para entrar vai sair dela.'**
+  String get roomCreateEndMessage;
+
+  /// No description provided for @roomCreateEnd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar sala'**
+  String get roomCreateEnd;
+
+  /// No description provided for @roomCreateFailedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível criar a sala.'**
+  String get roomCreateFailedTitle;
+
+  /// No description provided for @roomCreateFailedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira se o Wi‑Fi está ligado e tente de novo.'**
+  String get roomCreateFailedMessage;
+
+  /// No description provided for @roomCreateVisible.
+  ///
+  /// In pt, this message translates to:
+  /// **'Visível neste Wi‑Fi'**
+  String get roomCreateVisible;
+
+  /// No description provided for @roomCreateStart.
+  ///
+  /// In pt, this message translates to:
+  /// **'Começar a conduzir'**
+  String get roomCreateStart;
+
+  /// No description provided for @roomCreateGenerating.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerando código'**
+  String get roomCreateGenerating;
+
+  /// No description provided for @roomCreateNoSong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma música escolhida'**
+  String get roomCreateNoSong;
+
+  /// No description provided for @roomCreateChooseSong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher música'**
+  String get roomCreateChooseSong;
+
+  /// No description provided for @roomCreateChangeSong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar música'**
+  String get roomCreateChangeSong;
+
+  /// No description provided for @roomCreateNobodyAsked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém pediu para entrar ainda'**
+  String get roomCreateNobodyAsked;
+
+  /// No description provided for @roomCreateAsking.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedindo para entrar · {count}'**
+  String roomCreateAsking(int count);
+
+  /// No description provided for @roomCreateInRoom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na sala · {count} de 8'**
+  String roomCreateInRoom(int count);
+
+  /// No description provided for @roomCreateYou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você'**
+  String get roomCreateYou;
+
+  /// No description provided for @roomCreateMaster.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mestre'**
+  String get roomCreateMaster;
+
+  /// No description provided for @roomCreateSinger.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cantor'**
+  String get roomCreateSinger;
+
+  /// No description provided for @roomCreateSongSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Música'**
+  String get roomCreateSongSection;
+
+  /// No description provided for @roomCreateChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar'**
+  String get roomCreateChange;
 }
 
 class _AppLocalizationsDelegate

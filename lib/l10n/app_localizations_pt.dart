@@ -1678,4 +1678,67 @@ class AppLocalizationsPt extends AppLocalizations {
   String songChoiceRowLabel(String title, String subtitle) {
     return '$title, $subtitle';
   }
+
+  @override
+  String get roomCreateEndTitle => 'Encerrar sala?';
+
+  @override
+  String get roomCreateEndMessage =>
+      'Quem está na sala ou pedindo para entrar vai sair dela.';
+
+  @override
+  String get roomCreateEnd => 'Encerrar sala';
+
+  @override
+  String get roomCreateFailedTitle => 'Não foi possível criar a sala.';
+
+  @override
+  String get roomCreateFailedMessage =>
+      'Confira se o Wi‑Fi está ligado e tente de novo.';
+
+  @override
+  String get roomCreateVisible => 'Visível neste Wi‑Fi';
+
+  @override
+  String get roomCreateStart => 'Começar a conduzir';
+
+  @override
+  String get roomCreateGenerating => 'Gerando código';
+
+  @override
+  String get roomCreateNoSong => 'Nenhuma música escolhida';
+
+  @override
+  String get roomCreateChooseSong => 'Escolher música';
+
+  @override
+  String get roomCreateChangeSong => 'Trocar música';
+
+  @override
+  String get roomCreateNobodyAsked => 'Ninguém pediu para entrar ainda';
+
+  @override
+  String roomCreateAsking(int count) {
+    return 'Pedindo para entrar · $count';
+  }
+
+  @override
+  String roomCreateInRoom(int count) {
+    return 'Na sala · $count de 8';
+  }
+
+  @override
+  String get roomCreateYou => 'Você';
+
+  @override
+  String get roomCreateMaster => 'Mestre';
+
+  @override
+  String get roomCreateSinger => 'Cantor';
+
+  @override
+  String get roomCreateSongSection => 'Música';
+
+  @override
+  String get roomCreateChange => 'Trocar';
 }
