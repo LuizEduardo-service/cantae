@@ -368,6 +368,30 @@ void main() {
       expect(words.style!.fontFamily, isNot('Geist Mono'));
     });
 
+    // ABA-03, ABA-13: the count and "Nada encontrado" change as the person
+    // types, so screen readers hear them (live regions).
+    testWidgets('the count and "Nada encontrado" are live regions',
+        (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(_wrap(_FakeSongRepository([
+        _song(id: '1', name: 'Ave Maria', author: 'x'),
+      ])));
+      await tester.pumpAndSettle();
+
+      bool live(Finder f) => tester
+          .getSemantics(f)
+          .getSemanticsData()
+          .flagsCollection
+          .isLiveRegion;
+      expect(live(find.text('1 música')), isTrue);
+
+      await tester.enterText(find.byType(TextField), 'zzzz');
+      await tester.pumpAndSettle();
+      expect(live(find.text('0 músicas')), isTrue);
+      expect(live(find.text('Nada encontrado para "zzzz"')), isTrue);
+      semantics.dispose();
+    });
+
     testWidgets('a search that finds nothing counts "0 músicas" (ABA-03)',
         (tester) async {
       await tester.pumpWidget(_wrap(_FakeSongRepository([

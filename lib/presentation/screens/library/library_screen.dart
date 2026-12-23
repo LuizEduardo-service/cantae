@@ -315,7 +315,12 @@ class _PopulatedBodyState extends ConsumerState<_PopulatedBody> {
               ),
               const SizedBox(height: CantaeSpacing.space3),
               LayoutBuilder(builder: (context, constraints) {
-                final count = MonoNumbersText(countText, style: countStyle);
+                // Announced as the search and filters change it.
+                final count = Semantics(
+                  container: true,
+                  liveRegion: true,
+                  child: MonoNumbersText(countText, style: countStyle),
+                );
                 final besideWidth = constraints.maxWidth -
                     _textWidth(context, countText, countStyle) -
                     CantaeSpacing.space3;
@@ -419,9 +424,13 @@ class _FilteredEmptyBody extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            message,
-            style: CantaeTypography.body.copyWith(color: colors.textBody),
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: Text(
+              message,
+              style: CantaeTypography.body.copyWith(color: colors.textBody),
+            ),
           ),
           const SizedBox(height: CantaeSpacing.space3),
           Semantics(

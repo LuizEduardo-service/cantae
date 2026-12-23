@@ -307,7 +307,7 @@ T12 → T13 → T14 → T15 → T16 → T17
 
 ---
 
-### T15: Count and "Nada encontrado" announced [ ]
+### T15: Count and "Nada encontrado" announced [x]
 
 **What**: The Biblioteca count and the filtered-empty message are live regions.
 **Where**: `lib/presentation/screens/library/library_screen.dart`
@@ -316,7 +316,7 @@ T12 → T13 → T14 → T15 → T16 → T17
 
 **Done when**:
 
-- [ ] Both carry the live-region flag (red first)
+- [x] Both carry the live-region flag (red first)
 
 **Tests**: widget
 **Gate**: quick
