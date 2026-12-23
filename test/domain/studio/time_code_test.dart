@@ -26,6 +26,9 @@ void main() {
     test('05:23.5 is 323 500 ms', () => expect(_ms('05:23.5'), 323500));
     test('00:00.0 is 0 ms', () => expect(_ms('00:00.0'), 0));
     test('60:00.0 is 3 600 000 ms', () => expect(_ms('60:00.0'), 3600000));
+    // TCF-13: one or two minute digits.
+    test('1:05.4 is 65 400 ms', () => expect(_ms('1:05.4'), 65400));
+    test('01:05.4 is 65 400 ms', () => expect(_ms('01:05.4'), 65400));
 
     for (final text in [
       '',
@@ -37,6 +40,9 @@ void main() {
       ' 05:23.5',
       '05:23.5 ',
       '05: 23.5',
+      '00:60.0',
+      '5:00',
+      '123:00.0',
     ]) {
       test('"$text" fails with time.format', () {
         expect(_code(text), 'time.format');
