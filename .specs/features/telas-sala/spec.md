@@ -87,21 +87,21 @@ The preview (https://claude.ai/artifact/HRMDQdZP8HQV8ainyRZfFq) and UI_SPEC §6.
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| SAL-01 | P1: Mestre | T8 | Pending |
-| SAL-02 | P1: Mestre | T8 | Pending |
-| SAL-03 | P1: Mestre | T8 | Pending |
-| SAL-04 | P1: Mestre | T8 | Pending |
-| SAL-05 | P1: Mestre | T8 | Pending |
-| SAL-06 | P1: Cantor | T6, T9 | Pending |
-| SAL-07 | P1: Cantor | T9 | Pending |
-| SAL-08 | P1: Cantor | T9 | Pending |
-| SAL-09 | P1: Cantor | T7, T9 | Pending |
-| SAL-10 | P1: Cantor | T9 | Pending |
-| SAL-11 | P1: Verificação | T8, T9 | Pending |
-| SAL-12 | P1: Verificação | T1-T5 | Pending |
-| SAL-13 | P1: Verificação | T1-T5 | Pending |
-| SAL-14 | Edge | T8, T9 | Pending |
-| SAL-15 | Edge | T8 | Pending |
+| SAL-01 | P1: Mestre | T8 | Done |
+| SAL-02 | P1: Mestre | T8 | Done |
+| SAL-03 | P1: Mestre | T8 | Done |
+| SAL-04 | P1: Mestre | T8 | Done |
+| SAL-05 | P1: Mestre | T8 | Done |
+| SAL-06 | P1: Cantor | T6, T9 | Done |
+| SAL-07 | P1: Cantor | T9 | Done |
+| SAL-08 | P1: Cantor | T9 | Done |
+| SAL-09 | P1: Cantor | T7, T9 | Done |
+| SAL-10 | P1: Cantor | T9 | Done |
+| SAL-11 | P1: Verificação | T8, T9 | Done |
+| SAL-12 | P1: Verificação | T1-T5 | Done |
+| SAL-13 | P1: Verificação | T1-T5 | Done |
+| SAL-14 | Edge | T8, T9 | Done |
+| SAL-15 | Edge | T8 | Done |
 
 **Coverage:** 15 total, 15 mapped to tasks.
 

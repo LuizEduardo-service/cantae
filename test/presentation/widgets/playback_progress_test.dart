@@ -228,14 +228,14 @@ void main() {
 
       await tester.pumpWidget(MaterialApp(
         theme: AppTheme.light,
-        home: MediaQuery(
-          data: const MediaQueryData(
+        home: const MediaQuery(
+          data: MediaQueryData(
             size: Size(320, 640),
             textScaler: TextScaler.linear(2),
           ),
           child: Scaffold(
             body: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: EdgeInsets.symmetric(horizontal: 20),
               child: PlaybackProgress(positionMs: 52000, durationMs: 178000),
             ),
           ),

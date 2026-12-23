@@ -23,7 +23,7 @@ import '../../widgets/playback_progress.dart';
 import '../../widgets/status_pill.dart';
 import '../../widgets/toast.dart';
 import '../room_master/master_room_screen.dart'
-    show RoomListeningPanel, RoomLyrics, RoomNaipePicker;
+    show RoomFixedPanel, RoomListeningPanel, RoomLyrics;
 
 /// Tela do Cantor (UI_SPEC §6.10 / §6.10b): the song as the room plays it,
 /// the singer's naipe, the lyrics, "minha voz × coro" and "Silenciar"; with
@@ -149,11 +149,17 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
             ? _Body(state: state, notifier: _notifier)
             : const SizedBox.shrink(),
         footer: state.inRoom
-            ? _Footer(
-                state: state,
-                notifier: _notifier,
-                onLeave: _leaveAfterFailure,
-                onAskAgain: () => _leaveTo('room-join'),
+            ? RoomFixedPanel(
+                // Naipe, mix and "Silenciar" stay whole at 320×640 and 130 %
+                // even with the metronome row or "Reconectar agora" (SAL-10);
+                // the lyrics area gives way.
+                maxScreenShare: 0.7,
+                child: _Footer(
+                  state: state,
+                  notifier: _notifier,
+                  onLeave: _leaveAfterFailure,
+                  onAskAgain: () => _leaveTo('room-join'),
+                ),
               )
             : null,
       ),
@@ -171,6 +177,15 @@ StatusPillVariant _pillOf(MemberConnection connection) => switch (connection) {
         StatusPillVariant.offline,
     };
 
+/// Below this height the lyrics and the footer use smaller gaps (UI_SPEC
+/// §6.10 "Telas baixas"); not a size of any element.
+const double _compactHeight = 700;
+
+bool _isCompact(BuildContext context) =>
+    MediaQuery.sizeOf(context).height < _compactHeight;
+
+/// The header above, then the banners and the lyrics: the only area that
+/// scrolls (SAL-07).
 class _Body extends StatelessWidget {
   const _Body({required this.state, required this.notifier});
 
@@ -181,116 +196,131 @@ class _Body extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final ready = state.load == MemberLoad.ready;
+    final gap =
+        _isCompact(context) ? CantaeSpacing.space2 : CantaeSpacing.space4;
 
-    return ListView(
-      padding: const EdgeInsets.only(
-        top: CantaeSpacing.space4,
-        bottom: CantaeSpacing.space4,
+    return LayoutBuilder(
+      builder: (context, box) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Fixed above the lyrics; with a large font on a short phone it
+          // scrolls inside itself (SAL-11).
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: box.maxHeight / 2),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.only(top: gap),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Semantics(
+                    header: true,
+                    // Smaller than the current lyric line (SAL-08).
+                    child: Text(
+                      state.songName ?? context.l10n.roomOf(state.masterName),
+                      style: CantaeTypography.titleRoom
+                          .copyWith(color: colors.text),
+                    ),
+                  ),
+                  const SizedBox(height: CantaeSpacing.space1),
+                  Text(
+                    state.masterLine,
+                    style: CantaeTypography.body.copyWith(color: colors.text2),
+                  ),
+                  if (ready) ...[
+                    SizedBox(height: gap),
+                    _Progress(state: state, position: notifier.position),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(vertical: gap),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (state.rejoinFailed) ...[
+                    Semantics(
+                      liveRegion: true,
+                      child: InlineBanner(
+                        variant: InlineBannerVariant.error,
+                        title: state.rejoinFailedText,
+                        message: context.l10n.singerRoomRejoinHint,
+                      ),
+                    ),
+                    SizedBox(height: gap),
+                  ],
+                  if (state.offline) ...[
+                    _OfflineCard(state: state),
+                    SizedBox(height: gap),
+                  ],
+                  if (state.clickFailedText != null) ...[
+                    Semantics(
+                      liveRegion: true,
+                      child: InlineBanner(
+                        variant: InlineBannerVariant.error,
+                        title: context.l10n.metronomeOff,
+                        message: state.clickFailedText,
+                      ),
+                    ),
+                    SizedBox(height: gap),
+                  ],
+                  _song(context, ready),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            state.songName ?? context.l10n.roomOf(state.masterName),
-            style: CantaeTypography.titlePage.copyWith(color: colors.text),
-          ),
-        ),
-        const SizedBox(height: CantaeSpacing.space1),
-        Text(
-          state.masterLine,
-          style: CantaeTypography.body.copyWith(color: colors.text2),
-        ),
-        if (state.rejoinFailed) ...[
-          const SizedBox(height: CantaeSpacing.space4),
-          Semantics(
-            liveRegion: true,
-            child: InlineBanner(
-              variant: InlineBannerVariant.error,
-              title: state.rejoinFailedText,
-              message: context.l10n.singerRoomRejoinHint,
-            ),
-          ),
-        ],
-        if (state.offline) ...[
-          const SizedBox(height: CantaeSpacing.space4),
-          _OfflineCard(state: state),
-        ],
-        if (state.clickFailedText != null) ...[
-          const SizedBox(height: CantaeSpacing.space4),
-          Semantics(
-            liveRegion: true,
-            child: InlineBanner(
-              variant: InlineBannerVariant.error,
-              title: context.l10n.metronomeOff,
-              message: state.clickFailedText,
-            ),
-          ),
-        ],
-        const SizedBox(height: CantaeSpacing.space4),
-        ..._song(context, ready),
-      ],
     );
   }
 
-  List<Widget> _song(BuildContext context, bool ready) {
+  Widget _song(BuildContext context, bool ready) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final waiting = state.waitingText;
     final failed = state.loadFailedText;
     if (waiting != null) {
-      return [
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            waiting,
-            style: CantaeTypography.body.copyWith(color: colors.textBody),
-          ),
+      return Semantics(
+        liveRegion: true,
+        child: Text(
+          waiting,
+          style: CantaeTypography.body.copyWith(color: colors.textBody),
         ),
-      ];
+      );
     }
     if (failed != null) {
-      return [
-        InlineBanner(
-          variant: InlineBannerVariant.error,
-          title: failed,
-          message: context.l10n.checkWifiAndSpace,
-          actionLabel: context.l10n.tryAgain,
-          onAction: notifier.retryLoad,
-        ),
-      ];
+      return InlineBanner(
+        variant: InlineBannerVariant.error,
+        title: failed,
+        message: context.l10n.checkWifiAndSpace,
+        actionLabel: context.l10n.tryAgain,
+        onAction: notifier.retryLoad,
+      );
     }
     if (!ready) {
-      return [
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            context.l10n.songLoading,
-            style: CantaeTypography.body.copyWith(color: colors.text2),
-          ),
+      return Semantics(
+        liveRegion: true,
+        child: Text(
+          context.l10n.songLoading,
+          style: CantaeTypography.body.copyWith(color: colors.text2),
         ),
-      ];
+      );
     }
     final noLyrics = state.noLyricsText;
-    return [
-      _Progress(state: state, position: notifier.position),
-      const SizedBox(height: CantaeSpacing.space5),
-      RoomNaipePicker(
-        options: state.naipeOptions,
-        selected: state.listening.naipe,
-        onChanged: notifier.chooseNaipe,
-      ),
-      const SizedBox(height: CantaeSpacing.space5),
-      if (noLyrics != null)
-        Text(
-          noLyrics,
-          style: CantaeTypography.body.copyWith(color: colors.text2),
-        )
-      else
-        RoomLyrics(
-          lines: state.timedLyrics,
-          naipe: state.listening.naipe,
-          position: notifier.position,
-        ),
-    ];
+    if (noLyrics != null) {
+      return Text(
+        noLyrics,
+        style: CantaeTypography.body.copyWith(color: colors.text2),
+      );
+    }
+    return RoomLyrics(
+      lines: state.timedLyrics,
+      naipe: state.listening.naipe,
+      position: notifier.position,
+      keepCurrentInView: true,
+    );
   }
 }
 
@@ -357,8 +387,9 @@ class _OfflineCard extends StatelessWidget {
   }
 }
 
-/// The mix panel and the one primary action: "Reconectar agora" with no
-/// network, "Pedir para entrar de novo" after the return failed.
+/// The fixed footer under the thumb (SAL-06): "Seu naipe", the mix, the
+/// metronome row and "Silenciar"; "Reconectar agora" with no network, "Sair"
+/// and "Pedir para entrar de novo" after the return failed.
 class _Footer extends StatelessWidget {
   const _Footer({
     required this.state,
@@ -407,7 +438,7 @@ class _Footer extends StatelessWidget {
             onNaipe: notifier.chooseNaipe,
             onMix: notifier.setMix,
             onSilence: notifier.toggleSilence,
-            showNaipe: false,
+            compact: _isCompact(context),
             showClickRow: state.showClickRow,
             onClickVolume: notifier.setClickVolume,
             onClickMuted: notifier.toggleClickMuted,

@@ -204,14 +204,14 @@ Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no 
 - **Tela bloqueada:** notificação com a música e "Sala de Marina"; Pausar/Tocar = para todos. Depois de passar o mestre, "Sala de Pedro" em todos, e Tocar/Pausar para todos só no novo Mestre.
 
 ## 6.10 Tela do Cantor — Tema
-- **Layout:** sem barra inferior. Topo e cabeçalho; no meio, a letra (única área que rola); embaixo, painel fixo com naipe, mix e Silenciar, na zona do polegar.
+- **Layout:** sem barra inferior. Topo e cabeçalho fixos; no meio, os banners e a letra (única área que rola); embaixo, painel fixo com naipe, mix e Silenciar, na zona do polegar. O nome da música usa `titleRoom`, menor que a linha atual da letra. Com fonte grande num celular baixo, o cabeçalho que passaria de metade do meio e o painel que passaria de 70 % da tela rolam dentro de si; a letra cede o espaço.
 - **Telas baixas (menos de ~700 de altura):** a letra mostra só 1 linha anterior, o painel reduz os espaços e a letra rola sozinha para manter a linha atual inteira à vista. Os rótulos "Minha voz" e "Coro" continuam visíveis.
 - **Topo:** Sair (ConfirmSheet "Sair da sala?" / "Seu áudio para.") · StatusPill Sincronizado / Conexão fraca / × Sem rede.
 - **Cabeçalho:** nome da música (antes dela, "Sala de Marina"); "Mestre: Marina"; `PlaybackProgress` só leitura (segue a sala, sem arrastar).
-- **Naipe:** "Seu naipe" com `NaipeSelector` (só os naipes da música, cada divisão como opção própria, "Soprano 1" e "Soprano 2"; nomes ou letras se não couberem; se nem as letras couberem numa linha, depois da escolha só o naipe escolhido + "Trocar", para a letra não perder espaço; toast "Naipe: Tenor" / "Naipe: Soprano 2"); "Escolha seu naipe" até escolher. A divisão escolhida é "minha voz" no mix; a outra divisão entra no coro.
+- **Naipe:** no painel fixo, "Seu naipe" com `NaipeSelector` (opções com pelo menos 56 dp de altura; só os naipes da música, cada divisão como opção própria, "Soprano 1" e "Soprano 2"; nomes ou letras se não couberem; se nem as letras couberem numa linha, depois da escolha só o naipe escolhido + "Trocar", para a letra não perder espaço; toast "Naipe: Tenor" / "Naipe: Soprano 2"); "Escolha seu naipe" até escolher. A divisão escolhida é "minha voz" no mix; a outra divisão entra no coro.
 - **Letra:** `LyricView` com "Próxima é sua" quando aplicável (a letra só marca os 6 naipes: quem está em "Soprano 2" vê como suas as linhas de "Soprano"; o selo, na cor do naipe, aparece **acima** da linha, antes de a pessoa cantar); sem letra com tempo, "Esta música não tem letra sincronizada.".
 - **Loop:** com o loop da sala ligado, o `PlaybackProgress` mostra a região do trecho e "Repetindo trecho 0:41–1:12 · Mestre: Marina" (tempos em Geist Mono). Cada aparelho repete o trecho pelo próprio relógio.
-- **Painel inferior:** `MixSlider`; com o metrônomo da sala ligado, a linha "Metrônomo" (`MixTrackRow` com volume e M, sem S; só neste aparelho, começa em 100 %; "Silenciar" também cala o clique); Silenciar / Voltar o áudio (toggle com toast "Áudio silenciado" / "Áudio de volta").
+- **Painel inferior:** "Seu naipe"; `MixSlider`; com o metrônomo da sala ligado, a linha "Metrônomo" (`MixTrackRow` com volume e M, sem S; só neste aparelho, começa em 100 %; "Silenciar" também cala o clique); Silenciar / Voltar o áudio (toggle com toast "Áudio silenciado" / "Áudio de volta").
 - **Banner error "Metrônomo desligado":** "Não foi possível preparar o metrônomo."; as vozes continuam.
 - **Estados implementados:** aguardando o Mestre ("Aguardando o Mestre escolher a música"), carregando ("Carregando a música…"), falha ao carregar ("Não deu para carregar a música." + "Tentar de novo"), pronto, tocando, pausado, em loop, metrônomo ligado, falha do clique, conexão fraca, **sem rede com áudio continuando** (6.10b), volta falhou ("Não deu para voltar à sala." + [S] Sair · [P] Pedir para entrar de novo, que fecha a sala e abre Entrar em sala).
 - **Novo Mestre:** quando outra pessoa recebe o mestre, o toast "Pedro agora é o Mestre." e "Mestre: Pedro"; a volta ao novo Mestre é sozinha, sem pedido. Quando este aparelho recebe, abre a Sala do Mestre com "Você agora é o Mestre.".
@@ -221,7 +221,7 @@ Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no 
 ## 6.10b Cantor — sem rede (escuro)
 - StatusPill "× Sem rede".
 - Card: "Seu áudio continua tocando" (pausado: "Seu áudio está pausado.") + "A faixa já está no aparelho. Pausas e loops do Mestre chegam quando a rede voltar." + "Reconectando… tentativa 3" (número em Geist Mono).
-- Painel inferior com o mix e [P] Reconectar agora (uma tentativa na hora).
+- Painel inferior com o naipe, o mix, "Silenciar" e [P] Reconectar agora (uma tentativa na hora).
 
 ## 6.11 Tela do Visitante — Tema
 - **Topo:** Sair · `StatusPill` neutro "Visitante"; com conexão fraca ou sem rede, "Conexão fraca" / "× Sem rede", como no Cantor.

@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/telas-sala/spec.md`
 **Design**: none (layout and text source only; the spec, UI_SPEC §6.9/§6.10 and the approved preview are the design)
 **Branch**: `feature/telas-sala`
-**Status**: In Progress (9 tasks, execution inline by a delegated worker)
+**Status**: Done (9 tasks, execution inline by a delegated worker)
 
 **Rules for every task:** tests assert spec outcomes, not code; a text moved to the ARB keeps its words (SAL-13), so the existing tests that read it stay unchanged; new ARB keys are prefixed `masterRoom…`, `singerRoom…`, `roomLoop…` and sit beside the room keys, not at the end of the file (the parallel feature appends there); colors and sizes only from `theme/`; every bug found gets a red regression test in the fix commit.
 
@@ -203,7 +203,7 @@ T8 → T9
 
 ---
 
-### T9: Tela do Cantor layout [ ]
+### T9: Tela do Cantor layout [x]
 
 **What**: top line and header (song, "Mestre: Marina", progress) fixed above; the banners and the lyrics in the only scroll area, the current line kept in view; fixed footer with "Seu naipe", mix, metronome row, "Silenciar", "Reconectar agora" or the rejoin pair, scrolling inside itself when taller than half the screen; below 700 dp smaller gaps; the song title smaller than the current line. UI_SPEC §6.10 updated.
 **Where**: `lib/presentation/screens/room_singer/singer_room_screen.dart`
@@ -212,12 +212,12 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Footer holds the naipe (options ≥ 56 dp), mix, metronome row when on, "Silenciar"; offline "Reconectar agora"; rejoin failed "Sair" + "Pedir para entrar de novo" (SAL-06)
-- [ ] Only the lyrics area scrolls; header and progress stay above it (SAL-07)
-- [ ] The current line is the largest text and "Próxima é sua" sits above the line it announces (SAL-08)
-- [ ] Below 700 dp, one previous line; the current line stays fully visible as the song advances (SAL-09)
-- [ ] Naipe, mix and "Silenciar" fully on screen at the four sizes at 100 % and 130 % (SAL-10)
-- [ ] `expectLayoutMatrix` passes (SAL-11); existing singer tests green (SAL-14)
+- [x] Footer holds the naipe (options ≥ 56 dp), mix, metronome row when on, "Silenciar"; offline "Reconectar agora"; rejoin failed "Sair" + "Pedir para entrar de novo" (SAL-06)
+- [x] Only the lyrics area scrolls; header and progress stay above it (SAL-07)
+- [x] The current line is the largest text and "Próxima é sua" sits above the line it announces (SAL-08)
+- [x] Below 700 dp, one previous line; the current line stays fully visible as the song advances (SAL-09)
+- [x] Naipe, mix and "Silenciar" fully on screen at the four sizes at 100 % and 130 % (SAL-10)
+- [x] `expectLayoutMatrix` passes (SAL-11); existing singer tests green (SAL-14)
 
 **Tests**: widget
 **Gate**: build (end of phase and feature)
