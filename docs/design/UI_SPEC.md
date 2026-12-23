@@ -61,9 +61,8 @@ Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no 
 - **Estados:** salvando (Começar com carregamento, Voltar desabilitado); falha ao salvar: fica no passo 3 com o toast "Não deu para salvar. Tente de novo.". Sem estados de rede.
 
 ## 6.2 Biblioteca — Tema (aba)
-- **Topo:** "Importar" (NavPill) sozinho na linha de cima, à direita. O título "Biblioteca" vem embaixo, com a largura toda. Sem avatar: o Perfil é uma aba.
-- **Conteúdo:** `SearchField`; `SegmentedControl` Todas / Criadas / Recebidas (os segmentos quebram de linha se não couberem); contagem ("5 músicas", plural localizado) + ordenação; lista de `SongRow` (com fonte grande, os selos de naipe descem para baixo do título). O último ensaio aparece destacado.
-- **Nova música:** [S] "Nova música" no fim da lista. *Provisório:* o lugar definitivo ainda está em aberto (issue #14).
+- **Topo:** "Nova música" e "Importar" (NavPills) na linha de cima, à direita; em tela estreita ou fonte grande, quebram de linha. Com a biblioteca vazia, só "Importar" (a ação de criar é "Cadastrar primeira música", §6.2b). O título "Biblioteca" vem embaixo, com a largura toda. Sem avatar: o Perfil é uma aba.
+- **Conteúdo (uma só área que rola, abaixo do título):** `SearchField`; `SegmentedControl` Todas / Criadas / Recebidas (os segmentos quebram de linha se não couberem); contagem ("1 música", "5 músicas", plural localizado, número em mono) + ordenação (desce para baixo da contagem quando não cabe ao lado); lista de `SongRow` (título em até 2 linhas; com fonte grande, os selos de naipe descem para baixo do título). O último ensaio aparece destacado.
 - **Rodapé:** sem rodapé de ações; "Entrar em sala" e "Criar sala" ficam na aba Ensaiar (§6.2c). Abaixo, a barra inferior.
 - **Estados:**
   - *Populada* (padrão).
@@ -159,7 +158,7 @@ Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no 
 - **Topo:** ‹ Ensaiar. Título "Entrar em sala".
 - **Conteúdo:** card com frase "Digite o código que aparece na tela do Mestre." (ou "…na tela de <Mestre>." com uma sala escolhida), `CodeInput` e [P] Entrar (ativo com 4 dígitos); banner de estado; "Salas neste Wi‑Fi" com `RoomTile`s (Mestre e música, **sem código**).
 - **Código:** nunca anunciado no Wi‑Fi (NET-01); o cantor sempre digita o que vê na tela do Mestre. Tocar um `RoomTile` escolhe a sala e põe o foco no campo; "Entrar" pede só a ela. Sem sala escolhida, o app pede às salas encontradas, uma por vez, até uma aceitar o código.
-- **Rodapé:** "Entrar como" com o `SegmentedControl` "Cantor" / "Visitante" ("Cantor" ao abrir). Com "Visitante", a frase "Visitantes acompanham a letra e só ouvem o áudio se o Mestre liberar.". Enquanto o pedido espera, o controle fica desativado.
+- **Rodapé:** "Entrar como" com o `SegmentedControl` "Cantor" / "Visitante" ("Cantor" ao abrir). Com "Visitante", a frase "Visitantes acompanham a letra e só ouvem o áudio se o Mestre liberar.". Enquanto o pedido espera, o controle fica desativado. Com fonte grande em tela estreita, o rodapé ocupa no máximo metade da tela e rola (o controle vem primeiro).
 - **Estados (banner):**
 
 | Estado | Título | Ação |
@@ -273,7 +272,7 @@ Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no 
 
 ## 6.13 Perfil e Preferências — Tema (aba)
 - **Topo:** título "Perfil" (é uma aba: sem voltar; abaixo de tudo, a barra inferior). Sem ação primária: cada mudança salva sozinha, com toast.
-- **Card de perfil:** avatar (foto ou inicial), nome, naipe padrão em cor + nome ("Sem naipe padrão" quando nenhum), [T] Editar.
+- **Card de perfil:** avatar (foto ou inicial), nome, naipe padrão em cor + nome ("Sem naipe padrão" quando nenhum), [T] Editar. Quando uma palavra do nome ou do naipe não cabe ao lado do avatar (fonte grande), nome e naipe descem para baixo dele.
 - **Aparência:** `SegmentedControl` Claro / Escuro / Sistema (Sistema quando nunca escolhido), aplicado ao app inteiro na hora, com o toast "Tema claro aplicado.", "Tema escuro aplicado." ou "Tema do sistema aplicado.". Frase de ajuda da opção: "Fundo claro sempre." / "Fundo escuro, bom para ensaiar com pouca luz." / "Segue o tema do celular.".
 - **Nas salas, mostrar:** `CantaeSwitch` "Meu nome"; toast "Meu nome visível nas salas." ou "Meu nome oculto nas salas.". Desligado, o pedido de entrada aparece como "Cantor sem nome" e a sala criada como "Sala de Mestre sem nome". A foto nunca sai do aparelho, por isso não há switch de foto.
 - **Seus dados:** linha "Privacidade e exclusão" com o espaço usado em MB (mono) e ›, que abre a 6.17. Backup local e Importar e exportar entram aqui com as telas 6.14 e 6.15.

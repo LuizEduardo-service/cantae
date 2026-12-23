@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/telas-abas/spec.md`
 **Design**: none (layout and text source only; the spec's decisions table is the design)
 **Branch**: `feature/telas-abas`
-**Status**: In Progress (11 tasks, execution inline by one batch worker)
+**Status**: Done (11 tasks, execution inline by one batch worker)
 
 **Rules for every task:** tests assert the spec outcome, not the code; each clause of a compound AC gets its own assertion; texts move to `lib/l10n/app_pt.arb` word for word (ABA-12), with an existing key reused when its value is identical; new keys are prefixed `library…`, `profile…`, `roomCreate…`, `roomJoin…`, `songChoice…`; after ARB edits run `flutter gen-l10n` and commit the generated files; a file with no UI literal left leaves the guard's `redesign` list in the same commit (ABA-11); colors and sizes only from `theme/`; no change to `CantaeScaffold`, `CantaeNavBar`, `SegmentedControl` (shared with `telas-sala`).
 
@@ -236,7 +236,7 @@ T8 → T9 → T10 → T11
 
 ---
 
-### T11: UI_SPEC §6.2 with "Nova música" at the top
+### T11: UI_SPEC §6.2 with "Nova música" at the top [x]
 
 **What**: §6.2 "Topo" names "Nova música" and "Importar"; the provisional "Nova música no fim da lista" goes; the content line says it all scrolls as one area.
 **Where**: `docs/design/UI_SPEC.md`
@@ -245,7 +245,7 @@ T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] §6.2 matches the screen; full gate green
+- [x] §6.2 matches the screen; full gate green
 
 **Tests**: none
 **Gate**: build
