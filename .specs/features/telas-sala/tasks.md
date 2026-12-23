@@ -96,7 +96,7 @@ T8 → T9
 
 ---
 
-### T3: Singer room notifier texts to the ARB [ ]
+### T3: Singer room notifier texts to the ARB [x]
 
 **What**: `SingerRoomState` getters read `l10nPtBr`; `SingerRoomNotifier` toasts read `ref.read(l10nProvider)`; off the `redesign` list.
 **Where**: `lib/presentation/providers/singer_room_notifier.dart`
@@ -105,8 +105,8 @@ T8 → T9
 
 **Done when**:
 
-- [ ] No UI literal in the file; the guard test passes without it on the list
-- [ ] Existing singer room notifier and screen tests green, unchanged
+- [x] No UI literal in the file; the guard test passes without it on the list
+- [x] Existing singer room notifier and screen tests green, unchanged
 
 **Tests**: unit (existing tests + guard)
 **Gate**: quick

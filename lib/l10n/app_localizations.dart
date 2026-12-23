@@ -868,6 +868,60 @@ abstract class AppLocalizations {
   /// **'Não deu para passar o mestre.'**
   String get masterRoomPassFailed;
 
+  /// No description provided for @singerRoomMasterLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mestre: {name}'**
+  String singerRoomMasterLine(String name);
+
+  /// The room loop caption with who repeats it: Repetindo trecho 0:41–1:12 · Mestre: Marina.
+  ///
+  /// In pt, this message translates to:
+  /// **'{loop} · {masterLine}'**
+  String singerRoomLoopCaption(String loop, String masterLine);
+
+  /// No description provided for @singerRoomChooseNaipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha seu naipe'**
+  String get singerRoomChooseNaipe;
+
+  /// No description provided for @singerRoomSynced.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sincronizado'**
+  String get singerRoomSynced;
+
+  /// No description provided for @singerRoomAudioGoesOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu áudio continua tocando'**
+  String get singerRoomAudioGoesOn;
+
+  /// No description provided for @singerRoomAudioPaused.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu áudio está pausado.'**
+  String get singerRoomAudioPaused;
+
+  /// No description provided for @singerRoomOfflineBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'A faixa já está no aparelho. Pausas e loops do Mestre chegam quando a rede voltar.'**
+  String get singerRoomOfflineBody;
+
+  /// No description provided for @singerRoomAttempt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reconectando… tentativa {attempt}'**
+  String singerRoomAttempt(int attempt);
+
+  /// No description provided for @singerRoomReconnect.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reconectar agora'**
+  String get singerRoomReconnect;
+
   /// No description provided for @visitorNoAudio.
   ///
   /// In pt, this message translates to:

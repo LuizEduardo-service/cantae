@@ -475,6 +475,40 @@ class AppLocalizationsPt extends AppLocalizations {
   String get masterRoomPassFailed => 'Não deu para passar o mestre.';
 
   @override
+  String singerRoomMasterLine(String name) {
+    return 'Mestre: $name';
+  }
+
+  @override
+  String singerRoomLoopCaption(String loop, String masterLine) {
+    return '$loop · $masterLine';
+  }
+
+  @override
+  String get singerRoomChooseNaipe => 'Escolha seu naipe';
+
+  @override
+  String get singerRoomSynced => 'Sincronizado';
+
+  @override
+  String get singerRoomAudioGoesOn => 'Seu áudio continua tocando';
+
+  @override
+  String get singerRoomAudioPaused => 'Seu áudio está pausado.';
+
+  @override
+  String get singerRoomOfflineBody =>
+      'A faixa já está no aparelho. Pausas e loops do Mestre chegam quando a rede voltar.';
+
+  @override
+  String singerRoomAttempt(int attempt) {
+    return 'Reconectando… tentativa $attempt';
+  }
+
+  @override
+  String get singerRoomReconnect => 'Reconectar agora';
+
+  @override
   String get visitorNoAudio => 'Você está sem áudio';
 
   @override

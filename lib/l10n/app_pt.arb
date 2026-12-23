@@ -435,6 +435,40 @@
   "masterRoomMetronomeOnAll": "Metrônomo ligado para todos",
   "masterRoomMetronomeOffAll": "Metrônomo desligado para todos",
   "masterRoomPassFailed": "Não deu para passar o mestre.",
+  "singerRoomMasterLine": "Mestre: {name}",
+  "@singerRoomMasterLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "singerRoomLoopCaption": "{loop} · {masterLine}",
+  "@singerRoomLoopCaption": {
+    "description": "The room loop caption with who repeats it: Repetindo trecho 0:41–1:12 · Mestre: Marina.",
+    "placeholders": {
+      "loop": {
+        "type": "String"
+      },
+      "masterLine": {
+        "type": "String"
+      }
+    }
+  },
+  "singerRoomChooseNaipe": "Escolha seu naipe",
+  "singerRoomSynced": "Sincronizado",
+  "singerRoomAudioGoesOn": "Seu áudio continua tocando",
+  "singerRoomAudioPaused": "Seu áudio está pausado.",
+  "singerRoomOfflineBody": "A faixa já está no aparelho. Pausas e loops do Mestre chegam quando a rede voltar.",
+  "singerRoomAttempt": "Reconectando… tentativa {attempt}",
+  "@singerRoomAttempt": {
+    "placeholders": {
+      "attempt": {
+        "type": "int"
+      }
+    }
+  },
+  "singerRoomReconnect": "Reconectar agora",
   "visitorNoAudio": "Você está sem áudio",
   "visitorRequestSent": "Pedido enviado",
   "visitorAudioGranted": "Áudio liberado",

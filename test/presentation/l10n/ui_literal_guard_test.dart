@@ -8,7 +8,6 @@ import 'ui_literal_guard.dart';
 
 /// Screens the redesign (#14) rewrites; they migrate there.
 const redesign = <String>[
-  'lib/presentation/providers/singer_room_notifier.dart',
   'lib/presentation/screens/library/library_screen.dart',
   'lib/presentation/screens/profile/profile_edit_screen.dart',
   'lib/presentation/screens/profile/profile_form.dart',
