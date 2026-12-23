@@ -1741,4 +1741,96 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get roomCreateChange => 'Trocar';
+
+  @override
+  String get roomJoinTitle => 'Entrar em sala';
+
+  @override
+  String get roomJoinHint => 'Digite o código que aparece na tela do Mestre.';
+
+  @override
+  String roomJoinHintMaster(String master) {
+    return 'Digite o código que aparece na tela de $master.';
+  }
+
+  @override
+  String get roomJoinAs => 'Entrar como';
+
+  @override
+  String get roomJoinSinger => 'Cantor';
+
+  @override
+  String get roomJoinVisitorNote =>
+      'Visitantes acompanham a letra e só ouvem o áudio se o Mestre liberar.';
+
+  @override
+  String get roomJoinEnter => 'Entrar';
+
+  @override
+  String get roomJoinTheMaster => 'o Mestre';
+
+  @override
+  String get roomJoinSearching => 'Procurando salas…';
+
+  @override
+  String roomJoinAwaitingTitle(String master) {
+    return 'Aguardando $master aprovar';
+  }
+
+  @override
+  String get roomJoinAwaitingMessage => 'O pedido aparece na tela do Mestre.';
+
+  @override
+  String get roomJoinCodeNotFoundTitle => 'Código não encontrado';
+
+  @override
+  String get roomJoinCodeNotFoundMessage =>
+      'Confira o código na tela do Mestre.';
+
+  @override
+  String get roomJoinTypeAgain => 'Digitar de novo';
+
+  @override
+  String get roomJoinRejectedTitle => 'Entrada recusada';
+
+  @override
+  String roomJoinRejectedMessage(String master) {
+    return '$master não aprovou a entrada.';
+  }
+
+  @override
+  String get roomJoinOtherRoom => 'Escolher outra sala';
+
+  @override
+  String get roomJoinFullTitle => 'Sala cheia (8 de 8)';
+
+  @override
+  String get roomJoinFullMessage => 'A sala já tem o máximo de pessoas.';
+
+  @override
+  String get roomJoinVersionTitle => 'Versão do app incompatível';
+
+  @override
+  String get roomJoinVersionMessage => 'Atualize o Cantaê nos dois aparelhos.';
+
+  @override
+  String get roomJoinExpiredTitle => 'O Mestre não respondeu';
+
+  @override
+  String get roomJoinExpiredMessage => 'O pedido passou do tempo sem resposta.';
+
+  @override
+  String get roomJoinLostTitle => 'Não foi possível falar com a sala';
+
+  @override
+  String get roomJoinLostMessage => 'Confira o Wi‑Fi e tente de novo.';
+
+  @override
+  String get roomJoinMasterChangedTitle => 'A sala mudou de Mestre';
+
+  @override
+  String get roomJoinMasterChangedMessage => 'Peça para entrar de novo.';
+
+  @override
+  String get roomJoinAskAgain => 'Pedir para entrar de novo';
 }

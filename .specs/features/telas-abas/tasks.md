@@ -219,7 +219,7 @@ T8 → T9 → T10 → T11
 
 ---
 
-### T10: Entrar em sala texts and the matrix [ ]
+### T10: Entrar em sala texts and the matrix [x]
 
 **What**: Every Entrar em sala text read from the ARB; the screen passes the matrix with its footer ("Entrar como") inside the screen; the file leaves `redesign`.
 **Where**: `lib/presentation/screens/room_join/room_join_screen.dart`
@@ -228,8 +228,8 @@ T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] `expectLayoutMatrix` passes; the "Entrar como" control inside the screen in each cell
-- [ ] Existing tests pass untouched
+- [x] `expectLayoutMatrix` passes; the "Entrar como" control inside the screen in each cell
+- [x] Existing tests pass untouched
 
 **Tests**: widget
 **Gate**: quick

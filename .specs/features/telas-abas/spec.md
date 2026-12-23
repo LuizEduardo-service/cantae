@@ -98,10 +98,10 @@ Seven of these files still carry 168 UI texts outside the ARB; the l10n guard al
 | ABA-06 | P1: Biblioteca | T1, T3 | Done |
 | ABA-07 | P1: Perfil | T6 | Done |
 | ABA-08 | P1: Perfil | T7 | Done |
-| ABA-09 | P1: Salas | T8, T9, T10 | Pending |
-| ABA-10 | P1: Verificação | T3, T6..T10 | Pending |
-| ABA-11 | P1: Verificação | T1, T5..T10 | Pending |
-| ABA-12 | P1: Verificação | T1, T5..T10 | Pending |
+| ABA-09 | P1: Salas | T8, T9, T10 | Done |
+| ABA-10 | P1: Verificação | T3, T6..T10 | Done |
+| ABA-11 | P1: Verificação | T1, T5..T10 | Done |
+| ABA-12 | P1: Verificação | T1, T5..T10 | Done |
 | ABA-13 | Edge | T3 | Done |
 | ABA-14 | Edge | T4 | Done |
 

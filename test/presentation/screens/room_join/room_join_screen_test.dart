@@ -18,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../fixtures/room_fakes.dart';
+import '../../../helpers/layout_matrix.dart';
 
 // Failure modes (UI_SPEC §6.8; ROOM-01, 22..38, 51, 52, 55..58):
 // - searching starts before the person has a name; closing the name sheet
@@ -534,5 +535,45 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     }
+  });
+
+  // ABA-09, ABA-10: every size, font scale and theme, as a Visitante (the
+  // tallest footer), with "Entrar como" on screen in the fixed footer.
+  testWidgets(
+      'fits every size, font scale and theme; "Entrar como" stays on '
+      'screen (ABA-09, ABA-10)', (tester) async {
+    await expectLayoutMatrix(
+      tester,
+      (_) {
+        final profiles = InMemoryLocalProfiles('ana', displayName: 'Ana');
+        return ProviderScope(
+          overrides: [
+            localProfileRepositoryProvider.overrideWithValue(profiles),
+            activeRoomProvider.overrideWith((ref) => ActiveRoomNotifier(
+                  newController: (_) => throw UnimplementedError(),
+                  profiles: profiles,
+                )),
+            joinRoomProvider.overrideWith((ref) => _FakeJoin(
+                ref,
+                _phase(JoinPhase.noneFound,
+                    rooms: const [], memberRole: MemberRole.visitor))),
+          ],
+          child: const RoomJoinScreen(),
+        );
+      },
+      settle: true,
+      verify: (combination) {
+        for (final text in ['Entrar como', 'Cantor', 'Visitante']) {
+          final rect = tester.getRect(find.text(text));
+          expect(rect.top, greaterThanOrEqualTo(0), reason: text);
+          expect(rect.bottom, lessThanOrEqualTo(combination.size.height),
+              reason: text);
+        }
+        // The test font draws each glyph 1 em wide, so "acompanham" at
+        // 200 % is wider than 320 dp here though not in Geist: check the
+        // sentence is there, not its word widths.
+        expect(find.text(_visitorSentence), findsOneWidget);
+      },
+    );
   });
 }

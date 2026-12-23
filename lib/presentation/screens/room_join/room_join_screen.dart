@@ -104,7 +104,7 @@ class _RoomJoinScreenState extends ConsumerState<RoomJoinScreen> {
                 Semantics(
                   header: true,
                   child: Text(
-                    'Entrar em sala',
+                    context.l10n.roomJoinTitle,
                     style:
                         CantaeTypography.titlePage.copyWith(color: colors.text),
                   ),
@@ -115,9 +115,8 @@ class _RoomJoinScreenState extends ConsumerState<RoomJoinScreen> {
                   focusNode: _codeFocus,
                   state: state,
                   hint: selected == null
-                      ? 'Digite o código que aparece na tela do Mestre.'
-                      : 'Digite o código que aparece na tela de '
-                          '${selected.masterName}.',
+                      ? context.l10n.roomJoinHint
+                      : context.l10n.roomJoinHintMaster(selected.masterName),
                   onChanged: _notifier.setCode,
                   onSubmit: _notifier.submitCode,
                 ),
@@ -137,7 +136,7 @@ class _RoomJoinScreenState extends ConsumerState<RoomJoinScreen> {
                   container: true,
                   header: true,
                   child: Text(
-                    'Salas neste Wi‑Fi',
+                    context.l10n.roomsOnWifi,
                     style:
                         CantaeTypography.caption.copyWith(color: colors.text2),
                   ),
@@ -178,19 +177,34 @@ class _RoleChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
+    // At 320 dp and 200 % the label, the stacked segments and the Visitante
+    // sentence are taller than the room left under the top row: the footer
+    // stops at a share of the screen and scrolls, segments first (ABA-09).
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * _maxHeightShare,
+      ),
+      child: SingleChildScrollView(child: _content(colors, context.l10n)),
+    );
+  }
+
+  static const double _maxHeightShare = 0.5;
+
+  Widget _content(CantaeColors colors, AppLocalizations l10n) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Entrar como',
+          l10n.roomJoinAs,
           style: CantaeTypography.caption.copyWith(color: colors.text2),
         ),
         const SizedBox(height: CantaeSpacing.space2),
         SegmentedControl<MemberRole>(
-          options: const [
-            SegmentedOption(label: 'Cantor', value: MemberRole.singer),
-            SegmentedOption(label: 'Visitante', value: MemberRole.visitor),
+          options: [
+            SegmentedOption(
+                label: l10n.roomJoinSinger, value: MemberRole.singer),
+            SegmentedOption(label: l10n.roleVisitor, value: MemberRole.visitor),
           ],
           selected: role,
           onChanged: onChanged,
@@ -198,8 +212,7 @@ class _RoleChoice extends StatelessWidget {
         if (role == MemberRole.visitor) ...[
           const SizedBox(height: CantaeSpacing.space2),
           Text(
-            'Visitantes acompanham a letra e só ouvem o áudio se o Mestre '
-            'liberar.',
+            l10n.roomJoinVisitorNote,
             style: CantaeTypography.bodySmall.copyWith(color: colors.text2),
           ),
         ],
@@ -253,7 +266,7 @@ class _CodeCard extends StatelessWidget {
           ),
           const SizedBox(height: CantaeSpacing.space3),
           PrimaryButton(
-            label: 'Entrar',
+            label: context.l10n.roomJoinEnter,
             onPressed: state.canSubmit ? onSubmit : null,
           ),
         ],
@@ -287,7 +300,8 @@ class _PhaseBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
-    final master = state.target?.masterName ?? 'o Mestre';
+    final l10n = context.l10n;
+    final master = state.target?.masterName ?? l10n.roomJoinTheMaster;
     Widget banner(
       InlineBannerVariant variant,
       String title,
@@ -314,7 +328,7 @@ class _PhaseBanner extends StatelessWidget {
           container: true,
           liveRegion: true,
           child: Text(
-            'Procurando salas…',
+            l10n.roomJoinSearching,
             style: CantaeTypography.body.copyWith(color: colors.text2),
           ),
         );
@@ -324,88 +338,84 @@ class _PhaseBanner extends StatelessWidget {
           children: [
             banner(
               InlineBannerVariant.warning,
-              'Nenhuma sala neste Wi‑Fi',
-              isIos
-                  ? 'Confira se você está no mesmo Wi‑Fi do Mestre. Se você '
-                      'negou o acesso à rede local, libere nos ajustes.'
-                  : 'Confira se você está no mesmo Wi‑Fi do Mestre.',
-              'Procurar de novo',
+              l10n.noRoomsTitle,
+              isIos ? l10n.noRoomsMessageIos : l10n.noRoomsMessage,
+              l10n.searchAgain,
               onSearchAgain,
             ),
             if (isIos) ...[
               const SizedBox(height: CantaeSpacing.space2),
-              TonalButton(label: 'Abrir ajustes', onPressed: onOpenSettings),
+              TonalButton(label: l10n.openSettings, onPressed: onOpenSettings),
             ],
           ],
         );
       case JoinPhase.awaiting:
         return banner(
           InlineBannerVariant.info,
-          'Aguardando $master aprovar',
-          'O pedido aparece na tela do Mestre.',
-          'Cancelar pedido',
+          l10n.roomJoinAwaitingTitle(master),
+          l10n.roomJoinAwaitingMessage,
+          l10n.cancelRequest,
           onCancel,
         );
       case JoinPhase.codeNotFound:
         return banner(
           InlineBannerVariant.error,
-          'Código não encontrado',
-          'Confira o código na tela do Mestre.',
-          'Digitar de novo',
+          l10n.roomJoinCodeNotFoundTitle,
+          l10n.roomJoinCodeNotFoundMessage,
+          l10n.roomJoinTypeAgain,
           onTypeAgain,
         );
       case JoinPhase.permissionDenied:
         return banner(
           InlineBannerVariant.error,
-          'Sem acesso à rede local',
-          'Libere o acesso à rede local para o Cantaê nos ajustes do '
-              'aparelho.',
-          'Abrir ajustes',
+          l10n.noLocalNetworkTitle,
+          l10n.noLocalNetworkMessage,
+          l10n.openSettings,
           onOpenSettings,
         );
       case JoinPhase.outcome:
         return switch (state.outcome) {
           JoinOutcome.rejected => banner(
               InlineBannerVariant.error,
-              'Entrada recusada',
-              '$master não aprovou a entrada.',
-              'Escolher outra sala',
+              l10n.roomJoinRejectedTitle,
+              l10n.roomJoinRejectedMessage(master),
+              l10n.roomJoinOtherRoom,
               onDismiss,
             ),
           JoinOutcome.roomFull => banner(
               InlineBannerVariant.warning,
-              'Sala cheia (8 de 8)',
-              'A sala já tem o máximo de pessoas.',
-              'Escolher outra sala',
+              l10n.roomJoinFullTitle,
+              l10n.roomJoinFullMessage,
+              l10n.roomJoinOtherRoom,
               onDismiss,
             ),
           JoinOutcome.protocolMismatch => banner(
               InlineBannerVariant.error,
-              'Versão do app incompatível',
-              'Atualize o Cantaê nos dois aparelhos.',
-              'Escolher outra sala',
+              l10n.roomJoinVersionTitle,
+              l10n.roomJoinVersionMessage,
+              l10n.roomJoinOtherRoom,
               onDismiss,
             ),
           JoinOutcome.expired => banner(
               InlineBannerVariant.warning,
-              'O Mestre não respondeu',
-              'O pedido passou do tempo sem resposta.',
-              'Tentar de novo',
+              l10n.roomJoinExpiredTitle,
+              l10n.roomJoinExpiredMessage,
+              l10n.tryAgain,
               onRetry,
             ),
           JoinOutcome.connectionLost => banner(
               InlineBannerVariant.error,
-              'Não foi possível falar com a sala',
-              'Confira o Wi‑Fi e tente de novo.',
-              'Tentar de novo',
+              l10n.roomJoinLostTitle,
+              l10n.roomJoinLostMessage,
+              l10n.tryAgain,
               onRetry,
             ),
           // The same room now answers from the new master (CTL-41).
           JoinOutcome.masterChanged => banner(
               InlineBannerVariant.warning,
-              'A sala mudou de Mestre',
-              'Peça para entrar de novo.',
-              'Pedir para entrar de novo',
+              l10n.roomJoinMasterChangedTitle,
+              l10n.roomJoinMasterChangedMessage,
+              l10n.roomJoinAskAgain,
               onRetry,
             ),
           _ => const SizedBox.shrink(),

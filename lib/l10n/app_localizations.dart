@@ -3117,6 +3117,174 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Trocar'**
   String get roomCreateChange;
+
+  /// No description provided for @roomJoinTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar em sala'**
+  String get roomJoinTitle;
+
+  /// No description provided for @roomJoinHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digite o código que aparece na tela do Mestre.'**
+  String get roomJoinHint;
+
+  /// No description provided for @roomJoinHintMaster.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digite o código que aparece na tela de {master}.'**
+  String roomJoinHintMaster(String master);
+
+  /// No description provided for @roomJoinAs.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar como'**
+  String get roomJoinAs;
+
+  /// No description provided for @roomJoinSinger.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cantor'**
+  String get roomJoinSinger;
+
+  /// No description provided for @roomJoinVisitorNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Visitantes acompanham a letra e só ouvem o áudio se o Mestre liberar.'**
+  String get roomJoinVisitorNote;
+
+  /// No description provided for @roomJoinEnter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar'**
+  String get roomJoinEnter;
+
+  /// No description provided for @roomJoinTheMaster.
+  ///
+  /// In pt, this message translates to:
+  /// **'o Mestre'**
+  String get roomJoinTheMaster;
+
+  /// No description provided for @roomJoinSearching.
+  ///
+  /// In pt, this message translates to:
+  /// **'Procurando salas…'**
+  String get roomJoinSearching;
+
+  /// No description provided for @roomJoinAwaitingTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aguardando {master} aprovar'**
+  String roomJoinAwaitingTitle(String master);
+
+  /// No description provided for @roomJoinAwaitingMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'O pedido aparece na tela do Mestre.'**
+  String get roomJoinAwaitingMessage;
+
+  /// No description provided for @roomJoinCodeNotFoundTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código não encontrado'**
+  String get roomJoinCodeNotFoundTitle;
+
+  /// No description provided for @roomJoinCodeNotFoundMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o código na tela do Mestre.'**
+  String get roomJoinCodeNotFoundMessage;
+
+  /// No description provided for @roomJoinTypeAgain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digitar de novo'**
+  String get roomJoinTypeAgain;
+
+  /// No description provided for @roomJoinRejectedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrada recusada'**
+  String get roomJoinRejectedTitle;
+
+  /// No description provided for @roomJoinRejectedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'{master} não aprovou a entrada.'**
+  String roomJoinRejectedMessage(String master);
+
+  /// No description provided for @roomJoinOtherRoom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher outra sala'**
+  String get roomJoinOtherRoom;
+
+  /// No description provided for @roomJoinFullTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sala cheia (8 de 8)'**
+  String get roomJoinFullTitle;
+
+  /// No description provided for @roomJoinFullMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'A sala já tem o máximo de pessoas.'**
+  String get roomJoinFullMessage;
+
+  /// No description provided for @roomJoinVersionTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Versão do app incompatível'**
+  String get roomJoinVersionTitle;
+
+  /// No description provided for @roomJoinVersionMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualize o Cantaê nos dois aparelhos.'**
+  String get roomJoinVersionMessage;
+
+  /// No description provided for @roomJoinExpiredTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Mestre não respondeu'**
+  String get roomJoinExpiredTitle;
+
+  /// No description provided for @roomJoinExpiredMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'O pedido passou do tempo sem resposta.'**
+  String get roomJoinExpiredMessage;
+
+  /// No description provided for @roomJoinLostTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível falar com a sala'**
+  String get roomJoinLostTitle;
+
+  /// No description provided for @roomJoinLostMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o Wi‑Fi e tente de novo.'**
+  String get roomJoinLostMessage;
+
+  /// No description provided for @roomJoinMasterChangedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'A sala mudou de Mestre'**
+  String get roomJoinMasterChangedTitle;
+
+  /// No description provided for @roomJoinMasterChangedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Peça para entrar de novo.'**
+  String get roomJoinMasterChangedMessage;
+
+  /// No description provided for @roomJoinAskAgain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedir para entrar de novo'**
+  String get roomJoinAskAgain;
 }
 
 class _AppLocalizationsDelegate

@@ -1075,5 +1075,54 @@
   "roomCreateMaster": "Mestre",
   "roomCreateSinger": "Cantor",
   "roomCreateSongSection": "Música",
-  "roomCreateChange": "Trocar"
+  "roomCreateChange": "Trocar",
+  "roomJoinTitle": "Entrar em sala",
+  "roomJoinHint": "Digite o código que aparece na tela do Mestre.",
+  "roomJoinHintMaster": "Digite o código que aparece na tela de {master}.",
+  "@roomJoinHintMaster": {
+    "placeholders": {
+      "master": {
+        "type": "String"
+      }
+    }
+  },
+  "roomJoinAs": "Entrar como",
+  "roomJoinSinger": "Cantor",
+  "roomJoinVisitorNote": "Visitantes acompanham a letra e só ouvem o áudio se o Mestre liberar.",
+  "roomJoinEnter": "Entrar",
+  "roomJoinTheMaster": "o Mestre",
+  "roomJoinSearching": "Procurando salas…",
+  "roomJoinAwaitingTitle": "Aguardando {master} aprovar",
+  "@roomJoinAwaitingTitle": {
+    "placeholders": {
+      "master": {
+        "type": "String"
+      }
+    }
+  },
+  "roomJoinAwaitingMessage": "O pedido aparece na tela do Mestre.",
+  "roomJoinCodeNotFoundTitle": "Código não encontrado",
+  "roomJoinCodeNotFoundMessage": "Confira o código na tela do Mestre.",
+  "roomJoinTypeAgain": "Digitar de novo",
+  "roomJoinRejectedTitle": "Entrada recusada",
+  "roomJoinRejectedMessage": "{master} não aprovou a entrada.",
+  "@roomJoinRejectedMessage": {
+    "placeholders": {
+      "master": {
+        "type": "String"
+      }
+    }
+  },
+  "roomJoinOtherRoom": "Escolher outra sala",
+  "roomJoinFullTitle": "Sala cheia (8 de 8)",
+  "roomJoinFullMessage": "A sala já tem o máximo de pessoas.",
+  "roomJoinVersionTitle": "Versão do app incompatível",
+  "roomJoinVersionMessage": "Atualize o Cantaê nos dois aparelhos.",
+  "roomJoinExpiredTitle": "O Mestre não respondeu",
+  "roomJoinExpiredMessage": "O pedido passou do tempo sem resposta.",
+  "roomJoinLostTitle": "Não foi possível falar com a sala",
+  "roomJoinLostMessage": "Confira o Wi‑Fi e tente de novo.",
+  "roomJoinMasterChangedTitle": "A sala mudou de Mestre",
+  "roomJoinMasterChangedMessage": "Peça para entrar de novo.",
+  "roomJoinAskAgain": "Pedir para entrar de novo"
 }
