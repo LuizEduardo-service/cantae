@@ -182,7 +182,7 @@ T8 → T9
 
 ---
 
-### T8: Sala do Mestre layout [ ]
+### T8: Sala do Mestre layout [x]
 
 **What**: top line "Encerrar" (destructive tonal) · "Sala 4827"; the requests button full width below it; only the middle scrolls (header, summary, loop bar, "Trocar música", banners, "Pessoas / Letra", list or lyrics, then naipe, mix and metronome row); fixed footer (25-min warning, "Trecho recusado", controls, "Silenciar", reason, primary) that scrolls inside itself, bottom first, when taller than half the screen. UI_SPEC §6.9 updated (DEC-1).
 **Where**: `lib/presentation/screens/room_master/master_room_screen.dart`
@@ -191,12 +191,12 @@ T8 → T9
 
 **Done when**:
 
-- [ ] "Encerrar" left and "Sala 4827" right on the top line; not in the footer; the requests button below the top line opens the sheet (SAL-01)
-- [ ] Footer order by position: warning + "Manter aberta", "Trecho recusado", controls, "Silenciar", reason, primary (SAL-02)
-- [ ] Naipe, mix and the list are in the scrolling area; "Silenciar" and the primary are not (SAL-03)
-- [ ] With 8 people, primary and "Silenciar" fully on screen at the four sizes at 100 % and 130 % (SAL-04)
-- [ ] "Encerrar" and system back show "Encerrar a sala?" (SAL-05, existing tests)
-- [ ] `expectLayoutMatrix` passes (SAL-11); existing master and Visitor tests green (SAL-14, SAL-15)
+- [x] "Encerrar" left and "Sala 4827" right on the top line; not in the footer; the requests button below the top line opens the sheet (SAL-01)
+- [x] Footer order by position: warning + "Manter aberta", "Trecho recusado", controls, "Silenciar", reason, primary (SAL-02)
+- [x] Naipe, mix and the list are in the scrolling area; "Silenciar" and the primary are not (SAL-03)
+- [x] With 8 people, primary and "Silenciar" fully on screen at the four sizes at 100 % and 130 % (SAL-04)
+- [x] "Encerrar" and system back show "Encerrar a sala?" (SAL-05, existing tests)
+- [x] `expectLayoutMatrix` passes (SAL-11); existing master and Visitor tests green (SAL-14, SAL-15)
 
 **Tests**: widget
 **Gate**: quick

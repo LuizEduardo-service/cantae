@@ -27,11 +27,13 @@ import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/theme/cantae_spacing.dart';
 import 'package:cantae/presentation/widgets/buttons.dart';
 import 'package:cantae/presentation/widgets/lyric_view.dart';
+import 'package:cantae/presentation/widgets/master_room_controls.dart';
 import 'package:cantae/presentation/widgets/mix_slider.dart';
 import 'package:cantae/presentation/widgets/mix_track_row.dart';
 import 'package:cantae/presentation/widgets/naipe_selector.dart';
 import 'package:cantae/presentation/widgets/participant_row.dart';
 import 'package:cantae/presentation/widgets/playback_progress.dart';
+import 'package:cantae/presentation/widgets/segmented_control.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,6 +41,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../fixtures/room_fakes.dart';
+import '../../../helpers/layout_matrix.dart';
 
 // States of the Sala do Mestre (UI_SPEC §6.9) and what can go wrong:
 // - no song: "Escolha a música do ensaio" + "Escolher música" (REH-11),
@@ -750,16 +753,22 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.byType(PrimaryButton), findsOneWidget);
+      // The people list; the requests button above it scrolls inside
+      // itself only with a large font (SAL-11).
+      final list = find.descendant(
+        of: find.byType(ListView),
+        matching: find.byType(Scrollable),
+      );
       await tester.scrollUntilVisible(
         find.bySemanticsLabel('Ana, Cantor, falha ao carregar'),
         200,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: list,
       );
       expect(tester.takeException(), isNull);
       await tester.scrollUntilVisible(
         find.text('Silenciar'),
         200,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: list,
       );
       expect(tester.takeException(), isNull);
     });
@@ -1272,10 +1281,207 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.byType(PrimaryButton), findsOneWidget);
+      // The list scrolls above the fixed footer (SAL-03).
+      await tester.scrollUntilVisible(
+        find.text('Liberar áudio'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       final grant = find.ancestor(
           of: find.text('Liberar áudio'), matching: find.byType(TonalButton));
       expect(tester.getSize(grant).height,
           greaterThanOrEqualTo(CantaeSpacing.minTouchTarget));
     });
   });
+  // telas-sala (#14): the layout of §6.9. What can go wrong:
+  // - "Encerrar" stays beside the primary action, or the code moves off the
+  //   top line; the requests button scrolls away or does not open the sheet
+  //   (SAL-01);
+  // - the footer loses an item or puts them in another order (SAL-02);
+  // - "Silenciar" or the primary scrolls with the list, or the naipe and the
+  //   mix sit in the fixed footer (SAL-03);
+  // - with 8 people the primary or "Silenciar" is pushed off screen (SAL-04);
+  // - a size, scale or theme overflows or fails a guideline (SAL-11).
+  group('layout (telas-sala)', () {
+    final eight = [
+      for (final (i, name) in [
+        'Ana Clara',
+        'Pedro Henrique',
+        'Beatriz',
+        'João',
+        'Maria Eduarda',
+        'Lucas',
+        'Fernanda',
+        'Rafael',
+      ].indexed)
+        RehearsalPerson(
+          id: ParticipantId('p$i'),
+          name: name,
+          status: i.isEven ? PersonStatus.ready : PersonStatus.loading,
+          naipe: NaipeKey(
+              [Naipe.soprano, Naipe.contralto, Naipe.tenor, Naipe.bass][i % 4]),
+          latencyMs: 40 + i,
+        ),
+    ];
+
+    Finder body() => find.byType(ListView);
+
+    // Fully on screen and not cut by the scroll area it sits in.
+    void expectFullyVisible(WidgetTester tester, Finder finder, Size screen) {
+      final rect = tester.getRect(finder);
+      expect(Offset.zero & screen, _contains(rect), reason: '$finder screen');
+      final scrollable =
+          find.ancestor(of: finder, matching: find.byType(Scrollable));
+      for (final element in scrollable.evaluate()) {
+        final viewport = tester.getRect(find.byWidget(element.widget));
+        expect(viewport, _contains(rect), reason: '$finder viewport');
+      }
+    }
+
+    testWidgets(
+        '"Encerrar" left and "Sala 4827" right on the top line; the requests '
+        'button below it opens the sheet; no "Encerrar" in the footer '
+        '(SAL-01)', (tester) async {
+      await pump(
+        tester,
+        _state(requests: const [RoomPersonView(id: _ana, name: 'Ana')]),
+        size: const Size(390, 844),
+      );
+
+      final end = tester.getRect(find.byType(DestructiveButton));
+      final code = tester.getRect(find.text('Sala 4827'));
+      expect(find.byType(DestructiveButton), findsOneWidget);
+      expect(end.left, lessThan(code.left));
+      expect(end.center.dy, closeTo(code.center.dy, 1));
+      expect(
+          tester
+              .widget<DestructiveButton>(find.byType(DestructiveButton))
+              .label,
+          'Encerrar');
+      // Above the scroll area, so far from the primary action.
+      expect(end.bottom, lessThanOrEqualTo(tester.getRect(body()).top));
+
+      final requests = find.ancestor(
+          of: find.text('1 pedido para entrar'),
+          matching: find.byType(TonalButton));
+      final button = tester.getRect(requests);
+      expect(button.top, greaterThanOrEqualTo(end.bottom));
+      expect(button.bottom, lessThanOrEqualTo(tester.getRect(body()).top));
+      expect(button.width, 390 - 2 * CantaeSpacing.space5);
+
+      await tester.tap(requests);
+      await tester.pumpAndSettle();
+      expect(find.text('Pedidos para entrar'), findsOneWidget);
+    });
+
+    testWidgets(
+        'the footer, top to bottom: warning, "Manter aberta", "Trecho '
+        'recusado", controls, "Silenciar", the reason, the primary (SAL-02)',
+        (tester) async {
+      await pump(
+        tester,
+        _state(
+          view: _view(closingSoon: true, handingOverTo: 'Pedro'),
+          loopRefused: true,
+        ),
+      );
+
+      final order = [
+        find.text('A sala fecha em 5 min sem atividade'),
+        find.text('Manter aberta'),
+        find.text('Trecho recusado'),
+        find.text('Marcar início do loop'),
+        find.text('Silenciar'),
+        find.text('Passando o mestre para Pedro…').last,
+        find.text('Iniciar para todos'),
+      ];
+      final bodyBottom = tester.getRect(body()).bottom;
+      var previous = bodyBottom;
+      for (final item in order) {
+        final top = tester.getRect(item).top;
+        expect(top, greaterThanOrEqualTo(previous), reason: '$item');
+        previous = top;
+      }
+      expect(find.descendant(of: body(), matching: find.text('Silenciar')),
+          findsNothing);
+    });
+
+    testWidgets(
+        'only the middle scrolls: header, list, naipe and mix in it; '
+        '"Silenciar" and the primary out of it (SAL-03)', (tester) async {
+      await pump(tester, _state());
+
+      for (final inside in [
+        find.text('Ave Verum Corpus'),
+        find.byType(SegmentedControl<MasterTab>),
+        find.byType(ParticipantRow),
+        find.byType(NaipeSelector),
+        find.byType(MixSlider),
+      ]) {
+        expect(find.descendant(of: body(), matching: inside), findsWidgets,
+            reason: '$inside');
+      }
+      for (final outside in [
+        find.text('Silenciar'),
+        find.byType(PrimaryButton),
+        find.byType(MasterRoomControls),
+        find.byType(DestructiveButton),
+      ]) {
+        expect(find.descendant(of: body(), matching: outside), findsNothing,
+            reason: '$outside');
+      }
+    });
+
+    for (final size in layoutMatrixSizes) {
+      for (final scale in [1.0, 1.3]) {
+        testWidgets(
+            'with 8 people the primary and "Silenciar" are fully on screen '
+            'at ${size.width.toInt()}x${size.height.toInt()} $scale (SAL-04)',
+            (tester) async {
+          await pump(
+            tester,
+            _state(view: _view(people: eight, metronomeOn: true)),
+            size: size,
+            textScale: scale,
+          );
+
+          expect(tester.takeException(), isNull);
+          expectFullyVisible(tester, find.byType(PrimaryButton), size);
+          expectFullyVisible(tester, find.text('Silenciar'), size);
+        });
+      }
+    }
+
+    testWidgets('passes the layout matrix with 8 people and a request (SAL-11)',
+        (tester) async {
+      await expectLayoutMatrix(
+        tester,
+        (_) => ProviderScope(
+          overrides: [
+            masterRoomProvider.overrideWith((ref) => _FakeMaster(_state(
+                  view: _view(
+                    people: eight,
+                    phase: RoomPhase.paused,
+                    closingSoon: true,
+                  ),
+                  requests: const [RoomPersonView(id: _ana, name: 'Ana')],
+                ))),
+            activeRoomProvider.overrideWith(
+              (ref) => FakeActiveRoomNotifier(inRoom: false),
+            ),
+          ],
+          child: const MasterRoomScreen(),
+        ),
+      );
+    });
+  });
 }
+
+Matcher _contains(Rect inner) => predicate<Rect>(
+      (outer) =>
+          inner.left >= outer.left - 0.5 &&
+          inner.top >= outer.top - 0.5 &&
+          inner.right <= outer.right + 0.5 &&
+          inner.bottom <= outer.bottom + 0.5,
+      'contains $inner',
+    );
