@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
 import '../../domain/studio/time_code.dart';
@@ -64,11 +65,16 @@ class _TimeCodeFieldState extends State<TimeCodeField> {
   // (TCF-18).
   bool _refused = false;
 
-  void _revert() => setState(() {
-        _sent = null;
-        _refused = true;
-        _controller.text = TimeCode.format(widget.ms);
-      });
+  void _revert() {
+    setState(() {
+      _sent = null;
+      _refused = true;
+      _controller.text = TimeCode.format(widget.ms);
+    });
+    // The focus has left the field: say why the number went back.
+    SemanticsService.sendAnnouncement(
+        View.of(context), context.l10n.invalidTime, Directionality.of(context));
+  }
 
   @override
   void initState() {
@@ -94,6 +100,8 @@ class _TimeCodeFieldState extends State<TimeCodeField> {
     super.didUpdateWidget(old);
     // A refusal (invalid flips) lets the same text be sent again (#1).
     if (old.ms != widget.ms || old.invalid != widget.invalid) _sent = null;
+    // A new value from outside makes an old warning untrue.
+    if (old.ms != widget.ms) _refused = false;
     if (old.ms != widget.ms && !_focus.hasFocus) {
       _controller.text = TimeCode.format(widget.ms);
     }
@@ -110,10 +118,12 @@ class _TimeCodeFieldState extends State<TimeCodeField> {
     if (ms == null) {
       _revert();
     } else {
+      final before = widget.ms;
       onMs(ms);
-      // The parent may refuse it (a loop start after its end): revert then.
+      // A refusal leaves the value as it was (a loop end before its start);
+      // a value the parent adjusts (capped at the song end) is accepted.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || _focus.hasFocus || widget.ms == ms) return;
+        if (!mounted || _focus.hasFocus || widget.ms != before) return;
         _revert();
       });
     }

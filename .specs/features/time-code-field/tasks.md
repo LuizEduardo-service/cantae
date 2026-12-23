@@ -272,7 +272,7 @@ T13 → T14
 
 ---
 
-### T14: The "Tempo inválido." warning tells the truth [ ]
+### T14: The "Tempo inválido." warning tells the truth [x]
 
 **What**: a compact field treats a submit as refused only when the parent left the value unchanged (a capped end is accepted, TCF-23); an outside change hides the warning; a refusal is announced to the screen reader.
 **Where**: `lib/presentation/widgets/time_code_field.dart`
@@ -281,7 +281,7 @@ T13 → T14
 
 **Done when**:
 
-- [ ] Red first: a capped value shows no warning; the warning goes on an outside change; the refusal is announced
+- [x] Red first: a capped value shows no warning; the warning goes on an outside change; the refusal is announced
 
 **Tests**: widget
 **Gate**: build

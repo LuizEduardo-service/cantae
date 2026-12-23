@@ -439,5 +439,63 @@ void main() {
       expect(_text(tester), '00:01.5');
       expect(find.text('Tempo inválido.'), findsOneWidget);
     });
+
+    testWidgets(
+        'compact: a time the parent caps is accepted, no warning '
+        '(TCF-18, TCF-23)', (tester) async {
+      var ms = 1500;
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => TimeCodeField.compact(
+              label: 'Fim',
+              ms: ms,
+              onSubmit: (v) => setState(() => ms = v > 5000 ? 5000 : v),
+            ),
+          ),
+        ),
+      ));
+      await _focus(tester);
+      await _key(tester, '9');
+      await _key(tester, '0');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      await tester.pump();
+      expect(_text(tester), '00:05.0');
+      expect(find.text('Tempo inválido.'), findsNothing);
+    });
+
+    testWidgets(
+        'compact: the warning goes when the value changes from '
+        'outside (TCF-18)', (tester) async {
+      final (_, host) = await _compact(tester, ms: 1500);
+      await _focus(tester);
+      for (final d in ['9', '9', '9']) {
+        await _key(tester, d);
+      }
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(find.text('Tempo inválido.'), findsOneWidget);
+
+      host.set(ms: 7000);
+      await tester.pump();
+      expect(_text(tester), '00:07.0');
+      expect(find.text('Tempo inválido.'), findsNothing);
+    });
+
+    testWidgets(
+        'compact: a refusal is announced to the screen reader '
+        '(TCF-18)', (tester) async {
+      await _compact(tester, ms: 1500);
+      await _focus(tester);
+      for (final d in ['9', '9', '9']) {
+        await _key(tester, d);
+      }
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(tester.takeAnnouncements(),
+          contains(isAccessibilityAnnouncement('Tempo inválido.')));
+    });
   });
 }
