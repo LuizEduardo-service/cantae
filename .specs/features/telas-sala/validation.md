@@ -4,10 +4,10 @@
 
 **Date**: 2026-12-23
 **Spec**: `.specs/features/telas-sala/spec.md`
-**Diff range**: `develop..feature/telas-sala` (28928be..837fdfe, 13 commits)
-**Verifier**: independent sub-agent (author ≠ verifier)
+**Diff range**: `develop..HEAD` (28928be..35dc979, 18 commits; fix round 718a390..35dc979)
+**Verifier**: independent sub-agent, iteration 2 (author ≠ verifier)
 
-One surviving mutant blocks the feature: the "below 700 dp" compact layout of the Tela do Cantor has no test. Every SAL AC has spec-anchored evidence and 15 of 16 mutants were killed. The fix is one widget test.
+Three surviving mutants block the feature. The code works, but three rules the spec states explicitly have no test: "Silenciar" beside the primary below 700 dp (Mestre, SAL-04), "Silenciar" beside "Reconectar agora" in compact mode (Cantor, SAL-09), and a whole current line at 200 % (SAL-09). All four gaps from iteration 1 are closed. The gate is green. The fix is three small widget tests and no product code.
 
 ---
 
@@ -15,71 +15,86 @@ One surviving mutant blocks the feature: the "below 700 dp" compact layout of th
 
 | Task | Status | Notes |
 | ---- | ------ | ----- |
-| T1-T5 | ✅ Done | Texts in the ARB; guard list trimmed |
-| T6 | ✅ Done | `minSegmentHeight`, naipe options 56 dp |
-| T7 | ✅ Done | `LyricView.keepCurrentInView` |
-| T8 | ✅ Done | Master layout, `RoomFixedPanel` |
-| T9 | ⚠️ Partial | Compact gaps (< 700 dp) implemented, untested (mutant M15 survived) |
+| T1-T9 | ✅ Done | Verified in iteration 1; T9's compact gap is now covered by T14 |
+| T10 | ✅ Done | `CantaeSpacing.roomOptionHeight`, `roomActionHeight`, `buttonIcon`, `compactScreenHeight` |
+| T11 | ✅ Done | `icon` and `minHeight` on `PrimaryButton`/`TonalButton` |
+| T12 | ✅ Done | Letter and full name per naipe option; `SegmentedOption.sublabel` |
+| T13 | ⚠️ Partial | `RoomLayout`, live region, icons and 56 dp are done; "Silenciar" beside the primary below 700 dp has no test (mutant A) |
+| T14 | ⚠️ Partial | The compact mode is tested; "Silenciar" beside "Reconectar agora" has no test (mutant D), and 200 % is untested (mutant F) |
 
 ---
 
 ## Spec-Anchored Acceptance Criteria
 
+Test paths: `M` = `test/presentation/screens/room_master/master_room_screen_test.dart`, `S` = `test/presentation/screens/room_singer/singer_room_screen_test.dart`.
+
 | AC | Spec-defined outcome | `file:line` + assertion | Result |
 | -- | -------------------- | ----------------------- | ------ |
-| SAL-01 | "Encerrar" left, "Sala 4827" right; full-width requests button below opens the sheet; no "Encerrar" in footer | `test/presentation/screens/room_master/master_room_screen_test.dart:1354` `expect(end.left, lessThan(code.left))`; `:1370` `expect(button.width, 390 - 2 * CantaeSpacing.space5)`; `:1374` `find.text('Pedidos para entrar'), findsOneWidget`; `:1431` DestructiveButton not in body | ✅ PASS |
-| SAL-02 | Footer order: warning, "Manter aberta", "Trecho recusado", controls, "Silenciar", reason, primary | `master_room_screen_test.dart:1402` `expect(top, greaterThanOrEqualTo(previous))` over the 7 items; `:1405` no "Silenciar" in body | ✅ PASS |
-| SAL-03 | Only the middle scrolls; naipe, mix, list in it; "Silenciar", primary out | `master_room_screen_test.dart:1422` (inside, `findsWidgets`), `:1431` (outside, `findsNothing`) | ✅ PASS |
-| SAL-04 | 8 people: primary and "Silenciar" fully visible at 4 sizes × 100/130 % | `master_room_screen_test.dart:1449-1450` `expectFullyVisible(...)` (screen and every enclosing viewport) | ✅ PASS (see gap 2) |
-| SAL-05 | "Encerrar" and system back show "Encerrar a sala?" | `master_room_screen_test.dart:638` and `:662` `expect(find.text('Encerrar a sala?'), findsOneWidget)` | ✅ PASS |
-| SAL-06 | Footer: "Seu naipe" (≥ 56 dp), mix, metronome row, "Silenciar"; offline "Reconectar agora"; rejoin failed "Sair" + "Pedir para entrar de novo" | `test/presentation/screens/room_singer/singer_room_screen_test.dart:829` (below lyrics), `:835` `greaterThanOrEqualTo(56)`; `:847-866` offline/rejoin in footer; `test/presentation/widgets/naipe_selector_test.dart:339` row and stacked ≥ 56 | ✅ PASS |
-| SAL-07 | Only lyrics scroll; title, "Mestre: Marina", progress above | `singer_room_screen_test.dart:881` `lessThanOrEqualTo(lyricsTop)`; `:884` LyricView inside the scroll | ✅ PASS |
-| SAL-08 | Current line the largest text; "Próxima é sua" above its line | `singer_room_screen_test.dart:902` `fontSize == lyricActive.fontSize`; `:905` every other Text smaller; `:909` label bottom ≤ line top | ✅ PASS |
-| SAL-09 | < 700 dp: one previous line; current line fully visible as the song advances | `singer_room_screen_test.dart:935-941` (one previous line, card inside lyrics viewport); `test/presentation/widgets/lyric_view_test.dart:219-220` | ⚠️ Spec-precision gap (see gap 3) |
-| SAL-10 | Naipe, mix, "Silenciar" fully visible at 4 sizes × 100/130 % | `singer_room_screen_test.dart:961-963` `expectFullyVisible(...)` | ✅ PASS (see gap 4) |
-| SAL-11 | `expectLayoutMatrix`, 4 sizes × 3 scales × 2 themes, both screens | `master_room_screen_test.dart:1457`; `singer_room_screen_test.dart:991` (3 states); regressions `test/presentation/widgets/mix_slider_test.dart:113`, `test/presentation/widgets/playback_progress_test.dart:222` | ✅ PASS |
-| SAL-12 | 5 files without UI literal, off the `redesign` list | `test/presentation/l10n/ui_literal_guard_test.dart:121` `expect(offenders, isEmpty)` with the 5 paths removed from `:10` | ✅ PASS |
-| SAL-13 | Texts word for word; notifiers read `l10nProvider` | Provider tests unchanged by the diff and green, e.g. `test/presentation/providers/master_room_notifier_test.dart:172` `'Iniciar para todos'`, `test/presentation/providers/singer_room_notifier_test.dart:92` `'Reconectar agora'`; verifier script: all 107 removed UI literals found verbatim in `app_pt.arb`; `lib/presentation/providers/master_room_notifier.dart:289` `_ref.read(l10nProvider)` | ✅ PASS |
-| SAL-14 | Every §6.9/§6.10 state still renders (existing tests green) | Full suite green; `master_room_screen_test.dart:631-662`, singer state tests unchanged except layout group | ✅ PASS |
-| SAL-15 | Visitor keeps working | `test/presentation/screens/room_visitor/visitor_room_screen_test.dart:203` green; Visitor uses only `RoomLyrics` with `keepCurrentInView` default off | ✅ PASS |
+| SAL-01 | "Encerrar" on the left and "Sala 4827" on the right. A full-width requests button sits below and opens the sheet. The footer has no "Encerrar". | `test/presentation/screens/room_master/master_room_screen_test.dart:1356` `expect(end.left, lessThan(code.left))`; `M:1372` `expect(button.width, 390 - 2 * CantaeSpacing.space5)`; `M:1376` `find.text('Pedidos para entrar'), findsOneWidget`; `M:1432` `DestructiveButton` not in the body | ✅ PASS |
+| SAL-02 | Footer order: warning, "Manter aberta", "Trecho recusado", controls, "Silenciar", reason, primary | `M:1404` `expect(top, greaterThanOrEqualTo(previous))` over the 7 items, at 800×2000 | ✅ PASS |
+| SAL-03 | Only the middle scrolls. Header, list, naipe and mix are inside it; "Silenciar", the primary and the controls are outside it. | `M:1423` `findsWidgets` (inside); `M:1432` `findsNothing` (outside) | ✅ PASS |
+| SAL-04 | With 8 people, `MasterRoomControls`, the primary and "Silenciar" are whole at 4 sizes × 100/130 % with the real font. Both buttons are ≥ 56 dp. Below 700 dp, "Silenciar" sits beside the primary. | `M:1537` `expectFullyVisible(...MasterRoomControls...)` and the same check for the primary and "Silenciar"; `M:1544` `greaterThanOrEqualTo(CantaeSpacing.roomActionHeight)`; "beside below 700 dp": **no assertion** | ❌ GAP (mutant A) |
+| SAL-05 | "Encerrar" and system back show "Encerrar a sala?" | `M:640`, `M:664` `expect(find.text('Encerrar a sala?'), findsOneWidget)` | ✅ PASS |
+| SAL-06 | The footer holds "Seu naipe" (options ≥ 56 dp), the mix, the metronome row and "Silenciar". Offline: "Reconectar agora". Rejoin failed: "Sair" and "Pedir para entrar de novo". | `test/presentation/screens/room_singer/singer_room_screen_test.dart:875` `greaterThanOrEqualTo(lyricsBottom)` for the 5 items; `S:881` `greaterThanOrEqualTo(56)`; `S:907` rejoin pair below the lyrics; letter + name: `test/presentation/widgets/naipe_selector_test.dart:397-398` | ✅ PASS |
+| SAL-07 | Only the lyrics scroll; the title, "Mestre: Marina" and the progress stay above them | `S:928` `lessThanOrEqualTo(lyricsTop)` | ✅ PASS |
+| SAL-08 | The current line is the largest text; "Próxima é sua" sits above its line | `S:949` `fontSize == lyricActive.fontSize`; `S:952` every other Text smaller; `S:956` label bottom ≤ line top | ✅ PASS |
+| SAL-09 | The current line is whole at every size and scale of the matrix (two lines ≤ 130 %, one line past it). Compact mode: one previous line, a tighter card, `listTitle`, times on the bar's line, no "Seu naipe", choice + "Trocar", "Silenciar" on the metronome row's line or beside "Reconectar agora". | `S:1061` `_contains(tester.getRect(card))` at 4 sizes × 1.0/1.3 × 3 states; `S:982` one previous line; `S:1142` "Trocar"; `S:1149` "Silenciar" on the metronome row's line; `S:1161` tighter padding; `test/presentation/widgets/lyric_view_test.dart:298` `currentLineHeight` matches the card. **Not tested:** 200 % (mutant F), "Silenciar" beside "Reconectar agora" (mutant D). | ❌ GAP (mutants D, F) |
+| SAL-10 | With a chosen naipe, the metronome on, or no network: naipe, mix, "Silenciar", metronome row and "Reconectar agora" are whole at 4 sizes × 100/130 %. With no naipe: the options are whole; at ≥ 700 dp, the mix and "Silenciar" too. | `S:1072-1079` `expectFullyVisible(...)` per state; `S:1095-1096` the no-naipe case | ✅ PASS |
+| SAL-11 | `expectLayoutMatrix` on both screens | `M:1496` (8 people and a request); `S:831` (3 states) | ✅ PASS |
+| SAL-12 | 5 files have no UI literal and are off the guard list | `test/presentation/l10n/ui_literal_guard_test.dart:122` `expect(offenders, isEmpty)` | ✅ PASS (unchanged since iteration 1) |
+| SAL-13 | Texts are word for word; notifiers read `l10nProvider` | Iteration 1 evidence still holds; the fix round adds no text | ✅ PASS |
+| SAL-14 | Every §6.9 and §6.10 state still renders | Full suite green (2989) | ✅ PASS |
+| SAL-15 | The Visitante screen keeps working | `test/presentation/screens/room_visitor/visitor_room_screen_test.dart:197` group green; the Visitante uses only `RoomLyrics`, with `compact` off by default | ✅ PASS |
 
-### Author-reported deviations
+**Status**: ❌ Gaps present (SAL-04 one clause; SAL-09 two clauses). Lesson L-038 applies: every clause of a compound AC needs its own assertion.
 
-| Deviation | Judgment |
-| --------- | -------- |
-| `RoomFixedPanel` caps the footer (Mestre 50 %, Cantor 70 %), scrolls inside, primary first | Within SAL-11 ("scroll inside itself rather than overflow"); 70 % is written into UI_SPEC §6.10. Reverse order is pinned: M1 killed by SAL-04. Accepted. |
-| SAL-10 tested only without the metronome row | Behavior holds: a verifier probe (metronome on, and offline) at 4 sizes × 100/130 % passed 16/16. Test gap only (gap 4). |
-| SAL-09 test uses one-word lines | Accepted with a spec-precision note (gap 3). |
-| Two existing master tests changed (scroll first) | `master_room_screen_test.dart:756-772`, `:1284-1289`: same assertions, only the scrollable is chosen; not weakened. Accepted. |
-| Not done: icons on "Silenciar"/primary; letter + full name per naipe option | Not in any SAL AC. "com ícone" on the primary predates this feature in UI_SPEC §6.9. Follow-up, not a gap of this spec. |
+### Iteration-1 gaps
+
+| Gap | Status | Evidence |
+| --- | ------ | -------- |
+| M15: `_isCompact` untested | ✅ Closed | `S:1118-1161`: renders at 640 and 844 dp and asserts values that differ. Mutants N and O are killed. |
+| `MasterRoomControls` scrolled out of the footer | ✅ Closed | SAL-04 extended; `M:1537` |
+| SAL-09 precision | ✅ Closed in the wording (two lines ≤ 130 %, one line past it). Coverage is still missing at 200 %. | Gap 3 below |
+| SAL-10 without the metronome row | ✅ Closed | `S:1076` `MixTrackRow` whole |
+
+### Author decisions judged
+
+| Decision | Judgment |
+| -------- | -------- |
+| Real Geist font for the SAL-04/09/10 fit tests | Accepted. A phone draws Geist, and the square test font is much wider, so it would fail layouts that fit on a real phone. The fake-font `expectLayoutMatrix` still checks overflow and tap targets at every scale. `loadGeistFonts` does not load Geist Mono, so the times fall back to the wider test font, which errs on the safe side. |
+| No naipe on a 640 dp phone: only the options are guaranteed | Accepted as written in SAL-10: choosing a naipe is the next step (REH-29). AGENTS §3 asks for mute at one tap, and here the singer may need to scroll the footer. The orchestrator should confirm this choice with the user, since the spec marks no confirmation. Mutant K (`footerFromTop` off) survives, because at 100/130 % the no-naipe footer fits whole, so its order never shows. It is equivalent within the spec's matrix. |
+| T13 and T14 in one commit | Accepted as a documented deviation (tasks.md T14). Both screens moved onto the shared `RoomLayout`/`RoomSilenceButton`, and either commit alone leaves the other screen's tests red. |
+| `IntrinsicWidth` around "Sair" | Accepted. It fixes a real bug and has a regression test at `S:1113`. |
 
 ---
 
 ## Discrimination Sensor
 
-Temp worktree of 837fdfe outside both project folders; one mutant at a time; affected test dirs run.
+The sensor ran in a temp `git worktree` of 35dc979, under the session scratchpad, outside both project folders. `app_database.g.dart` was copied in and `flutter pub get` was run. Mutants were applied one at a time, and each run covered the affected screen and widget test files. No mutant failed to compile: every killing run failed on assertions.
 
 | # | File | Mutation | Killed? |
 | - | ---- | -------- | ------- |
-| M1 | `master_room_screen.dart:677` | `RoomFixedPanel` scrolls top-first (`reverse: true` removed) | ✅ SAL-04 |
-| M2 | `master_room_screen.dart:353` | "Silenciar" also in the scrolling body | ✅ SAL-02, SAL-03 |
-| M3 | `master_room_screen.dart:789` | "Silenciar" removed from the footer | ✅ |
-| M4 | `master_room_screen.dart:165` | "Encerrar" and "Sala 4827" swapped | ✅ SAL-01 |
-| M5 | `master_room_screen.dart:178` | Requests button only with 2+ requests | ✅ SAL-01 |
-| M6 | `master_room_screen.dart:666` | Footer cap 0.5 → 0.2 | ✅ SAL-02 |
-| M7 | `master_room_screen.dart:168` | "Encerrar" disabled | ✅ SAL-05 |
-| M8 | `singer_room_screen.dart:322` | `keepCurrentInView: false` | ✅ SAL-09 |
-| M9 | `lyric_view.dart:124` | Never scrolls to the current line | ✅ |
-| M10 | `naipe_selector.dart:32` | Option height 56 → 48 | ✅ SAL-06 |
-| M11 | `singer_room_screen.dart:221` | Title back to `titlePage` (32) | ✅ SAL-07, SAL-08 |
-| M12 | `singer_room_screen.dart:156` | Singer footer cap 0.7 → 0.5 | ✅ SAL-10, SAL-11 |
-| M13 | `singer_room_screen.dart:441` | Naipe out of the singer footer | ✅ SAL-06, SAL-10 |
-| M14 | `lib/l10n/app_localizations_pt.dart:491` | "Encerrar a sala?" reworded | ✅ SAL-05, SAL-13 |
-| M15 | `singer_room_screen.dart:182` | `_compactHeight` 700 → 0 (never compact) | ❌ Survived |
+| A | `lib/presentation/screens/room_master/master_room_screen.dart:838` | Master footer never compact: "Silenciar" never beside the primary | ❌ Survived |
+| B | `lib/presentation/screens/room_singer/singer_room_screen.dart:223` | Compact song name `listTitle` → `titleRoom` | ✅ SAL-09, SAL-10 |
+| C | `singer_room_screen.dart:359` | `PlaybackProgress.compact` always off | ✅ SAL-09, SAL-10 |
+| D | `singer_room_screen.dart:449` | `silenceBesidePrimary` always false (offline compact) | ❌ Survived |
+| E | `singer_room_screen.dart:163` | Lyric minimum 2 lines → 1 line at ≤ 130 % | ⚪ Survived, equivalent: no matrix state ≤ 130 % needs the footer to give way (verifier probe, below) |
+| F | `master_room_screen.dart:752` | `RoomLayout` ignores `minMiddle` (the footer takes everything) | ❌ Survived: breaks SAL-09 at 200 % (probe) |
+| G | `master_room_screen.dart:179` | Requests button `liveRegion: false` | ✅ |
+| H | `master_room_screen.dart:846` | Play/pause icon condition flipped | ✅ |
+| I | `lib/presentation/widgets/naipe_selector.dart:93` | Option without its full name (`sublabel: null`) | ✅ |
+| J | `lib/presentation/widgets/buttons.dart:322` | `_IconLabel` never shows the icon | ✅ |
+| K | `singer_room_screen.dart:167` | `footerFromTop` always false | ⚪ Survived, equivalent within the spec's matrix (see decisions) |
+| L | `master_room_screen.dart:615` | "Silenciar" never on the metronome row at 130 % (`<= 1.3` → `< 1.0`) | ✅ SAL-10 |
+| N | `naipe_selector.dart:76` | `collapsed` ignored | ✅ SAL-09, SAL-10 |
+| O | `lib/presentation/widgets/lyric_view.dart:45` | Compact card padding = roomy | ✅ M15 test, SAL-09 |
+| P | `buttons.dart:218` | `TonalButton` ignores `minHeight` | ✅ |
 
-**Sensor depth**: lightweight+ (15 behavior mutants, plus one invalid compile-error variant of M4 discarded and rerun as a real swap).
-**Result**: 15/16 killed (M15 survived) - FAIL.
-Real-tree `git status --porcelain` matched the empty pre-sensor baseline after both scratch worktrees were removed.
+**Verifier probe (scratch only).** In a copy of the singer test, the current-line card was checked against the lyrics area at 4 sizes × {1.0 and 1.3 with two-line lyrics, 2.0 with one-word lines} × {chosen naipe, metronome, offline, no naipe}. Real code: 48/48 passed. Mutant F: 12 failures, all at 2.0. Mutants E and K: 48/48 passed.
+
+**Sensor depth**: lightweight+ (15 behavior mutants, 1 probe).
+**Result**: 10/15 killed, 2 equivalent (E, K), 3 survived (A, D, F). FAIL.
+After the scratch worktree was removed, the real tree's `git status --porcelain` matched the empty pre-sensor baseline.
 
 ---
 
@@ -88,22 +103,23 @@ Real-tree `git status --porcelain` matched the empty pre-sensor baseline after b
 - `dart format --set-exit-if-changed lib test`: exit 0
 - `flutter analyze`: no issues
 - `py -3 scripts/check_layers.py --root .`: OK
-- `flutter test`: 2901 passed, 0 failed (run as `test/presentation test/infrastructure` = 1722 under parallel load, and `test/data test/domain test/e2e test/main_test.dart` = 1179)
-- Skipped: none
+- `flutter test` (whole suite, one run): 2989 passed, 0 failed, 0 skipped (iteration 1: 2901; +88 tests)
 
-### Flaky `singer_room_notifier_test` ("with a real room" › "Sair" leaves…)
+### Flaky tests
 
-Not caused by this feature. The diff touches `singer_room_notifier.dart` only for texts and formatting, and nothing in `lib/infrastructure` or `lib/data`. On `develop` the "with a real room" group passed 5/5 while a 1722-test run ran in parallel; that loaded run (feature branch) also passed this test. Errno 10054 is a Windows connection reset during `TcpSessionTransport.send` (`lib/infrastructure/network/tcp_session_transport.dart:83`, `await write` rethrows a flush on a reset peer), a pre-existing transport race on leave.
+- **`singer_room_notifier_test` (TCP errno 10054)**: iteration 1 already traced this to a pre-existing connection-reset race in `TcpSessionTransport.send` on leave (`lib/infrastructure/network/tcp_session_transport.dart:83`). Nothing new.
+- **`active_room_rehearsal_test` REH-56** ("closing as a singer…": `until(departures.contains('Ana'))`): this feature cannot cause it. The test builds `ActiveRoomNotifier` with a real `TcpSessionTransport`, `RoomSessionController` and `RoomRehearsals`. The only dependency the diff touches is the generated l10n file, and only by adding keys. `git diff develop..HEAD` leaves `active_room_notifier.dart`, `lib/data`, `lib/domain` and `lib/infrastructure` unchanged, and the test asserts names, not texts. It waits for a departure message over real TCP after the singer closes, which is the same leave-over-TCP race as the 10054 flake. Under parallel load (the sensor running), both files passed 5/5 runs in a row, and the whole suite passed once.
 
 ---
 
 ## Gaps and Fix Plans
 
-1. **Surviving mutant M15 - compact layout untested (Major, blocks PASS).** `singer_room_screen.dart:182` `_isCompact` drives the smaller gaps of the header, lyrics and panel below 700 dp (spec Assumptions "Compact height", UI_SPEC §6.10 "Telas baixas"); no test tells 640 from 844.
-   - Fix task: in `singer_room_screen_test.dart` layout group, assert a gap that differs, e.g. the space between `NaipeSelector` bottom and `MixSlider` top is `CantaeSpacing.space2` at 360×640 and `CantaeSpacing.space4` at 390×844.
-2. **Spec-precision gap - Goal vs SAL-04 (Minor).** The Goal says "rehearsal controls at one tap, without scrolling"; SAL-04 only names the primary and "Silenciar". A verifier probe (8 people, metronome on, stopped) found `MasterRoomControls` partly scrolled out of the master footer: 8 dp at 320×640 100 %, 120 dp at 320×640 130 %, and also at 360×640 130 % (the cut part is the disabled-reason lines at the top of the controls). Decide: accept (SAL-04 as written), or add an AC for the loop/metronome row.
-3. **Spec-precision gap - SAL-09 (Minor).** "Fully visible" is unreachable for a lyric line that wraps taller than the lyrics area at 640 dp; the test uses one-word lines. Also, one previous line shows at every height (`LyricView` has one), so "WHILE below 700 dp" has no observable difference for the line count. Tighten SAL-09 wording if it matters.
-4. **Coverage gap - SAL-10 without the metronome row (Minor).** Behavior verified by probe; add the metronome-on state to the loop at `singer_room_screen_test.dart:946` so it stays pinned.
+1. **Mutant A: SAL-04 "below 700 dp, Silenciar beside the primary" untested (Major).**
+   - Fix task: in the `M` layout group, render the 8-person room at 360×640 and assert that the centers of "Silenciar" and `PrimaryButton` share one line. At 390×844, assert that "Silenciar" ends above the primary.
+2. **Mutant D: SAL-09 compact "Silenciar beside Reconectar agora" untested (Major).**
+   - Fix task: in the `S` M15 test, or a sibling, render offline at 360×640 and assert that "Silenciar" and "Reconectar agora" share one line. At 390×844, assert they do not.
+3. **Mutant F: SAL-09 at 200 % untested (Major).** The spec says "every size and scale of the matrix", but the fit loop at `S:1041` runs only 1.0 and 1.3. The code holds (the probe passed 48/48).
+   - Fix task: add 2.0 to that loop with one-line lyrics (the spec's "one line past 130 %"), so that `RoomLayout.minMiddle` is pinned.
 
 ---
 
@@ -111,15 +127,22 @@ Not caused by this feature. The diff touches `singer_room_notifier.dart` only fo
 
 | Requirement | New Status |
 | ----------- | ---------- |
-| SAL-01..08, SAL-10..15 | ✅ Verified |
-| SAL-09 | ⚠️ Verified with spec-precision gap; compact layout needs a test (M15) |
+| SAL-01..03, SAL-05..08, SAL-10..15 | ✅ Verified |
+| SAL-04 | ❌ Needs test (clause "beside the primary below 700 dp") |
+| SAL-09 | ❌ Needs tests (200 %; "Silenciar" beside "Reconectar agora") |
+
+---
+
+## Iteration 1
+
+FAIL. M15 (`_isCompact`) survived. The other gaps were spec precision: `MasterRoomControls` missing from SAL-04, the wording of SAL-09, and SAL-10 without the metronome row. The fix round 718a390..35dc979 closed all four. It also added compact-mode rules to SAL-04 and SAL-09, and three of those rules shipped without tests. This is iteration 2 of 3. Escalate to the user if iteration 3 still fails.
 
 ---
 
 ## Summary
 
-**Overall**: ❌ Not Ready - one small test missing.
-**Spec-anchored check**: 15/15 ACs have evidence; 2 spec-precision gaps flagged (Goal vs SAL-04, SAL-09).
-**Sensor**: 15/16 killed (M15 survived).
-**Gate**: 2901 passed, 0 failed; format, analyze, layers green.
-**Next step**: fix task 1, then re-verify.
+**Overall**: ❌ Not Ready. Three tests are missing; no product code needs to change.
+**Spec-anchored check**: 13/15 ACs fully covered; SAL-04 is missing 1 clause and SAL-09 is missing 2.
+**Sensor**: 10/15 killed, 2 equivalent, 3 survived (A, D, F).
+**Gate**: 2989 passed, 0 failed; format, analyze and layers green.
+**Next step**: fix tasks 1-3, then iteration 3.

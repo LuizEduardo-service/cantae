@@ -417,8 +417,8 @@ Seen once or not yet corroborated. Tracked, not trusted.
 ### L-070 - Every screen-size breakpoint gets a test that renders just below and just above it and asserts a value that differs.
 - signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `presentation/screens` · harmful: 0
 - features: telas-sala
-- evidence: M15 lib/presentation/screens/room_singer/singer_room_screen.dart:182 (presentation/screens)
-- last seen: 2026-12-23T12:57:13Z
+- evidence: M15 lib/presentation/screens/room_singer/singer_room_screen.dart:182 (presentation/screens) (+1 more)
+- last seen: 2026-12-23T14:31:07Z
 
 ### L-071 - When a Goal promises no scrolling for a group of controls, each AC must name every control in that group.
 - signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `specs` · harmful: 0
@@ -437,6 +437,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - features: telas-sala
 - evidence: SAL-10 singer_room_screen_test.dart:946 (presentation/screens)
 - last seen: 2026-12-23T12:57:13Z
+
+### L-074 - When an AC holds at every scale of the layout matrix, run its fit assertion at every scale, 200 % included, not only at 100 % and 130 %.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: telas-sala
+- evidence: validation.md mutant F (master_room_screen.dart:752), SAL-09 (tests)
+- last seen: 2026-12-23T14:31:07Z
 
 ## Quarantined (failed when applied - ignore)
 

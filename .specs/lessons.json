@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 74,
+  "next_id": 75,
   "lessons": [
     {
       "id": "L-003",
@@ -1226,10 +1226,11 @@
       "recurrence": 1,
       "harmful": 0,
       "evidence": [
-        "M15 lib/presentation/screens/room_singer/singer_room_screen.dart:182 (presentation/screens)"
+        "M15 lib/presentation/screens/room_singer/singer_room_screen.dart:182 (presentation/screens)",
+        "validation.md mutants A, D (master_room_screen.dart:838, singer_room_screen.dart:449) (presentation/screens)"
       ],
       "created": "2026-12-23T12:57:13Z",
-      "last_seen": "2026-12-23T12:57:13Z"
+      "last_seen": "2026-12-23T14:31:07Z"
     },
     {
       "id": "L-071",
@@ -1284,6 +1285,24 @@
       ],
       "created": "2026-12-23T12:57:13Z",
       "last_seen": "2026-12-23T12:57:13Z"
+    },
+    {
+      "id": "L-074",
+      "key": "surviving_mutant::when an ac holds at every scale of the layout matrix run its fit assertion at every scale 200 included not only at 100 and 130",
+      "text": "When an AC holds at every scale of the layout matrix, run its fit assertion at every scale, 200 % included, not only at 100 % and 130 %.",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "telas-sala"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md mutant F (master_room_screen.dart:752), SAL-09 (tests)"
+      ],
+      "created": "2026-12-23T14:31:07Z",
+      "last_seen": "2026-12-23T14:31:07Z"
     }
   ]
 }
