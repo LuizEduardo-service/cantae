@@ -1548,6 +1548,26 @@ void main() {
     group('real font', () {
       setUpAll(loadGeistFonts);
 
+      // 200 %: with 8 people the primary and "Silenciar" stay whole; the
+      // loop and metronome row may need the footer to scroll (SAL-04).
+      for (final size in layoutMatrixSizes) {
+        testWidgets(
+            'with 8 people "Silenciar" and the primary are whole at '
+            '${size.width.toInt()}x${size.height.toInt()} 2.0 (SAL-04)',
+            (tester) async {
+          await pump(
+            tester,
+            _state(view: _view(people: eight, metronomeOn: true)),
+            size: size,
+            textScale: 2,
+          );
+
+          expect(tester.takeException(), isNull);
+          expectFullyVisible(tester, find.byType(PrimaryButton), size);
+          expectFullyVisible(tester, find.text('Silenciar'), size);
+        });
+      }
+
       // The 25-min warning sits in the fixed top block, not in the footer
       // scroll (ui-reviewer round 2).
       for (final size in layoutMatrixSizes) {

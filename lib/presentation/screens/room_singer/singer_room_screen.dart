@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -190,13 +191,7 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
                 // The lyrics area keeps a whole current line of two lines (one
                 // past 130 %); below that the footer gives way and scrolls
                 // (SAL-09, SAL-10).
-                minMiddle: LyricView.currentLineHeight(
-                  context,
-                  lines:
-                      MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 1 : 2,
-                  compact: _isCompact(context),
-                ),
-                // Without a naipe, the choice is the next step (REH-29).
+                minMiddle: _lyricsMinimum(context, state),
                 footerController: _footer,
                 // Without a naipe, the choice is the next step (REH-29; user
                 // decision 2026-12-23). On a short phone the naipe already
@@ -228,8 +223,36 @@ StatusPillVariant _pillOf(MemberConnection connection) => switch (connection) {
         StatusPillVariant.offline,
     };
 
+/// Compact mode: a short phone, or any phone past 130 %, where the text
+/// takes the room a short screen lacks.
 bool _isCompact(BuildContext context) =>
-    MediaQuery.sizeOf(context).height < CantaeSpacing.compactScreenHeight;
+    MediaQuery.sizeOf(context).height < CantaeSpacing.compactScreenHeight ||
+    _largeText(context);
+
+bool _largeText(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(1) > 1.3;
+
+/// Past 130 %: the song name and the master line scroll with the lyrics;
+/// only the progress stays fixed above them (SAL-09).
+bool _titleScrolls(BuildContext context) => _largeText(context);
+
+/// The lyrics area keeps the current-line card whole for the song's
+/// tallest line, measured at the lyrics width and the text scale (SAL-09).
+double _lyricsMinimum(BuildContext context, SingerRoomState state) {
+  final compact = _isCompact(context);
+  final width = math.min(
+          MediaQuery.sizeOf(context).width, CantaeSpacing.maxContentWidth) -
+      2 * CantaeSpacing.space5;
+  final lines = [
+    for (final line in state.timedLyrics)
+      LyricView.linesOf(context, line.text, width: width, compact: compact),
+  ];
+  return LyricView.currentLineHeight(
+    context,
+    lines: lines.isEmpty ? 1 : lines.reduce(math.max),
+    compact: compact,
+  );
+}
 
 /// The song name, the master line and the progress, fixed above the lyrics
 /// (SAL-07).
@@ -241,39 +264,58 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<CantaeColors>()!;
-    final compact = _isCompact(context);
-    final gap = compact ? CantaeSpacing.space2 : CantaeSpacing.space4;
+    final gap =
+        _isCompact(context) ? CantaeSpacing.space2 : CantaeSpacing.space4;
+    final titleScrolls = _titleScrolls(context);
     return Padding(
       padding: EdgeInsets.only(top: gap),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            header: true,
-            // Smaller than the current lyric line (SAL-08); on a short phone
-            // a list title, so a long name keeps to one line and the lyrics
-            // keep their room (SAL-09).
-            child: Text(
-              state.songName ?? context.l10n.roomOf(state.masterName),
-              style: (compact
-                      ? CantaeTypography.listTitle
-                      : CantaeTypography.titleRoom)
-                  .copyWith(color: colors.text),
-            ),
-          ),
-          const SizedBox(height: CantaeSpacing.space1),
-          Text(
-            state.masterLine,
-            style: CantaeTypography.body.copyWith(color: colors.text2),
-          ),
+          if (!titleScrolls) _TitleLines(state: state),
           if (state.load == MemberLoad.ready) ...[
-            SizedBox(height: gap),
+            if (!titleScrolls) SizedBox(height: gap),
             _Progress(state: state, position: notifier.position),
           ],
         ],
       ),
+    );
+  }
+}
+
+/// The song name and "Mestre: Marina".
+class _TitleLines extends StatelessWidget {
+  const _TitleLines({required this.state});
+
+  final SingerRoomState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<CantaeColors>()!;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          // Smaller than the current lyric line (SAL-08); on a short phone
+          // a list title, so a long name keeps to one line and the lyrics
+          // keep their room (SAL-09).
+          child: Text(
+            state.songName ?? context.l10n.roomOf(state.masterName),
+            style: (_isCompact(context)
+                    ? CantaeTypography.listTitle
+                    : CantaeTypography.titleRoom)
+                .copyWith(color: colors.text),
+          ),
+        ),
+        const SizedBox(height: CantaeSpacing.space1),
+        Text(
+          state.masterLine,
+          style: CantaeTypography.body.copyWith(color: colors.text2),
+        ),
+      ],
     );
   }
 }
@@ -296,6 +338,10 @@ class _Body extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (_titleScrolls(context)) ...[
+            _TitleLines(state: state),
+            SizedBox(height: gap),
+          ],
           if (state.rejoinFailed) ...[
             Semantics(
               liveRegion: true,

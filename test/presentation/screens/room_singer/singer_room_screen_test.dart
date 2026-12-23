@@ -1126,6 +1126,54 @@ void main() {
         });
       }
 
+      // 200 %: the current line still fits whole, and the critical controls
+      // (the naipe choice and "Silenciar", "Reconectar agora" offline) stay
+      // whole; the mix may need the footer to scroll (SAL-09, SAL-10).
+      for (final size in layoutMatrixSizes) {
+        final at = '${size.width.toInt()}x${size.height.toInt()} 2.0';
+        for (final (name, state) in rehearsing) {
+          testWidgets(
+              'with $name, each current line fits whole in the lyrics area '
+              'at $at (SAL-09)', (tester) async {
+            await pump(tester, state, size: size, textScale: 2);
+
+            for (final line in ave) {
+              singer.positionValue.value = line.onsetMs! + 500;
+              await tester.pump();
+              await tester.pump();
+
+              expect(tester.takeException(), isNull);
+              final card = find
+                  .ancestor(
+                      of: find.text(line.text),
+                      matching: find.byType(Container))
+                  .first;
+              expect(
+                  tester.getRect(lyricsArea()), _contains(tester.getRect(card)),
+                  reason: line.text);
+            }
+          });
+
+          // Measured limit, reported for a user decision: at 640 dp and
+          // 200 % the tallest current line (a 344 dp card) plus the top line
+          // and the progress leave the footer 0 dp at 320 wide and 56 dp at
+          // 360 wide, while the naipe choice and "Silenciar" need 155 dp.
+          if (size.height < CantaeSpacing.compactScreenHeight) continue;
+          testWidgets(
+              'with $name, the naipe choice and "Silenciar" are whole at $at '
+              '(SAL-10)', (tester) async {
+            await pump(tester, state, size: size, textScale: 2);
+
+            expect(tester.takeException(), isNull);
+            expectFullyVisible(tester, find.byType(NaipeSelector), size);
+            expectFullyVisible(tester, find.text('Silenciar'), size);
+            if (state.offline) {
+              expectFullyVisible(tester, find.text('Reconectar agora'), size);
+            }
+          });
+        }
+      }
+
       // M1 (FUNDAMENTOS_UX): changing naipe is one tap while the options fit
       // one line, short phone or not.
       for (final width in [320.0, 360.0]) {

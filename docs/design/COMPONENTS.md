@@ -216,6 +216,7 @@ Componente compartilhado por Cantor, Mestre, Visitante e Modo solo.
 - Props: `lines` (só linhas com tempo, na ordem da letra), `cursor` (de `LyricCursor.at`, no domínio), `userVoicePart` (opcional; sem ele, não há "Próxima é sua"). "Próxima é sua" usa a cor do naipe (`VoicePartColors`, fundo do selo) e o texto diferente de "Próxima" diz o mesmo sem cor.
 - `keepCurrentInView` (padrão desligado): a cada nova linha atual, a área que rola anda, na hora e sem animação, até a linha ficar inteira à vista. Usado na Tela do Cantor, onde a letra é a única área que rola.
 - `compact` (padrão desligado): cartão da linha atual com recuo `space2` em vez de `space4`, para celular baixo.
+- `LyricView.linesOf(context, text, width:, compact:)` diz quantas linhas um texto ocupa como linha atual num cartão dessa largura.
 - `LyricView.currentLineHeight(context, lines:, compact:)` mede a altura do cartão da linha atual com o selo do naipe e `lines` linhas de letra, na escala da fonte: é o mínimo que a Tela do Cantor guarda para a letra.
 - Nas salas, só o `LyricView` (e o `PlaybackProgress`) se reconstrói a cada posição.
 

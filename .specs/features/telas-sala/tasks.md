@@ -393,7 +393,7 @@ T14 → T15 → T16 → T17 → T18 → T19 → T20
 
 ---
 
-### T19: Current line whole at 200 % [ ]
+### T19: Current line whole at 200 % [x]
 
 **What**: The lyrics minimum is the measured height of the real current line at the lyrics width; on short phones above 130 % the title and master line scroll with the lyrics and the footer keeps only the naipe choice and "Silenciar" fixed; measured limits reported where the screen cannot hold them (sev 3, Verifier gap 3).
 **Where**: `lib/presentation/screens/room_singer/singer_room_screen.dart`
@@ -402,8 +402,8 @@ T14 → T15 → T16 → T17 → T18 → T19 → T20
 
 **Done when**:
 
-- [ ] Real-font SAL-09 loop at 2.0 passes where the screen can hold it; limits documented
-- [ ] `RoomLayout` ignoring `minMiddle` fails a test
+- [x] Real-font SAL-09 loop at 2.0 passes at the 4 sizes; SAL-10 at 2.0 passes at 844 and 960 dp; the 640 dp limit is measured and documented
+- [x] `RoomLayout` ignoring `minMiddle` fails a test
 
 **Tests**: widget
 **Gate**: quick

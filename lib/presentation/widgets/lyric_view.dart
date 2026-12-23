@@ -44,6 +44,25 @@ class LyricView extends StatelessWidget {
   static double _cardPadding(bool compact) =>
       compact ? CantaeSpacing.space2 : CantaeSpacing.space4;
 
+  /// How many lines [text] takes as the current line in a card [width]
+  /// wide, at the context's text scale (SAL-09).
+  static int linesOf(BuildContext context, String text,
+      {required double width, bool compact = false}) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: DefaultTextStyle.of(context)
+            .style
+            .merge(CantaeTypography.lyricActive),
+      ),
+      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: math.max(0, width - 2 * _cardPadding(compact)));
+    final lines = painter.computeLineMetrics().length;
+    painter.dispose();
+    return lines;
+  }
+
   /// The height of the current-line card with a naipe detail and [lines]
   /// lines of lyrics, at the context's text scale: what a lyrics area needs
   /// to show the current line whole (SAL-09).

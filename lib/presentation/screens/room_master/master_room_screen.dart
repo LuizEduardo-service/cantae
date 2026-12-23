@@ -684,15 +684,19 @@ class RoomListeningPanel extends StatelessWidget {
       collapseChoice: collapseNaipe,
     );
     final mix = MixSlider(mix: listening.mix, onChanged: onMix);
-    // A short phone: the mix first, then the naipe next to "Silenciar" and
-    // the primary, so a footer that scrolls (last rows in view) hides the
-    // mix before the naipe choice.
+    // A short phone: the mix (and the metronome row past 130 %) first, then
+    // the naipe next to "Silenciar" and the primary, so a footer that
+    // scrolls (last rows in view) hides the mix before the naipe choice.
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (compact) ...[
           mix,
+          if (showClickRow && !silenceInline) ...[
+            SizedBox(height: gap),
+            clickRow,
+          ],
           if (showNaipe) ...[SizedBox(height: gap), naipe],
         ] else ...[
           if (showNaipe) ...[
@@ -701,7 +705,7 @@ class RoomListeningPanel extends StatelessWidget {
           ],
           mix,
         ],
-        if (showClickRow) ...[
+        if (showClickRow && (silenceInline || !compact)) ...[
           SizedBox(height: gap),
           if (silenceInline) withSilence(clickRow) else clickRow,
         ],
