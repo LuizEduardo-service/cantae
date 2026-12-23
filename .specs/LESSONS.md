@@ -414,6 +414,30 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: ui-reviewer (project)
 - last seen: 2026-12-23T01:48:21Z
 
+### L-070 - Every screen-size breakpoint gets a test that renders just below and just above it and asserts a value that differs.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `presentation/screens` · harmful: 0
+- features: telas-sala
+- evidence: M15 lib/presentation/screens/room_singer/singer_room_screen.dart:182 (presentation/screens)
+- last seen: 2026-12-23T12:57:13Z
+
+### L-071 - When a Goal promises no scrolling for a group of controls, each AC must name every control in that group.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `specs` · harmful: 0
+- features: telas-sala
+- evidence: SAL-04 vs Goal; validation.md gap 2 (specs)
+- last seen: 2026-12-23T12:57:13Z
+
+### L-072 - Fully visible ACs for text must state the longest content they hold, or tests pick content that always fits.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `specs` · harmful: 0
+- features: telas-sala
+- evidence: SAL-09 singer_room_screen_test.dart:914 (specs)
+- last seen: 2026-12-23T12:57:13Z
+
+### L-073 - Fits-on-screen tests use the tallest state the AC allows, such as optional rows turned on.
+- signal: `spec_deviation` · recurrence: 1 feature(s) · scope: `presentation/screens` · harmful: 0
+- features: telas-sala
+- evidence: SAL-10 singer_room_screen_test.dart:946 (presentation/screens)
+- last seen: 2026-12-23T12:57:13Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

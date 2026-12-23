@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 70,
+  "next_id": 74,
   "lessons": [
     {
       "id": "L-003",
@@ -1212,6 +1212,78 @@
       ],
       "created": "2026-12-23T01:48:21Z",
       "last_seen": "2026-12-23T01:48:21Z"
+    },
+    {
+      "id": "L-070",
+      "key": "surviving_mutant::every screen size breakpoint gets a test that renders just below and just above it and asserts a value that differs",
+      "text": "Every screen-size breakpoint gets a test that renders just below and just above it and asserts a value that differs.",
+      "signal": "surviving_mutant",
+      "scope": "presentation/screens",
+      "status": "candidate",
+      "features": [
+        "telas-sala"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M15 lib/presentation/screens/room_singer/singer_room_screen.dart:182 (presentation/screens)"
+      ],
+      "created": "2026-12-23T12:57:13Z",
+      "last_seen": "2026-12-23T12:57:13Z"
+    },
+    {
+      "id": "L-071",
+      "key": "spec_precision_gap::when a goal promises no scrolling for a group of controls each ac must name every control in that group",
+      "text": "When a Goal promises no scrolling for a group of controls, each AC must name every control in that group.",
+      "signal": "spec_precision_gap",
+      "scope": "specs",
+      "status": "candidate",
+      "features": [
+        "telas-sala"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SAL-04 vs Goal; validation.md gap 2 (specs)"
+      ],
+      "created": "2026-12-23T12:57:13Z",
+      "last_seen": "2026-12-23T12:57:13Z"
+    },
+    {
+      "id": "L-072",
+      "key": "spec_precision_gap::fully visible acs for text must state the longest content they hold or tests pick content that always fits",
+      "text": "Fully visible ACs for text must state the longest content they hold, or tests pick content that always fits.",
+      "signal": "spec_precision_gap",
+      "scope": "specs",
+      "status": "candidate",
+      "features": [
+        "telas-sala"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SAL-09 singer_room_screen_test.dart:914 (specs)"
+      ],
+      "created": "2026-12-23T12:57:13Z",
+      "last_seen": "2026-12-23T12:57:13Z"
+    },
+    {
+      "id": "L-073",
+      "key": "spec_deviation::fits on screen tests use the tallest state the ac allows such as optional rows turned on",
+      "text": "Fits-on-screen tests use the tallest state the AC allows, such as optional rows turned on.",
+      "signal": "spec_deviation",
+      "scope": "presentation/screens",
+      "status": "candidate",
+      "features": [
+        "telas-sala"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SAL-10 singer_room_screen_test.dart:946 (presentation/screens)"
+      ],
+      "created": "2026-12-23T12:57:13Z",
+      "last_seen": "2026-12-23T12:57:13Z"
     }
   ]
 }
