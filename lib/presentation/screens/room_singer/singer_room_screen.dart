@@ -177,12 +177,8 @@ StatusPillVariant _pillOf(MemberConnection connection) => switch (connection) {
         StatusPillVariant.offline,
     };
 
-/// Below this height the lyrics and the footer use smaller gaps (UI_SPEC
-/// §6.10 "Telas baixas"); not a size of any element.
-const double _compactHeight = 700;
-
 bool _isCompact(BuildContext context) =>
-    MediaQuery.sizeOf(context).height < _compactHeight;
+    MediaQuery.sizeOf(context).height < CantaeSpacing.compactScreenHeight;
 
 /// The header above, then the banners and the lyrics: the only area that
 /// scrolls (SAL-07).

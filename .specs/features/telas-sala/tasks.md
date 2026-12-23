@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/telas-sala/spec.md`
 **Design**: none (layout and text source only; the spec, UI_SPEC §6.9/§6.10 and the approved preview are the design)
 **Branch**: `feature/telas-sala`
-**Status**: Done (9 tasks, execution inline by a delegated worker)
+**Status**: In Progress (fix round after Verifier FAIL and ui-reviewer REJECTED: T10–T14)
 
 **Rules for every task:** tests assert spec outcomes, not code; a text moved to the ARB keeps its words (SAL-13), so the existing tests that read it stay unchanged; new ARB keys are prefixed `masterRoom…`, `singerRoom…`, `roomLoop…` and sit beside the room keys, not at the end of the file (the parallel feature appends there); colors and sizes only from `theme/`; every bug found gets a red regression test in the fix commit.
 
@@ -56,6 +56,12 @@ T6 → T7
 
 ```
 T8 → T9
+```
+
+### Phase 4: Fix round (Verifier gaps 1–4, ui-reviewer findings)
+
+```
+T10 → T11 → T12 → T13 → T14
 ```
 
 ---
@@ -224,6 +230,95 @@ T8 → T9
 
 ---
 
+### T10: Room size tokens [x]
+
+**What**: `CantaeSpacing.roomOptionHeight` (56), `roomActionHeight` (56), `buttonIcon` (20) and `compactScreenHeight` (700) replace the literals in `naipe_selector.dart` and `singer_room_screen.dart`; DESIGN_SYSTEM.md §4 lists them.
+**Where**: `lib/presentation/theme/cantae_spacing.dart`
+**Depends on**: None (phase order)
+**Requirement**: AGENTS §3 (no literal sizes), ui-reviewer severity 1
+
+**Done when**:
+
+- [x] The tokens exist with their documented values; no 56 or 700 literal left in the two files
+
+**Tests**: unit
+**Gate**: quick
+
+---
+
+### T11: Button icon and room height [ ]
+
+**What**: `PrimaryButton` and `TonalButton` take an optional `icon` (before the label, out of semantics) and an optional `minHeight`; COMPONENTS.md updated.
+**Where**: `lib/presentation/widgets/buttons.dart`
+**Depends on**: T10
+**Requirement**: UI_SPEC §6.9 "com ícone", COMPONENTS room footer 56 dp
+
+**Done when**:
+
+- [ ] The icon shows before the label and the screen reader reads only the label
+- [ ] `minHeight` raises the button's minimum height
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T12: Naipe option with letter and name [ ]
+
+**What**: each `NaipeSelector` option shows the letter on top and the full name below in caption, wrapping, inside the 56 dp option; when the names' words do not fit their segment, the options stack (none chosen) or collapse to the choice + "Trocar"; a `collapsed` flag forces the choice + "Trocar" (compact room). `SegmentedOption.sublabel` in `SegmentedControl`. COMPONENTS.md updated.
+**Where**: `lib/presentation/widgets/naipe_selector.dart`
+**Depends on**: T11
+**Requirement**: SAL-06, UI_SPEC "Naipe sempre com cor, letra e nome"
+
+**Done when**:
+
+- [ ] At 320, 360 and 390 dp at 100 % the four SATB options show letter and name
+- [ ] No name breaks mid-word; when a word does not fit, the options stack or collapse
+- [ ] `collapsed` with a choice shows the choice and "Trocar"
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T13: Master room footer fits with 8 people [ ]
+
+**What**: a shared `RoomLayout` (top block, middle, footer) sizes the footer to the room left after the top block and a minimum middle, instead of a fixed share; the requests button is a live region; the primary (play / pause icon) and "Silenciar" (speaker icon) are 56 dp. SAL-04 extended to `MasterRoomControls`.
+**Where**: `lib/presentation/screens/room_master/master_room_screen.dart`
+**Depends on**: T12
+**Requirement**: SAL-02, SAL-04, SAL-11
+
+**Done when**:
+
+- [ ] With 8 people, `MasterRoomControls`, "Silenciar" and the primary are whole at the 4 sizes at 100 % and 130 %
+- [ ] The requests button is a live region
+- [ ] Primary and "Silenciar" are ≥ 56 dp with their icons
+- [ ] Layout matrix passes
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T14: Cantor lyrics never crushed [ ]
+
+**What**: the Cantor uses `RoomLayout` with a minimum lyrics height that holds a whole two-line current line at the current scale (one line above 130 %); the footer gives way first and scrolls inside itself. Below 700 dp the compact mode collapses the naipe to the choice + "Trocar", hides "Seu naipe", puts "Silenciar" on the metronome row's line and tightens the current-line card. Primary and "Silenciar" with icons, 56 dp. SAL-09 reworded.
+**Where**: `lib/presentation/screens/room_singer/singer_room_screen.dart`
+**Depends on**: T13
+**Requirement**: SAL-06, SAL-09, SAL-10, SAL-11
+
+**Done when**:
+
+- [ ] With real two-line lyrics, the current line is whole in the lyrics area at the 4 sizes at 100 % and 130 %, with the metronome on, offline, and with a chosen naipe
+- [ ] Naipe, mix and "Silenciar" are whole on screen in the same states (metronome on included)
+- [ ] Compact mode below 700 dp is tested against a 844 dp screen (Verifier M15)
+- [ ] Layout matrix passes; full gate green
+
+**Tests**: widget
+**Gate**: build (end of feature)
+
+---
+
 ## Diagram-Definition Cross-Check
 
 | Task | Depends On (task body) | Diagram Shows | Status |
@@ -237,6 +332,11 @@ T8 → T9
 | T7 | T6 | T6 → T7 | ✅ |
 | T8 | None (phase order) | start of Phase 3 | ✅ |
 | T9 | T8 | T8 → T9 | ✅ |
+| T10 | None (phase order) | start of Phase 4 | ✅ |
+| T11 | T10 | T10 → T11 | ✅ |
+| T12 | T11 | T11 → T12 | ✅ |
+| T13 | T12 | T12 → T13 | ✅ |
+| T14 | T13 | T13 → T14 | ✅ |
 
 ## Test Co-location Validation
 
@@ -251,3 +351,8 @@ T8 → T9
 | T7 | Room widget | widget | widget | ✅ |
 | T8 | Room screen | widget | widget | ✅ |
 | T9 | Room screen | widget | widget | ✅ |
+| T10 | Theme tokens | unit | unit | ✅ |
+| T11 | Shared widget | widget | widget | ✅ |
+| T12 | Room widget | widget | widget | ✅ |
+| T13 | Room screen | widget | widget | ✅ |
+| T14 | Room screen | widget | widget | ✅ |

@@ -27,10 +27,6 @@ class NaipeSelector extends StatefulWidget {
     required this.onChanged,
   });
 
-  /// Each option's height, above the 48 dp minimum: the naipe is the
-  /// singer's most frequent choice in the room (SAL-06).
-  static const double _optionHeight = 56;
-
   /// Horizontal room a name needs inside its segment.
   static const double _segmentPadding = CantaeSpacing.space2 * 2;
 
@@ -117,7 +113,7 @@ class _NaipeSelectorState extends State<NaipeSelector> {
               ),
           ],
           selected: selected,
-          minSegmentHeight: NaipeSelector._optionHeight,
+          minSegmentHeight: CantaeSpacing.roomOptionHeight,
           onChanged: (key) {
             if (key == null) return;
             setState(() => _changing = false);
