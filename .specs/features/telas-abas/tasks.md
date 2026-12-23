@@ -274,7 +274,7 @@ T12 → T13 → T14 → T15 → T16 → T17
 
 ---
 
-### T13: Entrar em sala with the keyboard open [ ]
+### T13: Entrar em sala with the keyboard open [x]
 
 **What**: While the keyboard is open the "Entrar como" footer hides and the code card scrolls into view, so the code field and "Entrar" sit fully above the keyboard; without it, "Entrar" is reachable above the footer.
 **Where**: `lib/presentation/screens/room_join/room_join_screen.dart`
@@ -283,8 +283,8 @@ T12 → T13 → T14 → T15 → T16 → T17
 
 **Done when**:
 
-- [ ] 320×640 and 360×640, 100/130/200 %, Cantor and Visitante, 260 dp keyboard: no overflow, code field and "Entrar" inside the area above the keyboard (red first)
-- [ ] Every matrix size and scale without keyboard: "Entrar" and the code field reachable, above the footer
+- [x] 320×640 and 360×640, 100/130/200 %, Cantor and Visitante, 260 dp keyboard: no overflow, code field and "Entrar" inside the area above the keyboard (red first)
+- [x] Every matrix size and scale without keyboard: "Entrar" and the code field reachable, above the footer
 
 **Tests**: widget
 **Gate**: quick

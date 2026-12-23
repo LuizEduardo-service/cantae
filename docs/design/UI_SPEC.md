@@ -158,7 +158,7 @@ Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no 
 - **Topo:** ‹ Ensaiar. Título "Entrar em sala".
 - **Conteúdo:** card com frase "Digite o código que aparece na tela do Mestre." (ou "…na tela de <Mestre>." com uma sala escolhida), `CodeInput` e [P] Entrar (ativo com 4 dígitos); banner de estado; "Salas neste Wi‑Fi" com `RoomTile`s (Mestre e música, **sem código**).
 - **Código:** nunca anunciado no Wi‑Fi (NET-01); o cantor sempre digita o que vê na tela do Mestre. Tocar um `RoomTile` escolhe a sala e põe o foco no campo; "Entrar" pede só a ela. Sem sala escolhida, o app pede às salas encontradas, uma por vez, até uma aceitar o código.
-- **Rodapé:** "Entrar como" com o `SegmentedControl` "Cantor" / "Visitante" ("Cantor" ao abrir). Com "Visitante", a frase "Visitantes acompanham a letra e só ouvem o áudio se o Mestre liberar.". Enquanto o pedido espera, o controle fica desativado. Com fonte grande em tela estreita, o rodapé ocupa no máximo metade da tela e rola (o controle vem primeiro).
+- **Rodapé:** "Entrar como" com o `SegmentedControl` "Cantor" / "Visitante" ("Cantor" ao abrir). Com "Visitante", a frase "Visitantes acompanham a letra e só ouvem o áudio se o Mestre liberar.". Enquanto o pedido espera, o controle fica desativado. Com fonte grande em tela estreita, o rodapé ocupa no máximo metade da tela e rola (o controle vem primeiro). Com o teclado aberto, o rodapé some e o card do código sobe: campo e "Entrar" ficam inteiros acima do teclado.
 - **Estados (banner):**
 
 | Estado | Título | Ação |

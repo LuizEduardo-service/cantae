@@ -35,6 +35,10 @@ class _RoomJoinScreenState extends ConsumerState<RoomJoinScreen> {
   final _code = TextEditingController();
   final _codeFocus = FocusNode();
   bool _named = false;
+  final _cardKey = GlobalKey();
+
+  /// Whether the card was brought above the keyboard since it opened.
+  bool _cardShownOverKeyboard = false;
 
   JoinRoomNotifier get _notifier => ref.read(joinRoomProvider.notifier);
 
@@ -88,6 +92,20 @@ class _RoomJoinScreenState extends ConsumerState<RoomJoinScreen> {
     final state = ref.watch(joinRoomProvider);
     final awaiting = state.phase == JoinPhase.awaiting;
     final selected = state.selectedRoom;
+    // With the keyboard open, the footer hides and the code card scrolls
+    // into view, so the field and "Entrar" sit above it (ABA-09).
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    if (!keyboardOpen) {
+      _cardShownOverKeyboard = false;
+    } else if (_named && !_cardShownOverKeyboard) {
+      _cardShownOverKeyboard = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final card = _cardKey.currentContext;
+        if (card == null || !card.mounted) return;
+        Scrollable.ensureVisible(card,
+            alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+      });
+    }
 
     return CantaeScaffold(
       topLeft: NavPill(
@@ -111,6 +129,7 @@ class _RoomJoinScreenState extends ConsumerState<RoomJoinScreen> {
                 ),
                 const SizedBox(height: CantaeSpacing.space4),
                 _CodeCard(
+                  key: _cardKey,
                   controller: _code,
                   focusNode: _codeFocus,
                   state: state,
@@ -157,7 +176,7 @@ class _RoomJoinScreenState extends ConsumerState<RoomJoinScreen> {
                   ),
               ],
             ),
-      footer: !_named
+      footer: !_named || keyboardOpen
           ? null
           : _RoleChoice(
               role: state.memberRole,
@@ -223,6 +242,7 @@ class _RoleChoice extends StatelessWidget {
 
 class _CodeCard extends StatelessWidget {
   const _CodeCard({
+    super.key,
     required this.controller,
     required this.focusNode,
     required this.state,
