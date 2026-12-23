@@ -466,7 +466,7 @@ T21 → T22 → T23 → T24 → T25
 
 ---
 
-### T23: Naipe change in one tap wherever the options fit [ ]
+### T23: Naipe change in one tap wherever the options fit [x]
 
 **What**: ui-reviewer round 3 sev 3: in split mode the naipe collapsed whenever the mix's scrolling part scrolled. Now it collapses only when the options stack (`NaipeSelector` on its own) or the fixed rows themselves scroll (`RoomLayout.fixedController`).
 **Where**: `lib/presentation/screens/room_singer/singer_room_screen.dart`
@@ -475,7 +475,7 @@ T21 → T22 → T23 → T24 → T25
 
 **Done when**:
 
-- [ ] The reachability tests assert one tap where the options fit one line, red before the change
+- [x] The reachability tests assert one tap where the options fit one line, red before the change
 
 **Tests**: widget
 **Gate**: quick

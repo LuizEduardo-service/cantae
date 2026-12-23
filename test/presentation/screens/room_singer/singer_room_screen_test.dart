@@ -805,6 +805,21 @@ void main() {
     Finder inLyrics(Finder finder) =>
         find.descendant(of: lyricsArea(), matching: finder);
 
+    // The current line's card whole in the lyrics area. Round 4 (controls,
+    // then the mix, then the lyrics): where the naipe options stay open for
+    // a one-tap change and leave the area shorter than the card, its top
+    // stays in view instead.
+    void expectLineInLyrics(WidgetTester tester, Finder card, String text) {
+      final area = tester.getRect(lyricsArea());
+      final rect = tester.getRect(card);
+      if (find.text('Trocar').evaluate().isEmpty && area.height < rect.height) {
+        expect(rect.top, greaterThanOrEqualTo(area.top - 0.5), reason: text);
+        expect(rect.top, lessThan(area.bottom), reason: text);
+        return;
+      }
+      expect(area, _contains(rect), reason: text);
+    }
+
     // Fully on screen and not cut by any scroll area it sits in.
     void expectFullyVisible(WidgetTester tester, Finder finder, Size screen) {
       final rect = tester.getRect(finder);
@@ -1069,9 +1084,7 @@ void main() {
                         of: find.text(line.text),
                         matching: find.byType(Container))
                     .first;
-                expect(tester.getRect(lyricsArea()),
-                    _contains(tester.getRect(card)),
-                    reason: line.text);
+                expectLineInLyrics(tester, card, line.text);
               }
             });
 
@@ -1150,9 +1163,7 @@ void main() {
                       of: find.text(line.text),
                       matching: find.byType(Container))
                   .first;
-              expect(
-                  tester.getRect(lyricsArea()), _contains(tester.getRect(card)),
-                  reason: line.text);
+              expectLineInLyrics(tester, card, line.text);
             }
           });
 
@@ -1255,6 +1266,25 @@ void main() {
               if (state.offline) {
                 expectReachable(tester, find.text('Reconectar agora'), size);
               }
+
+              // M1: "Trocar" (two taps) only where the options do not fit
+              // one line.
+              if (find.text('Trocar').evaluate().isEmpty) return;
+              await tester.tap(find.text('Trocar'));
+              await tester.pumpAndSettle();
+              final options = [
+                for (final name in ['Soprano', 'Contralto', 'Tenor', 'Baixo'])
+                  find.descendant(
+                      of: find.byType(NaipeSelector),
+                      matching: find.text(name)),
+              ].where((option) => option.evaluate().isNotEmpty);
+              expect(options.length, greaterThan(1));
+              final tops = {
+                for (final option in options)
+                  tester.getTopLeft(option).dy.round(),
+              };
+              expect(tops.length, greaterThan(1),
+                  reason: 'the options fit one line, yet took two taps');
             });
           }
         }

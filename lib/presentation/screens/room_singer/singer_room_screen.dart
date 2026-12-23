@@ -50,11 +50,12 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
   bool _leaving = false;
 
   final _footer = ScrollController();
+  final _fixed = ScrollController();
 
-  /// Measured: the naipe options fit one line, but open they push the
-  /// footer past its room, so only the choice and "Trocar" show (M1 allows
-  /// the second tap only then). Measured again whenever what shapes the
-  /// footer changes.
+  /// Measured: the naipe options fit one line, but open they make even the
+  /// fixed rows scroll, so only the choice and "Trocar" show (M1 allows the
+  /// second tap only then; options that stack collapse on their own).
+  /// Measured again whenever what shapes the footer changes.
   bool _collapseNaipe = false;
   Object? _footerShape;
 
@@ -109,8 +110,8 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
     }
     if (_collapseNaipe || state.listening.naipe == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_footer.hasClients || _collapseNaipe) return;
-      if (_footer.position.maxScrollExtent > 0) {
+      if (!mounted || !_fixed.hasClients || _collapseNaipe) return;
+      if (_fixed.position.maxScrollExtent > 0) {
         setState(() => _collapseNaipe = true);
       }
     });
@@ -145,6 +146,7 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
   @override
   void dispose() {
     _footer.dispose();
+    _fixed.dispose();
     unawaited(_toasts?.cancel());
     super.dispose();
   }
@@ -266,6 +268,7 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
                     footer(split ? RoomPanelPart.scrolling : RoomPanelPart.all),
                 footerFixed: split ? footer(RoomPanelPart.fixed) : null,
                 minFooter: (_mixHeight ?? 0) + CantaeSpacing.space3,
+                fixedController: _fixed,
               )
             : const SizedBox.shrink(),
       ),

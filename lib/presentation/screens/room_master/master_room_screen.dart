@@ -805,6 +805,7 @@ class RoomLayout extends StatefulWidget {
     this.footerController,
     this.footerFixed,
     this.minFooter = 0,
+    this.fixedController,
   });
 
   final Widget? top;
@@ -821,6 +822,9 @@ class RoomLayout extends StatefulWidget {
   /// one whole mix, so it can be dragged (controls, then the mix, then the
   /// lyrics).
   final double minFooter;
+
+  /// Lets the screen see whether even [footerFixed] scrolls.
+  final ScrollController? fixedController;
 
   /// A footer that scrolls shows its first rows instead of its last: the
   /// Cantor who has not chosen a naipe sees the options first.
@@ -885,7 +889,11 @@ class _RoomLayoutState extends State<RoomLayout> {
               ),
               // Only if even the fixed rows outgrow the screen (fake test
               // font, extreme scales) do they scroll.
-              child: SingleChildScrollView(reverse: true, child: fixed),
+              child: SingleChildScrollView(
+                controller: widget.fixedController,
+                reverse: true,
+                child: fixed,
+              ),
             ),
           ),
       ],
