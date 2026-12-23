@@ -71,6 +71,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     if (profile != null && !_filled) _fill(profile);
 
     return CantaeScaffold(
+      title: context.l10n.profileEditTitle,
       topLeft: NavPill(
         variant: NavPillVariant.back,
         label: context.l10n.profile,
@@ -89,12 +90,6 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    context.l10n.profileEditTitle,
-                    style:
-                        CantaeTypography.titlePage.copyWith(color: colors.text),
-                  ),
-                  const SizedBox(height: CantaeSpacing.space5),
                   ProfileForm(
                     name: _name,
                     naipe: _naipe,

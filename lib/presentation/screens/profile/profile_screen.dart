@@ -38,6 +38,8 @@ class ProfileScreen extends ConsumerWidget {
 
     // A tab root: the bar leads away, no "‹" (NAV-16).
     return CantaeScaffold(
+      // Capped growth, like every page title (UI_SPEC: up to 1.6×).
+      title: context.l10n.profile,
       body: profile.when(
         skipLoadingOnReload: true,
         loading: () => Center(
@@ -127,11 +129,6 @@ class _Loaded extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: CantaeSpacing.space4),
       children: [
-        Text(
-          l10n.profile,
-          style: CantaeTypography.titlePage.copyWith(color: colors.text),
-        ),
-        const SizedBox(height: CantaeSpacing.space5),
         _Card(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

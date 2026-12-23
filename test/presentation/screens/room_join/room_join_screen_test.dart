@@ -20,6 +20,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../fixtures/room_fakes.dart';
 import '../../../helpers/layout_matrix.dart';
+import '../../../helpers/title_scale.dart';
 
 // Failure modes (UI_SPEC §6.8; ROOM-01, 22..38, 51, 52, 55..58):
 // - searching starts before the person has a name; closing the name sheet
@@ -679,5 +680,16 @@ void main() {
         }
       }
     }
+  });
+
+  // ABA-09: the title stops growing like every page title.
+  testWidgets(
+      'at 200 % "Entrar em sala" is as large as the Biblioteca title '
+      '(ABA-09)', (tester) async {
+    final expected = await scaffoldTitleSize(tester, 2);
+    await tester.pumpWidget(joinScreen(MemberRole.singer, 2));
+    await tester.pumpAndSettle();
+
+    expect(renderedFontSize(tester, find.text('Entrar em sala')), expected);
   });
 }

@@ -291,7 +291,7 @@ T12 → T13 → T14 → T15 → T16 → T17
 
 ---
 
-### T14: Titles capped like the scaffold's [ ]
+### T14: Titles capped like the scaffold's [x]
 
 **What**: Perfil, Editar perfil and Entrar em sala put their title in `CantaeScaffold(title:)`, which caps its growth.
 **Where**: `lib/presentation/screens/profile/profile_screen.dart`
@@ -300,7 +300,7 @@ T12 → T13 → T14 → T15 → T16 → T17
 
 **Done when**:
 
-- [ ] At 200 % each title's text scale equals the Biblioteca title's (red first)
+- [x] At 200 % each title's text scale equals the Biblioteca title's (red first)
 
 **Tests**: widget
 **Gate**: quick
