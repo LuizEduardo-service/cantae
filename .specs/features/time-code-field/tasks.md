@@ -81,7 +81,7 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 ---
 
-### T3: Studio uses `TimeCodeField` [ ]
+### T3: Studio uses `TimeCodeField` [x]
 
 **What**: `SegmentRow` replaces `_TimeField` with the `pill` variant; #1 regression tests stay green.
 **Where**: `lib/presentation/widgets/segment_row.dart`
@@ -90,7 +90,7 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Existing `segment_row_test.dart` passes; a refused value still shows "Tempo inválido."
+- [x] Existing `segment_row_test.dart` passes; a refused value still shows "Tempo inválido."
 
 **Tests**: widget
 **Gate**: quick

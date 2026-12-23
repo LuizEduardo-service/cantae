@@ -142,8 +142,8 @@ Os formatos divergem: o Studio usa `mm:ss.s` (`TimeCode`) e o alinhamento usa `m
 | TCF-11 | P1: Envio | T2 | Done |
 | TCF-12 | P1: Envio | T2 | Done |
 | TCF-13 | P1: Formato | T1 | Done |
-| TCF-14 | P1: Formato | - | Pending |
-| TCF-15 | P1: Uso | - | Pending |
+| TCF-14 | P1: Formato | T3–T5 | In progress |
+| TCF-15 | P1: Uso | T3 | Done |
 | TCF-16 | P1: Uso | - | Pending |
 | TCF-17 | P1: Uso | - | Pending |
 | TCF-18 | P1: Uso | - | Pending |

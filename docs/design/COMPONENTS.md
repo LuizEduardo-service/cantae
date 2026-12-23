@@ -191,7 +191,7 @@ Alinhamento de faixas: selo, nome, campo de atraso (`0:00.4`, mono), botões M (
 ### `SegmentRow`
 Studio: um trecho do áudio-fonte por card (`surface`, raio `radiusLg`).
 - Linha do destino (toque abre "Destino do trecho", ≥ 44 dp): `SegmentTargetBadge` + nome + seta; à direita, a duração em mono. Sem destino: selo "?" e "Escolher naipe"; Playback: selo neutro "P"; naipe extra: selo neutro com a inicial.
-- Campos "Início" e "Fim" em `mm:ss.s` (Geist Mono). Enviam ao confirmar ou ao sair do campo; seguem o arraste da alça quando não estão em edição. Valor inválido: "Tempo inválido." abaixo do campo e o valor anterior fica.
+- Campos "Início" e "Fim": `TimeCodeField.pill`. Enviam ao confirmar ou ao sair do campo; seguem o arraste da alça quando não estão em edição. Valor inválido: "Tempo inválido." abaixo do campo e o valor anterior fica.
 - Mensagens do trecho, uma por linha: as de bloqueio em `onDanger`, "Trechos sobrepostos" em `warningInline`.
 - `TonalButton`s "Ouvir" (vira "Parar", positivo, durante a prévia) e "Remover". Leitor de tela: "Destino: Soprano", "Ouvir trecho de Soprano", "Remover trecho de Soprano", "Duração 05:00.0".
 - Props: `segment`, `customNaipes`, `issues`, `startInvalid`, `endInvalid`, `playing`, `onTarget`, `onType(edge, text)`, `onPreview`, `onStop`, `onRemove`. `describeSegmentTarget` (mesmo arquivo) é o único lugar que converte um destino em cor, letra e nome.
