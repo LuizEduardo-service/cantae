@@ -30,57 +30,56 @@ void main() {
       );
 
       expect(find.text('Soprano'), findsOneWidget);
-      expect(find.text('0:01.5'), findsOneWidget);
+      expect(find.text('00:01.5'), findsOneWidget);
+      expect(find.text('Atraso'), findsOneWidget);
       expect(find.widgetWithText(InkWell, 'M'), findsOneWidget);
       expect(find.widgetWithText(InkWell, 'S'), findsOneWidget);
     });
 
-    testWidgets('editing with a valid value calls onOffsetChanged in ms', (
-      tester,
-    ) async {
-      int? changedMs;
-      await tester.pumpWidget(
-        _wrap(
-          TrackAlignRow(
-            naipe: Naipe.soprano,
-            startDelayMs: 0,
-            muted: false,
-            solo: false,
-            onOffsetChanged: (ms) => changedMs = ms,
-            onMuteChanged: (_) {},
-            onSoloChanged: (_) {},
-          ),
-        ),
-      );
+    TrackAlignRow row(List<int> sent, {int ms = 0}) => TrackAlignRow(
+          naipe: Naipe.soprano,
+          startDelayMs: ms,
+          muted: false,
+          solo: false,
+          onOffsetChanged: sent.add,
+          onMuteChanged: (_) {},
+          onSoloChanged: (_) {},
+        );
 
-      await tester.enterText(find.byType(TextField), '0:01.5');
+    testWidgets(
+        'typing sends nothing; done sends the delay once in ms (TCF-16)',
+        (tester) async {
+      final sent = <int>[];
+      await tester.pumpWidget(_wrap(row(sent)));
+
+      await tester.enterText(find.byType(TextField), '00015');
+      await tester.pump();
+      expect(sent, isEmpty);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
 
-      expect(changedMs, 1500);
+      expect(sent, [1500]);
     });
 
-    testWidgets('editing with an invalid value does not call onOffsetChanged', (
-      tester,
-    ) async {
-      var called = false;
-      await tester.pumpWidget(
-        _wrap(
-          TrackAlignRow(
-            naipe: Naipe.soprano,
-            startDelayMs: 0,
-            muted: false,
-            solo: false,
-            onOffsetChanged: (_) => called = true,
-            onMuteChanged: (_) {},
-            onSoloChanged: (_) {},
-          ),
-        ),
-      );
+    testWidgets('an invalid delay reverts without a call (TCF-18)',
+        (tester) async {
+      final sent = <int>[];
+      await tester.pumpWidget(_wrap(row(sent, ms: 1500)));
 
-      await tester.enterText(find.byType(TextField), 'abc');
+      await tester.enterText(find.byType(TextField), '00999');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
 
-      expect(called, isFalse);
+      expect(sent, isEmpty);
+      expect(find.text('00:01.5'), findsOneWidget);
+    });
+
+    testWidgets('the screen reader says "Atraso de Soprano" (TCF-16)',
+        (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(_wrap(row([])));
+      expect(find.bySemanticsLabel('Atraso de Soprano'), findsOneWidget);
+      handle.dispose();
     });
 
     testWidgets('tapping M calls onMuteChanged with the toggled value', (

@@ -2056,6 +2056,18 @@ abstract class AppLocalizations {
   /// **'Testar trecho'**
   String get testSegment;
 
+  /// No description provided for @delay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atraso'**
+  String get delay;
+
+  /// No description provided for @delayOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atraso de {name}'**
+  String delayOf(String name);
+
   /// No description provided for @listenInLoop.
   ///
   /// In pt, this message translates to:

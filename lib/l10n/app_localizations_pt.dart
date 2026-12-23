@@ -1158,6 +1158,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get testSegment => 'Testar trecho';
 
   @override
+  String get delay => 'Atraso';
+
+  @override
+  String delayOf(String name) {
+    return 'Atraso de $name';
+  }
+
+  @override
   String get listenInLoop => 'Ouvir em loop';
 
   @override

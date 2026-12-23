@@ -97,7 +97,7 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 ---
 
-### T4: Delay field uses `TimeCodeField` [ ]
+### T4: Delay field uses `TimeCodeField` [x]
 
 **What**: `TrackAlignRow` uses the `compact` variant with label "Atraso" and screen reader "Atraso de {naipe}" (new ARB keys); calls `onOffsetChanged` once per valid submit; invalid reverts.
 **Where**: `lib/presentation/widgets/track_align_row.dart`, `lib/l10n/app_pt.arb`
@@ -106,7 +106,7 @@ T1 → T2 → T3 → T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Test: typing digits calls nothing; done calls `onOffsetChanged` once; `00:99.9` reverts without a call; shows `00:01.5` for 1500 ms
+- [x] Test: typing digits calls nothing; done calls `onOffsetChanged` once; `00:99.9` reverts without a call; shows `00:01.5` for 1500 ms
 
 **Tests**: widget
 **Gate**: quick

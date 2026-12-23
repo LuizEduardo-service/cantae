@@ -375,10 +375,12 @@ void main() {
       await tester.pumpWidget(_wrap(engine: engine, repo: repo));
       await tester.pumpAndSettle();
 
-      await tester.enterText(find.byType(TextField).first, '0:01.5');
+      // The delay is sent on done (TCF-08, TCF-16).
+      await tester.enterText(find.byType(TextField).first, '00015');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
 
-      expect(find.text('0:01.5'), findsOneWidget);
+      expect(find.text('00:01.5'), findsOneWidget);
     });
 
     testWidgets('tocar mudo/solo reflete visualmente na linha', (
@@ -462,7 +464,9 @@ void main() {
         await tester.pumpWidget(_wrap(engine: engine, repo: repo));
         await tester.pumpAndSettle();
 
-        await tester.enterText(find.byType(TextField).first, '0:01.5');
+        // The delay is sent on done (TCF-08, TCF-16).
+        await tester.enterText(find.byType(TextField).first, '00015');
+        await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pump();
 
         await tester.tap(find.text('‹ Ave Maria'));
@@ -485,7 +489,9 @@ void main() {
         await tester.pumpWidget(_wrap(engine: engine, repo: repo));
         await tester.pumpAndSettle();
 
-        await tester.enterText(find.byType(TextField).first, '0:01.5');
+        // The delay is sent on done (TCF-08, TCF-16).
+        await tester.enterText(find.byType(TextField).first, '00015');
+        await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pump();
 
         await tester.tap(find.text('‹ Ave Maria'));
@@ -498,7 +504,7 @@ void main() {
 
         expect(find.text('Descartar alterações?'), findsNothing);
         expect(find.text('route:song-detail:song-1'), findsNothing);
-        expect(find.text('0:01.5'), findsOneWidget);
+        expect(find.text('00:01.5'), findsOneWidget);
       },
     );
 
@@ -508,7 +514,9 @@ void main() {
       final repo = _FakeSongRepository(initialSong: _songWith());
       await tester.pumpWidget(_wrap(engine: engine, repo: repo));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField).first, '0:01.5');
+      // The delay is sent on done (TCF-08, TCF-16).
+      await tester.enterText(find.byType(TextField).first, '00015');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
 
       await tester.binding.handlePopRoute();

@@ -10,6 +10,7 @@ import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
 import 'mute_solo_toggle.dart';
 import 'naipe_labels.dart';
+import 'time_code_field.dart';
 
 /// `mm:ss.s` formatting shared by [TrackAlignRow]'s offset field.
 abstract final class TrackAlignDuration {
@@ -79,61 +80,33 @@ class TrackAlignRow extends StatefulWidget {
 }
 
 class _TrackAlignRowState extends State<TrackAlignRow> {
-  late final TextEditingController _controller;
-  late final FocusNode _focusNode;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(
-      text: TrackAlignDuration.format(widget.startDelayMs),
-    );
-    _focusNode = FocusNode();
-    _focusNode.addListener(_handleFocusChange);
-  }
-
-  @override
-  void didUpdateWidget(TrackAlignRow oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.startDelayMs != widget.startDelayMs) {
-      final formatted = TrackAlignDuration.format(widget.startDelayMs);
-      if (_controller.text != formatted) {
-        _controller.text = formatted;
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _focusNode.removeListener(_handleFocusChange);
-    _focusNode.dispose();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _handleFocusChange() {
-    if (!_focusNode.hasFocus) {
-      _revertIfInvalid();
-    }
-  }
-
-  void _revertIfInvalid() {
-    if (TrackAlignDuration.parse(_controller.text) == null) {
-      _controller.text = TrackAlignDuration.format(widget.startDelayMs);
-    }
-  }
-
-  void _handleChanged(String value) {
-    final ms = TrackAlignDuration.parse(value);
-    if (ms != null && ms >= 0) {
-      widget.onOffsetChanged(ms);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
+    final name = naipeLabel(context.l10n, widget.naipe,
+        customNaipe: widget.customNaipe, division: widget.division);
+    final fieldWidth = MediaQuery.textScalerOf(context)
+        .scale(CantaeSpacing.timeFieldCompactWidth);
+    final delay = SizedBox(
+      width: fieldWidth,
+      child: TimeCodeField.compact(
+        label: context.l10n.delay,
+        semanticLabel: context.l10n.delayOf(name),
+        ms: widget.startDelayMs,
+        onSubmit: widget.onOffsetChanged,
+      ),
+    );
 
+    return LayoutBuilder(builder: (context, box) {
+      // With a large font the delay drops below the name instead of
+      // squeezing it (TCF-19).
+      final inline = box.maxWidth - 2 * CantaeSpacing.space3 >=
+          2 * fieldWidth + 2 * CantaeSpacing.minTouchTarget;
+      return _card(colors, name, delay, inline);
+    });
+  }
+
+  Widget _card(CantaeColors colors, String name, Widget delay, bool inline) {
     return Container(
       decoration: BoxDecoration(
         color: colors.surface,
@@ -156,28 +129,15 @@ class _TrackAlignRowState extends State<TrackAlignRow> {
               const SizedBox(width: CantaeSpacing.space2),
               Expanded(
                 child: Text(
-                  naipeLabel(context.l10n, widget.naipe,
-                      customNaipe: widget.customNaipe,
-                      division: widget.division),
+                  name,
                   style: CantaeTypography.body.copyWith(color: colors.text),
                 ),
               ),
-              SizedBox(
-                width: 76,
-                child: TextField(
-                  controller: _controller,
-                  focusNode: _focusNode,
-                  textAlign: TextAlign.right,
-                  onChanged: _handleChanged,
-                  onSubmitted: (_) => _revertIfInvalid(),
-                  style: CantaeTypography.mono.copyWith(color: colors.text),
-                  decoration: const InputDecoration(
-                    isDense: true,
-                    border: InputBorder.none,
-                  ),
-                ),
-              ),
               const SizedBox(width: CantaeSpacing.space2),
+              if (inline) ...[
+                delay,
+                const SizedBox(width: CantaeSpacing.space2),
+              ],
               MuteSoloToggle(
                 label: 'M',
                 semanticLabel: context.l10n.mute,
@@ -193,6 +153,10 @@ class _TrackAlignRowState extends State<TrackAlignRow> {
               ),
             ],
           ),
+          if (!inline) ...[
+            const SizedBox(height: CantaeSpacing.space2),
+            Align(alignment: AlignmentDirectional.centerEnd, child: delay),
+          ],
           const SizedBox(height: CantaeSpacing.space2),
           Opacity(
             opacity: widget.muted ? 0.25 : 1.0,

@@ -186,7 +186,7 @@ Círculo `accentSoft` com a foto de perfil ou a inicial do nome (`listTitle`, `o
 - Props: `name`, `photoPath` (caminho já resolvido; nulo sem foto), `size`. As telas usam `ProfilePhotoAvatar`, que resolve o arquivo guardado no perfil.
 
 ### `TrackAlignRow`
-Alinhamento de faixas: selo, nome, campo de atraso (`0:00.4`, mono), botões M (mudo) e S (solo) via `MuteSoloToggle`, forma de onda deslocada. Mudo esmaece a onda (25%); solo destaca o card com borda `accent`.
+Alinhamento de faixas: selo, nome, campo de atraso (`TimeCodeField.compact`, rótulo "Atraso", leitor "Atraso de Soprano"; com fonte grande desce para baixo do nome), botões M (mudo) e S (solo) via `MuteSoloToggle`, forma de onda deslocada. Mudo esmaece a onda (25%); solo destaca o card com borda `accent`.
 
 ### `SegmentRow`
 Studio: um trecho do áudio-fonte por card (`surface`, raio `radiusLg`).

@@ -27,6 +27,10 @@ abstract final class CantaeSpacing {
   /// Below this screen height a room uses its compact layout (UI_SPEC §6.10
   /// "Telas baixas").
   static const double compactScreenHeight = 700;
+
+  /// A compact `TimeCodeField` at 100 % font (`00:00.0` in mono plus its
+  /// padding); scale it with the system font.
+  static const double timeFieldCompactWidth = 92;
 }
 
 /// Corner radii from `docs/design/DESIGN_SYSTEM.md` §5.
