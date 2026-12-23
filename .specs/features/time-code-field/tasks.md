@@ -202,7 +202,7 @@ T7 → T8 → T9 → T10 → T11 → T12
 
 ---
 
-### T10: System back sends the field being edited [ ]
+### T10: System back sends the field being edited [x]
 
 **What**: `TrackAlignScreen` blocks the pop while a field has focus; on a blocked pop it drops the focus (sending the value) and then asks if there is an unsaved change, else leaves.
 **Where**: `lib/presentation/screens/track_align/track_align_screen.dart`
@@ -211,7 +211,7 @@ T7 → T8 → T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Red first: type a delay without done, system back → "Descartar alterações?"
+- [x] Red first: type a delay without done, system back → "Descartar alterações?"
 
 **Tests**: widget
 **Gate**: quick

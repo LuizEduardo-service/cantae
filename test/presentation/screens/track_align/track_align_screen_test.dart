@@ -565,6 +565,53 @@ void main() {
       },
     );
 
+    // Regression (ui-reviewer): the value being typed was lost on system
+    // back, and the screen left without asking.
+    testWidgets('system back sends the delay being typed, then asks (TCF-25)',
+        (tester) async {
+      await tester.pumpWidget(_wrap(
+          engine: _FakeAudioPlaybackEngine(),
+          repo: _FakeSongRepository(initialSong: _songWith())));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(TextField).first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, '00015');
+      await tester.pump();
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Descartar alterações?'), findsOneWidget);
+      expect(find.text('00:01.5'), findsOneWidget);
+    });
+
+    testWidgets(
+        'system back with a field focused and nothing changed leaves '
+        '(TCF-25)', (tester) async {
+      final router = _buildRouter();
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          audioPlaybackEngineProvider
+              .overrideWithValue(_FakeAudioPlaybackEngine()),
+          songRepositoryProvider
+              .overrideWithValue(_FakeSongRepository(initialSong: _songWith())),
+        ],
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      ));
+      router.go('/songs/song-1');
+      await tester.pumpAndSettle();
+      router.push('/track-align/song-1');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(TextField).first);
+      await tester.pumpAndSettle();
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Descartar alterações?'), findsNothing);
+      expect(find.text('route:song-detail:song-1'), findsOneWidget);
+    });
+
     testWidgets('system back with unsaved changes asks first too (NAV-21)',
         (tester) async {
       final engine = _FakeAudioPlaybackEngine();

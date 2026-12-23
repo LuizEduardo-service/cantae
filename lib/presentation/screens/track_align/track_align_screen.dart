@@ -62,10 +62,15 @@ class TrackAlignScreen extends ConsumerWidget {
     // System back asks like "‹" does (NAV-21).
     final unsaved = ref
         .watch(trackAlignProvider(songId).select((s) => s.hasUnsavedChanges));
-    return PopScope(
-      canPop: !unsaved,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _handleBack(context, ref.read(trackAlignProvider(songId)));
+    return _BackGuard(
+      unsaved: unsaved,
+      onBlocked: () {
+        final state = ref.read(trackAlignProvider(songId));
+        if (state.hasUnsavedChanges) {
+          _handleBack(context, state);
+        } else {
+          Navigator.maybePop(context);
+        }
       },
       child: _screen(context, ref),
     );
@@ -110,6 +115,53 @@ class TrackAlignScreen extends ConsumerWidget {
         );
     }
   }
+}
+
+/// Holds system back while there are unsaved changes or a field is being
+/// edited. An edit in progress loses the focus first, so its value is sent
+/// before [onBlocked] decides (TCF-25).
+class _BackGuard extends StatefulWidget {
+  const _BackGuard({
+    required this.unsaved,
+    required this.onBlocked,
+    required this.child,
+  });
+
+  final bool unsaved;
+  final VoidCallback onBlocked;
+  final Widget child;
+
+  @override
+  State<_BackGuard> createState() => _BackGuardState();
+}
+
+class _BackGuardState extends State<_BackGuard> {
+  bool _editing = false;
+
+  Future<void> _blocked() async {
+    if (_editing) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      // The focus change sends the value in a microtask; the next frame
+      // rebuilds the PopScope, so a clean pop is no longer held.
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return;
+    }
+    widget.onBlocked();
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+        canPop: !widget.unsaved && !_editing,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _blocked();
+        },
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onFocusChange: (editing) => setState(() => _editing = editing),
+          child: widget.child,
+        ),
+      );
 }
 
 class _StateScaffold extends StatelessWidget {
