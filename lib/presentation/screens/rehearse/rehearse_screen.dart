@@ -28,7 +28,7 @@ class RehearseScreen extends ConsumerStatefulWidget {
 }
 
 class _RehearseScreenState extends ConsumerState<RehearseScreen> {
-  ValueListenable<bool>? _visible;
+  ValueListenable<TickerModeData>? _visible;
 
   RoomBrowserNotifier get _browser => ref.read(roomBrowserProvider.notifier);
 
@@ -43,7 +43,7 @@ class _RehearseScreenState extends ConsumerState<RehearseScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final visible = TickerMode.getNotifier(context);
+    final visible = TickerMode.getValuesNotifier(context);
     if (identical(visible, _visible)) return;
     _visible?.removeListener(_onVisibility);
     _visible = visible..addListener(_onVisibility);
@@ -51,7 +51,7 @@ class _RehearseScreenState extends ConsumerState<RehearseScreen> {
   }
 
   void _onVisibility() {
-    if (_visible!.value) {
+    if (_visible!.value.enabled) {
       _browser.start();
     } else {
       _browser.stop();
