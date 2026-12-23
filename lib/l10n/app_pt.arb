@@ -958,5 +958,171 @@
   "openSettings": "Abrir ajustes",
   "@openSettings": {
     "description": "Action that opens the system settings."
-  }
+  },
+  "libraryImport": "Importar",
+  "libraryLoadErrorTitle": "Não foi possível carregar sua biblioteca",
+  "libraryLoadErrorMessage": "Verifique o armazenamento do aparelho e tente de novo.",
+  "libraryEmptyTitle": "Nenhuma música ainda",
+  "libraryEmptyMessage": "Cadastre sua primeira música ou importe um pacote .cantae para começar.",
+  "libraryCreateFirstSong": "Cadastrar primeira música",
+  "libraryOpenPackage": "Abrir pacote .cantae",
+  "libraryNearbyRehearsal": "Tem ensaio rolando por perto?",
+  "libraryJoinRoom": "Entrar em sala",
+  "libraryFilterAll": "Todas",
+  "libraryFilterCreated": "Criadas",
+  "libraryFilterReceived": "Recebidas",
+  "librarySongCount": "{count, plural, =0{0 músicas} =1{1 música} other{{count} músicas}}",
+  "@librarySongCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySortName": "Nome (A-Z)",
+  "librarySortLastRehearsed": "Último ensaio",
+  "libraryNothingFound": "Nada encontrado",
+  "libraryNothingFoundFor": "Nada encontrado para \"{query}\"",
+  "@libraryNothingFoundFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryClearSearch": "Limpar busca",
+  "profilePhotosOpenFailed": "Não deu para abrir as fotos.",
+  "profilePhotoInvalid": "Escolha uma foto JPG, PNG ou HEIC de até 10 MB.",
+  "profilePhotoStoreFailed": "Não deu para guardar a foto. Tente de novo.",
+  "profileChoosePhoto": "Escolher foto (opcional)",
+  "profileRemovePhoto": "Remover foto",
+  "profileDisplayName": "Nome de exibição",
+  "profileNameHint": "Digite seu nome para continuar.",
+  "profileDefaultNaipe": "Naipe padrão (opcional)",
+  "profileLoading": "Carregando seu perfil…",
+  "profileLoadError": "Não deu para abrir seu perfil.",
+  "profileThemeLight": "Claro",
+  "profileThemeDark": "Escuro",
+  "profileThemeSystem": "Sistema",
+  "profileThemeLightHelp": "Fundo claro sempre.",
+  "profileThemeDarkHelp": "Fundo escuro, bom para ensaiar com pouca luz.",
+  "profileThemeSystemHelp": "Segue o tema do celular.",
+  "profileThemeLightApplied": "Tema claro aplicado.",
+  "profileThemeDarkApplied": "Tema escuro aplicado.",
+  "profileThemeSystemApplied": "Tema do sistema aplicado.",
+  "profileNameShown": "Meu nome visível nas salas.",
+  "profileNameHidden": "Meu nome oculto nas salas.",
+  "profileAppearance": "Aparência",
+  "profileInRoomsShow": "Nas salas, mostrar",
+  "profileMyName": "Meu nome",
+  "profilePrivacy": "Privacidade e exclusão",
+  "profilePrivacyWithSize": "Privacidade e exclusão, {size}",
+  "@profilePrivacyWithSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "profileNoDefaultNaipe": "Sem naipe padrão",
+  "profileSaved": "Perfil salvo.",
+  "profileEditTitle": "Editar perfil",
+  "profileSave": "Salvar perfil",
+  "songChoiceReadError": "Não foi possível ler a biblioteca.",
+  "songChoiceEmpty": "Sua biblioteca ainda não tem músicas. A sala funciona sem música.",
+  "songChoiceTitle": "Música da sala",
+  "songChoiceNone": "Sem música",
+  "songChoiceRowLabel": "{title}, {subtitle}",
+  "@songChoiceRowLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "subtitle": {
+        "type": "String"
+      }
+    }
+  },
+  "roomCreateEndTitle": "Encerrar sala?",
+  "roomCreateEndMessage": "Quem está na sala ou pedindo para entrar vai sair dela.",
+  "roomCreateEnd": "Encerrar sala",
+  "roomCreateFailedTitle": "Não foi possível criar a sala.",
+  "roomCreateFailedMessage": "Confira se o Wi‑Fi está ligado e tente de novo.",
+  "roomCreateVisible": "Visível neste Wi‑Fi",
+  "roomCreateStart": "Começar a conduzir",
+  "roomCreateGenerating": "Gerando código",
+  "roomCreateNoSong": "Nenhuma música escolhida",
+  "roomCreateChooseSong": "Escolher música",
+  "roomCreateChangeSong": "Trocar música",
+  "roomCreateNobodyAsked": "Ninguém pediu para entrar ainda",
+  "roomCreateAsking": "Pedindo para entrar · {count}",
+  "@roomCreateAsking": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomCreateInRoom": "Na sala · {count} de 8",
+  "@roomCreateInRoom": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomCreateYou": "Você",
+  "roomCreateMaster": "Mestre",
+  "roomCreateSinger": "Cantor",
+  "roomCreateSongSection": "Música",
+  "roomCreateChange": "Trocar",
+  "roomJoinTitle": "Entrar em sala",
+  "roomJoinHint": "Digite o código que aparece na tela do Mestre.",
+  "roomJoinHintMaster": "Digite o código que aparece na tela de {master}.",
+  "@roomJoinHintMaster": {
+    "placeholders": {
+      "master": {
+        "type": "String"
+      }
+    }
+  },
+  "roomJoinAs": "Entrar como",
+  "roomJoinSinger": "Cantor",
+  "roomJoinVisitorNote": "Visitantes acompanham a letra e só ouvem o áudio se o Mestre liberar.",
+  "roomJoinEnter": "Entrar",
+  "roomJoinTheMaster": "o Mestre",
+  "roomJoinSearching": "Procurando salas…",
+  "roomJoinAwaitingTitle": "Aguardando {master} aprovar",
+  "@roomJoinAwaitingTitle": {
+    "placeholders": {
+      "master": {
+        "type": "String"
+      }
+    }
+  },
+  "roomJoinAwaitingMessage": "O pedido aparece na tela do Mestre.",
+  "roomJoinCodeNotFoundTitle": "Código não encontrado",
+  "roomJoinCodeNotFoundMessage": "Confira o código na tela do Mestre.",
+  "roomJoinTypeAgain": "Digitar de novo",
+  "roomJoinRejectedTitle": "Entrada recusada",
+  "roomJoinRejectedMessage": "{master} não aprovou a entrada.",
+  "@roomJoinRejectedMessage": {
+    "placeholders": {
+      "master": {
+        "type": "String"
+      }
+    }
+  },
+  "roomJoinOtherRoom": "Escolher outra sala",
+  "roomJoinFullTitle": "Sala cheia (8 de 8)",
+  "roomJoinFullMessage": "A sala já tem o máximo de pessoas.",
+  "roomJoinVersionTitle": "Versão do app incompatível",
+  "roomJoinVersionMessage": "Atualize o Cantaê nos dois aparelhos.",
+  "roomJoinExpiredTitle": "O Mestre não respondeu",
+  "roomJoinExpiredMessage": "O pedido passou do tempo sem resposta.",
+  "roomJoinLostTitle": "Não foi possível falar com a sala",
+  "roomJoinLostMessage": "Confira o Wi‑Fi e tente de novo.",
+  "roomJoinMasterChangedTitle": "A sala mudou de Mestre",
+  "roomJoinMasterChangedMessage": "Peça para entrar de novo.",
+  "roomJoinAskAgain": "Pedir para entrar de novo"
 }

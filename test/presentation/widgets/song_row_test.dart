@@ -5,6 +5,7 @@ import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/widgets/song_row.dart';
 import 'package:cantae/presentation/widgets/voice_part_badge.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/layout_matrix.dart';
@@ -255,6 +256,46 @@ void main() {
           expectTextNotCut(tester, find.text('Mz2'));
         },
       );
+    });
+
+    // ABA-14: a long title at 200 % wraps to 2 lines at most, badges below.
+    testWidgets(
+        'a long title at 320 dp and 200 % takes 2 lines at most, '
+        'badges below it (ABA-14)', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 640);
+      addTearDown(tester.view.reset);
+      const name = 'Jesus, alegria dos homens, coral da cantata Herz und '
+          'Mund und Tat und Leben';
+      final song = Song(
+        id: 'long',
+        name: name,
+        author: 'J. S. Bach',
+        tracks: _completeSong.tracks,
+      );
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.light,
+        home: MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: Scaffold(body: SongRow(song: song, onTap: () {})),
+        ),
+      ));
+
+      final title = find.text(name);
+      final paragraph = tester.renderObject<RenderParagraph>(title);
+      final oneLine = TextPainter(
+        text: paragraph.text,
+        textScaler: paragraph.textScaler,
+        textDirection: TextDirection.ltr,
+      )..layout();
+      expect(
+          paragraph.size.height, lessThanOrEqualTo(2 * oneLine.height + 0.5));
+      expect(paragraph.size.height, greaterThan(oneLine.height));
+      oneLine.dispose();
+      for (final badge in tester.widgetList(find.byType(VoicePartBadge))) {
+        expect(tester.getTopLeft(find.byWidget(badge)).dy,
+            greaterThanOrEqualTo(tester.getBottomLeft(title).dy));
+      }
     });
 
     testWidgets('renders under the dark theme without throwing', (

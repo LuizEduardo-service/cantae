@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/entities/song.dart';
+import '../../../l10n/l10n.dart';
 import '../../providers/library_providers.dart';
 import '../../theme/cantae_colors.dart';
 import '../../theme/cantae_spacing.dart';
@@ -33,6 +34,8 @@ abstract final class SongChoiceSheet {
 class _SongChoiceBody extends ConsumerWidget {
   const _SongChoiceBody({required this.currentId});
 
+  static const double _titleMaxScale = 1.6;
+
   final String? currentId;
 
   @override
@@ -49,15 +52,11 @@ class _SongChoiceBody extends ConsumerWidget {
         ),
       ],
       error: (_, __) => [
-        _Message('Não foi possível ler a biblioteca.', colors: colors),
+        _Message(context.l10n.songChoiceReadError, colors: colors),
       ],
       data: (list) => list.isEmpty
           ? [
-              _Message(
-                'Sua biblioteca ainda não tem músicas. A sala funciona sem '
-                'música.',
-                colors: colors,
-              ),
+              _Message(context.l10n.songChoiceEmpty, colors: colors),
             ]
           : [
               for (final song in list)
@@ -86,14 +85,19 @@ class _SongChoiceBody extends ConsumerWidget {
             shrinkWrap: true,
             padding: const EdgeInsets.all(CantaeSpacing.space5),
             children: [
-              Text(
-                'Música da sala',
-                style: CantaeTypography.titleSheet.copyWith(color: colors.text),
+              // Titles grow up to 1.6× (UI_SPEC, layout rules).
+              MediaQuery.withClampedTextScaling(
+                maxScaleFactor: _titleMaxScale,
+                child: Text(
+                  context.l10n.songChoiceTitle,
+                  style:
+                      CantaeTypography.titleSheet.copyWith(color: colors.text),
+                ),
               ),
               const SizedBox(height: CantaeSpacing.space3),
               ...rows,
               _ChoiceRow(
-                title: 'Sem música',
+                title: context.l10n.songChoiceNone,
                 selected: currentId == null,
                 onTap: () => choose(null),
               ),
@@ -124,7 +128,9 @@ class _ChoiceRow extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: subtitle == null ? title : '$title, $subtitle',
+      label: subtitle == null
+          ? title
+          : context.l10n.songChoiceRowLabel(title, subtitle!),
       excludeSemantics: true,
       onTap: onTap,
       child: InkWell(

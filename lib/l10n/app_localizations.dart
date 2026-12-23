@@ -2685,6 +2685,606 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Abrir ajustes'**
   String get openSettings;
+
+  /// No description provided for @libraryImport.
+  ///
+  /// In pt, this message translates to:
+  /// **'Importar'**
+  String get libraryImport;
+
+  /// No description provided for @libraryLoadErrorTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar sua biblioteca'**
+  String get libraryLoadErrorTitle;
+
+  /// No description provided for @libraryLoadErrorMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verifique o armazenamento do aparelho e tente de novo.'**
+  String get libraryLoadErrorMessage;
+
+  /// No description provided for @libraryEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma música ainda'**
+  String get libraryEmptyTitle;
+
+  /// No description provided for @libraryEmptyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastre sua primeira música ou importe um pacote .cantae para começar.'**
+  String get libraryEmptyMessage;
+
+  /// No description provided for @libraryCreateFirstSong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cadastrar primeira música'**
+  String get libraryCreateFirstSong;
+
+  /// No description provided for @libraryOpenPackage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir pacote .cantae'**
+  String get libraryOpenPackage;
+
+  /// No description provided for @libraryNearbyRehearsal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tem ensaio rolando por perto?'**
+  String get libraryNearbyRehearsal;
+
+  /// No description provided for @libraryJoinRoom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar em sala'**
+  String get libraryJoinRoom;
+
+  /// No description provided for @libraryFilterAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas'**
+  String get libraryFilterAll;
+
+  /// No description provided for @libraryFilterCreated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criadas'**
+  String get libraryFilterCreated;
+
+  /// No description provided for @libraryFilterReceived.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recebidas'**
+  String get libraryFilterReceived;
+
+  /// No description provided for @librarySongCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{0 músicas} =1{1 música} other{{count} músicas}}'**
+  String librarySongCount(int count);
+
+  /// No description provided for @librarySortName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome (A-Z)'**
+  String get librarySortName;
+
+  /// No description provided for @librarySortLastRehearsed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Último ensaio'**
+  String get librarySortLastRehearsed;
+
+  /// No description provided for @libraryNothingFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada encontrado'**
+  String get libraryNothingFound;
+
+  /// No description provided for @libraryNothingFoundFor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada encontrado para \"{query}\"'**
+  String libraryNothingFoundFor(String query);
+
+  /// No description provided for @libraryClearSearch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar busca'**
+  String get libraryClearSearch;
+
+  /// No description provided for @profilePhotosOpenFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir as fotos.'**
+  String get profilePhotosOpenFailed;
+
+  /// No description provided for @profilePhotoInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha uma foto JPG, PNG ou HEIC de até 10 MB.'**
+  String get profilePhotoInvalid;
+
+  /// No description provided for @profilePhotoStoreFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para guardar a foto. Tente de novo.'**
+  String get profilePhotoStoreFailed;
+
+  /// No description provided for @profileChoosePhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher foto (opcional)'**
+  String get profileChoosePhoto;
+
+  /// No description provided for @profileRemovePhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover foto'**
+  String get profileRemovePhoto;
+
+  /// No description provided for @profileDisplayName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome de exibição'**
+  String get profileDisplayName;
+
+  /// No description provided for @profileNameHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digite seu nome para continuar.'**
+  String get profileNameHint;
+
+  /// No description provided for @profileDefaultNaipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Naipe padrão (opcional)'**
+  String get profileDefaultNaipe;
+
+  /// No description provided for @profileLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando seu perfil…'**
+  String get profileLoading;
+
+  /// No description provided for @profileLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir seu perfil.'**
+  String get profileLoadError;
+
+  /// No description provided for @profileThemeLight.
+  ///
+  /// In pt, this message translates to:
+  /// **'Claro'**
+  String get profileThemeLight;
+
+  /// No description provided for @profileThemeDark.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escuro'**
+  String get profileThemeDark;
+
+  /// No description provided for @profileThemeSystem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sistema'**
+  String get profileThemeSystem;
+
+  /// No description provided for @profileThemeLightHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fundo claro sempre.'**
+  String get profileThemeLightHelp;
+
+  /// No description provided for @profileThemeDarkHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fundo escuro, bom para ensaiar com pouca luz.'**
+  String get profileThemeDarkHelp;
+
+  /// No description provided for @profileThemeSystemHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Segue o tema do celular.'**
+  String get profileThemeSystemHelp;
+
+  /// No description provided for @profileThemeLightApplied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tema claro aplicado.'**
+  String get profileThemeLightApplied;
+
+  /// No description provided for @profileThemeDarkApplied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tema escuro aplicado.'**
+  String get profileThemeDarkApplied;
+
+  /// No description provided for @profileThemeSystemApplied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tema do sistema aplicado.'**
+  String get profileThemeSystemApplied;
+
+  /// No description provided for @profileNameShown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meu nome visível nas salas.'**
+  String get profileNameShown;
+
+  /// No description provided for @profileNameHidden.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meu nome oculto nas salas.'**
+  String get profileNameHidden;
+
+  /// No description provided for @profileAppearance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparência'**
+  String get profileAppearance;
+
+  /// No description provided for @profileInRoomsShow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nas salas, mostrar'**
+  String get profileInRoomsShow;
+
+  /// No description provided for @profileMyName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meu nome'**
+  String get profileMyName;
+
+  /// No description provided for @profilePrivacy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Privacidade e exclusão'**
+  String get profilePrivacy;
+
+  /// No description provided for @profilePrivacyWithSize.
+  ///
+  /// In pt, this message translates to:
+  /// **'Privacidade e exclusão, {size}'**
+  String profilePrivacyWithSize(String size);
+
+  /// No description provided for @profileNoDefaultNaipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem naipe padrão'**
+  String get profileNoDefaultNaipe;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perfil salvo.'**
+  String get profileSaved;
+
+  /// No description provided for @profileEditTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar perfil'**
+  String get profileEditTitle;
+
+  /// No description provided for @profileSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar perfil'**
+  String get profileSave;
+
+  /// No description provided for @songChoiceReadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível ler a biblioteca.'**
+  String get songChoiceReadError;
+
+  /// No description provided for @songChoiceEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua biblioteca ainda não tem músicas. A sala funciona sem música.'**
+  String get songChoiceEmpty;
+
+  /// No description provided for @songChoiceTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Música da sala'**
+  String get songChoiceTitle;
+
+  /// No description provided for @songChoiceNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem música'**
+  String get songChoiceNone;
+
+  /// No description provided for @songChoiceRowLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'{title}, {subtitle}'**
+  String songChoiceRowLabel(String title, String subtitle);
+
+  /// No description provided for @roomCreateEndTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar sala?'**
+  String get roomCreateEndTitle;
+
+  /// No description provided for @roomCreateEndMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem está na sala ou pedindo para entrar vai sair dela.'**
+  String get roomCreateEndMessage;
+
+  /// No description provided for @roomCreateEnd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrar sala'**
+  String get roomCreateEnd;
+
+  /// No description provided for @roomCreateFailedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível criar a sala.'**
+  String get roomCreateFailedTitle;
+
+  /// No description provided for @roomCreateFailedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira se o Wi‑Fi está ligado e tente de novo.'**
+  String get roomCreateFailedMessage;
+
+  /// No description provided for @roomCreateVisible.
+  ///
+  /// In pt, this message translates to:
+  /// **'Visível neste Wi‑Fi'**
+  String get roomCreateVisible;
+
+  /// No description provided for @roomCreateStart.
+  ///
+  /// In pt, this message translates to:
+  /// **'Começar a conduzir'**
+  String get roomCreateStart;
+
+  /// No description provided for @roomCreateGenerating.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerando código'**
+  String get roomCreateGenerating;
+
+  /// No description provided for @roomCreateNoSong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma música escolhida'**
+  String get roomCreateNoSong;
+
+  /// No description provided for @roomCreateChooseSong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher música'**
+  String get roomCreateChooseSong;
+
+  /// No description provided for @roomCreateChangeSong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar música'**
+  String get roomCreateChangeSong;
+
+  /// No description provided for @roomCreateNobodyAsked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém pediu para entrar ainda'**
+  String get roomCreateNobodyAsked;
+
+  /// No description provided for @roomCreateAsking.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedindo para entrar · {count}'**
+  String roomCreateAsking(int count);
+
+  /// No description provided for @roomCreateInRoom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na sala · {count} de 8'**
+  String roomCreateInRoom(int count);
+
+  /// No description provided for @roomCreateYou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você'**
+  String get roomCreateYou;
+
+  /// No description provided for @roomCreateMaster.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mestre'**
+  String get roomCreateMaster;
+
+  /// No description provided for @roomCreateSinger.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cantor'**
+  String get roomCreateSinger;
+
+  /// No description provided for @roomCreateSongSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Música'**
+  String get roomCreateSongSection;
+
+  /// No description provided for @roomCreateChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar'**
+  String get roomCreateChange;
+
+  /// No description provided for @roomJoinTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar em sala'**
+  String get roomJoinTitle;
+
+  /// No description provided for @roomJoinHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digite o código que aparece na tela do Mestre.'**
+  String get roomJoinHint;
+
+  /// No description provided for @roomJoinHintMaster.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digite o código que aparece na tela de {master}.'**
+  String roomJoinHintMaster(String master);
+
+  /// No description provided for @roomJoinAs.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar como'**
+  String get roomJoinAs;
+
+  /// No description provided for @roomJoinSinger.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cantor'**
+  String get roomJoinSinger;
+
+  /// No description provided for @roomJoinVisitorNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Visitantes acompanham a letra e só ouvem o áudio se o Mestre liberar.'**
+  String get roomJoinVisitorNote;
+
+  /// No description provided for @roomJoinEnter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar'**
+  String get roomJoinEnter;
+
+  /// No description provided for @roomJoinTheMaster.
+  ///
+  /// In pt, this message translates to:
+  /// **'o Mestre'**
+  String get roomJoinTheMaster;
+
+  /// No description provided for @roomJoinSearching.
+  ///
+  /// In pt, this message translates to:
+  /// **'Procurando salas…'**
+  String get roomJoinSearching;
+
+  /// No description provided for @roomJoinAwaitingTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aguardando {master} aprovar'**
+  String roomJoinAwaitingTitle(String master);
+
+  /// No description provided for @roomJoinAwaitingMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'O pedido aparece na tela do Mestre.'**
+  String get roomJoinAwaitingMessage;
+
+  /// No description provided for @roomJoinCodeNotFoundTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código não encontrado'**
+  String get roomJoinCodeNotFoundTitle;
+
+  /// No description provided for @roomJoinCodeNotFoundMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o código na tela do Mestre.'**
+  String get roomJoinCodeNotFoundMessage;
+
+  /// No description provided for @roomJoinTypeAgain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digitar de novo'**
+  String get roomJoinTypeAgain;
+
+  /// No description provided for @roomJoinRejectedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrada recusada'**
+  String get roomJoinRejectedTitle;
+
+  /// No description provided for @roomJoinRejectedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'{master} não aprovou a entrada.'**
+  String roomJoinRejectedMessage(String master);
+
+  /// No description provided for @roomJoinOtherRoom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher outra sala'**
+  String get roomJoinOtherRoom;
+
+  /// No description provided for @roomJoinFullTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sala cheia (8 de 8)'**
+  String get roomJoinFullTitle;
+
+  /// No description provided for @roomJoinFullMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'A sala já tem o máximo de pessoas.'**
+  String get roomJoinFullMessage;
+
+  /// No description provided for @roomJoinVersionTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Versão do app incompatível'**
+  String get roomJoinVersionTitle;
+
+  /// No description provided for @roomJoinVersionMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualize o Cantaê nos dois aparelhos.'**
+  String get roomJoinVersionMessage;
+
+  /// No description provided for @roomJoinExpiredTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Mestre não respondeu'**
+  String get roomJoinExpiredTitle;
+
+  /// No description provided for @roomJoinExpiredMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'O pedido passou do tempo sem resposta.'**
+  String get roomJoinExpiredMessage;
+
+  /// No description provided for @roomJoinLostTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível falar com a sala'**
+  String get roomJoinLostTitle;
+
+  /// No description provided for @roomJoinLostMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o Wi‑Fi e tente de novo.'**
+  String get roomJoinLostMessage;
+
+  /// No description provided for @roomJoinMasterChangedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'A sala mudou de Mestre'**
+  String get roomJoinMasterChangedTitle;
+
+  /// No description provided for @roomJoinMasterChangedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Peça para entrar de novo.'**
+  String get roomJoinMasterChangedMessage;
+
+  /// No description provided for @roomJoinAskAgain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedir para entrar de novo'**
+  String get roomJoinAskAgain;
 }
 
 class _AppLocalizationsDelegate

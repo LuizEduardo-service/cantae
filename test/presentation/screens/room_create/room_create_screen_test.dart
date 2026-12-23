@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../fixtures/room_fakes.dart';
+import '../../../helpers/layout_matrix.dart';
 
 // Failure modes (UI_SPEC §6.7; ROOM-01, 05..21, 51, 52):
 // - the room is created before the person has a name, or closing the
@@ -400,5 +401,40 @@ void main() {
     expect(find.text('Na sala · 2 de 8'), findsOneWidget);
     expect(find.text(' · Visitante'), findsOneWidget);
     expect(find.text(' · Cantor'), findsOneWidget);
+  });
+
+  // ABA-09, ABA-10: the ready room with a request and a person, in every
+  // size, font scale and theme; "Começar a conduzir" stays on screen.
+  testWidgets(
+      'fits every size, font scale and theme; "Começar a conduzir" stays '
+      'on screen (ABA-09, ABA-10)', (tester) async {
+    await expectLayoutMatrix(
+      tester,
+      (_) => ProviderScope(
+        overrides: [
+          localProfileRepositoryProvider.overrideWithValue(
+              InMemoryLocalProfiles('marina', displayName: 'Marina')),
+          hostRoomProvider.overrideWith((ref) => _FakeHost(
+              ref,
+              _ready(
+                songName: 'Ave Verum Corpus',
+                pending: const [_ana],
+                members: const [_biaVisitor],
+              ))),
+          songsProvider.overrideWith((ref) async => [_ave, _cantate]),
+        ],
+        child: const RoomCreateScreen(),
+      ),
+      settle: true,
+      verify: (combination) {
+        final start = tester.getRect(find.text('Começar a conduzir'));
+        expect(start.top, greaterThanOrEqualTo(0));
+        expect(start.bottom, lessThanOrEqualTo(combination.size.height));
+        expectTextNotCut(tester, find.text('Começar a conduzir'));
+        expectTextNotCut(tester, find.text('Cancelar'));
+        // The ready room, not the name sheet or "Gerando código".
+        expect(find.text('Visível neste Wi\u2011Fi'), findsOneWidget);
+      },
+    );
   });
 }

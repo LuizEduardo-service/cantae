@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:cantae/domain/core/failures.dart';
 import 'package:cantae/domain/core/result.dart';
 import 'package:cantae/domain/core/unit.dart';
+import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_origin.dart';
+import 'package:cantae/domain/entities/song_track.dart';
 import 'package:cantae/domain/repositories/song_repository.dart';
 import 'package:cantae/presentation/providers/room_exit_notice.dart';
 import 'package:cantae/presentation/providers/room_providers.dart';
@@ -21,6 +23,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../fixtures/profile_fakes.dart';
 import '../../../helpers/geist_fonts.dart';
+import '../../../helpers/layout_matrix.dart';
 import '../../../fixtures/room_fakes.dart';
 
 class _FakeSongRepository implements SongRepository {
@@ -166,6 +169,26 @@ Widget _wrap(
   );
 }
 
+/// Songs with the four naipe tracks, so each row carries its badges.
+List<Song> _choir(int n) => [
+      for (var i = 0; i < n; i++)
+        Song(
+          id: 'c$i',
+          name: 'Jesus, alegria dos homens $i',
+          author: 'J. S. Bach',
+          tracks: [
+            for (final naipe in [
+              Naipe.soprano,
+              Naipe.contralto,
+              Naipe.tenor,
+              Naipe.bass,
+            ])
+              SongTrack(
+                  id: 't$i${naipe.name}', filePath: '/x.wav', naipe: naipe),
+          ],
+        ),
+    ];
+
 void main() {
   setUpAll(loadGeistFonts);
 
@@ -183,8 +206,7 @@ void main() {
       ]);
       await tester.pumpWidget(_wrap(repo));
       await tester.pumpAndSettle();
-      // Overflows inside the song list belong to the redesign (#14).
-      tester.takeException();
+      expect(tester.takeException(), isNull);
 
       final title = find.text('Biblioteca');
       final paragraph = tester.renderObject<RenderParagraph>(title);
@@ -197,12 +219,107 @@ void main() {
       oneLine.dispose();
 
       for (final finder in [
+        find.text('Nova música'),
         find.text('Importar'),
       ]) {
         final rect = tester.getRect(finder);
         expect(rect.left, greaterThanOrEqualTo(0), reason: '$finder');
         expect(rect.right, lessThanOrEqualTo(320), reason: '$finder');
       }
+    });
+
+    // ABA-04: search, filters, count, sort and list are one scroll area.
+    testWidgets('the search field scrolls away with the list (ABA-04)',
+        (tester) async {
+      await tester.pumpWidget(_wrap(_FakeSongRepository(_choir(12))));
+      await tester.pumpAndSettle();
+
+      final searchTop = tester.getTopLeft(find.byType(TextField)).dy;
+      final filterTop = tester.getTopLeft(find.text('Todas')).dy;
+      final rowTop = tester.getTopLeft(find.text(_choir(1).first.name)).dy;
+      await tester.drag(find.text(_choir(1).first.name), const Offset(0, -150));
+      await tester.pumpAndSettle();
+
+      final moved = searchTop - tester.getTopLeft(find.byType(TextField)).dy;
+      expect(moved, greaterThan(100));
+      expect(filterTop - tester.getTopLeft(find.text('Todas')).dy, moved);
+      expect(rowTop - tester.getTopLeft(find.text(_choir(1).first.name)).dy,
+          moved);
+    });
+
+    // ABA-05: at 320 dp and 200 %, nothing overflows and the first row is
+    // reached by scrolling.
+    testWidgets('320 dp at 200 %: no overflow, first row reached (ABA-05)',
+        (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 640);
+      tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(_wrap(_FakeSongRepository(_choir(3))));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expectTextNotCut(tester, find.text('Nome (A-Z)'));
+      expectTextNotCut(tester, find.text('Recebidas'));
+
+      final first = find.text(_choir(1).first.name);
+      await tester.scrollUntilVisible(first, 100,
+          scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      final rect = tester.getRect(first);
+      expect(rect.top, greaterThanOrEqualTo(0));
+      expect(rect.bottom, lessThanOrEqualTo(640));
+    });
+
+    // ABA-05 (decision: the sort keeps its own line below the count when
+    // the two do not fit side by side; beside it when they do).
+    for (final (size, scale, below) in [
+      (const Size(320, 640), 2.0, true),
+      (const Size(390, 844), 1.0, false),
+    ]) {
+      testWidgets(
+          '${size.width.toInt()} dp at ${(scale * 100).toInt()} %: the sort '
+          'is ${below ? 'below' : 'beside'} the count (ABA-05)',
+          (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = size;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpWidget(_wrap(_FakeSongRepository(_choir(3))));
+        await tester.pumpAndSettle();
+
+        final count = tester.getRect(find.text('3 músicas'));
+        final sort = tester.getRect(find.text('Nome (A-Z)'));
+        if (below) {
+          expect(sort.top, greaterThanOrEqualTo(count.bottom));
+        } else {
+          expect(sort.top, lessThan(count.bottom));
+          expect(sort.bottom, greaterThan(count.top));
+          expect(sort.left, greaterThan(count.right));
+        }
+      });
+    }
+
+    // ABA-13: the filtered-empty state lives in the same scroll area.
+    testWidgets(
+        'filtered-empty: "Nada encontrado" and "Limpar busca" scroll with '
+        'the search field (ABA-13)', (tester) async {
+      await tester.pumpWidget(_wrap(_FakeSongRepository([
+        _song(id: '1', name: 'Ave Maria', author: 'x'),
+      ])));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'zzzz');
+      await tester.pumpAndSettle();
+
+      Scrollable scrollOf(Finder f) => tester.widget<Scrollable>(
+          find.ancestor(of: f, matching: find.byType(Scrollable)).first);
+      expect(scrollOf(find.text('Limpar busca')),
+          same(scrollOf(find.byType(TextField))));
+      expect(scrollOf(find.text('Nada encontrado para "zzzz"')),
+          same(scrollOf(find.byType(TextField))));
     });
 
     testWidgets('loading: renders a 5-row skeleton with SearchField disabled', (
@@ -254,7 +371,68 @@ void main() {
 
       expect(find.text('Ave Maria'), findsOneWidget);
       expect(find.text('Panis Angelicus'), findsNothing);
-      expect(find.text('1 músicas'), findsOneWidget);
+      expect(find.text('1 música'), findsOneWidget);
+    });
+
+    // ABA-03: the count is a localized plural, its number in Geist Mono.
+    testWidgets('the count reads "3 músicas", number in Geist Mono (ABA-03)',
+        (tester) async {
+      await tester.pumpWidget(_wrap(_FakeSongRepository([
+        _song(id: '1', name: 'Ave Maria', author: 'x'),
+        _song(id: '2', name: 'Cantate Domino', author: 'x'),
+        _song(id: '3', name: 'Panis Angelicus', author: 'x'),
+      ])));
+      await tester.pumpAndSettle();
+
+      final count = find.text('3 músicas');
+      expect(count, findsOneWidget);
+      final span = tester.widget<Text>(count).textSpan!;
+      final spans = <TextSpan>[];
+      span.visitChildren((child) {
+        spans.add(child as TextSpan);
+        return true;
+      });
+      final number = spans.firstWhere((s) => s.text == '3');
+      expect(number.style!.fontFamily, 'Geist Mono');
+      final words = spans.firstWhere((s) => s.text == ' músicas');
+      expect(words.style!.fontFamily, isNot('Geist Mono'));
+    });
+
+    // ABA-03, ABA-13: the count and "Nada encontrado" change as the person
+    // types, so screen readers hear them (live regions).
+    testWidgets('the count and "Nada encontrado" are live regions',
+        (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(_wrap(_FakeSongRepository([
+        _song(id: '1', name: 'Ave Maria', author: 'x'),
+      ])));
+      await tester.pumpAndSettle();
+
+      bool live(Finder f) => tester
+          .getSemantics(f)
+          .getSemanticsData()
+          .flagsCollection
+          .isLiveRegion;
+      expect(live(find.text('1 música')), isTrue);
+
+      await tester.enterText(find.byType(TextField), 'zzzz');
+      await tester.pumpAndSettle();
+      expect(live(find.text('0 músicas')), isTrue);
+      expect(live(find.text('Nada encontrado para "zzzz"')), isTrue);
+      semantics.dispose();
+    });
+
+    testWidgets('a search that finds nothing counts "0 músicas" (ABA-03)',
+        (tester) async {
+      await tester.pumpWidget(_wrap(_FakeSongRepository([
+        _song(id: '1', name: 'Ave Maria', author: 'x'),
+      ])));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'zzzz');
+      await tester.pumpAndSettle();
+
+      expect(find.text('0 músicas'), findsOneWidget);
     });
 
     testWidgets('empty: renders EmptyState instead of search/filter/list UI', (
@@ -403,6 +581,41 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('route:song-detail:song-42'), findsOneWidget);
+    });
+
+    // ABA-01: with songs, "Nova música" and "Importar" on the top line.
+    testWidgets(
+        'with songs: "Nova música" and "Importar" above the title; '
+        '"Nova música" opens Nova música (ABA-01)', (tester) async {
+      await tester.pumpWidget(_wrap(_FakeSongRepository([
+        _song(id: '1', name: 'Ave Maria', author: 'x'),
+      ])));
+      await tester.pumpAndSettle();
+
+      final title = tester.getTopLeft(find.text('Biblioteca')).dy;
+      expect(tester.getBottomLeft(find.text('Nova música')).dy,
+          lessThanOrEqualTo(title));
+      expect(tester.getBottomLeft(find.text('Importar')).dy,
+          lessThanOrEqualTo(title));
+
+      await tester.tap(find.text('Nova música'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('route:song-create'), findsOneWidget);
+    });
+
+    // ABA-02: empty library, only "Importar" on top; the empty state keeps
+    // its two actions.
+    testWidgets(
+        'empty: only "Importar" on top; "Cadastrar primeira música" and '
+        '"Abrir pacote .cantae" stay (ABA-02)', (tester) async {
+      await tester.pumpWidget(_wrap(_FakeSongRepository(const [])));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Nova música'), findsNothing);
+      expect(find.text('Importar'), findsOneWidget);
+      expect(find.text('Cadastrar primeira música'), findsOneWidget);
+      expect(find.text('Abrir pacote .cantae'), findsOneWidget);
     });
 
     testWidgets('tapping Importar navigates to package-import', (tester) async {

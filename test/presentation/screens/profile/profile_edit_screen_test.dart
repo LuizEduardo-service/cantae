@@ -25,6 +25,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../fixtures/profile_fakes.dart';
 import '../../../fixtures/room_fakes.dart';
+import '../../../helpers/layout_matrix.dart';
+import '../../../helpers/title_scale.dart';
 
 late InMemoryLocalProfiles _profiles;
 late FakeProfilePhotoFiles _photos;
@@ -200,4 +202,45 @@ void main() {
       }
     });
   }
+
+  // ABA-08, ABA-10: every size, font scale and theme, with "Salvar perfil"
+  // in the fixed footer, on screen without scrolling.
+  testWidgets(
+      'fits every size, font scale and theme; "Salvar perfil" stays on '
+      'screen (ABA-08, ABA-10)', (tester) async {
+    await expectLayoutMatrix(
+      tester,
+      (_) => ProviderScope(
+        overrides: [
+          localProfileRepositoryProvider.overrideWithValue(
+              InMemoryLocalProfiles('ana', displayName: 'Ana Souza')
+                ..defaultNaipe = Naipe.tenor
+                ..photoFile = 'photo-saved.png'),
+          profilePhotoFilesProvider.overrideWithValue(FakeProfilePhotoFiles()),
+          storageUsageReaderProvider
+              .overrideWithValue(FakeStorageUsageReader()),
+        ],
+        child: const ProfileEditScreen(),
+      ),
+      settle: true,
+      verify: (combination) {
+        final save = tester.getRect(_save());
+        expect(save.top, greaterThanOrEqualTo(0));
+        expect(save.bottom, lessThanOrEqualTo(combination.size.height));
+        expectTextNotCut(tester, find.text('Salvar perfil'));
+      },
+    );
+  });
+
+  // ABA-08: the title stops growing like every page title.
+  testWidgets(
+      'at 200 % "Editar perfil" is as large as the Biblioteca title '
+      '(ABA-08)', (tester) async {
+    final expected = await scaffoldTitleSize(tester, 2);
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _open(tester);
+
+    expect(renderedFontSize(tester, find.text('Editar perfil')), expected);
+  });
 }

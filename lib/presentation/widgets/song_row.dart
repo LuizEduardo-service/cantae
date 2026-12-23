@@ -42,6 +42,9 @@ class SongRow extends StatelessWidget {
         children: [
           Text(
             song.name,
+            // A long title at large font stays a row, not a page (ABA-14).
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: CantaeTypography.listTitle.copyWith(color: colors.text),
           ),
           const SizedBox(height: CantaeSpacing.space1),

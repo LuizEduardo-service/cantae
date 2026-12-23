@@ -8,6 +8,7 @@ import 'package:cantae/presentation/providers/join_room_notifier.dart';
 import 'package:cantae/presentation/providers/room_providers.dart';
 import 'package:cantae/presentation/screens/room_join/room_join_screen.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
+import 'package:cantae/presentation/widgets/buttons.dart';
 import 'package:cantae/presentation/widgets/code_input.dart';
 import 'package:cantae/presentation/widgets/room_tile.dart';
 import 'package:cantae/presentation/widgets/segmented_control.dart';
@@ -18,6 +19,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../fixtures/room_fakes.dart';
+import '../../../helpers/layout_matrix.dart';
+import '../../../helpers/title_scale.dart';
 
 // Failure modes (UI_SPEC §6.8; ROOM-01, 22..38, 51, 52, 55..58):
 // - searching starts before the person has a name; closing the name sheet
@@ -534,5 +537,159 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     }
+  });
+
+  // ABA-09, ABA-10: every size, font scale and theme, as a Visitante (the
+  // tallest footer), with "Entrar como" on screen in the fixed footer.
+  testWidgets(
+      'fits every size, font scale and theme; "Entrar como" stays on '
+      'screen (ABA-09, ABA-10)', (tester) async {
+    await expectLayoutMatrix(
+      tester,
+      (_) {
+        final profiles = InMemoryLocalProfiles('ana', displayName: 'Ana');
+        return ProviderScope(
+          overrides: [
+            localProfileRepositoryProvider.overrideWithValue(profiles),
+            activeRoomProvider.overrideWith((ref) => ActiveRoomNotifier(
+                  newController: (_) => throw UnimplementedError(),
+                  profiles: profiles,
+                )),
+            joinRoomProvider.overrideWith((ref) => _FakeJoin(
+                ref,
+                _phase(JoinPhase.noneFound,
+                    rooms: const [], memberRole: MemberRole.visitor))),
+          ],
+          child: const RoomJoinScreen(),
+        );
+      },
+      settle: true,
+      verify: (combination) {
+        for (final text in ['Entrar como', 'Cantor', 'Visitante']) {
+          final rect = tester.getRect(find.text(text));
+          expect(rect.top, greaterThanOrEqualTo(0), reason: text);
+          expect(rect.bottom, lessThanOrEqualTo(combination.size.height),
+              reason: text);
+        }
+        // The test font draws each glyph 1 em wide, so "acompanham" at
+        // 200 % is wider than 320 dp here though not in Geist: check the
+        // sentence is there, not its word widths.
+        expect(find.text(_visitorSentence), findsOneWidget);
+      },
+    );
+  });
+
+  // ABA-09: the code field and "Entrar" (in the code card, §6.8) are fully
+  // visible: above the footer once scrolled to, and with the keyboard open
+  // above the keyboard with no overflow, as Cantor and as Visitante.
+  Widget joinScreen(MemberRole role, double scale) {
+    final profiles = InMemoryLocalProfiles('ana', displayName: 'Ana');
+    return ProviderScope(
+      overrides: [
+        localProfileRepositoryProvider.overrideWithValue(profiles),
+        activeRoomProvider.overrideWith((ref) => ActiveRoomNotifier(
+              newController: (_) => throw UnimplementedError(),
+              profiles: profiles,
+            )),
+        joinRoomProvider.overrideWith((ref) => _FakeJoin(
+            ref,
+            _phase(JoinPhase.noneFound,
+                rooms: const [_marina], memberRole: role))),
+      ],
+      child: MaterialApp(
+        theme: AppTheme.light,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(scale)),
+          child: child!,
+        ),
+        home: const RoomJoinScreen(),
+      ),
+    );
+  }
+
+  /// Inside the list's viewport (which ends above the footer) and above
+  /// [bottom].
+  void expectCardVisible(WidgetTester tester, double bottom, String label) {
+    final view = tester.getRect(find
+        .ancestor(of: find.byType(CodeInput), matching: find.byType(Scrollable))
+        .first);
+    final top = view.top;
+    if (view.bottom < bottom) bottom = view.bottom;
+    for (final finder in [
+      find.byType(CodeInput),
+      find.widgetWithText(PrimaryButton, 'Entrar'),
+    ]) {
+      final rect = tester.getRect(finder);
+      expect(rect.top, greaterThanOrEqualTo(top), reason: '$label $finder');
+      expect(rect.bottom, lessThanOrEqualTo(bottom + 0.5),
+          reason: '$label $finder');
+    }
+  }
+
+  testWidgets(
+      'with a 260 dp keyboard the code field and "Entrar" sit above it, '
+      'no overflow (ABA-09)', (tester) async {
+    addTearDown(tester.view.reset);
+    for (final size in const [Size(320, 640), Size(360, 640)]) {
+      for (final scale in layoutMatrixScales) {
+        for (final role in MemberRole.values) {
+          final label = '$size $scale ${role.name}';
+          tester.view.devicePixelRatio = 1;
+          tester.view.physicalSize = size;
+          tester.view.viewInsets = FakeViewPadding.zero;
+          await tester.pumpWidget(Container(key: UniqueKey()));
+          await tester.pumpWidget(joinScreen(role, scale));
+          await tester.pumpAndSettle();
+          // The person scrolls to the code field; the keyboard opens for it.
+          await tester.scrollUntilVisible(find.byType(CodeInput), 100,
+              scrollable: find.byType(Scrollable).first);
+          await tester.tap(find.byType(CodeInput), warnIfMissed: false);
+          tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+          await tester.pumpAndSettle();
+
+          final error = tester.takeException();
+          expect(error, isNull, reason: '$label: $error');
+          expectCardVisible(tester, size.height - 260, label);
+        }
+      }
+    }
+  });
+
+  testWidgets(
+      'every size and scale: the code field and "Entrar" are reached above '
+      'the footer (ABA-09)', (tester) async {
+    addTearDown(tester.view.reset);
+    for (final size in layoutMatrixSizes) {
+      for (final scale in layoutMatrixScales) {
+        for (final role in MemberRole.values) {
+          final label = '$size $scale ${role.name}';
+          tester.view.devicePixelRatio = 1;
+          tester.view.physicalSize = size;
+          await tester.pumpWidget(Container(key: UniqueKey()));
+          await tester.pumpWidget(joinScreen(role, scale));
+          await tester.pumpAndSettle();
+          await tester.scrollUntilVisible(find.byType(CodeInput), 100,
+              scrollable: find.byType(Scrollable).first);
+          await tester.ensureVisible(find.byType(CodeInput));
+          await tester.pumpAndSettle();
+
+          expect(tester.takeException(), isNull, reason: label);
+          final footerTop = tester.getTopLeft(find.text('Entrar como')).dy;
+          expectCardVisible(tester, footerTop, label);
+        }
+      }
+    }
+  });
+
+  // ABA-09: the title stops growing like every page title.
+  testWidgets(
+      'at 200 % "Entrar em sala" is as large as the Biblioteca title '
+      '(ABA-09)', (tester) async {
+    final expected = await scaffoldTitleSize(tester, 2);
+    await tester.pumpWidget(joinScreen(MemberRole.singer, 2));
+    await tester.pumpAndSettle();
+
+    expect(renderedFontSize(tester, find.text('Entrar em sala')), expected);
   });
 }

@@ -47,7 +47,7 @@ class ProfileForm extends ConsumerWidget {
     final photo = picked.when(
       success: (p) => p,
       failure: (_) {
-        Toast.show(context, 'Não deu para abrir as fotos.');
+        Toast.show(context, context.l10n.profilePhotosOpenFailed);
         return null;
       },
     );
@@ -59,8 +59,8 @@ class ProfileForm extends ConsumerWidget {
       failure: (f) => Toast.show(
         context,
         f.code == 'profile.photo-invalid'
-            ? 'Escolha uma foto JPG, PNG ou HEIC de até 10 MB.'
-            : 'Não deu para guardar a foto. Tente de novo.',
+            ? context.l10n.profilePhotoInvalid
+            : context.l10n.profilePhotoStoreFailed,
       ),
     );
   }
@@ -110,13 +110,13 @@ class ProfileForm extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           TonalButton(
-                            label: 'Escolher foto (opcional)',
+                            label: context.l10n.profileChoosePhoto,
                             onPressed: () => _pick(context, ref),
                           ),
                           if (photoFile != null) ...[
                             const SizedBox(height: CantaeSpacing.space2),
                             TonalButton(
-                              label: 'Remover foto',
+                              label: context.l10n.profileRemovePhoto,
                               onPressed: () => _replace(ref, null),
                             ),
                           ],
@@ -134,11 +134,11 @@ class ProfileForm extends ConsumerWidget {
                   ],
                   style: CantaeTypography.body.copyWith(color: colors.text),
                   decoration: InputDecoration(
-                    labelText: 'Nome de exibição',
+                    labelText: context.l10n.profileDisplayName,
                     labelStyle:
                         CantaeTypography.body.copyWith(color: colors.text2),
                     helperText: value.text.trim().isEmpty
-                        ? 'Digite seu nome para continuar.'
+                        ? context.l10n.profileNameHint
                         : null,
                     helperStyle:
                         CantaeTypography.caption.copyWith(color: colors.text2),
@@ -160,7 +160,7 @@ class ProfileForm extends ConsumerWidget {
           ),
           const SizedBox(height: CantaeSpacing.space6),
           Text(
-            'Naipe padrão (opcional)',
+            context.l10n.profileDefaultNaipe,
             style: CantaeTypography.caption.copyWith(
               color: colors.text2,
               fontWeight: FontWeight.w600,

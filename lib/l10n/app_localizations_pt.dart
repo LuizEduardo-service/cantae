@@ -1497,4 +1497,340 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get openSettings => 'Abrir ajustes';
+
+  @override
+  String get libraryImport => 'Importar';
+
+  @override
+  String get libraryLoadErrorTitle =>
+      'Não foi possível carregar sua biblioteca';
+
+  @override
+  String get libraryLoadErrorMessage =>
+      'Verifique o armazenamento do aparelho e tente de novo.';
+
+  @override
+  String get libraryEmptyTitle => 'Nenhuma música ainda';
+
+  @override
+  String get libraryEmptyMessage =>
+      'Cadastre sua primeira música ou importe um pacote .cantae para começar.';
+
+  @override
+  String get libraryCreateFirstSong => 'Cadastrar primeira música';
+
+  @override
+  String get libraryOpenPackage => 'Abrir pacote .cantae';
+
+  @override
+  String get libraryNearbyRehearsal => 'Tem ensaio rolando por perto?';
+
+  @override
+  String get libraryJoinRoom => 'Entrar em sala';
+
+  @override
+  String get libraryFilterAll => 'Todas';
+
+  @override
+  String get libraryFilterCreated => 'Criadas';
+
+  @override
+  String get libraryFilterReceived => 'Recebidas';
+
+  @override
+  String librarySongCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count músicas',
+      one: '1 música',
+      zero: '0 músicas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get librarySortName => 'Nome (A-Z)';
+
+  @override
+  String get librarySortLastRehearsed => 'Último ensaio';
+
+  @override
+  String get libraryNothingFound => 'Nada encontrado';
+
+  @override
+  String libraryNothingFoundFor(String query) {
+    return 'Nada encontrado para \"$query\"';
+  }
+
+  @override
+  String get libraryClearSearch => 'Limpar busca';
+
+  @override
+  String get profilePhotosOpenFailed => 'Não deu para abrir as fotos.';
+
+  @override
+  String get profilePhotoInvalid =>
+      'Escolha uma foto JPG, PNG ou HEIC de até 10 MB.';
+
+  @override
+  String get profilePhotoStoreFailed =>
+      'Não deu para guardar a foto. Tente de novo.';
+
+  @override
+  String get profileChoosePhoto => 'Escolher foto (opcional)';
+
+  @override
+  String get profileRemovePhoto => 'Remover foto';
+
+  @override
+  String get profileDisplayName => 'Nome de exibição';
+
+  @override
+  String get profileNameHint => 'Digite seu nome para continuar.';
+
+  @override
+  String get profileDefaultNaipe => 'Naipe padrão (opcional)';
+
+  @override
+  String get profileLoading => 'Carregando seu perfil…';
+
+  @override
+  String get profileLoadError => 'Não deu para abrir seu perfil.';
+
+  @override
+  String get profileThemeLight => 'Claro';
+
+  @override
+  String get profileThemeDark => 'Escuro';
+
+  @override
+  String get profileThemeSystem => 'Sistema';
+
+  @override
+  String get profileThemeLightHelp => 'Fundo claro sempre.';
+
+  @override
+  String get profileThemeDarkHelp =>
+      'Fundo escuro, bom para ensaiar com pouca luz.';
+
+  @override
+  String get profileThemeSystemHelp => 'Segue o tema do celular.';
+
+  @override
+  String get profileThemeLightApplied => 'Tema claro aplicado.';
+
+  @override
+  String get profileThemeDarkApplied => 'Tema escuro aplicado.';
+
+  @override
+  String get profileThemeSystemApplied => 'Tema do sistema aplicado.';
+
+  @override
+  String get profileNameShown => 'Meu nome visível nas salas.';
+
+  @override
+  String get profileNameHidden => 'Meu nome oculto nas salas.';
+
+  @override
+  String get profileAppearance => 'Aparência';
+
+  @override
+  String get profileInRoomsShow => 'Nas salas, mostrar';
+
+  @override
+  String get profileMyName => 'Meu nome';
+
+  @override
+  String get profilePrivacy => 'Privacidade e exclusão';
+
+  @override
+  String profilePrivacyWithSize(String size) {
+    return 'Privacidade e exclusão, $size';
+  }
+
+  @override
+  String get profileNoDefaultNaipe => 'Sem naipe padrão';
+
+  @override
+  String get profileSaved => 'Perfil salvo.';
+
+  @override
+  String get profileEditTitle => 'Editar perfil';
+
+  @override
+  String get profileSave => 'Salvar perfil';
+
+  @override
+  String get songChoiceReadError => 'Não foi possível ler a biblioteca.';
+
+  @override
+  String get songChoiceEmpty =>
+      'Sua biblioteca ainda não tem músicas. A sala funciona sem música.';
+
+  @override
+  String get songChoiceTitle => 'Música da sala';
+
+  @override
+  String get songChoiceNone => 'Sem música';
+
+  @override
+  String songChoiceRowLabel(String title, String subtitle) {
+    return '$title, $subtitle';
+  }
+
+  @override
+  String get roomCreateEndTitle => 'Encerrar sala?';
+
+  @override
+  String get roomCreateEndMessage =>
+      'Quem está na sala ou pedindo para entrar vai sair dela.';
+
+  @override
+  String get roomCreateEnd => 'Encerrar sala';
+
+  @override
+  String get roomCreateFailedTitle => 'Não foi possível criar a sala.';
+
+  @override
+  String get roomCreateFailedMessage =>
+      'Confira se o Wi‑Fi está ligado e tente de novo.';
+
+  @override
+  String get roomCreateVisible => 'Visível neste Wi‑Fi';
+
+  @override
+  String get roomCreateStart => 'Começar a conduzir';
+
+  @override
+  String get roomCreateGenerating => 'Gerando código';
+
+  @override
+  String get roomCreateNoSong => 'Nenhuma música escolhida';
+
+  @override
+  String get roomCreateChooseSong => 'Escolher música';
+
+  @override
+  String get roomCreateChangeSong => 'Trocar música';
+
+  @override
+  String get roomCreateNobodyAsked => 'Ninguém pediu para entrar ainda';
+
+  @override
+  String roomCreateAsking(int count) {
+    return 'Pedindo para entrar · $count';
+  }
+
+  @override
+  String roomCreateInRoom(int count) {
+    return 'Na sala · $count de 8';
+  }
+
+  @override
+  String get roomCreateYou => 'Você';
+
+  @override
+  String get roomCreateMaster => 'Mestre';
+
+  @override
+  String get roomCreateSinger => 'Cantor';
+
+  @override
+  String get roomCreateSongSection => 'Música';
+
+  @override
+  String get roomCreateChange => 'Trocar';
+
+  @override
+  String get roomJoinTitle => 'Entrar em sala';
+
+  @override
+  String get roomJoinHint => 'Digite o código que aparece na tela do Mestre.';
+
+  @override
+  String roomJoinHintMaster(String master) {
+    return 'Digite o código que aparece na tela de $master.';
+  }
+
+  @override
+  String get roomJoinAs => 'Entrar como';
+
+  @override
+  String get roomJoinSinger => 'Cantor';
+
+  @override
+  String get roomJoinVisitorNote =>
+      'Visitantes acompanham a letra e só ouvem o áudio se o Mestre liberar.';
+
+  @override
+  String get roomJoinEnter => 'Entrar';
+
+  @override
+  String get roomJoinTheMaster => 'o Mestre';
+
+  @override
+  String get roomJoinSearching => 'Procurando salas…';
+
+  @override
+  String roomJoinAwaitingTitle(String master) {
+    return 'Aguardando $master aprovar';
+  }
+
+  @override
+  String get roomJoinAwaitingMessage => 'O pedido aparece na tela do Mestre.';
+
+  @override
+  String get roomJoinCodeNotFoundTitle => 'Código não encontrado';
+
+  @override
+  String get roomJoinCodeNotFoundMessage =>
+      'Confira o código na tela do Mestre.';
+
+  @override
+  String get roomJoinTypeAgain => 'Digitar de novo';
+
+  @override
+  String get roomJoinRejectedTitle => 'Entrada recusada';
+
+  @override
+  String roomJoinRejectedMessage(String master) {
+    return '$master não aprovou a entrada.';
+  }
+
+  @override
+  String get roomJoinOtherRoom => 'Escolher outra sala';
+
+  @override
+  String get roomJoinFullTitle => 'Sala cheia (8 de 8)';
+
+  @override
+  String get roomJoinFullMessage => 'A sala já tem o máximo de pessoas.';
+
+  @override
+  String get roomJoinVersionTitle => 'Versão do app incompatível';
+
+  @override
+  String get roomJoinVersionMessage => 'Atualize o Cantaê nos dois aparelhos.';
+
+  @override
+  String get roomJoinExpiredTitle => 'O Mestre não respondeu';
+
+  @override
+  String get roomJoinExpiredMessage => 'O pedido passou do tempo sem resposta.';
+
+  @override
+  String get roomJoinLostTitle => 'Não foi possível falar com a sala';
+
+  @override
+  String get roomJoinLostMessage => 'Confira o Wi‑Fi e tente de novo.';
+
+  @override
+  String get roomJoinMasterChangedTitle => 'A sala mudou de Mestre';
+
+  @override
+  String get roomJoinMasterChangedMessage => 'Peça para entrar de novo.';
+
+  @override
+  String get roomJoinAskAgain => 'Pedir para entrar de novo';
 }

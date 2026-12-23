@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../domain/entities/song.dart';
 import '../../../domain/entities/song_origin.dart';
+import '../../../l10n/l10n.dart';
 import '../../providers/library_providers.dart';
 import '../../providers/room_exit_notice.dart';
 import '../../theme/cantae_colors.dart';
@@ -13,6 +14,7 @@ import '../../widgets/buttons.dart';
 import '../../widgets/cantae_scaffold.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/inline_banner.dart';
+import '../../widgets/mono_numbers_text.dart';
 import '../../widgets/nav_pill.dart';
 import '../../widgets/search_field.dart';
 import '../../widgets/segmented_control.dart';
@@ -28,16 +30,33 @@ class LibraryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final songsAsync = ref.watch(songsProvider);
+    final importPill = NavPill(
+      variant: NavPillVariant.action,
+      label: context.l10n.libraryImport,
+      onTap: () => context.goNamed('package-import'),
+    );
+    // Empty, "Cadastrar primeira música" is the way to Nova música (ABA-02).
+    final hasSongs = songsAsync.valueOrNull?.isNotEmpty ?? false;
 
     return _RoomExitNoticeToast(
         child: CantaeScaffold(
-      title: 'Biblioteca',
+      title: context.l10n.library,
       // Perfil and the rooms are tabs of the bar now (NAV-14).
-      topRight: NavPill(
-        variant: NavPillVariant.action,
-        label: 'Importar',
-        onTap: () => context.goNamed('package-import'),
-      ),
+      topRight: !hasSongs
+          ? importPill
+          : Wrap(
+              alignment: WrapAlignment.end,
+              spacing: CantaeSpacing.space2,
+              runSpacing: CantaeSpacing.space2,
+              children: [
+                NavPill(
+                  variant: NavPillVariant.action,
+                  label: context.l10n.newSong,
+                  onTap: () => context.goNamed('song-create'),
+                ),
+                importPill,
+              ],
+            ),
       body: songsAsync.when(
         loading: () => const _LoadingBody(),
         error: (error, stackTrace) =>
@@ -126,7 +145,8 @@ class _SkeletonRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     return Container(
-      height: 56,
+      // About a one-line SongRow.
+      height: CantaeSpacing.minTouchTarget + CantaeSpacing.space2,
       decoration: BoxDecoration(
         color: colors.fillMuted,
         borderRadius: BorderRadius.circular(CantaeRadii.radiusSm),
@@ -142,15 +162,15 @@ class _ErrorBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.topCenter,
+    // Scrolls: at 320 dp and 200 % the banner is taller than the screen.
+    return SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.only(top: CantaeSpacing.space4),
         child: InlineBanner(
           variant: InlineBannerVariant.error,
-          title: 'Não foi possível carregar sua biblioteca',
-          message: 'Verifique o armazenamento do aparelho e tente de novo.',
-          actionLabel: 'Tentar de novo',
+          title: context.l10n.libraryLoadErrorTitle,
+          message: context.l10n.libraryLoadErrorMessage,
+          actionLabel: context.l10n.tryAgain,
           onAction: onRetry,
         ),
       ),
@@ -182,13 +202,11 @@ class _EmptyBody extends StatelessWidget {
             Expanded(
               child: EmptyState(
                 icon: Icons.library_music_outlined,
-                title: 'Nenhuma música ainda',
-                message:
-                    'Cadastre sua primeira música ou importe um pacote .cantae '
-                    'para começar.',
-                primaryLabel: 'Cadastrar primeira música',
+                title: context.l10n.libraryEmptyTitle,
+                message: context.l10n.libraryEmptyMessage,
+                primaryLabel: context.l10n.libraryCreateFirstSong,
                 onPrimary: onCreateSong,
-                secondaryLabel: 'Abrir pacote .cantae',
+                secondaryLabel: context.l10n.libraryOpenPackage,
                 onSecondary: onOpenPackage,
               ),
             ),
@@ -205,14 +223,15 @@ class _EmptyBody extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Tem ensaio rolando por perto?',
+                    context.l10n.libraryNearbyRehearsal,
                     style: CantaeTypography.bodySmall.copyWith(
                       color: colors.textBody,
                     ),
                   ),
                   const SizedBox(height: CantaeSpacing.space3),
                   SecondaryButton(
-                      label: 'Entrar em sala', onPressed: onJoinRoom),
+                      label: context.l10n.libraryJoinRoom,
+                      onPressed: onJoinRoom),
                 ],
               ),
             ),
@@ -248,83 +267,138 @@ class _PopulatedBodyState extends ConsumerState<_PopulatedBody> {
     final sortOrder = ref.watch(sortOrderProvider);
     final visible = ref.watch(visibleSongsProvider).value ?? const <Song>[];
     final highlightedId = ref.watch(highlightedSongIdProvider);
+    final l10n = context.l10n;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SearchField(
-          controller: _search,
-          onChanged: (value) =>
-              ref.read(searchQueryProvider.notifier).state = value,
+    final sort = SegmentedControl<LibrarySortOrder>(
+      options: [
+        SegmentedOption(
+          label: l10n.librarySortName,
+          value: LibrarySortOrder.name,
         ),
-        const SizedBox(height: CantaeSpacing.space3),
-        SegmentedControl<SongOrigin?>(
-          options: const [
-            SegmentedOption(label: 'Todas', value: null),
-            SegmentedOption(label: 'Criadas', value: SongOrigin.created),
-            SegmentedOption(label: 'Recebidas', value: SongOrigin.received),
-          ],
-          selected: origin,
-          onChanged: (value) =>
-              ref.read(originFilterProvider.notifier).state = value,
-        ),
-        const SizedBox(height: CantaeSpacing.space3),
-        Row(
-          children: [
-            Text(
-              '${visible.length} músicas',
-              style: CantaeTypography.caption.copyWith(color: colors.text2),
-            ),
-            const SizedBox(width: CantaeSpacing.space3),
-            Expanded(
-              child: SegmentedControl<LibrarySortOrder>(
-                options: const [
-                  SegmentedOption(
-                    label: 'Nome (A-Z)',
-                    value: LibrarySortOrder.name,
-                  ),
-                  SegmentedOption(
-                    label: 'Último ensaio',
-                    value: LibrarySortOrder.lastRehearsed,
-                  ),
-                ],
-                selected: sortOrder,
-                onChanged: (value) =>
-                    ref.read(sortOrderProvider.notifier).state = value,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: CantaeSpacing.space3),
-        Expanded(
-          child: visible.isEmpty
-              ? _FilteredEmptyBody(
-                  query: query,
-                  onClear: () {
-                    _search.clear();
-                    ref.read(searchQueryProvider.notifier).state = '';
-                    ref.read(originFilterProvider.notifier).state = null;
-                  },
-                )
-              : ListView.separated(
-                  itemCount: visible.length,
-                  separatorBuilder: (_, __) =>
-                      Divider(height: 1, color: colors.divider),
-                  itemBuilder: (context, index) {
-                    final song = visible[index];
-                    return SongRow(
-                      song: song,
-                      highlighted: song.id == highlightedId,
-                      onTap: () => context.goNamed(
-                        'song-detail',
-                        pathParameters: {'id': song.id},
-                      ),
-                    );
-                  },
-                ),
+        SegmentedOption(
+          label: l10n.librarySortLastRehearsed,
+          value: LibrarySortOrder.lastRehearsed,
         ),
       ],
+      selected: sortOrder,
+      onChanged: (value) => ref.read(sortOrderProvider.notifier).state = value,
     );
+    final countText = l10n.librarySongCount(visible.length);
+    final countStyle = CantaeTypography.caption.copyWith(color: colors.text2);
+
+    // One scroll area under the title: at 320 dp and 200 % a fixed header
+    // would leave no room for the list (ABA-04, ABA-05).
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SearchField(
+                controller: _search,
+                onChanged: (value) =>
+                    ref.read(searchQueryProvider.notifier).state = value,
+              ),
+              const SizedBox(height: CantaeSpacing.space3),
+              SegmentedControl<SongOrigin?>(
+                options: [
+                  SegmentedOption(label: l10n.libraryFilterAll, value: null),
+                  SegmentedOption(
+                      label: l10n.libraryFilterCreated,
+                      value: SongOrigin.created),
+                  SegmentedOption(
+                      label: l10n.libraryFilterReceived,
+                      value: SongOrigin.received),
+                ],
+                selected: origin,
+                onChanged: (value) =>
+                    ref.read(originFilterProvider.notifier).state = value,
+              ),
+              const SizedBox(height: CantaeSpacing.space3),
+              LayoutBuilder(builder: (context, constraints) {
+                // Announced as the search and filters change it.
+                final count = Semantics(
+                  container: true,
+                  liveRegion: true,
+                  child: MonoNumbersText(countText, style: countStyle),
+                );
+                final besideWidth = constraints.maxWidth -
+                    _textWidth(context, countText, countStyle) -
+                    CantaeSpacing.space3;
+                // The sort goes below the count when its two options would
+                // stack beside it.
+                if (SegmentedControl.stacks(context, besideWidth, [
+                  l10n.librarySortName,
+                  l10n.librarySortLastRehearsed,
+                ])) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      count,
+                      const SizedBox(height: CantaeSpacing.space2),
+                      sort,
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    count,
+                    const SizedBox(width: CantaeSpacing.space3),
+                    Expanded(child: sort),
+                  ],
+                );
+              }),
+              const SizedBox(height: CantaeSpacing.space3),
+            ],
+          ),
+        ),
+        if (visible.isEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: CantaeSpacing.space6,
+              ),
+              child: _FilteredEmptyBody(
+                query: query,
+                onClear: () {
+                  _search.clear();
+                  ref.read(searchQueryProvider.notifier).state = '';
+                  ref.read(originFilterProvider.notifier).state = null;
+                },
+              ),
+            ),
+          )
+        else
+          SliverList.separated(
+            itemCount: visible.length,
+            separatorBuilder: (_, __) =>
+                Divider(height: 1, color: colors.divider),
+            itemBuilder: (context, index) {
+              final song = visible[index];
+              return SongRow(
+                song: song,
+                highlighted: song.id == highlightedId,
+                onTap: () => context.goNamed(
+                  'song-detail',
+                  pathParameters: {'id': song.id},
+                ),
+              );
+            },
+          ),
+      ],
+    );
+  }
+
+  static double _textWidth(BuildContext context, String text, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: Directionality.of(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
   }
 }
 
@@ -342,21 +416,27 @@ class _FilteredEmptyBody extends StatelessWidget {
     // origin-filter-only case (e.g. "Recebidas" with no received songs) has
     // no defined copy — a spec-precision gap — so it falls back to the same
     // message without the quoted query.
-    final message =
-        query.isEmpty ? 'Nada encontrado' : 'Nada encontrado para "$query"';
+    final l10n = context.l10n;
+    final message = query.isEmpty
+        ? l10n.libraryNothingFound
+        : l10n.libraryNothingFoundFor(query);
 
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            message,
-            style: CantaeTypography.body.copyWith(color: colors.textBody),
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: Text(
+              message,
+              style: CantaeTypography.body.copyWith(color: colors.textBody),
+            ),
           ),
           const SizedBox(height: CantaeSpacing.space3),
           Semantics(
             button: true,
-            label: 'Limpar busca',
+            label: l10n.libraryClearSearch,
             child: InkWell(
               onTap: onClear,
               child: ConstrainedBox(
@@ -372,7 +452,7 @@ class _FilteredEmptyBody extends StatelessWidget {
                     widthFactor: 1,
                     heightFactor: 1,
                     child: Text(
-                      'Limpar busca',
+                      l10n.libraryClearSearch,
                       style:
                           CantaeTypography.label.copyWith(color: colors.accent),
                     ),
