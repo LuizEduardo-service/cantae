@@ -482,7 +482,7 @@ T21 → T22 → T23 → T24 → T25
 
 ---
 
-### T24: Verifier gaps M10 and M19 [ ]
+### T24: Verifier gaps M10 and M19 [x]
 
 **What**: Tests: at 200 % "Mestre: Marina" scrolls inside the lyrics area and the progress does not, at 130 % the opposite (M10, SAL-09); the controls-win loop covers the no-naipe state with the `NaipeSelector` and "Silenciar" whole (M19, SAL-10).
 **Where**: `test/presentation/screens/room_singer/singer_room_screen_test.dart`
@@ -491,7 +491,7 @@ T21 → T22 → T23 → T24 → T25
 
 **Done when**:
 
-- [ ] Both tests pass
+- [x] Both tests pass
 
 **Tests**: widget
 **Gate**: quick

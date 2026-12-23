@@ -1182,6 +1182,29 @@ void main() {
         }
       }
 
+      // Verifier gap M10 (SAL-09): past 130 % the master line scrolls with
+      // the lyrics and the progress stays fixed; at 130 % both stay fixed.
+      for (final size in layoutMatrixSizes) {
+        for (final scale in [1.3, 2.0]) {
+          final at = '${size.width.toInt()}x${size.height.toInt()} $scale';
+          testWidgets(
+              'the master line scrolls with the lyrics only past 130 % at $at',
+              (tester) async {
+            await pump(tester, rehearsing.first.$2,
+                size: size, textScale: scale);
+
+            final master = find.text('Mestre: Marina');
+            final progress = find.byType(PlaybackProgress);
+            expect(master, findsOneWidget);
+            expect(find.descendant(of: lyricsArea(), matching: master),
+                scale > 1.3 ? findsOneWidget : findsNothing);
+            expect(find.descendant(of: lyricsArea(), matching: progress),
+                findsNothing);
+            expect(progress, findsOneWidget);
+          });
+        }
+      }
+
       // Round 4 (ui-reviewer round 3, sev 4 and 3): every control is
       // reachable at every size and scale, with a long last line: whole in
       // view, or inside a scroll area at least 48 dp tall (a 0 dp area
@@ -1297,7 +1320,10 @@ void main() {
       for (final width in [320.0, 360.0]) {
         final size = Size(width, 640);
         final at = '${width.toInt()}x640 2.0';
-        for (final (name, state) in rehearsing) {
+        for (final (name, state) in [
+          ('no naipe', _state(phase: RoomPhase.playing, lyrics: ave)),
+          ...rehearsing,
+        ]) {
           testWidgets('with $name at $at the controls win', (tester) async {
             final semantics = tester.ensureSemantics();
             await pump(tester, state, size: size, textScale: 2);
@@ -1323,7 +1349,11 @@ void main() {
               return true;
             });
             expect(values.join(' '), contains('2:58'));
+            semantics.dispose();
 
+            // With no naipe the stacked options leave the lyrics no room at
+            // 640 dp and 200 %: a known severity-2 finding, outside round 4.
+            if (state.listening.naipe == null) return;
             for (final line in ave) {
               singer.positionValue.value = line.onsetMs! + 500;
               await tester.pump();
@@ -1339,7 +1369,6 @@ void main() {
                   reason: line.text);
               expect(card.top, lessThan(area.bottom), reason: line.text);
             }
-            semantics.dispose();
           });
         }
       }
