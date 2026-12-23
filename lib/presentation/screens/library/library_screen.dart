@@ -233,46 +233,54 @@ class _EmptyBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
-    return Column(
-      children: [
-        Expanded(
-          child: EmptyState(
-            icon: Icons.library_music_outlined,
-            title: 'Nenhuma música ainda',
-            message:
-                'Cadastre sua primeira música ou importe um pacote .cantae '
-                'para começar.',
-            primaryLabel: 'Cadastrar primeira música',
-            onPrimary: onCreateSong,
-            secondaryLabel: 'Abrir pacote .cantae',
-            onSecondary: onOpenPackage,
-          ),
-        ),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(CantaeSpacing.space4),
-          margin: const EdgeInsets.only(bottom: CantaeSpacing.space4),
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(CantaeRadii.radiusLg),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Tem ensaio rolando por perto?',
-                style: CantaeTypography.bodySmall.copyWith(
-                  color: colors.textBody,
-                ),
+    // Centered when it fits; scrolls when the bar and a large font leave too
+    // little height.
+    return CustomScrollView(slivers: [
+      SliverFillRemaining(
+        hasScrollBody: false,
+        child: Column(
+          children: [
+            Expanded(
+              child: EmptyState(
+                icon: Icons.library_music_outlined,
+                title: 'Nenhuma música ainda',
+                message:
+                    'Cadastre sua primeira música ou importe um pacote .cantae '
+                    'para começar.',
+                primaryLabel: 'Cadastrar primeira música',
+                onPrimary: onCreateSong,
+                secondaryLabel: 'Abrir pacote .cantae',
+                onSecondary: onOpenPackage,
               ),
-              const SizedBox(height: CantaeSpacing.space3),
-              SecondaryButton(label: 'Entrar em sala', onPressed: onJoinRoom),
-            ],
-          ),
+            ),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(CantaeSpacing.space4),
+              margin: const EdgeInsets.only(bottom: CantaeSpacing.space4),
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(CantaeRadii.radiusLg),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Tem ensaio rolando por perto?',
+                    style: CantaeTypography.bodySmall.copyWith(
+                      color: colors.textBody,
+                    ),
+                  ),
+                  const SizedBox(height: CantaeSpacing.space3),
+                  SecondaryButton(
+                      label: 'Entrar em sala', onPressed: onJoinRoom),
+                ],
+              ),
+            ),
+          ],
         ),
-      ],
-    );
+      ),
+    ]);
   }
 }
 

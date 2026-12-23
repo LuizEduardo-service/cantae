@@ -127,13 +127,13 @@ The Biblioteca is the only hub: the profile is an avatar at the top, and the roo
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| NAV-01 | P1: Bar | - | Pending |
-| NAV-02 | P1: Bar | - | Pending |
-| NAV-03 | P1: Bar | - | Pending |
-| NAV-04 | P1: Bar | - | Pending |
-| NAV-05 | P1: Bar | - | Pending |
-| NAV-06 | P1: Bar | - | Pending |
-| NAV-07 | P1: Bar | - | Pending |
+| NAV-01 | P1: Bar | T4 | Implemented |
+| NAV-02 | P1: Bar | T4 | Implemented |
+| NAV-03 | P1: Bar | T4 | Implemented |
+| NAV-04 | P1: Bar | T4 | Implemented |
+| NAV-05 | P1: Bar | T4 | Implemented |
+| NAV-06 | P1: Bar | T4 | Implemented |
+| NAV-07 | P1: Bar | T4 | Implemented |
 | NAV-08 | P1: Ensaiar | T1, T2 | Implemented |
 | NAV-09 | P1: Ensaiar | T1 | Implemented |
 | NAV-10 | P1: Ensaiar | T1 | Implemented |
@@ -144,11 +144,11 @@ The Biblioteca is the only hub: the profile is an avatar at the top, and the roo
 | NAV-15 | P1: Tabs | - | Pending |
 | NAV-16 | P1: Tabs | - | Pending |
 | NAV-17 | P1: Back | - | Pending |
-| NAV-18 | P1: Back | - | Pending |
-| NAV-19 | P1: Back | - | Pending |
+| NAV-18 | P1: Back | T4 | Implemented |
+| NAV-19 | P1: Back | T4 | Implemented |
 | NAV-20 | P1: Back | - | Pending |
 | NAV-21 | P1: Back | - | Pending |
-| NAV-22 | Edge | - | Pending |
+| NAV-22 | Edge | T4 | Implemented |
 | NAV-23 | Edge | - | Pending |
 | NAV-24 | Edge | - | Pending |
 

@@ -116,7 +116,7 @@ T7
 
 ---
 
-### T4: Navigation shell and nested routes [ ]
+### T4: Navigation shell and nested routes [x]
 
 **What**: `StatefulShellRoute.indexedStack` with Biblioteca, Ensaiar, Perfil; `AppShell` with the `NavigationBar` (icon + label, filled when active) and `PopScope` sending back to the Biblioteca tab; second-level routes as root-navigator children of their parent (design route table); tests that used old paths updated.
 **Where**: `lib/presentation/routing/app_router.dart`
@@ -125,12 +125,12 @@ T7
 
 **Done when**:
 
-- [ ] Bar shows Biblioteca, Ensaiar, Perfil in that order (by position), labels visible; active one selected for the screen reader
-- [ ] Tapping each destination shows its root; the Biblioteca search survives a trip to Perfil and back
-- [ ] No bar on onboarding, Detalhe, Criar sala, a room screen, Studio
-- [ ] Bar passes `expectLayoutMatrix` (320 dp / 200 %, 48 dp)
-- [ ] With a name, the app opens on the Biblioteca tab; without, onboarding then Biblioteca
-- [ ] Back at Ensaiar / Perfil root → Biblioteca; back at Biblioteca root → the app pops (route test)
+- [x] Bar shows Biblioteca, Ensaiar, Perfil in that order (by position), labels visible; active one selected for the screen reader
+- [x] Tapping each destination shows its root; the Biblioteca search survives a trip to Perfil and back
+- [x] No bar on onboarding, Detalhe, Criar sala, a room screen, Studio
+- [x] Bar passes `expectLayoutMatrix` (320 dp / 200 %, 48 dp)
+- [x] With a name, the app opens on the Biblioteca tab; without, onboarding then Biblioteca
+- [x] Back at Ensaiar / Perfil root → Biblioteca; back at Biblioteca root → the app pops (route test)
 
 **Tests**: widget (route)
 **Gate**: build

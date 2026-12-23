@@ -24,6 +24,7 @@ import 'package:cantae/presentation/providers/master_room_notifier.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
 import 'package:cantae/presentation/routing/app_router.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
+import 'package:cantae/presentation/screens/library/library_screen.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -285,7 +286,7 @@ void main() {
     ana.engine.clear();
     await tester.runAsync(master.end);
     await _settle(tester, () => find.text('O Mestre encerrou a sala.'));
-    expect(find.text('Biblioteca'), findsOneWidget);
+    expect(find.byType(LibraryScreen), findsOneWidget);
     expect(ana.engine.calls, contains('stop'));
     expect(ana.room, isNull);
     expect(marina.room, isNull);
