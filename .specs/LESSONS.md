@@ -402,6 +402,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: validation.md M12 (project)
 - last seen: 2026-12-22T20:13:52Z
 
+### L-068 - A behavior that depends on how a screen is mounted (TickerMode from a shell, route stack) needs one test through the real router; a hand-built wrapper in the screen test does not prove the wiring.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `project` · harmful: 0
+- features: bottom-nav
+- evidence: validation.md (project)
+- last seen: 2026-12-23T01:48:21Z
+
+### L-069 - When a screen's back target changes, update the back pill's label in the same change: the label names the destination.
+- signal: `spec_deviation` · recurrence: 1 feature(s) · scope: `project` · harmful: 0
+- features: bottom-nav
+- evidence: ui-reviewer (project)
+- last seen: 2026-12-23T01:48:21Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

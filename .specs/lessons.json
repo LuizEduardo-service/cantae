@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 68,
+  "next_id": 70,
   "lessons": [
     {
       "id": "L-003",
@@ -1176,6 +1176,42 @@
       ],
       "created": "2026-12-22T20:13:52Z",
       "last_seen": "2026-12-22T20:13:52Z"
+    },
+    {
+      "id": "L-068",
+      "key": "surviving_mutant::a behavior that depends on how a screen is mounted tickermode from a shell route stack needs one test through the real router a hand built wrapper in the screen test does not prove the wiring",
+      "text": "A behavior that depends on how a screen is mounted (TickerMode from a shell, route stack) needs one test through the real router; a hand-built wrapper in the screen test does not prove the wiring.",
+      "signal": "surviving_mutant",
+      "scope": "project",
+      "status": "candidate",
+      "features": [
+        "bottom-nav"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md (project)"
+      ],
+      "created": "2026-12-23T01:48:21Z",
+      "last_seen": "2026-12-23T01:48:21Z"
+    },
+    {
+      "id": "L-069",
+      "key": "spec_deviation::when a screen s back target changes update the back pill s label in the same change the label names the destination",
+      "text": "When a screen's back target changes, update the back pill's label in the same change: the label names the destination.",
+      "signal": "spec_deviation",
+      "scope": "project",
+      "status": "candidate",
+      "features": [
+        "bottom-nav"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ui-reviewer (project)"
+      ],
+      "created": "2026-12-23T01:48:21Z",
+      "last_seen": "2026-12-23T01:48:21Z"
     }
   ]
 }
