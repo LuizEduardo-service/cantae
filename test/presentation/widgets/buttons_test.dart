@@ -3,6 +3,7 @@ import 'dart:ui' show Tristate;
 import 'package:cantae/presentation/widgets/buttons.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/theme/cantae_colors.dart';
+import 'package:cantae/presentation/theme/cantae_spacing.dart';
 import 'package:cantae/presentation/theme/cantae_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -457,5 +458,53 @@ void main() {
         },
       );
     });
+  });
+
+  // telas-sala (T11): the room footer's buttons carry an icon (UI_SPEC §6.9
+  // "com ícone") and are at least 56 dp tall. What can go wrong: the icon
+  // is missing or after the label, the screen reader reads the icon, or the
+  // height stays at the default.
+  group('icon and minHeight', () {
+    for (final (name, build) in <(String, Widget Function())>[
+      (
+        'PrimaryButton',
+        () => PrimaryButton(
+              label: 'Iniciar para todos',
+              icon: Icons.play_arrow_rounded,
+              minHeight: CantaeSpacing.roomActionHeight,
+              onPressed: () {},
+            ),
+      ),
+      (
+        'TonalButton',
+        () => TonalButton(
+              label: 'Silenciar',
+              icon: Icons.volume_up_rounded,
+              minHeight: CantaeSpacing.roomActionHeight,
+              onPressed: () {},
+            ),
+      ),
+    ]) {
+      testWidgets('$name: icon before the label, read as the label only',
+          (tester) async {
+        final semantics = tester.ensureSemantics();
+        final button = build();
+        await tester.pumpWidget(_wrap(button, theme: AppTheme.light));
+
+        final label = (button is PrimaryButton)
+            ? button.label
+            : (button as TonalButton).label;
+        final icon = find.byType(Icon);
+        expect(icon, findsOneWidget);
+        expect(tester.getRect(icon).right,
+            lessThanOrEqualTo(tester.getRect(find.text(label)).left));
+        expect(tester.getSize(icon).width, CantaeSpacing.buttonIcon);
+        expect(
+            tester.getSemantics(find.byType(button.runtimeType)).label, label);
+        expect(tester.getSize(find.byType(button.runtimeType)).height,
+            greaterThanOrEqualTo(CantaeSpacing.roomActionHeight));
+        semantics.dispose();
+      });
+    }
   });
 }

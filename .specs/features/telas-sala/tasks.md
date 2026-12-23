@@ -246,7 +246,7 @@ T10 → T11 → T12 → T13 → T14
 
 ---
 
-### T11: Button icon and room height [ ]
+### T11: Button icon and room height [x]
 
 **What**: `PrimaryButton` and `TonalButton` take an optional `icon` (before the label, out of semantics) and an optional `minHeight`; COMPONENTS.md updated.
 **Where**: `lib/presentation/widgets/buttons.dart`
@@ -255,8 +255,8 @@ T10 → T11 → T12 → T13 → T14
 
 **Done when**:
 
-- [ ] The icon shows before the label and the screen reader reads only the label
-- [ ] `minHeight` raises the button's minimum height
+- [x] The icon shows before the label and the screen reader reads only the label
+- [x] `minHeight` raises the button's minimum height
 
 **Tests**: widget
 **Gate**: quick

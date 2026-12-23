@@ -14,12 +14,20 @@ class PrimaryButton extends StatelessWidget {
     required this.label,
     this.onPressed,
     this.loading = false,
+    this.icon,
+    this.minHeight = _height,
   });
 
   static const double _height = 54;
 
   final String label;
   final VoidCallback? onPressed;
+
+  /// Shown before the label; the screen reader reads only the label.
+  final IconData? icon;
+
+  /// At least this tall (56 dp in a room footer).
+  final double minHeight;
 
   /// Shows an indicator alongside the label and blocks further taps.
   final bool loading;
@@ -29,7 +37,7 @@ class PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
-    final radius = CantaeRadii.radiusPill(_height);
+    final radius = CantaeRadii.radiusPill(minHeight);
     final isPlainDisabled = onPressed == null && !loading;
     final background = isPlainDisabled ? colors.fillField : colors.accent;
     final foreground = isPlainDisabled ? colors.text2 : colors.onAccent;
@@ -50,7 +58,7 @@ class PrimaryButton extends StatelessWidget {
             onTap: _disabled ? null : onPressed,
             borderRadius: BorderRadius.circular(radius),
             child: _PillContent(
-              minHeight: _height,
+              minHeight: minHeight,
               child: loading
                   ? Row(
                       mainAxisSize: MainAxisSize.min,
@@ -75,11 +83,15 @@ class PrimaryButton extends StatelessWidget {
                         ),
                       ],
                     )
-                  : Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: CantaeTypography.label.copyWith(
-                        color: foreground,
+                  : _IconLabel(
+                      icon: icon,
+                      color: foreground,
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        style: CantaeTypography.label.copyWith(
+                          color: foreground,
+                        ),
                       ),
                     ),
             ),
@@ -145,9 +157,17 @@ class TonalButton extends StatelessWidget {
     this.positive = false,
     this.semanticLabel,
     this.monoNumbers = false,
+    this.icon,
+    this.minHeight = _height,
   });
 
   static const double _height = CantaeSpacing.minTouchTarget;
+
+  /// Shown before the label; the screen reader reads only the label.
+  final IconData? icon;
+
+  /// At least this tall (56 dp in a room footer).
+  final double minHeight;
 
   final String label;
   final VoidCallback? onPressed;
@@ -163,7 +183,7 @@ class TonalButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CantaeColors>()!;
-    final radius = CantaeRadii.radiusPill(_height);
+    final radius = CantaeRadii.radiusPill(minHeight);
     final enabled = onPressed != null;
     final Color fill;
     final Color textColor;
@@ -195,18 +215,24 @@ class TonalButton extends StatelessWidget {
             onTap: onPressed,
             borderRadius: BorderRadius.circular(radius),
             child: _PillContent(
-              minHeight: _height,
-              child: monoNumbers
-                  ? MonoNumbersText(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: CantaeTypography.label.copyWith(color: textColor),
-                    )
-                  : Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: CantaeTypography.label.copyWith(color: textColor),
-                    ),
+              minHeight: minHeight,
+              child: _IconLabel(
+                icon: icon,
+                color: textColor,
+                child: monoNumbers
+                    ? MonoNumbersText(
+                        label,
+                        textAlign: TextAlign.center,
+                        style:
+                            CantaeTypography.label.copyWith(color: textColor),
+                      )
+                    : Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        style:
+                            CantaeTypography.label.copyWith(color: textColor),
+                      ),
+              ),
             ),
           ),
         ),
@@ -276,6 +302,31 @@ class DestructiveButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The label, after [icon] when there is one. The button's own semantics
+/// already exclude both, so the icon is never read.
+class _IconLabel extends StatelessWidget {
+  const _IconLabel(
+      {required this.icon, required this.color, required this.child});
+
+  final IconData? icon;
+  final Color color;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = this.icon;
+    if (icon == null) return child;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: CantaeSpacing.buttonIcon, color: color),
+        const SizedBox(width: CantaeSpacing.space2),
+        Flexible(child: child),
+      ],
     );
   }
 }

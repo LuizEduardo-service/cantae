@@ -51,6 +51,8 @@ Rótulo de seção ("Naipes", "Seus dados"). `caption` 13/600 `text2`. Pode ter 
 ### `PrimaryButton`
 - Fundo `accent`, texto `onAccent`, altura mínima 54 (56–60 no rodapé de sala), pílula. Um rótulo que quebra com a fonte grande aumenta a altura em vez de ser cortado.
 - Estados: normal, pressionado (−6% luminosidade), carregando (texto + indicador), desabilitado (`fillField`/`text2`).
+- `icon` opcional: ícone de 20 (`buttonIcon`) antes do rótulo, na cor do texto, fora da semântica (o leitor de tela lê só o rótulo). Na sala: ▶ "Iniciar/Continuar para todos", ⏸ "Pausar para todos".
+- `minHeight` opcional (padrão 54): no rodapé de sala, `roomActionHeight` (56).
 
 ### `SecondaryButton`
 Fundo `fillSecondary`, texto `text`. Mesmas medidas do primário.
@@ -60,7 +62,8 @@ Dentro de cards ou ao lado do botão primário (ações de loop do Modo solo). F
 - Desabilitado (sem `onPressed`): fundo `fillField`, texto `textDisabled`, semântica "não habilitado".
 - `semanticLabel` opcional: o leitor de tela lê esse texto no lugar do visível quando o botão precisa de contexto ("Aprovar Marina" num botão "Aprovar").
 - `monoNumbers` opcional: os números do rótulo em Geist Mono ("Metrônomo ♩ 72").
-- Props: `label`, `onPressed`, `positive`, `semanticLabel`, `monoNumbers`.
+- `icon` e `minHeight` opcionais, como no `PrimaryButton` (padrão 48). "Silenciar" (alto-falante) / "Voltar o áudio" (alto-falante riscado) usam `roomActionHeight` no rodapé das salas.
+- Props: `label`, `onPressed`, `positive`, `semanticLabel`, `monoNumbers`, `icon`, `minHeight`.
 
 ### `MasterRoomControls`
 Linha de controles da Sala do Mestre (CTL-01/04/14/17): loop e metrônomo, dois `TonalButton` lado a lado; cabe em 360 dp com a fonte a 130 %.
