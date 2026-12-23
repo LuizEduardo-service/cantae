@@ -1565,4 +1565,30 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get libraryClearSearch => 'Limpar busca';
+
+  @override
+  String get profilePhotosOpenFailed => 'Não deu para abrir as fotos.';
+
+  @override
+  String get profilePhotoInvalid =>
+      'Escolha uma foto JPG, PNG ou HEIC de até 10 MB.';
+
+  @override
+  String get profilePhotoStoreFailed =>
+      'Não deu para guardar a foto. Tente de novo.';
+
+  @override
+  String get profileChoosePhoto => 'Escolher foto (opcional)';
+
+  @override
+  String get profileRemovePhoto => 'Remover foto';
+
+  @override
+  String get profileDisplayName => 'Nome de exibição';
+
+  @override
+  String get profileNameHint => 'Digite seu nome para continuar.';
+
+  @override
+  String get profileDefaultNaipe => 'Naipe padrão (opcional)';
 }

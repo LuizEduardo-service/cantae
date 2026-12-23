@@ -2793,6 +2793,54 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Limpar busca'**
   String get libraryClearSearch;
+
+  /// No description provided for @profilePhotosOpenFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para abrir as fotos.'**
+  String get profilePhotosOpenFailed;
+
+  /// No description provided for @profilePhotoInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha uma foto JPG, PNG ou HEIC de até 10 MB.'**
+  String get profilePhotoInvalid;
+
+  /// No description provided for @profilePhotoStoreFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para guardar a foto. Tente de novo.'**
+  String get profilePhotoStoreFailed;
+
+  /// No description provided for @profileChoosePhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher foto (opcional)'**
+  String get profileChoosePhoto;
+
+  /// No description provided for @profileRemovePhoto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover foto'**
+  String get profileRemovePhoto;
+
+  /// No description provided for @profileDisplayName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome de exibição'**
+  String get profileDisplayName;
+
+  /// No description provided for @profileNameHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digite seu nome para continuar.'**
+  String get profileNameHint;
+
+  /// No description provided for @profileDefaultNaipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Naipe padrão (opcional)'**
+  String get profileDefaultNaipe;
 }
 
 class _AppLocalizationsDelegate

@@ -990,5 +990,13 @@
       }
     }
   },
-  "libraryClearSearch": "Limpar busca"
+  "libraryClearSearch": "Limpar busca",
+  "profilePhotosOpenFailed": "Não deu para abrir as fotos.",
+  "profilePhotoInvalid": "Escolha uma foto JPG, PNG ou HEIC de até 10 MB.",
+  "profilePhotoStoreFailed": "Não deu para guardar a foto. Tente de novo.",
+  "profileChoosePhoto": "Escolher foto (opcional)",
+  "profileRemovePhoto": "Remover foto",
+  "profileDisplayName": "Nome de exibição",
+  "profileNameHint": "Digite seu nome para continuar.",
+  "profileDefaultNaipe": "Naipe padrão (opcional)"
 }
