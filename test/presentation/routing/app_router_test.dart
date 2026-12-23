@@ -40,6 +40,7 @@ import 'package:cantae/presentation/screens/song_editor/song_editor_screen.dart'
 import 'package:cantae/presentation/screens/studio/studio_screen.dart';
 import 'package:cantae/presentation/screens/track_align/track_align_screen.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
+import 'package:cantae/presentation/widgets/nav_pill.dart';
 import 'package:cantae/infrastructure/database/app_database.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -67,8 +68,12 @@ class _EmptySongRepository implements SongRepository {
       throw UnimplementedError();
 
   @override
-  Future<Result<Song, Failure>> getById(String id) async =>
-      Result.failure(NotFoundFailure(code: 'song_not_found'));
+  Future<Result<Song, Failure>> getById(String id) async {
+    for (final song in songs) {
+      if (song.id == id) return Result.success(song);
+    }
+    return Result.failure(NotFoundFailure(code: 'song_not_found'));
+  }
 
   @override
   Future<Result<Unit, Failure>> delete(String id) => throw UnimplementedError();
@@ -184,6 +189,73 @@ Future<void> _systemBack(WidgetTester tester) async {
 }
 
 void main() {
+  // NAV-17, NAV-20, NAV-24: system back and "‹" go to the screen that
+  // opened a second-level screen, also when it was opened directly.
+  group('back from a second-level screen', () {
+    InMemoryLocalProfiles named() =>
+        InMemoryLocalProfiles('ana-phone', displayName: 'Ana');
+    const ave = {'id': 'ave'};
+
+    for (final (name, params, parent) in <(String, Map<String, String>, Type)>[
+      ('song-detail', ave, LibraryScreen),
+      ('track-upload', ave, SongDetailScreen),
+      ('track-align', ave, SongDetailScreen),
+      ('lyrics-editor', ave, SongDetailScreen),
+      ('song-history', ave, SongDetailScreen),
+      ('solo-player', ave, SongDetailScreen),
+      ('studio', ave, SongDetailScreen),
+      ('song-create', {}, LibraryScreen),
+      ('package-import', {}, LibraryScreen),
+      ('profile-edit', {}, ProfileScreen),
+      ('your-data', {}, ProfileScreen),
+      ('room-create', {}, RehearseScreen),
+      ('room-join', {}, RehearseScreen),
+    ]) {
+      testWidgets('system back from $name shows $parent', (tester) async {
+        final router = await _pumpRouter(tester, profiles: named());
+        router.goNamed(name, pathParameters: params);
+        await tester.pumpAndSettle();
+
+        await _systemBack(tester);
+
+        expect(find.byType(parent), findsOneWidget);
+        await tester.pump(const Duration(minutes: 1));
+      });
+    }
+
+    for (final name in ['room-create', 'room-join']) {
+      testWidgets('"‹" on $name goes where system back goes (NAV-20)',
+          (tester) async {
+        final router = await _pumpRouter(tester, profiles: named());
+        router.goNamed(name);
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byType(NavPill));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(RehearseScreen), findsOneWidget);
+        await tester.pump(const Duration(minutes: 1));
+      });
+    }
+
+    testWidgets('Criar sala opened from the Detalhe goes back to it',
+        (tester) async {
+      final router = await _pumpRouter(tester, profiles: named(), songs: const [
+        Song(id: 'ave', name: 'Ave Verum Corpus', author: 'Mozart'),
+      ]);
+      router.goNamed('song-detail', pathParameters: ave);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ensaiar em grupo'));
+      await tester.pumpAndSettle();
+      expect(find.byType(RoomCreateScreen), findsOneWidget);
+
+      await _systemBack(tester);
+
+      expect(find.byType(SongDetailScreen), findsOneWidget);
+      await tester.pump(const Duration(minutes: 1));
+    });
+  });
+
   // NAV-01..07, NAV-18, NAV-19, NAV-22: the three tabs in the bottom bar.
   group('bottom bar', () {
     InMemoryLocalProfiles named() =>

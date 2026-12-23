@@ -137,7 +137,7 @@ T7
 
 ---
 
-### T5: Back on every second-level screen [ ]
+### T5: Back on every second-level screen [x]
 
 **What**: route tests for system back and "‹" on each second-level screen; "Ensaiar em grupo" in the Detalhe pushes Criar sala; fix any pill whose target differs from back; a room ending lands on the Biblioteca tab.
 **Where**: `test/presentation/routing/app_router_test.dart`
@@ -146,11 +146,11 @@ T7
 
 **Done when**:
 
-- [ ] For each pair in NAV-17, system back from the child shows the parent (one assertion per pair)
-- [ ] "‹" goes where system back goes, for each screen that has one
-- [ ] A screen with unsaved changes still asks on system back
-- [ ] Opening a nested route directly then back shows its parent
-- [ ] Closing a room lands on the Biblioteca tab with its toast
+- [x] For each pair in NAV-17, system back from the child shows the parent (one assertion per pair)
+- [x] "‹" goes where system back goes, for each screen that has one
+- [x] A screen with unsaved changes still asks on system back
+- [x] Opening a nested route directly then back shows its parent
+- [x] Closing a room lands on the Biblioteca tab with its toast
 
 **Tests**: widget (route)
 **Gate**: quick

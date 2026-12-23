@@ -46,7 +46,7 @@ class _RoomCreateScreenState extends ConsumerState<RoomCreateScreen> {
     final name = await DisplayNameSheet.ensure(context, ref, asMaster: true);
     if (!mounted) return;
     if (name == null) {
-      context.goNamed('library');
+      context.pop();
       return;
     }
     setState(() => _named = true);
@@ -67,7 +67,8 @@ class _RoomCreateScreenState extends ConsumerState<RoomCreateScreen> {
       if (!confirmed) return;
     }
     await _notifier.end();
-    if (mounted) context.goNamed('library');
+    // Back to whoever opened it: the Ensaiar tab or the Detalhe (NAV-17).
+    if (mounted) context.pop();
   }
 
   Future<void> _chooseSong(String? currentId) async {

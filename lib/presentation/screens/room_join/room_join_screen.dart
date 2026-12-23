@@ -54,7 +54,7 @@ class _RoomJoinScreenState extends ConsumerState<RoomJoinScreen> {
     final name = await DisplayNameSheet.ensure(context, ref);
     if (!mounted) return;
     if (name == null) {
-      context.goNamed('library');
+      context.pop();
       return;
     }
     setState(() => _named = true);
@@ -92,7 +92,7 @@ class _RoomJoinScreenState extends ConsumerState<RoomJoinScreen> {
       topLeft: NavPill(
         variant: NavPillVariant.back,
         label: 'Biblioteca',
-        onTap: () => context.goNamed('library'),
+        onTap: () => context.pop(),
       ),
       body: !_named
           ? const SizedBox.shrink()

@@ -58,6 +58,19 @@ class TrackAlignScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // System back asks like "‹" does (NAV-21).
+    final unsaved = ref
+        .watch(trackAlignProvider(songId).select((s) => s.hasUnsavedChanges));
+    return PopScope(
+      canPop: !unsaved,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _handleBack(context, ref.read(trackAlignProvider(songId)));
+      },
+      child: _screen(context, ref),
+    );
+  }
+
+  Widget _screen(BuildContext context, WidgetRef ref) {
     final state = ref.watch(trackAlignProvider(songId));
     final notifier = ref.read(trackAlignProvider(songId).notifier);
     final backLabel = state.song?.name ?? context.l10n.back;

@@ -143,14 +143,14 @@ The Biblioteca is the only hub: the profile is an avatar at the top, and the roo
 | NAV-14 | P1: Tabs | - | Pending |
 | NAV-15 | P1: Tabs | - | Pending |
 | NAV-16 | P1: Tabs | - | Pending |
-| NAV-17 | P1: Back | - | Pending |
+| NAV-17 | P1: Back | T5 | Implemented |
 | NAV-18 | P1: Back | T4 | Implemented |
 | NAV-19 | P1: Back | T4 | Implemented |
-| NAV-20 | P1: Back | - | Pending |
-| NAV-21 | P1: Back | - | Pending |
+| NAV-20 | P1: Back | T5 | Implemented |
+| NAV-21 | P1: Back | T5 | Implemented |
 | NAV-22 | Edge | T4 | Implemented |
-| NAV-23 | Edge | - | Pending |
-| NAV-24 | Edge | - | Pending |
+| NAV-23 | Edge | T5 | Implemented |
+| NAV-24 | Edge | T5 | Implemented |
 
 **Coverage:** 24 total, 0 mapped to tasks.
 

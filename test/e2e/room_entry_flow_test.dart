@@ -176,6 +176,10 @@ void main() {
     await _settle(tester, () => find.text('O Mestre encerrou a sala.'));
     expect(find.text('Mestre: Marina'), findsNothing);
     expect(find.byType(LibraryScreen), findsOneWidget);
+    // On the Biblioteca tab, with its bar (NAV-23).
+    expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        0);
     _step('Marina ended the room → Ana sees "O Mestre encerrou a sala." on '
         'the Biblioteca');
 

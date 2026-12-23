@@ -77,32 +77,48 @@ final routerProvider = Provider<GoRouter>((ref) {
               name: 'library',
               builder: (context, state) => const LibraryScreen(),
               routes: [
-                top('songs/:id', 'song-detail',
-                    (context, state) => SongDetailScreen(songId: id(state))),
-                // "Enviar faixa": an existing song's tracks; `?naipe=tenor`
-                // opens the picker for that naipe.
-                top(
-                  'songs/:id/tracks',
-                  'track-upload',
-                  (context, state) => SongEditorScreen(
-                    songId: id(state),
-                    initialNaipe: Naipe.values
-                        .asNameMap()[state.uri.queryParameters['naipe']],
-                  ),
+                GoRoute(
+                  path: 'songs/:id',
+                  name: 'song-detail',
+                  parentNavigatorKey: root,
+                  builder: (context, state) =>
+                      SongDetailScreen(songId: id(state)),
+                  routes: [
+                    // "Enviar faixa": an existing song's tracks;
+                    // `?naipe=tenor` opens the picker for that naipe.
+                    top(
+                      'tracks',
+                      'track-upload',
+                      (context, state) => SongEditorScreen(
+                        songId: id(state),
+                        initialNaipe: Naipe.values
+                            .asNameMap()[state.uri.queryParameters['naipe']],
+                      ),
+                    ),
+                    top(
+                        'align',
+                        'track-align',
+                        (context, state) =>
+                            TrackAlignScreen(songId: id(state))),
+                    top(
+                        'lyrics',
+                        'lyrics-editor',
+                        (context, state) =>
+                            LyricsEditorScreen(songId: id(state))),
+                    top('studio', 'studio',
+                        (context, state) => StudioScreen(songId: id(state))),
+                    top(
+                        'history',
+                        'song-history',
+                        (context, state) =>
+                            RehearsalHistoryScreen(songId: id(state))),
+                    top(
+                        'solo',
+                        'solo-player',
+                        (context, state) =>
+                            SoloPlayerScreen(songId: id(state))),
+                  ],
                 ),
-                top('songs/:id/align', 'track-align',
-                    (context, state) => TrackAlignScreen(songId: id(state))),
-                top('songs/:id/lyrics', 'lyrics-editor',
-                    (context, state) => LyricsEditorScreen(songId: id(state))),
-                top('songs/:id/studio', 'studio',
-                    (context, state) => StudioScreen(songId: id(state))),
-                top(
-                    'songs/:id/history',
-                    'song-history',
-                    (context, state) =>
-                        RehearsalHistoryScreen(songId: id(state))),
-                top('songs/:id/solo', 'solo-player',
-                    (context, state) => SoloPlayerScreen(songId: id(state))),
                 top('new-song', 'song-create',
                     (context, state) => const SongEditorScreen()),
                 top('import', 'package-import',
