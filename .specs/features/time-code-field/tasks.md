@@ -218,7 +218,7 @@ T7 → T8 → T9 → T10 → T11 → T12
 
 ---
 
-### T11: Compact shows "Tempo inválido." on a refusal [ ]
+### T11: Compact shows "Tempo inválido." on a refusal [x]
 
 **What**: a compact field that reverts (bad format or refused by the screen) shows "Tempo inválido." below it until the next edit.
 **Where**: `lib/presentation/widgets/time_code_field.dart`
@@ -227,7 +227,7 @@ T7 → T8 → T9 → T10 → T11 → T12
 
 **Done when**:
 
-- [ ] Red first: `00:99.9` in the delay reverts and shows "Tempo inválido."; typing again hides it
+- [x] Red first: `00:99.9` in the delay reverts and shows "Tempo inválido."; typing again hides it
 
 **Tests**: widget
 **Gate**: quick

@@ -77,6 +77,7 @@ void main() {
 
       expect(sent, isEmpty);
       expect(find.text('00:01.5'), findsOneWidget);
+      expect(find.text('Tempo inválido.'), findsOneWidget);
     });
 
     testWidgets('the screen reader says "Atraso de Soprano" (TCF-16)',

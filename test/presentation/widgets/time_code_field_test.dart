@@ -392,6 +392,12 @@ void main() {
       await tester.pump();
       expect(sent, isEmpty);
       expect(_text(tester), '00:01.5');
+      expect(find.text('Tempo inválido.'), findsOneWidget);
+
+      // The next edit hides it.
+      await _focus(tester);
+      await _key(tester, '2');
+      expect(find.text('Tempo inválido.'), findsNothing);
     });
 
     testWidgets('compact: a time the parent refuses reverts (TCF-18)',
@@ -404,6 +410,7 @@ void main() {
       await tester.pump();
       expect(sent, [300]);
       expect(_text(tester), '00:01.5');
+      expect(find.text('Tempo inválido.'), findsOneWidget);
     });
   });
 }

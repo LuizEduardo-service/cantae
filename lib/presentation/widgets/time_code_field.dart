@@ -60,6 +60,16 @@ class _TimeCodeFieldState extends State<TimeCodeField> {
   // Done also drops the focus: the same text is sent once.
   String? _sent;
 
+  // The compact field reverted a refused time: say so until the next edit
+  // (TCF-18).
+  bool _refused = false;
+
+  void _revert() => setState(() {
+        _sent = null;
+        _refused = true;
+        _controller.text = TimeCode.format(widget.ms);
+      });
+
   @override
   void initState() {
     super.initState();
@@ -98,15 +108,13 @@ class _TimeCodeFieldState extends State<TimeCodeField> {
     final ms = TimeCode.parse(text)
         .when<int?>(success: (v) => v, failure: (_) => null);
     if (ms == null) {
-      _sent = null;
-      _controller.text = TimeCode.format(widget.ms);
+      _revert();
     } else {
       onMs(ms);
       // The parent may refuse it (a loop start after its end): revert then.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || _focus.hasFocus || widget.ms == ms) return;
-        _sent = null;
-        _controller.text = TimeCode.format(widget.ms);
+        _revert();
       });
     }
   }
@@ -143,6 +151,9 @@ class _TimeCodeFieldState extends State<TimeCodeField> {
         keyboardType: TextInputType.number,
         inputFormatters: const [_StopwatchFormatter()],
         onSubmitted: _submit,
+        onChanged: (_) {
+          if (_refused) setState(() => _refused = false);
+        },
         onTapOutside: (_) => _focus.unfocus(),
         textAlign: compact ? TextAlign.right : TextAlign.start,
         style: CantaeTypography.mono.copyWith(color: colors.text),
@@ -158,7 +169,10 @@ class _TimeCodeFieldState extends State<TimeCodeField> {
                   horizontal: CantaeSpacing.space3,
                   vertical: CantaeSpacing.space2)
               : null,
-          errorText: widget.invalid ? context.l10n.invalidTime : null,
+          errorText:
+              widget.invalid || _refused ? context.l10n.invalidTime : null,
+          // Wraps in a narrow compact box instead of being cut.
+          errorMaxLines: 3,
           errorStyle: CantaeTypography.caption.copyWith(color: colors.onDanger),
           filled: true,
           fillColor: compact ? colors.fillSecondary : colors.fillField,
