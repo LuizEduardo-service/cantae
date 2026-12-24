@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/align-time/spec.md`
 **Design**: inline. The engine gains `int? trackDurationMs(String trackId)`. `TrackAlignNotifier` exposes `ValueListenable<int> position` (timeline ms; the Início when not testing) and keeps `trackDurationMsByTrackId` in `TrackAlignState`, filled once on load. `TrackAlignRow` takes `position`, `loopStartMs`, `loopEndMs` and `trackDurationMs`; its header stays a plain build, and only a `_TrackTime` text and the `_Waveform` (bars + needle) sit inside a `ValueListenableBuilder`. No new dependency.
 **Branch**: `feature/align-time`
-**Status**: Implemented, awaiting Verifier
+**Status**: Fix round 1 (Verifier FAIL + ui-reviewer, 2026-12-23)
 
 ---
 
@@ -43,6 +43,12 @@ Flutter lives at `D:\flutter\bin` (AD-007): prepend it to `PATH`.
 
 ```
 T1 → T2 → T3 → T4 → T5
+```
+
+### Phase 2: Fix round 1 (sequential)
+
+```
+T6 → T7 → T8
 ```
 
 ---
@@ -128,6 +134,54 @@ T1 → T2 → T3 → T4 → T5
 
 - [x] A screen test drives engine ticks and sees each row's time change
 - [x] Build gate passes
+
+**Tests**: widget
+**Gate**: build
+
+---
+
+### T6: Closing the screen cancels the position subscription [x]
+
+**What**: Verifier gap 1 (surviving mutant M10): the ALT-20 test covers only the dispose. Start a test before closing, then assert the engine's position stream has no listener left.
+**Where**: `test/presentation/providers/track_align_notifier_test.dart`
+**Depends on**: None (after Phase 1)
+**Requirement**: ALT-20
+
+**Done when**:
+
+- [x] The new assertion fails with `_positionSubscription?.cancel()` removed from `dispose` and passes with it
+
+**Tests**: unit
+**Gate**: quick
+
+---
+
+### T7: Unplayed bars readable, needle before the Início, repaint boundary [ ]
+
+**What**: ui-reviewer sev. 2: unplayed bars use `text3` (≥ 3:1 on `surface` in both themes) instead of `accentTrack` (1.5:1); spec ALT-14 names the token (Verifier gap 4) and its test runs in both themes. Verifier gap 3: a position before the Início puts the needle at x ≈ 0. ui-reviewer sev. 1: `RepaintBoundary` around the waveform.
+**Where**: `lib/presentation/widgets/track_align_row.dart`, `test/presentation/widgets/track_align_row_test.dart`, `.specs/features/align-time/spec.md`, `docs/design/UI_SPEC.md`, `docs/design/COMPONENTS.md`
+**Depends on**: T6
+**Requirement**: ALT-12, ALT-14
+
+**Done when**:
+
+- [ ] Each new assertion went red before the code change
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T8: Caption below the fields; layout matrix sees the widest time [ ]
+
+**What**: ui-reviewer sev. 1: the caption sat glued to "Testar trecho" in the same style; move it below the Início/Fim fields. Verifier gap 2 / ui-reviewer: the layout matrix and the 320 dp tests give a track a duration and a delay, so `0:00.0 / 3:15.0` with "entra em" is laid out at 200%.
+**Where**: `lib/presentation/screens/track_align/track_align_screen.dart`, `test/presentation/screens/track_align/track_align_screen_test.dart`
+**Depends on**: T7
+**Requirement**: ALT-17, ALT-01, ALT-03
+
+**Done when**:
+
+- [ ] Build gate passes
 
 **Tests**: widget
 **Gate**: build

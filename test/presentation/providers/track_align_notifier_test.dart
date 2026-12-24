@@ -30,6 +30,7 @@ class _FakeAudioPlaybackEngine implements AudioPlaybackEngine {
   final _positionController = StreamController<int>.broadcast();
 
   void emitPosition(int ms) => _positionController.add(ms);
+  bool get hasPositionListener => _positionController.hasListener;
 
   @override
   Future<void> loadSong(Song song) async {
@@ -624,11 +625,15 @@ void main() {
         await Future<void>.delayed(Duration.zero);
       }
       final position = notifier.position as ChangeNotifier;
+      notifier.setLoopEnd(4000);
+      await notifier.toggleTest();
+      expect(setup.engine.hasPositionListener, isTrue);
 
       subscription.close();
       await Future<void>.delayed(const Duration(milliseconds: 50));
       setup.container.dispose();
 
+      expect(setup.engine.hasPositionListener, isFalse);
       expect(() => position.addListener(() {}), throwsFlutterError);
     });
   });

@@ -9,10 +9,10 @@
 Corroborated across multiple features. Safe to apply as guidance.
 
 ### L-038 - Map each clause of a compound acceptance criterion to its own assertion before marking it covered
-- signal: `ac_gap` · recurrence: 2 feature(s) · scope: `tests` · harmful: 0
-- features: room-visitor, cantae-package
-- evidence: VIS-34 click, no file:line evidence (tests) (+1 more)
-- last seen: 2026-12-12T22:45:01Z
+- signal: `ac_gap` · recurrence: 3 feature(s) · scope: `tests` · harmful: 0
+- features: room-visitor, cantae-package, align-time
+- evidence: VIS-34 click, no file:line evidence (tests) (+2 more)
+- last seen: 2026-12-24T00:40:50Z
 
 ### L-060 - Map each clause of a compound acceptance criterion to its own assertion before marking it covered
 - signal: `surviving_mutant` · recurrence: 2 feature(s) · scope: `tests` · harmful: 0
@@ -497,6 +497,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - features: time-code-field
 - evidence: TCF-18 lib/presentation/widgets/time_code_field.dart:126 (presentation/widgets)
 - last seen: 2026-12-23T23:15:15Z
+
+### L-084 - When an AC says a stream subscription is cancelled on dispose, assert the source stream has no listener (or a late event is harmless) after dispose, not only that the notifier is disposed.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: align-time
+- evidence: M10 lib/presentation/providers/track_align_notifier.dart:344 (tests)
+- last seen: 2026-12-24T00:40:50Z
+
+### L-085 - Name the exact theme token in an AC instead of a vague tone like 'um tom apagado do tema', and assert it in both themes.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
+- features: align-time
+- evidence: ALT-14 (spec)
+- last seen: 2026-12-24T00:40:50Z
 
 ## Quarantined (failed when applied - ignore)
 
