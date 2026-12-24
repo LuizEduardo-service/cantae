@@ -1565,20 +1565,25 @@ void main() {
         expectFullyVisible(tester, find.text('Trocar'), tall);
       });
 
-      // Validation gap 3 (RLS-05): the font scale changes with the room
-      // open. Failure modes: the measured compact layout not turning on at
-      // the new scale; staying compact after going back.
+      // Validation gap 3 (RLS-05, RLS-06): the font scale changes with the
+      // room open. The divided-naipe state is the one where 1.3 needs the
+      // measured compact layout ("Trocar" hidden otherwise). Failure modes:
+      // the compact layout not turning on at the new scale; staying compact
+      // after going back.
       testWidgets(
           'the font scale going 1.0 -> 1.3 -> 1.0 at 390x844 re-measures the '
-          'footer (RLS-05)', (tester) async {
+          'footer (RLS-05, RLS-06)', (tester) async {
         await pump(
             tester,
             _state(
               phase: RoomPhase.playing,
               lyrics: longAve,
+              metronomeOn: true,
               connection: MemberConnection.offline,
               attempt: 2,
-              song: _satbSong,
+              listening:
+                  const RoomListeningState(naipe: tenor, metronomeOn: true),
+              song: divided,
             ),
             size: tall);
         final regular = tester.getRect(find.text('Silenciar'));
@@ -1586,8 +1591,8 @@ void main() {
         liveScale.value = 1.3;
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+        expectFullyVisible(tester, find.text('Trocar'), tall);
         expectFullyVisible(tester, find.text('Silenciar'), tall);
-        expectFullyVisible(tester, find.text('Reconectar agora'), tall);
 
         liveScale.value = 1;
         await tester.pumpAndSettle();
