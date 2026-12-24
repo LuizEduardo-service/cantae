@@ -131,9 +131,9 @@ Em celulares de 640 dp de altura com fonte de 130% a 200%, e em alguns estados r
 | RLS-02 | P1: Tela do Cantor | Tasks (T1) | Implemented |
 | RLS-03 | P1: Tela do Cantor | Tasks (T1) | Implemented |
 | RLS-04 | P1: Tela do Cantor | Tasks | Pending |
-| RLS-05 | P1: Tela do Cantor | Tasks | Pending |
-| RLS-06 | P1: Tela do Cantor | Tasks | Pending |
-| RLS-07 | P1: Tela do Cantor | Tasks | Pending |
+| RLS-05 | P1: Tela do Cantor | Tasks (T2) | Implemented |
+| RLS-06 | P1: Tela do Cantor | Tasks (T2) | Implemented |
+| RLS-07 | P1: Tela do Cantor | Tasks (T2) | Implemented |
 | RLS-08 | P1: Sala do Mestre | Tasks | Pending |
 | RLS-09 | P1: Sala do Mestre | Tasks | Pending |
 | RLS-10 | P1: Sala do Mestre | Tasks | Pending |

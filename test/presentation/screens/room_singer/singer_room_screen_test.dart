@@ -113,6 +113,7 @@ SingerRoomState _state({
   int? loopEndMs,
   bool metronomeOn = false,
   bool clickFailed = false,
+  Song song = _ave,
 }) =>
     SingerRoomState(
       inRoom: true,
@@ -120,7 +121,7 @@ SingerRoomState _state({
       listening: listening,
       view: RehearsalMemberView(
         manifest: load == MemberLoad.waiting ? null : _manifest(lyrics: lyrics),
-        song: load == MemberLoad.ready ? _ave : null,
+        song: load == MemberLoad.ready ? song : null,
         load: load,
         state: RoomPlaybackState(
           songId: 'ave-verum',
@@ -1417,6 +1418,74 @@ void main() {
             }
           });
         }
+      }
+
+      // #17 items 4 and 5 (RLS-05, RLS-06): at 390x844 up to 130 % the
+      // screen is not compact by size or scale, so the regular footer
+      // scrolled and hid "Silenciar", "Reconectar agora" or "Trocar".
+      // Failure modes: a control below or above the footer's visible part;
+      // the measured switch flipping back and forth between frames.
+      const tall = Size(390, 844);
+      for (final (songName, song) in [
+        ('3 naipes', _ave),
+        ('SATB', _satbSong)
+      ]) {
+        for (final scale in [1.15, 1.3]) {
+          testWidgets(
+              'offline with no naipe, $songName, at 390x844 $scale: "Silenciar" and '
+              '"Reconectar agora" whole without scrolling (RLS-05)',
+              (tester) async {
+            await pump(
+                tester,
+                _state(
+                  phase: RoomPhase.playing,
+                  lyrics: longAve,
+                  connection: MemberConnection.offline,
+                  attempt: 2,
+                  song: song,
+                ),
+                size: tall,
+                textScale: scale);
+
+            expect(tester.takeException(), isNull);
+            expectFullyVisible(tester, find.text('Silenciar'), tall);
+            expectFullyVisible(tester, find.text('Reconectar agora'), tall);
+          });
+        }
+
+        testWidgets(
+            'offline with the metronome and a naipe, $songName, at 390x844 1.3: the naipe '
+            'choice ("Trocar" included) is whole without scrolling (RLS-06)',
+            (tester) async {
+          await pump(
+              tester,
+              _state(
+                phase: RoomPhase.playing,
+                lyrics: longAve,
+                metronomeOn: true,
+                connection: MemberConnection.offline,
+                attempt: 2,
+                listening:
+                    const RoomListeningState(naipe: tenor, metronomeOn: true),
+                song: song,
+              ),
+              size: tall,
+              textScale: 1.3);
+
+          expect(tester.takeException(), isNull);
+          expectFullyVisible(tester, find.byType(NaipeSelector), tall);
+          if (find.text('Trocar').evaluate().isNotEmpty) {
+            expectFullyVisible(tester, find.text('Trocar'), tall);
+          }
+          expectFullyVisible(tester, find.text('Silenciar'), tall);
+
+          // The measured switch holds over later frames.
+          final selector = tester.getRect(find.byType(NaipeSelector));
+          for (var i = 0; i < 5; i++) {
+            await tester.pump();
+          }
+          expect(tester.getRect(find.byType(NaipeSelector)), selector);
+        });
       }
 
       // M1 (FUNDAMENTOS_UX): changing naipe is one tap while the options fit

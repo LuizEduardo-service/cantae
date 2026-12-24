@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/room-low-screens/spec.md`
 **Design**: `.specs/features/room-low-screens/design.md`
 **Branch**: `feature/room-low-screens`
-**Status**: In Progress (T1 done)
+**Status**: In Progress (T1, T2 done)
 
 ---
 
@@ -84,7 +84,7 @@ T9
 
 ---
 
-### T2: Cantor turns compact when the regular footer would scroll [ ]
+### T2: Cantor turns compact when the regular footer would scroll [x]
 
 **What**: measured `_footerOverflow` flag (design); every compact decision on the screen uses the combined value. Tests: 390×844 at 115% and 130%, offline, no naipe → "Silenciar" and "Reconectar agora" whole without scrolling; 390×844 at 130%, offline, metronome, naipe → "Trocar" whole without scrolling; the flag stays stable over several frames.
 **Where**: `lib/presentation/screens/room_singer/singer_room_screen.dart`
@@ -93,9 +93,9 @@ T9
 
 **Done when**:
 
-- [ ] Failure modes listed in the test before the code
-- [ ] Both new cases fail before the change and pass after
-- [ ] Existing Cantor matrix and SAL tests stay green
+- [x] Failure modes listed in the test before the code
+- [x] Both new cases fail before the change and pass after (item 5 reproduced with the long-line lyrics; item 4 did not reproduce on `08d89fc`+, its test stays as a guard)
+- [x] Existing Cantor matrix and SAL tests stay green
 
 **Tests**: widget
 **Gate**: quick
