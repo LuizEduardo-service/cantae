@@ -205,8 +205,8 @@ class _MasterRoomScreenState extends ConsumerState<MasterRoomScreen> {
   }
 }
 
-/// Fixed below the top line, out of the footer scroll: the requests button
-/// and the 25-min warning with "Manter aberta" (SAL-01, CTL-28). With a
+/// Fixed below the top line, out of the footer scroll: the 25-min warning
+/// with "Manter aberta", then the requests button (SAL-01, CTL-28, RLS-09). With a
 /// large font on a short phone it scrolls inside itself (SAL-11).
 class _TopBlock extends StatelessWidget {
   const _TopBlock({
@@ -227,17 +227,9 @@ class _TopBlock extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      // The warning first: when the block scrolls, the requests button
+      // goes out of view before it (RLS-09).
       children: [
-        if (requests > 0) ...[
-          const SizedBox(height: CantaeSpacing.space3),
-          Semantics(
-            liveRegion: true,
-            child: TonalButton(
-              label: context.l10n.masterRoomRequests(requests),
-              onPressed: onRequests,
-            ),
-          ),
-        ],
         if (closingSoon != null) ...[
           const SizedBox(height: CantaeSpacing.space3),
           Semantics(
@@ -253,6 +245,16 @@ class _TopBlock extends StatelessWidget {
           TonalButton(
             label: context.l10n.masterRoomKeepOpen,
             onPressed: onKeepOpen,
+          ),
+        ],
+        if (requests > 0) ...[
+          const SizedBox(height: CantaeSpacing.space3),
+          Semantics(
+            liveRegion: true,
+            child: TonalButton(
+              label: context.l10n.masterRoomRequests(requests),
+              onPressed: onRequests,
+            ),
           ),
         ],
       ],

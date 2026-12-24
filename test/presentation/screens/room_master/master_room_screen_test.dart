@@ -1596,6 +1596,43 @@ void main() {
         }
       }
 
+      // #17 item 6 (RLS-09..11): with the warning and a request at 640 dp
+      // and 200 %, the top block scrolled and hid the warning behind the
+      // requests button. Failure modes: the warning or "Manter aberta" out
+      // of view; the requests button clipped instead of reachable.
+      for (final width in [320.0, 360.0]) {
+        final size = Size(width, 640);
+        testWidgets(
+            'warning and a request at ${width.toInt()}x640 2.0: the warning '
+            'and "Manter aberta" whole, the requests button reachable '
+            '(RLS-10, RLS-11)', (tester) async {
+          await pump(
+            tester,
+            _state(
+              view: _view(people: eight, closingSoon: true),
+              requests: const [RoomPersonView(id: _ana, name: 'Ana')],
+            ),
+            size: size,
+            textScale: 2,
+          );
+
+          expect(tester.takeException(), isNull);
+          expectFullyVisible(
+              tester, find.text('A sala fecha em 5 min sem atividade'), size);
+          expectFullyVisible(tester, find.text('Manter aberta'), size);
+
+          // Priority 4 scrolls first: inside the top block, whole once
+          // scrolled to (RLS-09, RLS-10).
+          final requests = find.text('1 pedido para entrar');
+          final warning = find.text('A sala fecha em 5 min sem atividade');
+          expect(tester.getRect(requests).top,
+              greaterThan(tester.getRect(warning).top));
+          await tester.ensureVisible(requests);
+          await tester.pumpAndSettle();
+          expectFullyVisible(tester, requests, size);
+        });
+      }
+
       // The 25-min warning sits in the fixed top block, not in the footer
       // scroll (ui-reviewer round 2).
       for (final size in layoutMatrixSizes) {

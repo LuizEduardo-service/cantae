@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/room-low-screens/spec.md`
 **Design**: `.specs/features/room-low-screens/design.md`
 **Branch**: `feature/room-low-screens`
-**Status**: In Progress (Phase 1, T4 done)
+**Status**: In Progress (Phase 1, T4, T5 done)
 
 ---
 
@@ -137,7 +137,7 @@ T9
 
 ---
 
-### T5: Warning before requests in the top block [ ]
+### T5: Warning before requests in the top block [x]
 
 **What**: `_TopBlock` renders the 25-min warning and "Manter aberta" first, the requests button last. Tests: 640 dp height at 200% with warning + request → warning and "Manter aberta" whole without scrolling; the requests button is whole inside the block's scroll (reachable by scrolling, never clipped).
 **Where**: `lib/presentation/screens/room_master/master_room_screen.dart`
@@ -146,8 +146,8 @@ T9
 
 **Done when**:
 
-- [ ] Failure modes listed in the test before the code
-- [ ] Each clause has its own assertion (L-038)
+- [x] Failure modes listed in the test before the code
+- [x] Each clause has its own assertion (L-038)
 
 **Tests**: widget
 **Gate**: quick
