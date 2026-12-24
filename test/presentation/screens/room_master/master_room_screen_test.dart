@@ -1633,6 +1633,48 @@ void main() {
         });
       }
 
+      // #17 item 8 (RLS-12): right after a refused "Marcar fim do loop" the
+      // banner sat above the footer's visible part. Failure mode: the banner
+      // appears but stays scrolled out of view.
+      for (final (size, scale) in [
+        (const Size(320, 640), 1.3),
+        (const Size(360, 640), 1.3),
+        (const Size(390, 844), 2.0),
+      ]) {
+        for (final closing in [false, true]) {
+          testWidgets(
+              'a refused loop end shows "Trecho recusado" whole at '
+              '${size.width.toInt()}x${size.height.toInt()} $scale'
+              '${closing ? ' with the warning and a request' : ''} (RLS-12)',
+              (tester) async {
+            await pump(
+              tester,
+              _state(
+                view: _view(
+                    people: eight,
+                    phase: RoomPhase.playing,
+                    metronomeOn: true,
+                    closingSoon: closing,
+                    pendingLoopStartMs: 41000),
+                requests: closing
+                    ? const [RoomPersonView(id: _ana, name: 'Ana')]
+                    : const [],
+              ),
+              size: size,
+              textScale: scale,
+            );
+            expect(find.text('Trecho recusado'), findsNothing);
+
+            master.state = master.state.copyWith(loopRefused: true);
+            await tester.pump();
+            await tester.pumpAndSettle();
+
+            expect(tester.takeException(), isNull);
+            expectFullyVisible(tester, find.text('Trecho recusado'), size);
+          });
+        }
+      }
+
       // The 25-min warning sits in the fixed top block, not in the footer
       // scroll (ui-reviewer round 2).
       for (final size in layoutMatrixSizes) {

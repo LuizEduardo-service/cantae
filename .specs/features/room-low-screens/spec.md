@@ -135,10 +135,10 @@ Em celulares de 640 dp de altura com fonte de 130% a 200%, e em alguns estados r
 | RLS-06 | P1: Tela do Cantor | Tasks (T2) | Implemented |
 | RLS-07 | P1: Tela do Cantor | Tasks (T2) | Implemented |
 | RLS-08 | P1: Sala do Mestre | Tasks (T4) | Implemented |
-| RLS-09 | P1: Sala do Mestre | Tasks (T5) | Implemented |
+| RLS-09 | P1: Sala do Mestre | Tasks (T5, T6) | Implemented |
 | RLS-10 | P1: Sala do Mestre | Tasks (T5) | Implemented |
 | RLS-11 | P1: Sala do Mestre | Tasks (T5) | Implemented |
-| RLS-12 | P1: Sala do Mestre | Tasks | Pending |
+| RLS-12 | P1: Sala do Mestre | Tasks (T6) | Implemented |
 | RLS-13 | P1: Sala do Mestre | Tasks (T4) | Implemented |
 | RLS-14 | P1: Testes estáveis | Tasks | Pending |
 | RLS-15 | P1: Testes estáveis | Tasks | Pending |

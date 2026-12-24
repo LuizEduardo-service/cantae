@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/room-low-screens/spec.md`
 **Design**: `.specs/features/room-low-screens/design.md`
 **Branch**: `feature/room-low-screens`
-**Status**: In Progress (Phase 1, T4, T5 done)
+**Status**: In Progress (Phase 1 and 2 done)
 
 ---
 
@@ -154,7 +154,7 @@ T9
 
 ---
 
-### T6: "Trecho recusado" scrolled into view; UI_SPEC §6.9 [ ]
+### T6: "Trecho recusado" scrolled into view; UI_SPEC §6.9 [x]
 
 **What**: when the refused banner appears, it is brought into view inside the scrolling footer. Tests: after a refused "Marcar fim do loop" at 320×640 and 360×640 (130%) and 390×844 (200%) the banner is whole in view. UI_SPEC §6.9 records the priority order (design mapping).
 **Where**: `lib/presentation/screens/room_master/master_room_screen.dart`, `docs/design/UI_SPEC.md`

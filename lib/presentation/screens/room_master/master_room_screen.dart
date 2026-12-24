@@ -1060,14 +1060,7 @@ class _Footer extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (refused != null) ...[
-            Semantics(
-              liveRegion: true,
-              child: InlineBanner(
-                variant: InlineBannerVariant.error,
-                title: context.l10n.loopRefused,
-                message: refused,
-              ),
-            ),
+            _RefusedBanner(message: refused),
             const SizedBox(height: CantaeSpacing.space3),
           ],
           if (state.song != null) ...[
@@ -1124,6 +1117,46 @@ class _Footer extends StatelessWidget {
       ],
     );
   }
+}
+
+/// "Trecho recusado", brought into the footer's view when it appears: the
+/// footer scroll shows its end first, and the banner sits at its start
+/// (RLS-12).
+class _RefusedBanner extends StatefulWidget {
+  const _RefusedBanner({required this.message});
+
+  final String message;
+
+  @override
+  State<_RefusedBanner> createState() => _RefusedBannerState();
+}
+
+class _RefusedBannerState extends State<_RefusedBanner> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Scrollable.ensureVisible(
+        context,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+      Scrollable.ensureVisible(
+        context,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        liveRegion: true,
+        child: InlineBanner(
+          variant: InlineBannerVariant.error,
+          title: context.l10n.loopRefused,
+          message: widget.message,
+        ),
+      );
 }
 
 /// "Pedidos para entrar": approve or refuse, live while open.
