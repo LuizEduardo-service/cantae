@@ -130,7 +130,7 @@ Em celulares de 640 dp de altura com fonte de 130% a 200%, e em alguns estados r
 | RLS-01 | P1: Tela do Cantor | Tasks (T1) | Implemented |
 | RLS-02 | P1: Tela do Cantor | Tasks (T1) | Implemented |
 | RLS-03 | P1: Tela do Cantor | Tasks (T1) | Implemented |
-| RLS-04 | P1: Tela do Cantor | Tasks | Pending |
+| RLS-04 | P1: Tela do Cantor | Tasks (T3) | Implemented |
 | RLS-05 | P1: Tela do Cantor | Tasks (T2) | Implemented |
 | RLS-06 | P1: Tela do Cantor | Tasks (T2) | Implemented |
 | RLS-07 | P1: Tela do Cantor | Tasks (T2) | Implemented |

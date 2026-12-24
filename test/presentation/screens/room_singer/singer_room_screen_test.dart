@@ -1406,9 +1406,19 @@ void main() {
             expect(values.join(' '), contains('2:58'));
             semantics.dispose();
 
-            // With no naipe the stacked options leave the lyrics no room at
-            // 640 dp and 200 %: a known severity-2 finding, outside round 4.
-            if (state.listening.naipe == null) return;
+            // With no naipe the options win and the lyrics may have no line
+            // (UI_SPEC §6.10 exception, RLS-04): every option is whole.
+            if (state.listening.naipe == null) {
+              for (final name in ['Soprano', 'Tenor', 'Baixo']) {
+                expectFullyVisible(
+                    tester,
+                    find.descendant(
+                        of: find.byType(NaipeSelector),
+                        matching: find.text(name)),
+                    size);
+              }
+              return;
+            }
             for (final line in ave) {
               singer.positionValue.value = line.onsetMs! + 500;
               await tester.pump();

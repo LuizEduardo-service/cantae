@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/room-low-screens/spec.md`
 **Design**: `.specs/features/room-low-screens/design.md`
 **Branch**: `feature/room-low-screens`
-**Status**: In Progress (T1, T2 done)
+**Status**: In Progress (Phase 1 done)
 
 ---
 
@@ -102,7 +102,7 @@ T9
 
 ---
 
-### T3: Document the no-naipe exception [ ]
+### T3: Document the no-naipe exception [x]
 
 **What**: UI_SPEC §6.10: before a naipe is chosen, in compact mode, the options win and the lyrics area may have no line; at 640 dp and 200 % the lyrics area may be shorter than one line, and then only the top of the words is guaranteed (RLS-02, user decision 2026-12-24). Screen test: 360×640 and 320×640 at 200%, no naipe → every option whole on screen.
 **Where**: `docs/design/UI_SPEC.md`
@@ -111,8 +111,8 @@ T9
 
 **Done when**:
 
-- [ ] Test asserts every naipe option is whole in view
-- [ ] Build gate passes (end of phase)
+- [x] Test asserts every naipe option is whole in view
+- [x] Build gate passes (end of phase)
 
 **Tests**: widget
 **Gate**: build
