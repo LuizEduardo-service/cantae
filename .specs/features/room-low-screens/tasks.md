@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/room-low-screens/spec.md`
 **Design**: `.specs/features/room-low-screens/design.md`
 **Branch**: `feature/room-low-screens`
-**Status**: Done (all phases)
+**Status**: In Progress (Phase 5: fix tasks from validation and ui-reviewer)
 
 ---
 
@@ -163,8 +163,8 @@ T9
 
 **Done when**:
 
-- [ ] The three cases fail before the change and pass after
-- [ ] Build gate passes (end of phase)
+- [x] The three cases fail before the change and pass after
+- [x] Build gate passes (end of phase)
 
 **Tests**: widget
 **Gate**: build
@@ -216,6 +216,78 @@ T9
 
 - [x] Failure modes listed in the test before the code
 - [x] Every screen matrix stays green (build gate)
+
+**Tests**: widget
+**Gate**: build
+
+---
+
+## Phase 5: Fixes from validation and ui-reviewer (sequential)
+
+```
+T10 → T11 → T12 → T13
+```
+
+### T10: Master scrolling footer keeps a minimum height [ ]
+
+**What**: ui-reviewer #1 (sev 2, regression from T4): with the 25-min warning at 640 dp height and 200%, the scrolling part of the master footer shrinks to 0 dp (320) / 41 dp (360), so loop, metronome and "Trecho recusado" cannot be reached. Give the scrolling footer a minimum (`minFooter`, about one control row) so the people list (`minMiddle`) gives way first. Test red first: worst case + warning at 320×640 and 360×640 200%, `MasterRoomControls` brought into view by scrolling is whole.
+**Where**: `lib/presentation/screens/room_master/master_room_screen.dart`
+**Depends on**: None (Phase 4 done)
+**Requirement**: RLS-10
+
+**Done when**:
+
+- [ ] Test fails before the change and passes after
+- [ ] RLS-08 worst case still green
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T11: A second refusal brings "Trecho recusado" back into view [ ]
+
+**What**: ui-reviewer #3 (sev 1): `_RefusedBanner` scrolls only on first build. A new refusal while the banner is still shown, after the Mestre scrolled away, must bring it back. Test red first.
+**Where**: `lib/presentation/screens/room_master/master_room_screen.dart`
+**Depends on**: T10
+**Requirement**: RLS-12
+
+**Done when**:
+
+- [ ] Test fails before the change and passes after
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T12: Singer layout matrix checks the settled layout [ ]
+
+**What**: ui-reviewer #2 (sev 1): the Cantor's `expectLayoutMatrix` checks the first frame, before the measured compact mode turns on. Run it on the settled layout.
+**Where**: `test/presentation/screens/room_singer/singer_room_screen_test.dart`
+**Depends on**: T11
+**Requirement**: RLS-03, RLS-20
+
+**Done when**:
+
+- [ ] The matrix runs after the post-frame measurement and stays green
+
+**Tests**: widget
+**Gate**: quick
+
+---
+
+### T13: Close the verifier's coverage gaps [ ]
+
+**What**: validation gaps 1 and 3: RLS-06 asserts "Trocar" unconditionally in a state that renders it (L-089); the warning going away puts the requests button back in view; a font-scale change while in the room (1.0 → 1.3 at 390×844) re-measures the compact mode.
+**Where**: `test/presentation/screens/room_singer/singer_room_screen_test.dart`, `test/presentation/screens/room_master/master_room_screen_test.dart`
+**Depends on**: T12
+**Requirement**: RLS-06, RLS-09, RLS-10
+
+**Done when**:
+
+- [ ] Each new assertion fails against a mutant of the code it guards
+- [ ] Build gate passes
 
 **Tests**: widget
 **Gate**: build
