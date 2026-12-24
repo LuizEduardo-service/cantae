@@ -1686,6 +1686,38 @@ void main() {
         });
       }
 
+      // Validation gap 3 (RLS-09/10 edge): once the warning goes away
+      // ("Manter aberta" or any action), the requests button it pushed into
+      // the top block's scroll is back in view. Failure mode: the button
+      // stays scrolled out after the warning is gone.
+      testWidgets(
+          'the warning going away at 320x640 2.0 brings the requests button '
+          'back into view (RLS-10)', (tester) async {
+        const size = Size(320, 640);
+        await pump(
+          tester,
+          _state(
+            view: _view(people: eight, closingSoon: true),
+            requests: const [RoomPersonView(id: _ana, name: 'Ana')],
+          ),
+          size: size,
+          textScale: 2,
+        );
+        final requests = find.text('1 pedido para entrar');
+        final viewport = tester.getRect(find
+            .ancestor(of: requests, matching: find.byType(Scrollable))
+            .first);
+        expect(
+            viewport.contains(tester.getRect(requests).bottomCenter), isFalse,
+            reason: 'precondition: the warning pushes it out');
+
+        master.state = master.state.copyWith(view: _view(people: eight));
+        await tester.pumpAndSettle();
+
+        expect(find.text('A sala fecha em 5 min sem atividade'), findsNothing);
+        expectFullyVisible(tester, requests, size);
+      });
+
       // #17 item 8 (RLS-12): right after a refused "Marcar fim do loop" the
       // banner sat above the footer's visible part. Failure mode: the banner
       // appears but stays scrolled out of view.

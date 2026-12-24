@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/room-low-screens/spec.md`
 **Design**: `.specs/features/room-low-screens/design.md`
 **Branch**: `feature/room-low-screens`
-**Status**: In Progress (Phase 5: fix tasks from validation and ui-reviewer)
+**Status**: Done (all phases, fix tasks included)
 
 ---
 
@@ -278,7 +278,7 @@ T10 → T11 → T12 → T13
 
 ---
 
-### T13: Close the verifier's coverage gaps [ ]
+### T13: Close the verifier's coverage gaps [x]
 
 **What**: validation gaps 1 and 3: RLS-06 asserts "Trocar" unconditionally in a state that renders it (L-089); the warning going away puts the requests button back in view; a font-scale change while in the room (1.0 → 1.3 at 390×844) re-measures the compact mode.
 **Where**: `test/presentation/screens/room_singer/singer_room_screen_test.dart`, `test/presentation/screens/room_master/master_room_screen_test.dart`
@@ -287,8 +287,8 @@ T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [ ] Each new assertion fails against a mutant of the code it guards
-- [ ] Build gate passes
+- [x] Each new assertion fails against a mutant of the code it guards (`_footerOverflow` never set: "Trocar" and scale tests fail; no reset on shape change: the 1.3 -> 1.0 step fails; the warning never going away: the requests test fails)
+- [x] Build gate passes
 
 **Tests**: widget
 **Gate**: build

@@ -202,6 +202,9 @@ class _FakeRemote implements PlaybackRemote {
 void main() {
   late _FakeSinger singer;
 
+  /// The system font scale; a test changes it while the room is open.
+  final liveScale = ValueNotifier<double>(1);
+
   Future<void> pump(
     WidgetTester tester,
     SingerRoomState initial, {
@@ -249,9 +252,13 @@ void main() {
         ),
         ...extra,
       ],
-      child: MediaQuery(
-        data: MediaQueryData.fromView(tester.view)
-            .copyWith(textScaler: TextScaler.linear(textScale)),
+      child: ValueListenableBuilder<double>(
+        valueListenable: liveScale..value = textScale,
+        builder: (_, scale, child) => MediaQuery(
+          data: MediaQueryData.fromView(tester.view)
+              .copyWith(textScaler: TextScaler.linear(scale)),
+          child: child!,
+        ),
         child: MaterialApp.router(
           theme: theme ?? AppTheme.light,
           routerConfig: router,
@@ -1500,6 +1507,92 @@ void main() {
           expect(tester.getRect(find.byType(NaipeSelector)), selector);
         });
       }
+
+      // Validation gap 1 (RLS-06, L-089): "Trocar" asserted where it shows.
+      // With divided naipes the options do not fit one line at 390 dp, so
+      // the chosen naipe and "Trocar" stand for them. Failure mode:
+      // "Trocar" below the footer's visible part.
+      const divided = Song(
+        id: 'ave-verum',
+        name: 'Ave Verum Corpus',
+        author: 'W. A. Mozart',
+        tracks: [
+          SongTrack(
+              id: 't-s1',
+              filePath: 's1.mp3',
+              naipe: Naipe.soprano,
+              division: 1),
+          SongTrack(
+              id: 't-s2',
+              filePath: 's2.mp3',
+              naipe: Naipe.soprano,
+              division: 2),
+          SongTrack(
+              id: 't-c1',
+              filePath: 'c1.mp3',
+              naipe: Naipe.contralto,
+              division: 1),
+          SongTrack(
+              id: 't-c2',
+              filePath: 'c2.mp3',
+              naipe: Naipe.contralto,
+              division: 2),
+          SongTrack(id: 't-t', filePath: 't.mp3', naipe: Naipe.tenor),
+          SongTrack(id: 't-b', filePath: 'b.mp3', naipe: Naipe.bass),
+        ],
+      );
+      testWidgets(
+          'offline with the metronome and a naipe, divided naipes, at '
+          '390x844 1.3: "Trocar" is whole without scrolling (RLS-06)',
+          (tester) async {
+        await pump(
+            tester,
+            _state(
+              phase: RoomPhase.playing,
+              lyrics: longAve,
+              metronomeOn: true,
+              connection: MemberConnection.offline,
+              attempt: 2,
+              listening:
+                  const RoomListeningState(naipe: tenor, metronomeOn: true),
+              song: divided,
+            ),
+            size: tall,
+            textScale: 1.3);
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('Trocar'), findsOneWidget);
+        expectFullyVisible(tester, find.text('Trocar'), tall);
+      });
+
+      // Validation gap 3 (RLS-05): the font scale changes with the room
+      // open. Failure modes: the measured compact layout not turning on at
+      // the new scale; staying compact after going back.
+      testWidgets(
+          'the font scale going 1.0 -> 1.3 -> 1.0 at 390x844 re-measures the '
+          'footer (RLS-05)', (tester) async {
+        await pump(
+            tester,
+            _state(
+              phase: RoomPhase.playing,
+              lyrics: longAve,
+              connection: MemberConnection.offline,
+              attempt: 2,
+              song: _satbSong,
+            ),
+            size: tall);
+        final regular = tester.getRect(find.text('Silenciar'));
+
+        liveScale.value = 1.3;
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expectFullyVisible(tester, find.text('Silenciar'), tall);
+        expectFullyVisible(tester, find.text('Reconectar agora'), tall);
+
+        liveScale.value = 1;
+        await tester.pumpAndSettle();
+        expect(tester.getRect(find.text('Silenciar')), regular);
+      });
 
       // M1 (FUNDAMENTOS_UX): changing naipe is one tap while the options fit
       // one line, short phone or not.
