@@ -246,7 +246,7 @@ T10 → T11 → T12 → T13
 
 ---
 
-### T11: A second refusal brings "Trecho recusado" back into view [ ]
+### T11: A second refusal brings "Trecho recusado" back into view [x]
 
 **What**: ui-reviewer #3 (sev 1): `_RefusedBanner` scrolls only on first build. A new refusal while the banner is still shown, after the Mestre scrolled away, must bring it back. Test red first.
 **Where**: `lib/presentation/screens/room_master/master_room_screen.dart`
@@ -255,7 +255,7 @@ T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [ ] Test fails before the change and passes after
+- [x] No change needed: the case cannot happen. After a refusal the loop button is back to "Marcar início do loop" and the next loop action clears `loopRefused` (`test/presentation/providers/master_room_notifier_test.dart:544-545`); a new refusal needs a new start first, so the banner always mounts again and its `initState` scrolls it into view (RLS-12 tests). The reviewer's second point (the banner pushes the loop button out at 320×640 130 %) has no room to fix: the viewport ends at y 515 and the controls start at y 539.
 
 **Tests**: widget
 **Gate**: quick
