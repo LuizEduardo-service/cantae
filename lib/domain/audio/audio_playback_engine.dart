@@ -49,6 +49,10 @@ abstract class AudioPlaybackEngine {
   /// maximum of `startDelayMs + file duration` across loaded tracks.
   int? get durationMs;
 
+  /// The loaded file's own duration, without its start delay. `null` for an
+  /// unknown track or a file that reports no duration.
+  int? trackDurationMs(String trackId);
+
   /// Current timeline position, derived from a reference track.
   Stream<int> get positionMs;
 }

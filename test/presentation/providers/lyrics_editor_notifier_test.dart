@@ -72,6 +72,9 @@ class _FakeAudioPlaybackEngine implements AudioPlaybackEngine {
   int? get durationMs => 180000;
 
   @override
+  int? trackDurationMs(String trackId) => null;
+
+  @override
   Stream<int> get positionMs => _positionController.stream;
 }
 

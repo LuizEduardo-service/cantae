@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 84,
+  "next_id": 87,
   "lessons": [
     {
       "id": "L-003",
@@ -644,16 +644,18 @@
       "status": "confirmed",
       "features": [
         "room-visitor",
-        "cantae-package"
+        "cantae-package",
+        "align-time"
       ],
-      "recurrence": 2,
+      "recurrence": 3,
       "harmful": 0,
       "evidence": [
         "VIS-34 click, no file:line evidence (tests)",
-        "PKG-38 song_detail_screen_test.dart:835 (tests)"
+        "PKG-38 song_detail_screen_test.dart:835 (tests)",
+        "ALT-20 (tests)"
       ],
       "created": "2026-12-04T17:30:40Z",
-      "last_seen": "2026-12-12T22:45:01Z"
+      "last_seen": "2026-12-24T00:40:50Z"
     },
     {
       "id": "L-039",
@@ -1467,6 +1469,60 @@
       ],
       "created": "2026-12-23T23:15:15Z",
       "last_seen": "2026-12-23T23:15:15Z"
+    },
+    {
+      "id": "L-084",
+      "key": "surviving_mutant::when an ac says a stream subscription is cancelled on dispose assert the source stream has no listener or a late event is harmless after dispose not only that the notifier is disposed",
+      "text": "When an AC says a stream subscription is cancelled on dispose, assert the source stream has no listener (or a late event is harmless) after dispose, not only that the notifier is disposed.",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "align-time"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M10 lib/presentation/providers/track_align_notifier.dart:344 (tests)"
+      ],
+      "created": "2026-12-24T00:40:50Z",
+      "last_seen": "2026-12-24T00:40:50Z"
+    },
+    {
+      "id": "L-085",
+      "key": "spec_precision_gap::name the exact theme token in an ac instead of a vague tone like um tom apagado do tema and assert it in both themes",
+      "text": "Name the exact theme token in an AC instead of a vague tone like 'um tom apagado do tema', and assert it in both themes.",
+      "signal": "spec_precision_gap",
+      "scope": "spec",
+      "status": "candidate",
+      "features": [
+        "align-time"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ALT-14 (spec)"
+      ],
+      "created": "2026-12-24T00:40:50Z",
+      "last_seen": "2026-12-24T00:40:50Z"
+    },
+    {
+      "id": "L-086",
+      "key": "surviving_mutant::a redraw ac for a custompainter needs newpainter shouldrepaint oldpainter asserted calling paint on the new painter by hand never proves the render object repaints",
+      "text": "A redraw AC for a CustomPainter needs newPainter.shouldRepaint(oldPainter) asserted; calling paint() on the new painter by hand never proves the render object repaints.",
+      "signal": "surviving_mutant",
+      "scope": "test/presentation/widgets",
+      "status": "candidate",
+      "features": [
+        "align-time"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "F1 track_align_row.dart:371 / ALT-16 (test/presentation/widgets)"
+      ],
+      "created": "2026-12-24T01:15:58Z",
+      "last_seen": "2026-12-24T01:15:58Z"
     }
   ]
 }

@@ -250,6 +250,45 @@ void main() {
     });
   });
 
+  // trackDurationMs failure modes (ALT-05): answering the timeline duration
+  // instead of the file's; leaking the start delay into it; answering for an
+  // unknown or removed id; inventing a number when the file has none.
+  group('trackDurationMs', () {
+    test('is each loaded file\'s own duration, without the start delay',
+        () async {
+      fakePlatform.defaultLoadDuration = const Duration(seconds: 3);
+      await engine.loadSong(
+        songWith(sopranoId: 's', contraltoId: 'c', contraltoDelayMs: 1200),
+      );
+      fakePlatform.defaultLoadDuration = const Duration(seconds: 5);
+      await engine.addTrack(const SongTrack(
+        id: 'b',
+        filePath: '/tmp/baixo.mp3',
+        naipe: Naipe.bass,
+      ));
+
+      expect(engine.trackDurationMs('s'), 3000);
+      expect(engine.trackDurationMs('c'), 3000);
+      expect(engine.trackDurationMs('b'), 5000);
+    });
+
+    test('is null for an unknown id and after removeTrack', () async {
+      fakePlatform.defaultLoadDuration = const Duration(seconds: 3);
+      await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
+
+      expect(engine.trackDurationMs('nope'), isNull);
+      await engine.removeTrack('s');
+      expect(engine.trackDurationMs('s'), isNull);
+    });
+
+    test('is null when the file reports no duration', () async {
+      fakePlatform.defaultLoadDuration = null;
+      await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
+
+      expect(engine.trackDurationMs('s'), isNull);
+    });
+  });
+
   group('addTrack / removeTrack', () {
     const click = SongTrack(
       id: 'metronome',

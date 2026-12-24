@@ -824,11 +824,67 @@
   "checkTrackFiles": "Verifique os arquivos das faixas e tente de novo.",
   "alignIntro": "Ajuste o atraso de entrada de cada naipe e teste com mudo, solo e loop.",
   "testSegment": "Testar trecho",
+  "testSegmentHint": "As ondas acima mostram este trecho.",
   "delay": "Atraso",
   "delayOf": "Atraso de {name}",
   "@delayOf": {
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trackTime": "{position} / {duration}",
+  "@trackTime": {
+    "placeholders": {
+      "position": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trackEntersIn": "entra em {time}",
+  "@trackEntersIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trackTimeOf": "Tempo de {name}: {position} de {duration}",
+  "@trackTimeOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "position": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trackPositionOf": "Tempo de {name}: {position}",
+  "@trackPositionOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "position": {
+        "type": "String"
+      }
+    }
+  },
+  "trackEntersOf": "Tempo de {name}: entra em {time}",
+  "@trackEntersOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
         "type": "String"
       }
     }

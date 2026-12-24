@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
@@ -8,6 +9,7 @@ import '../../domain/entities/naipe.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
+import 'mono_numbers_text.dart';
 import 'mute_solo_toggle.dart';
 import 'naipe_labels.dart';
 import 'time_code_field.dart';
@@ -40,6 +42,10 @@ class TrackAlignRow extends StatefulWidget {
     super.key,
     required this.naipe,
     required this.startDelayMs,
+    required this.position,
+    required this.loopStartMs,
+    required this.loopEndMs,
+    required this.trackDurationMs,
     required this.muted,
     required this.solo,
     required this.onOffsetChanged,
@@ -57,6 +63,15 @@ class TrackAlignRow extends StatefulWidget {
   /// The named custom naipe, shown with its name and neutral badge.
   final CustomNaipe? customNaipe;
   final int startDelayMs;
+
+  /// Timeline position (the screen's clock); only the time line and the
+  /// waveform listen to it (ALT-19).
+  final ValueListenable<int> position;
+  final int loopStartMs;
+  final int loopEndMs;
+
+  /// The file's own duration; `null` shows only the position (ALT-05).
+  final int? trackDurationMs;
   final bool muted;
   final bool solo;
   final ValueChanged<int> onOffsetChanged;
@@ -167,9 +182,18 @@ class _TrackAlignRowState extends State<TrackAlignRow> {
             opacity: widget.muted ? 0.25 : 1.0,
             child: _Waveform(
               seed: widget.naipe.index,
-              offsetMs: widget.startDelayMs,
-              color: colors.accent,
+              startDelayMs: widget.startDelayMs,
+              loopStartMs: widget.loopStartMs,
+              loopEndMs: widget.loopEndMs,
+              position: widget.position,
             ),
+          ),
+          const SizedBox(height: CantaeSpacing.space1),
+          _TrackTime(
+            name: name,
+            position: widget.position,
+            startDelayMs: widget.startDelayMs,
+            durationMs: widget.trackDurationMs,
           ),
         ],
       ),
@@ -177,55 +201,179 @@ class _TrackAlignRowState extends State<TrackAlignRow> {
   }
 }
 
-/// Stylized, non-decoded waveform — deterministic bars from [seed], shifted
-/// right by [offsetMs] (spec.md's Out of Scope: never the real audio).
+/// `posição / duração` of one track, its delay already subtracted, and
+/// "entra em" before it enters (ALT-01..06, ALT-11). Muting never dims it.
+class _TrackTime extends StatelessWidget {
+  const _TrackTime({
+    required this.name,
+    required this.position,
+    required this.startDelayMs,
+    required this.durationMs,
+  });
+
+  final String name;
+  final ValueListenable<int> position;
+  final int startDelayMs;
+  final int? durationMs;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<CantaeColors>()!;
+    final l10n = context.l10n;
+    return ValueListenableBuilder<int>(
+      valueListenable: position,
+      builder: (context, timelineMs, _) {
+        final duration = durationMs;
+        var localMs = max(0, timelineMs - startDelayMs);
+        if (duration != null) localMs = min(localMs, duration);
+        final at = TrackAlignDuration.format(localMs);
+        final waitMs = startDelayMs - timelineMs;
+        final wait = waitMs > 0 ? TrackAlignDuration.format(waitMs) : null;
+        final shown = duration == null
+            ? at
+            : l10n.trackTime(at, TrackAlignDuration.format(duration));
+        final spoken = wait != null
+            ? l10n.trackEntersOf(name, wait)
+            : duration == null
+                ? l10n.trackPositionOf(name, at)
+                : l10n.trackTimeOf(
+                    name, at, TrackAlignDuration.format(duration));
+        return Semantics(
+          label: spoken,
+          excludeSemantics: true,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: CantaeSpacing.space2,
+            children: [
+              MonoNumbersText(
+                shown,
+                style: CantaeTypography.mono.copyWith(color: colors.text),
+              ),
+              if (wait != null)
+                MonoNumbersText(
+                  l10n.trackEntersIn(wait),
+                  style: CantaeTypography.caption.copyWith(color: colors.text2),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Stylized, non-decoded waveform of the tested range (spec.md's Out of
+/// Scope: never the real audio). Bars start where the track enters the
+/// range (ALT-13); the needle follows [position] by repainting only, with
+/// no rebuild (ALT-12, ALT-19).
 class _Waveform extends StatelessWidget {
   const _Waveform({
     required this.seed,
-    required this.offsetMs,
-    required this.color,
+    required this.startDelayMs,
+    required this.loopStartMs,
+    required this.loopEndMs,
+    required this.position,
   });
 
   final int seed;
-  final int offsetMs;
-  final Color color;
+  final int startDelayMs;
+  final int loopStartMs;
+  final int loopEndMs;
+  final ValueListenable<int> position;
 
-  static const int _barCount = 24;
-  static const double _barWidth = 3;
-  static const double _gap = 2;
   static const double _height = 28;
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<CantaeColors>()!;
     final random = Random(seed);
-    final bars = List.generate(
-      _barCount,
-      (_) => 0.25 + random.nextDouble() * 0.75,
-    );
-    final shiftPx = (offsetMs / 1000 * 6).clamp(0, 48).toDouble();
-
-    return SizedBox(
-      height: _height,
-      child: Padding(
-        padding: EdgeInsets.only(left: shiftPx),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (final heightFraction in bars)
-              Padding(
-                padding: const EdgeInsets.only(right: _gap),
-                child: Container(
-                  width: _barWidth,
-                  height: _height * heightFraction,
-                  decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(1.5),
-                  ),
-                ),
-              ),
-          ],
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: SizedBox(
+          height: _height,
+          width: double.infinity,
+          child: CustomPaint(
+            key: const ValueKey('trackWave'),
+            painter: _WavePainter(
+              heights: [
+                for (var i = 0; i < _WavePainter.barCount; i++)
+                  0.25 + random.nextDouble() * 0.75,
+              ],
+              startDelayMs: startDelayMs,
+              loopStartMs: loopStartMs,
+              loopEndMs: loopEndMs,
+              position: position,
+              played: colors.accent,
+              // text3: ≥ 3:1 on surface in both themes (WCAG 1.4.11).
+              unplayed: colors.text3,
+              needle: colors.text,
+            ),
+          ),
         ),
       ),
     );
   }
+}
+
+class _WavePainter extends CustomPainter {
+  _WavePainter({
+    required this.heights,
+    required this.startDelayMs,
+    required this.loopStartMs,
+    required this.loopEndMs,
+    required this.position,
+    required this.played,
+    required this.unplayed,
+    required this.needle,
+  }) : super(repaint: position);
+
+  static const int barCount = 32;
+  static const double _needleWidth = 2;
+
+  final List<double> heights;
+  final int startDelayMs;
+  final int loopStartMs;
+  final int loopEndMs;
+  final ValueListenable<int> position;
+  final Color played;
+  final Color unplayed;
+  final Color needle;
+
+  double _fraction(int ms) =>
+      ((ms - loopStartMs) / max(1, loopEndMs - loopStartMs)).clamp(0.0, 1.0);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final slot = size.width / barCount;
+    final startX = _fraction(startDelayMs) * size.width;
+    final needleX = _fraction(position.value) * size.width;
+    for (var i = 0; i < barCount; i++) {
+      final left = i * slot;
+      if (left < startX) continue;
+      final height = size.height * heights[i];
+      final bar = Rect.fromLTWH(left, size.height - height, slot * 0.6, height);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(bar, Radius.circular(bar.width / 2)),
+        Paint()..color = bar.center.dx <= needleX ? played : unplayed,
+      );
+    }
+    final needleLeft = (needleX - _needleWidth / 2)
+        .clamp(0.0, max(0.0, size.width - _needleWidth))
+        .toDouble();
+    canvas.drawRect(
+      Rect.fromLTWH(needleLeft, 0, _needleWidth, size.height),
+      Paint()..color = needle,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_WavePainter old) =>
+      old.startDelayMs != startDelayMs ||
+      old.loopStartMs != loopStartMs ||
+      old.loopEndMs != loopEndMs ||
+      old.position != position ||
+      old.played != played ||
+      old.unplayed != unplayed ||
+      old.needle != needle ||
+      old.heights.length != heights.length;
 }

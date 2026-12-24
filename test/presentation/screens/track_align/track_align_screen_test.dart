@@ -32,6 +32,8 @@ class _FakeAudioPlaybackEngine implements AudioPlaybackEngine {
   int? durationMsValue = 10000;
   final _positionController = StreamController<int>.broadcast();
 
+  void emitPosition(int ms) => _positionController.add(ms);
+
   @override
   Future<void> loadSong(Song song) async {
     if (throwOnLoad) throw Exception('load failed');
@@ -72,6 +74,11 @@ class _FakeAudioPlaybackEngine implements AudioPlaybackEngine {
 
   @override
   int? get durationMs => durationMsValue;
+
+  final Map<String, int> trackDurations = {};
+
+  @override
+  int? trackDurationMs(String trackId) => trackDurations[trackId];
 
   @override
   Stream<int> get positionMs => _positionController.stream;
@@ -367,6 +374,8 @@ void main() {
         expect(find.text('Soprano'), findsOneWidget);
         expect(find.text('Contralto'), findsOneWidget);
         expect(find.text('Tenor'), findsNothing);
+        await tester.scrollUntilVisible(find.text('Fim'), 200,
+            scrollable: find.byType(Scrollable).first);
         expect(find.text('Início'), findsOneWidget);
         expect(find.text('Fim'), findsOneWidget);
         expect(find.text('Ouvir em loop'), findsOneWidget);
@@ -411,6 +420,12 @@ void main() {
               tester.element(find.byType(TrackAlignScreen)))
           .read(trackAlignProvider('song-1'));
 
+      // Taller rows (track time, ALT-01) push the fields past the lazy list's
+      // first build.
+      Future<void> toLoop(WidgetTester tester) =>
+          tester.scrollUntilVisible(find.text('Fim'), 200,
+              scrollable: find.byType(Scrollable).first);
+
       Future<void> submit(WidgetTester tester, String label, String digits,
           {bool done = true}) async {
         await tester.enterText(field(label), digits);
@@ -426,6 +441,7 @@ void main() {
             engine: _FakeAudioPlaybackEngine(),
             repo: _FakeSongRepository(initialSong: _songWith())));
         await tester.pumpAndSettle();
+        await toLoop(tester);
         expect(find.text('00:02.0'), findsOneWidget);
 
         await submit(tester, 'Início', '00010', done: false);
@@ -446,6 +462,7 @@ void main() {
             engine: _FakeAudioPlaybackEngine(),
             repo: _FakeSongRepository(initialSong: _songWith())));
         await tester.pumpAndSettle();
+        await toLoop(tester);
 
         await submit(tester, 'Fim', '00120'); // 12 s on a 10 s song
         await tester.pump();
@@ -465,6 +482,7 @@ void main() {
             engine: _FakeAudioPlaybackEngine(),
             repo: _FakeSongRepository(initialSong: _songWith())));
         await tester.pumpAndSettle();
+        await toLoop(tester);
 
         await tester.enterText(field('Início'), '00050');
         await tester.tap(field('Fim')); // the start leaves, pushing the end
@@ -483,6 +501,7 @@ void main() {
             engine: _FakeAudioPlaybackEngine(),
             repo: _FakeSongRepository(initialSong: _songWith())));
         await tester.pumpAndSettle();
+        await toLoop(tester);
 
         await submit(tester, 'Início', '00999'); // 00:99.9
         expect(state(tester).loopStartMs, 0);
@@ -522,6 +541,59 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Ouvir em loop'), findsOneWidget);
+    });
+
+    // Screen failure modes (ALT-17, ALT-19): the rows never get the clock,
+    // the loop range or the track durations; the caption is missing.
+    testWidgets('each row follows the test clock with its own delay',
+        (tester) async {
+      final engine = _FakeAudioPlaybackEngine()
+        ..trackDurations['soprano'] = 9000
+        ..trackDurations['contralto'] = 8800;
+      final repo =
+          _FakeSongRepository(initialSong: _songWith(sopranoDelayMs: 1200));
+      await tester.pumpWidget(_wrap(engine: engine, repo: repo));
+      await tester.pumpAndSettle();
+      Finder rich(String text) => find.text(text, findRichText: true);
+
+      expect(rich('0:00.0 / 0:09.0'), findsOneWidget);
+      expect(rich('entra em 0:01.2'), findsOneWidget);
+      expect(rich('0:00.0 / 0:08.8'), findsOneWidget);
+
+      await tester.tap(find.text('Ouvir em loop'));
+      await tester.pumpAndSettle();
+      engine.emitPosition(1500);
+      // The event arrives in a microtask; the next frame shows it.
+      await tester.pump();
+      await tester.pump();
+
+      expect(rich('0:00.3 / 0:09.0'), findsOneWidget);
+      expect(rich('0:01.5 / 0:08.8'), findsOneWidget);
+      expect(find.textContaining('entra em', findRichText: true), findsNothing);
+
+      await tester.tap(find.text('Parar'));
+      await tester.pumpAndSettle();
+      expect(rich('0:00.0 / 0:08.8'), findsOneWidget);
+      expect(rich('entra em 0:01.2'), findsOneWidget);
+    });
+
+    testWidgets('"Testar trecho" says the waves show this range (ALT-17)',
+        (tester) async {
+      await tester.pumpWidget(_wrap(
+          engine: _FakeAudioPlaybackEngine(),
+          repo: _FakeSongRepository(initialSong: _songWith())));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Fim'), 200,
+          scrollable: find.byType(Scrollable).first);
+
+      expect(find.text('Testar trecho'), findsOneWidget);
+      expect(find.text('As ondas acima mostram este trecho.'), findsOneWidget);
+      // Under the fields, not glued to the section label (ui-reviewer).
+      expect(
+        tester.getTopLeft(find.text('As ondas acima mostram este trecho.')).dy,
+        greaterThanOrEqualTo(
+            tester.getBottomLeft(find.widgetWithText(TextField, 'Fim')).dy),
+      );
     });
 
     testWidgets('"Salvar atrasos" bem-sucedido mostra Toast "Atrasos salvos"', (
@@ -712,6 +784,12 @@ void main() {
   });
 
   // Measured with the real fonts, as on a phone.
+  // The widest time line: a duration and a delay past the Início, so
+  // "0:00.0 / 3:15.0" and "entra em 0:01.2" are laid out (ALT-01, ALT-03).
+  _FakeAudioPlaybackEngine widestEngine() => _FakeAudioPlaybackEngine()
+    ..trackDurations['soprano'] = 195000
+    ..trackDurations['contralto'] = 194200;
+
   group('with Geist', () {
     setUpAll(loadGeistFonts);
 
@@ -722,10 +800,9 @@ void main() {
         tester,
         (_) => ProviderScope(
           overrides: [
-            audioPlaybackEngineProvider
-                .overrideWithValue(_FakeAudioPlaybackEngine()),
-            songRepositoryProvider.overrideWithValue(
-                _FakeSongRepository(initialSong: _songWith())),
+            audioPlaybackEngineProvider.overrideWithValue(widestEngine()),
+            songRepositoryProvider.overrideWithValue(_FakeSongRepository(
+                initialSong: _songWith(sopranoDelayMs: 1200))),
           ],
           child: const TrackAlignScreen(songId: 'song-1'),
         ),
@@ -748,10 +825,9 @@ void main() {
               .copyWith(textScaler: TextScaler.linear(scale)),
           child: ProviderScope(
             overrides: [
-              audioPlaybackEngineProvider
-                  .overrideWithValue(_FakeAudioPlaybackEngine()),
-              songRepositoryProvider.overrideWithValue(
-                  _FakeSongRepository(initialSong: _songWith())),
+              audioPlaybackEngineProvider.overrideWithValue(widestEngine()),
+              songRepositoryProvider.overrideWithValue(_FakeSongRepository(
+                  initialSong: _songWith(sopranoDelayMs: 1200))),
             ],
             child: MaterialApp(
                 theme: AppTheme.light,

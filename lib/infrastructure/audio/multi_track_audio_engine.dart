@@ -192,6 +192,9 @@ class MultiTrackAudioEngine implements AudioPlaybackEngine {
   }
 
   @override
+  int? trackDurationMs(String trackId) => _fileDurationMsByTrackId[trackId];
+
+  @override
   Stream<int> get positionMs => _positionMsController.stream;
 
   Future<void> _applyVolume(String trackId) async {

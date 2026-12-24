@@ -2056,6 +2056,12 @@ abstract class AppLocalizations {
   /// **'Testar trecho'**
   String get testSegment;
 
+  /// No description provided for @testSegmentHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'As ondas acima mostram este trecho.'**
+  String get testSegmentHint;
+
   /// No description provided for @delay.
   ///
   /// In pt, this message translates to:
@@ -2067,6 +2073,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Atraso de {name}'**
   String delayOf(String name);
+
+  /// No description provided for @trackTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'{position} / {duration}'**
+  String trackTime(String position, String duration);
+
+  /// No description provided for @trackEntersIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'entra em {time}'**
+  String trackEntersIn(String time);
+
+  /// No description provided for @trackTimeOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tempo de {name}: {position} de {duration}'**
+  String trackTimeOf(String name, String position, String duration);
+
+  /// No description provided for @trackPositionOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tempo de {name}: {position}'**
+  String trackPositionOf(String name, String position);
+
+  /// No description provided for @trackEntersOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tempo de {name}: entra em {time}'**
+  String trackEntersOf(String name, String time);
 
   /// No description provided for @listenInLoop.
   ///

@@ -1158,11 +1158,39 @@ class AppLocalizationsPt extends AppLocalizations {
   String get testSegment => 'Testar trecho';
 
   @override
+  String get testSegmentHint => 'As ondas acima mostram este trecho.';
+
+  @override
   String get delay => 'Atraso';
 
   @override
   String delayOf(String name) {
     return 'Atraso de $name';
+  }
+
+  @override
+  String trackTime(String position, String duration) {
+    return '$position / $duration';
+  }
+
+  @override
+  String trackEntersIn(String time) {
+    return 'entra em $time';
+  }
+
+  @override
+  String trackTimeOf(String name, String position, String duration) {
+    return 'Tempo de $name: $position de $duration';
+  }
+
+  @override
+  String trackPositionOf(String name, String position) {
+    return 'Tempo de $name: $position';
+  }
+
+  @override
+  String trackEntersOf(String name, String time) {
+    return 'Tempo de $name: entra em $time';
   }
 
   @override
