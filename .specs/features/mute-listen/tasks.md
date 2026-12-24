@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/mute-listen/spec.md`
 **Design**: inline. New `ListenToggle` (`widgets/listen_toggle.dart`): `naipeName`, `listening`, `onTap`; height `minTouchTarget`, width fixed to the wider of "Ouvir"/"Mudo" (icon + label) at the current text scale, measured with `TextPainter` like the row's name. `TrackAlignRow` drops `solo`/`onSoloChanged` and the two `MuteSoloToggle`s; `muted` drives the name color and the toggle. `TrackAlignNotifier` drops `soloTrackId`/`setSolo`. `MuteSoloToggle` stays for `MixTrackRow`. Engine untouched. No new dependency.
 **Branch**: `feature/mute-listen`
-**Status**: Implementing (T1, T2 done)
+**Status**: Implementing (T1-T3 done)
 
 ---
 
@@ -83,7 +83,7 @@ T1 → T2 → T3 → T4
 
 ---
 
-### T3: Notifier without solo [ ]
+### T3: Notifier without solo [x]
 
 **What**: Remove `soloTrackId`, `clearSolo` and `setSolo` from `TrackAlignNotifier`/`TrackAlignState`; muting one track calls `setTrackMuted` for that track only and leaves the others' mute state as is; `setTrackSolo` is never called.
 **Where**: `lib/presentation/providers/track_align_notifier.dart`
@@ -92,7 +92,7 @@ T1 → T2 → T3 → T4
 
 **Done when**:
 
-- [ ] Test: mute Soprano then Contralto → two `setTrackMuted` calls, Tenor unmuted in state, zero solo calls
+- [x] Test: mute Soprano then Contralto → one `setTrackMuted` call each, the other track unchanged in state, zero solo calls (the test song has no Tenor)
 
 **Tests**: unit
 **Gate**: quick

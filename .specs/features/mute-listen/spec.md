@@ -111,9 +111,9 @@ No Alinhar entradas cada faixa tem dois botões de uma letra: "M" (mudo) e "S" (
 | LST-06 | P1: Um botão de som por faixa | Tasks (T1) | Implemented |
 | LST-07 | P1: Um botão de som por faixa | Tasks (T2) | Implemented |
 | LST-08 | P1: Um botão de som por faixa | Tasks (T2) | Implemented |
-| LST-09 | P1: Sem solo no alinhamento | Tasks (T3) | Pending |
+| LST-09 | P1: Sem solo no alinhamento | Tasks (T3) | Implemented |
 | LST-10 | P1: Sem solo no alinhamento | Tasks (T2) | Implemented |
-| LST-11 | P1: Sem solo no alinhamento | Tasks (T3) | Pending |
+| LST-11 | P1: Sem solo no alinhamento | Tasks (T3) | Implemented |
 | LST-12 | P2: Instrução da tela | Tasks (T4) | Pending |
 
 **Coverage:** 12 total, 12 mapped to tasks, 0 unmapped

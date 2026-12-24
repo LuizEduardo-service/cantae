@@ -270,7 +270,7 @@ void main() {
     });
   });
 
-  group('mute/solo', () {
+  group('mute', () {
     test('setMuted calls engine.setTrackMuted and updates visual state',
         () async {
       final setup = _setUp();
@@ -290,20 +290,29 @@ void main() {
       );
     });
 
-    test('setSolo calls engine.setTrackSolo and is exclusive in the store',
+    // Failure modes (LST-09, 11): muting one track touches another's state
+    // or engine flag; the engine still gets a solo call.
+    test('muting one track changes only that track, never solo (LST-11)',
         () async {
       final setup = _setUp();
       addTearDown(setup.container.dispose);
       final notifier =
           setup.container.read(trackAlignProvider('song-1').notifier);
       await _settle(setup.container, 'song-1');
+      TrackAlignState state() =>
+          setup.container.read(trackAlignProvider('song-1'));
 
-      await notifier.setSolo('soprano', true);
-      await notifier.setSolo('contralto', true);
+      await notifier.setMuted('soprano', true);
+      expect(setup.engine.mutedCalls, {'soprano': true});
+      expect(state().mutedByTrackId, {'soprano': true, 'contralto': false});
 
-      final state = setup.container.read(trackAlignProvider('song-1'));
-      expect(state.soloTrackId, 'contralto');
-      expect(setup.engine.soloCalls['contralto'], isTrue);
+      await notifier.setMuted('contralto', true);
+      expect(setup.engine.mutedCalls, {'soprano': true, 'contralto': true});
+      expect(state().mutedByTrackId, {'soprano': true, 'contralto': true});
+
+      await notifier.setMuted('soprano', false);
+      expect(state().mutedByTrackId, {'soprano': false, 'contralto': true});
+      expect(setup.engine.soloCalls, isEmpty);
     });
   });
 
@@ -501,7 +510,7 @@ void main() {
   });
 
   group('hasUnsavedChanges', () {
-    test('mute/solo/loop edits never set hasUnsavedChanges', () async {
+    test('mute/loop edits never set hasUnsavedChanges', () async {
       final setup = _setUp();
       setup.engine.durationMsValue = 10000;
       addTearDown(setup.container.dispose);
@@ -510,7 +519,6 @@ void main() {
       await _settle(setup.container, 'song-1');
 
       await notifier.setMuted('soprano', true);
-      await notifier.setSolo('contralto', true);
       notifier.setLoopStart(100);
       notifier.setLoopEnd(2000);
 
