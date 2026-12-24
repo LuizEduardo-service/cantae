@@ -778,6 +778,12 @@ void main() {
   });
 
   // Measured with the real fonts, as on a phone.
+  // The widest time line: a duration and a delay past the Início, so
+  // "0:00.0 / 3:15.0" and "entra em 0:01.2" are laid out (ALT-01, ALT-03).
+  _FakeAudioPlaybackEngine widestEngine() => _FakeAudioPlaybackEngine()
+    ..trackDurations['soprano'] = 195000
+    ..trackDurations['contralto'] = 194200;
+
   group('with Geist', () {
     setUpAll(loadGeistFonts);
 
@@ -788,10 +794,9 @@ void main() {
         tester,
         (_) => ProviderScope(
           overrides: [
-            audioPlaybackEngineProvider
-                .overrideWithValue(_FakeAudioPlaybackEngine()),
-            songRepositoryProvider.overrideWithValue(
-                _FakeSongRepository(initialSong: _songWith())),
+            audioPlaybackEngineProvider.overrideWithValue(widestEngine()),
+            songRepositoryProvider.overrideWithValue(_FakeSongRepository(
+                initialSong: _songWith(sopranoDelayMs: 1200))),
           ],
           child: const TrackAlignScreen(songId: 'song-1'),
         ),
@@ -814,10 +819,9 @@ void main() {
               .copyWith(textScaler: TextScaler.linear(scale)),
           child: ProviderScope(
             overrides: [
-              audioPlaybackEngineProvider
-                  .overrideWithValue(_FakeAudioPlaybackEngine()),
-              songRepositoryProvider.overrideWithValue(
-                  _FakeSongRepository(initialSong: _songWith())),
+              audioPlaybackEngineProvider.overrideWithValue(widestEngine()),
+              songRepositoryProvider.overrideWithValue(_FakeSongRepository(
+                  initialSong: _songWith(sopranoDelayMs: 1200))),
             ],
             child: MaterialApp(
                 theme: AppTheme.light,

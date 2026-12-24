@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/align-time/spec.md`
 **Design**: inline. The engine gains `int? trackDurationMs(String trackId)`. `TrackAlignNotifier` exposes `ValueListenable<int> position` (timeline ms; the Início when not testing) and keeps `trackDurationMsByTrackId` in `TrackAlignState`, filled once on load. `TrackAlignRow` takes `position`, `loopStartMs`, `loopEndMs` and `trackDurationMs`; its header stays a plain build, and only a `_TrackTime` text and the `_Waveform` (bars + needle) sit inside a `ValueListenableBuilder`. No new dependency.
 **Branch**: `feature/align-time`
-**Status**: Fix round 1 (Verifier FAIL + ui-reviewer, 2026-12-23)
+**Status**: Fix round 1 done, awaiting re-verify
 
 ---
 
@@ -172,7 +172,7 @@ T6 → T7 → T8
 
 ---
 
-### T8: Caption below the fields; layout matrix sees the widest time [ ]
+### T8: Caption below the fields; layout matrix sees the widest time [x]
 
 **What**: ui-reviewer sev. 1: the caption sat glued to "Testar trecho" in the same style; move it below the Início/Fim fields. Verifier gap 2 / ui-reviewer: the layout matrix and the 320 dp tests give a track a duration and a delay, so `0:00.0 / 3:15.0` with "entra em" is laid out at 200%.
 **Where**: `lib/presentation/screens/track_align/track_align_screen.dart`, `test/presentation/screens/track_align/track_align_screen_test.dart`
@@ -181,7 +181,7 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Build gate passes
+- [x] Build gate passes (3204). One unrelated test (`rehearsal_member_visitor_test.dart`, VIS-05..07) failed once under full-suite load and passed 3/3 alone and on the rerun
 
 **Tests**: widget
 **Gate**: build
