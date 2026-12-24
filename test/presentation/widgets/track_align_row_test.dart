@@ -549,6 +549,31 @@ void main() {
       expect(first(), lessThan(at3000 + 0.01 + painted(tester).width / 32));
     });
 
+    // Behind its RepaintBoundary the idle wave gets no ticks: only
+    // shouldRepaint makes a new delay or range reach the screen (ALT-16).
+    testWidgets('a new delay, Início or Fim repaints the wave (ALT-16)',
+        (tester) async {
+      final position = ValueNotifier(0);
+      CustomPainter painter() =>
+          tester.renderObject<RenderCustomPaint>(wave).painter!;
+      Future<void> expectRepaint(Widget row) async {
+        final before = painter();
+        await tester.pumpWidget(_wrap(row));
+        expect(painter().shouldRepaint(before), isTrue);
+      }
+
+      await tester.pumpWidget(_wrap(waved(position, delay: 3000)));
+      await expectRepaint(waved(position, delay: 6000));
+      await expectRepaint(waved(position, delay: 6000, start: 1000));
+      await expectRepaint(
+          waved(position, delay: 6000, start: 1000, end: 30000));
+
+      final before = painter();
+      await tester.pumpWidget(
+          _wrap(waved(position, delay: 6000, start: 1000, end: 30000)));
+      expect(painter().shouldRepaint(before), isFalse);
+    });
+
     testWidgets('a tick redraws the time but not the header (ALT-19)',
         (tester) async {
       final position = ValueNotifier(0);

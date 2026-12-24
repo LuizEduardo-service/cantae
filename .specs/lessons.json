@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 86,
+  "next_id": 87,
   "lessons": [
     {
       "id": "L-003",
@@ -1505,6 +1505,24 @@
       ],
       "created": "2026-12-24T00:40:50Z",
       "last_seen": "2026-12-24T00:40:50Z"
+    },
+    {
+      "id": "L-086",
+      "key": "surviving_mutant::a redraw ac for a custompainter needs newpainter shouldrepaint oldpainter asserted calling paint on the new painter by hand never proves the render object repaints",
+      "text": "A redraw AC for a CustomPainter needs newPainter.shouldRepaint(oldPainter) asserted; calling paint() on the new painter by hand never proves the render object repaints.",
+      "signal": "surviving_mutant",
+      "scope": "test/presentation/widgets",
+      "status": "candidate",
+      "features": [
+        "align-time"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "F1 track_align_row.dart:371 / ALT-16 (test/presentation/widgets)"
+      ],
+      "created": "2026-12-24T01:15:58Z",
+      "last_seen": "2026-12-24T01:15:58Z"
     }
   ]
 }

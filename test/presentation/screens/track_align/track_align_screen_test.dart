@@ -588,6 +588,12 @@ void main() {
 
       expect(find.text('Testar trecho'), findsOneWidget);
       expect(find.text('As ondas acima mostram este trecho.'), findsOneWidget);
+      // Under the fields, not glued to the section label (ui-reviewer).
+      expect(
+        tester.getTopLeft(find.text('As ondas acima mostram este trecho.')).dy,
+        greaterThanOrEqualTo(
+            tester.getBottomLeft(find.widgetWithText(TextField, 'Fim')).dy),
+      );
     });
 
     testWidgets('"Salvar atrasos" bem-sucedido mostra Toast "Atrasos salvos"', (

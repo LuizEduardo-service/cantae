@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/align-time/spec.md`
 **Design**: inline. The engine gains `int? trackDurationMs(String trackId)`. `TrackAlignNotifier` exposes `ValueListenable<int> position` (timeline ms; the Início when not testing) and keeps `trackDurationMsByTrackId` in `TrackAlignState`, filled once on load. `TrackAlignRow` takes `position`, `loopStartMs`, `loopEndMs` and `trackDurationMs`; its header stays a plain build, and only a `_TrackTime` text and the `_Waveform` (bars + needle) sit inside a `ValueListenableBuilder`. No new dependency.
 **Branch**: `feature/align-time`
-**Status**: Fix round 1 done, awaiting re-verify
+**Status**: Fix round 2 done, awaiting re-verify (iteration 3)
 
 ---
 
@@ -49,6 +49,12 @@ T1 → T2 → T3 → T4 → T5
 
 ```
 T6 → T7 → T8
+```
+
+### Phase 3: Fix round 2 (sequential)
+
+```
+T9
 ```
 
 ---
@@ -185,3 +191,19 @@ T6 → T7 → T8
 
 **Tests**: widget
 **Gate**: build
+
+---
+
+### T9: A new delay or range repaints the wave; the caption stays under the fields [x]
+
+**What**: Verifier iteration 2, surviving mutant F1: the ALT-16 test painted the new painter by hand, so dropping `startDelayMs` from `shouldRepaint` went unseen (behind its `RepaintBoundary` the idle wave gets no ticks). Assert `shouldRepaint` is true after a delay, Início and Fim change and false for an identical row. Surviving mutant N5: pin the caption below the "Fim" field.
+**Where**: `test/presentation/widgets/track_align_row_test.dart`, `test/presentation/screens/track_align/track_align_screen_test.dart`
+**Depends on**: None (after Phase 2)
+**Requirement**: ALT-16, ALT-17
+
+**Done when**:
+
+- [x] Each of the three `shouldRepaint` comparisons removed fails the new test; the caption moved above the fields fails the ALT-17 test; clean code passes
+
+**Tests**: widget
+**Gate**: quick

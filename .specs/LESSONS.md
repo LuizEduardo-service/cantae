@@ -510,6 +510,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: ALT-14 (spec)
 - last seen: 2026-12-24T00:40:50Z
 
+### L-086 - A redraw AC for a CustomPainter needs newPainter.shouldRepaint(oldPainter) asserted; calling paint() on the new painter by hand never proves the render object repaints.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `test/presentation/widgets` · harmful: 0
+- features: align-time
+- evidence: F1 track_align_row.dart:371 / ALT-16 (test/presentation/widgets)
+- last seen: 2026-12-24T01:15:58Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
