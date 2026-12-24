@@ -316,6 +316,30 @@ void main() {
     });
   });
 
+  // Edge case (spec): with every track muted the loop keeps running in
+  // silence. Failure mode: muting the last track stops the test or freezes
+  // the position.
+  test('every track muted: the loop keeps running and the position moves',
+      () async {
+    final setup = _setUp();
+    setup.engine.durationMsValue = 10000;
+    addTearDown(setup.container.dispose);
+    final notifier =
+        setup.container.read(trackAlignProvider('song-1').notifier);
+    await _settle(setup.container, 'song-1');
+    notifier.setLoopEnd(4000);
+    await notifier.toggleTest();
+
+    await notifier.setMuted('soprano', true);
+    await notifier.setMuted('contralto', true);
+    setup.engine.emitPosition(1500);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(setup.container.read(trackAlignProvider('song-1')).testing, isTrue);
+    expect(setup.engine.stopped, isFalse);
+    expect(notifier.position.value, 1500);
+  });
+
   group('loop region + test', () {
     test('rejects end <= start, keeping the last valid value', () async {
       final setup = _setUp();

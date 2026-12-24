@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/mute-listen/spec.md`
 **Design**: inline. New `ListenToggle` (`widgets/listen_toggle.dart`): `naipeName`, `listening`, `onTap`; height `minTouchTarget`, width fixed to the wider of "Ouvir"/"Mudo" (icon + label) at the current text scale, measured with `TextPainter` like the row's name. `TrackAlignRow` drops `solo`/`onSoloChanged` and the two `MuteSoloToggle`s; `muted` drives the name color and the toggle. `TrackAlignNotifier` drops `soloTrackId`/`setSolo`. `MuteSoloToggle` stays for `MixTrackRow`. Engine untouched. No new dependency.
 **Branch**: `feature/mute-listen`
-**Status**: Implemented (T1-T4 done, awaiting Verifier)
+**Status**: Fix round 1 (Verifier iteration 1 FAIL: edge case untested, M14 survived)
 
 ---
 
@@ -43,6 +43,12 @@ Flutter lives at `D:\flutter\bin` (AD-007): prepend it to `PATH`.
 
 ```
 T1 → T2 → T3 → T4
+```
+
+### Phase 2: Fix round 1 (sequential)
+
+```
+T5 → T6
 ```
 
 ---
@@ -113,3 +119,35 @@ T1 → T2 → T3 → T4
 
 **Tests**: widget
 **Gate**: build
+
+---
+
+### T5: Test the all-muted edge case [x]
+
+**What**: Verifier iteration 1: no test for "every track muted, the loop keeps running in silence"; mutant M14 (stop the test once every track is muted) survived. Notifier test: start the test, mute every track, a tick arrives; `testing` stays true, no stop reaches the engine, the position follows the tick.
+**Where**: `test/presentation/providers/track_align_notifier_test.dart`
+**Depends on**: None
+**Requirement**: Edge case "todas as faixas mudas"
+
+**Done when**:
+
+- [x] The test passes on the code and fails with M14 applied
+
+**Tests**: unit
+**Gate**: quick
+
+---
+
+### T6: COMPONENTS props of `TrackAlignRow` without solo [ ]
+
+**What**: ui-reviewer finding 2 (severity 1): the props list of `TrackAlignRow` still names `solo` and `onSoloChanged`.
+**Where**: `docs/design/COMPONENTS.md`
+**Depends on**: T5
+**Requirement**: LST-09
+
+**Done when**:
+
+- [ ] The props list matches the constructor
+
+**Tests**: none
+**Gate**: quick
