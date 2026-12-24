@@ -186,7 +186,7 @@ Círculo `accentSoft` com a foto de perfil ou a inicial do nome (`listTitle`, `o
 - Props: `name`, `photoPath` (caminho já resolvido; nulo sem foto), `size`. As telas usam `ProfilePhotoAvatar`, que resolve o arquivo guardado no perfil.
 
 ### `TrackAlignRow`
-Alinhamento de faixas: selo, nome, campo de atraso (`TimeCodeField.compact`, rótulo "Atraso", leitor "Atraso de Soprano"; com fonte grande desce para baixo do nome), botões M (mudo) e S (solo) via `MuteSoloToggle`, forma de onda estilizada do trecho testado e, embaixo dela, `posição / duração` da faixa (mono) com "entra em …" antes de a faixa entrar. Mudo esmaece a onda e a agulha (25%), nunca o tempo; solo destaca o card com borda `accent`.
+Alinhamento de faixas: selo, nome, campo de atraso (`TimeCodeField.compact`, rótulo "Atraso", leitor "Atraso de Soprano") e botão de som `ListenToggle` ("Ouvir"/"Mudo"); quando o nome não cabe inteiro ao lado deles, atraso e botão descem juntos para baixo do nome, alinhados à direita, e o botão vai para baixo do atraso se os dois não couberem lado a lado. Embaixo, forma de onda estilizada do trecho testado e `posição / duração` da faixa (mono) com "entra em …" antes de a faixa entrar. Mudo deixa o nome em `text2` e esmaece a onda e a agulha (25%), nunca o tempo. Borda do card sempre `divider`, 1 dp.
 - Onda: `CustomPainter` com 32 barras sobre Início–Fim; barras a partir de `(atraso − Início)/(Fim − Início)`; agulha (`text`) em `(posição − Início)/(Fim − Início)`; barras tocadas em `accent`, o resto em `text3`. Repinta pela posição, numa camada própria (`RepaintBoundary`), sem reconstruir o card.
 - Props: `naipe`, `customNaipe`, `division`, `startDelayMs`, `position` (`ValueListenable<int>`, posição da timeline), `loopStartMs`, `loopEndMs`, `trackDurationMs` (`null` mostra só a posição), `muted`, `solo`, `onOffsetChanged`, `onMuteChanged`, `onSoloChanged`.
 
@@ -210,7 +210,7 @@ Campo de tempo `mm:ss.s` (Geist Mono), usado no Studio e no Alinhar entradas.
 - `TimeCodeFieldPair`: Início e Fim lado a lado, ou um sobre o outro quando a fonte do sistema não deixa os dois caberem (largura mínima `timeFieldWidth` escalada).
 
 ### `MuteSoloToggle`
-Botão quadrado 48×48 (`minTouchTarget`) de mudo ("M") ou solo ("S") de uma faixa. Usado em `TrackAlignRow` e `MixTrackRow`.
+Botão quadrado 48×48 (`minTouchTarget`) de mudo ("M") ou solo ("S") de uma faixa. Usado em `MixTrackRow`.
 - Desligado: fundo `fillField`, texto `text2`. Ligado: fundo `accentSoft`, texto `onAccentSoft`.
 - Leitor de tela: nome completo ("Mudo", "Solo") e estado ligado/desligado (toggled), nunca só pela cor.
 - Props: `label`, `semanticLabel`, `active`, `onTap`.

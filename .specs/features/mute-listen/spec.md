@@ -103,16 +103,16 @@ No Alinhar entradas cada faixa tem dois botões de uma letra: "M" (mudo) e "S" (
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| LST-01 | P1: Um botão de som por faixa | Tasks (T2) | Pending |
+| LST-01 | P1: Um botão de som por faixa | Tasks (T2) | Implemented |
 | LST-02 | P1: Um botão de som por faixa | Tasks (T1) | Implemented |
 | LST-03 | P1: Um botão de som por faixa | Tasks (T1) | Implemented |
-| LST-04 | P1: Um botão de som por faixa | Tasks (T2) | Pending |
+| LST-04 | P1: Um botão de som por faixa | Tasks (T2) | Implemented |
 | LST-05 | P1: Um botão de som por faixa | Tasks (T1) | Implemented |
 | LST-06 | P1: Um botão de som por faixa | Tasks (T1) | Implemented |
-| LST-07 | P1: Um botão de som por faixa | Tasks (T2) | Pending |
-| LST-08 | P1: Um botão de som por faixa | Tasks (T2) | Pending |
+| LST-07 | P1: Um botão de som por faixa | Tasks (T2) | Implemented |
+| LST-08 | P1: Um botão de som por faixa | Tasks (T2) | Implemented |
 | LST-09 | P1: Sem solo no alinhamento | Tasks (T3) | Pending |
-| LST-10 | P1: Sem solo no alinhamento | Tasks (T2) | Pending |
+| LST-10 | P1: Sem solo no alinhamento | Tasks (T2) | Implemented |
 | LST-11 | P1: Sem solo no alinhamento | Tasks (T3) | Pending |
 | LST-12 | P2: Instrução da tela | Tasks (T4) | Pending |
 

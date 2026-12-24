@@ -25,9 +25,9 @@ class ListenToggle extends StatelessWidget {
 
   static const double _padding = CantaeSpacing.space3;
 
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<CantaeColors>()!;
+  /// The fixed width: the wider of "Ouvir" and "Mudo" at the current text
+  /// scale, so the row can lay itself out around it.
+  static double widthOf(BuildContext context) {
     final l10n = context.l10n;
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
@@ -38,10 +38,16 @@ class ListenToggle extends StatelessWidget {
           maxLines: 1,
         )..layout())
             .width;
-    final width = 2 * _padding +
+    return 2 * _padding +
         CantaeSpacing.buttonIcon +
         CantaeSpacing.space1 +
         max(labelWidth(l10n.listen), labelWidth(l10n.mute)).ceilToDouble();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<CantaeColors>()!;
+    final l10n = context.l10n;
     final foreground = listening ? colors.onAccentSoft : colors.text2;
 
     return Semantics(
@@ -50,7 +56,7 @@ class ListenToggle extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap,
       child: SizedBox(
-        width: width,
+        width: widthOf(context),
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(

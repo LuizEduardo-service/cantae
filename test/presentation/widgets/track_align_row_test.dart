@@ -3,13 +3,17 @@ import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/theme/cantae_colors.dart';
 import 'package:cantae/presentation/theme/cantae_typography.dart';
 import 'package:cantae/l10n/l10n.dart';
+import 'package:cantae/presentation/widgets/listen_toggle.dart';
+import 'package:cantae/presentation/widgets/mute_solo_toggle.dart';
 import 'package:cantae/presentation/widgets/naipe_labels.dart';
+import 'package:cantae/presentation/widgets/time_code_field.dart';
 import 'package:cantae/presentation/widgets/track_align_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/geist_fonts.dart';
+import '../../helpers/layout_matrix.dart';
 
 /// Paint stores colours as 8-bit ints; compare them that way.
 Color _opaque(Color c) => Color(c.toARGB32());
@@ -21,32 +25,35 @@ Widget _wrap(Widget child, {ThemeData? theme}) {
 
 void main() {
   group('TrackAlignRow', () {
-    testWidgets('renders selo, nome, atraso formatado e botões M/S', (
+    // Failure modes (LST-01, 04, 07, 10): the old M/S buttons remain; a tap
+    // sends the current state instead of the opposite; the name keeps the
+    // full-contrast color while muted, or goes gray while listening; the
+    // card border changes with the state.
+    TrackAlignRow sound({required bool muted, ValueChanged<bool>? onMute}) =>
+        TrackAlignRow(
+          naipe: Naipe.soprano,
+          startDelayMs: 1500,
+          position: ValueNotifier(0),
+          loopStartMs: 0,
+          loopEndMs: 15000,
+          trackDurationMs: null,
+          muted: muted,
+          onOffsetChanged: (_) {},
+          onMuteChanged: onMute ?? (_) {},
+        );
+
+    testWidgets('renders selo, nome, atraso and one sound button (LST-01)', (
       tester,
     ) async {
-      await tester.pumpWidget(
-        _wrap(
-          TrackAlignRow(
-            naipe: Naipe.soprano,
-            startDelayMs: 1500,
-            position: ValueNotifier(0),
-            loopStartMs: 0,
-            loopEndMs: 15000,
-            trackDurationMs: null,
-            muted: false,
-            solo: false,
-            onOffsetChanged: (_) {},
-            onMuteChanged: (_) {},
-            onSoloChanged: (_) {},
-          ),
-        ),
-      );
+      await tester.pumpWidget(_wrap(sound(muted: false)));
 
       expect(find.text('Soprano'), findsOneWidget);
       expect(find.text('00:01.5'), findsOneWidget);
       expect(find.text('Atraso'), findsOneWidget);
-      expect(find.widgetWithText(InkWell, 'M'), findsOneWidget);
-      expect(find.widgetWithText(InkWell, 'S'), findsOneWidget);
+      expect(find.byType(ListenToggle), findsOneWidget);
+      expect(find.text('Ouvir'), findsOneWidget);
+      expect(find.byType(MuteSoloToggle), findsNothing);
+      expect(find.text('M'), findsNothing);
     });
 
     TrackAlignRow row(List<int> sent, {int ms = 0}) => TrackAlignRow(
@@ -57,10 +64,8 @@ void main() {
           loopEndMs: 15000,
           trackDurationMs: null,
           muted: false,
-          solo: false,
           onOffsetChanged: sent.add,
           onMuteChanged: (_) {},
-          onSoloChanged: (_) {},
         );
 
     testWidgets(
@@ -100,109 +105,69 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('tapping M calls onMuteChanged with the toggled value', (
-      tester,
-    ) async {
-      bool? mutedValue;
-      await tester.pumpWidget(
-        _wrap(
-          TrackAlignRow(
-            naipe: Naipe.soprano,
-            startDelayMs: 0,
-            position: ValueNotifier(0),
-            loopStartMs: 0,
-            loopEndMs: 15000,
-            trackDurationMs: null,
-            muted: false,
-            solo: false,
-            onOffsetChanged: (_) {},
-            onMuteChanged: (v) => mutedValue = v,
-            onSoloChanged: (_) {},
-          ),
-        ),
-      );
+    for (final muted in [false, true]) {
+      testWidgets(
+          'one tap asks for the opposite state, muted: $muted '
+          '(LST-04)', (tester) async {
+        final sent = <bool>[];
+        await tester.pumpWidget(_wrap(sound(muted: muted, onMute: sent.add)));
 
-      await tester.tap(find.widgetWithText(InkWell, 'M'));
+        await tester.tap(find.byType(ListenToggle));
 
-      expect(mutedValue, isTrue);
-    });
+        expect(sent, [!muted]);
+      });
+    }
 
-    testWidgets('tapping S calls onSoloChanged with the toggled value', (
-      tester,
-    ) async {
-      bool? soloValue;
-      await tester.pumpWidget(
-        _wrap(
-          TrackAlignRow(
-            naipe: Naipe.soprano,
-            startDelayMs: 0,
-            position: ValueNotifier(0),
-            loopStartMs: 0,
-            loopEndMs: 15000,
-            trackDurationMs: null,
-            muted: false,
-            solo: false,
-            onOffsetChanged: (_) {},
-            onMuteChanged: (_) {},
-            onSoloChanged: (v) => soloValue = v,
-          ),
-        ),
-      );
+    testWidgets('the button reads the row state: listening or muted',
+        (tester) async {
+      await tester.pumpWidget(_wrap(sound(muted: true)));
+      expect(tester.widget<ListenToggle>(find.byType(ListenToggle)).listening,
+          isFalse);
+      expect(find.text('Mudo'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(InkWell, 'S'));
-
-      expect(soloValue, isTrue);
+      await tester.pumpWidget(_wrap(sound(muted: false)));
+      expect(tester.widget<ListenToggle>(find.byType(ListenToggle)).listening,
+          isTrue);
     });
 
     testWidgets('muted renders the waveform at 25% opacity', (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          TrackAlignRow(
-            naipe: Naipe.soprano,
-            startDelayMs: 0,
-            position: ValueNotifier(0),
-            loopStartMs: 0,
-            loopEndMs: 15000,
-            trackDurationMs: null,
-            muted: true,
-            solo: false,
-            onOffsetChanged: (_) {},
-            onMuteChanged: (_) {},
-            onSoloChanged: (_) {},
-          ),
-        ),
-      );
+      await tester.pumpWidget(_wrap(sound(muted: true)));
 
       final opacity = tester.widget<Opacity>(find.byType(Opacity));
       expect(opacity.opacity, 0.25);
     });
 
-    testWidgets('solo renders the card with an accent border', (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          TrackAlignRow(
-            naipe: Naipe.soprano,
-            startDelayMs: 0,
-            position: ValueNotifier(0),
-            loopStartMs: 0,
-            loopEndMs: 15000,
-            trackDurationMs: null,
-            muted: false,
-            solo: true,
-            onOffsetChanged: (_) {},
-            onMuteChanged: (_) {},
-            onSoloChanged: (_) {},
-          ),
-        ),
-      );
+    for (final dark in [false, true]) {
+      final theme = dark ? AppTheme.dark : AppTheme.light;
+      final colors = theme.extension<CantaeColors>()!;
+      testWidgets(
+          'name in text2 when muted, text when listening (LST-07, '
+          '${dark ? 'dark' : 'light'})', (tester) async {
+        Color? nameColor() =>
+            tester.widget<Text>(find.text('Soprano')).style?.color;
 
-      final container = tester.widget<Container>(find.byType(Container).first);
-      final decoration = container.decoration as BoxDecoration;
-      expect(
-        decoration.border!.top.color,
-        AppTheme.light.extension<CantaeColors>()!.accent,
-      );
-    });
+        await tester.pumpWidget(_wrap(sound(muted: true), theme: theme));
+        expect(nameColor(), colors.text2);
+
+        await tester.pumpWidget(_wrap(sound(muted: false), theme: theme));
+        expect(nameColor(), colors.text);
+      });
+    }
+
+    for (final muted in [false, true]) {
+      testWidgets(
+          'the card border is always divider, 1 dp, muted: $muted '
+          '(LST-10)', (tester) async {
+        await tester.pumpWidget(_wrap(sound(muted: muted)));
+
+        final container =
+            tester.widget<Container>(find.byType(Container).first);
+        final border = (container.decoration as BoxDecoration).border!;
+        expect(border.top.color,
+            AppTheme.light.extension<CantaeColors>()!.divider);
+        expect(border.top.width, 1);
+      });
+    }
 
     testWidgets('renders under the dark theme without throwing', (
       tester,
@@ -217,10 +182,8 @@ void main() {
             loopEndMs: 15000,
             trackDurationMs: null,
             muted: false,
-            solo: false,
             onOffsetChanged: (_) {},
             onMuteChanged: (_) {},
-            onSoloChanged: (_) {},
           ),
           theme: AppTheme.dark,
         ),
@@ -252,10 +215,8 @@ void main() {
           loopEndMs: 15000,
           trackDurationMs: duration,
           muted: muted,
-          solo: false,
           onOffsetChanged: (_) {},
           onMuteChanged: (_) {},
-          onSoloChanged: (_) {},
         );
 
     Finder rich(String text) => find.text(text, findRichText: true);
@@ -410,10 +371,8 @@ void main() {
           loopEndMs: end,
           trackDurationMs: 195000,
           muted: muted,
-          solo: false,
           onOffsetChanged: (_) {},
           onMuteChanged: (_) {},
-          onSoloChanged: (_) {},
         );
 
     final wave = find.byKey(const ValueKey('trackWave'));
@@ -604,6 +563,79 @@ void main() {
   group('with Geist', () {
     setUpAll(loadGeistFonts);
 
+    // Failure modes (LST-08): delay and button split, one beside the name and
+    // the other below; they leave the right edge; they overlap when stacked;
+    // a layout overflow; on a common phone at 100 % they drop below for no
+    // reason (spec: no visual change at the common width).
+    for (final width in [320.0, 390.0]) {
+      for (final scale in layoutMatrixScales) {
+        testWidgets(
+            'delay and button move together, right-aligned, at '
+            '$width dp, font $scale (LST-08)', (tester) async {
+          tester.view
+            ..devicePixelRatio = 1
+            ..physicalSize = Size(width, 4000);
+          addTearDown(tester.view.reset);
+          await tester.pumpWidget(MaterialApp(
+            theme: AppTheme.light,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(scale)),
+              child: child!,
+            ),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Column(children: [
+                  for (final naipe in Naipe.values)
+                    TrackAlignRow(
+                      naipe: naipe,
+                      startDelayMs: 0,
+                      position: ValueNotifier(0),
+                      loopStartMs: 0,
+                      loopEndMs: 15000,
+                      trackDurationMs: null,
+                      muted: naipe.index.isEven,
+                      onOffsetChanged: (_) {},
+                      onMuteChanged: (_) {},
+                    ),
+                ]),
+              ),
+            ),
+          ));
+          expect(tester.takeException(), isNull);
+
+          for (final naipe in Naipe.values) {
+            final row = find.ancestor(
+                of: find.text(naipeLabel(l10nPtBr, naipe)),
+                matching: find.byType(TrackAlignRow));
+            Rect rectOf(Type type) => tester
+                .getRect(find.descendant(of: row, matching: find.byType(type)));
+            final card = tester.getRect(row);
+            final name = tester.getRect(find.text(naipeLabel(l10nPtBr, naipe)));
+            final delay = rectOf(TimeCodeField);
+            final toggle = rectOf(ListenToggle);
+            final below = toggle.top >= name.bottom;
+            final why = '${naipe.name} at $width dp, font $scale';
+
+            expect(delay.top >= name.bottom, below, reason: '$why: split');
+            // Card padding (space3) plus its 1 dp border.
+            expect(toggle.right, closeTo(card.right - 13, 0.5), reason: why);
+            if (delay.bottom <= toggle.top) {
+              expect(delay.right, closeTo(toggle.right, 0.5), reason: why);
+            } else {
+              expect(delay.right, lessThanOrEqualTo(toggle.left), reason: why);
+            }
+            // "Mezzo-soprano" already dropped below with M/S (its name needs
+            // more than the old 76 dp and the new 92 dp).
+            if (width == 390 && scale == 1.0 && naipe != Naipe.mezzoSoprano) {
+              expect(below, isFalse, reason: '$why: dropped at common width');
+            }
+          }
+        });
+      }
+    }
+
     for (final width in [360.0, 390.0]) {
       testWidgets('at $width dp no naipe name breaks beside the delay (TCF-26)',
           (tester) async {
@@ -623,10 +655,8 @@ void main() {
                 loopEndMs: 15000,
                 trackDurationMs: null,
                 muted: false,
-                solo: false,
                 onOffsetChanged: (_) {},
                 onMuteChanged: (_) {},
-                onSoloChanged: (_) {},
               ),
           ]),
         )));

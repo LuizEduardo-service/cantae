@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/mute-listen/spec.md`
 **Design**: inline. New `ListenToggle` (`widgets/listen_toggle.dart`): `naipeName`, `listening`, `onTap`; height `minTouchTarget`, width fixed to the wider of "Ouvir"/"Mudo" (icon + label) at the current text scale, measured with `TextPainter` like the row's name. `TrackAlignRow` drops `solo`/`onSoloChanged` and the two `MuteSoloToggle`s; `muted` drives the name color and the toggle. `TrackAlignNotifier` drops `soloTrackId`/`setSolo`. `MuteSoloToggle` stays for `MixTrackRow`. Engine untouched. No new dependency.
 **Branch**: `feature/mute-listen`
-**Status**: Implementing (T1 done)
+**Status**: Implementing (T1, T2 done)
 
 ---
 
@@ -66,7 +66,7 @@ T1 → T2 → T3 → T4
 
 ---
 
-### T2: Row uses `ListenToggle`, no solo [ ]
+### T2: Row uses `ListenToggle`, no solo [x]
 
 **What**: `TrackAlignRow` shows one `ListenToggle` (tap → `onMuteChanged(!muted)`), drops `solo`/`onSoloChanged`, border always `divider` 1 dp, name `text2` when muted. Delay and toggle drop together below the name when they do not fit beside it; toggle below the delay when they do not fit side by side. Screen stops passing solo. COMPONENTS.md `TrackAlignRow` updated.
 **Where**: `lib/presentation/widgets/track_align_row.dart`, `lib/presentation/screens/track_align/track_align_screen.dart`, `docs/design/COMPONENTS.md`
@@ -75,8 +75,8 @@ T1 → T2 → T3 → T4
 
 **Done when**:
 
-- [ ] Failure modes listed in the test file before the code
-- [ ] No overflow at 320/390 dp × 100/130/200 % (screen layout matrix)
+- [x] Failure modes listed in the test file before the code
+- [x] No overflow at 320/390 dp × 100/130/200 % (screen layout matrix)
 
 **Tests**: widget
 **Gate**: quick
