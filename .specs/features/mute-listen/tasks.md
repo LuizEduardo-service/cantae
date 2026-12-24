@@ -138,7 +138,7 @@ T5 → T6
 
 ---
 
-### T6: COMPONENTS props of `TrackAlignRow` without solo [ ]
+### T6: COMPONENTS props of `TrackAlignRow` without solo [x]
 
 **What**: ui-reviewer finding 2 (severity 1): the props list of `TrackAlignRow` still names `solo` and `onSoloChanged`.
 **Where**: `docs/design/COMPONENTS.md`
@@ -147,7 +147,7 @@ T5 → T6
 
 **Done when**:
 
-- [ ] The props list matches the constructor
+- [x] The props list matches the constructor
 
 **Tests**: none
 **Gate**: quick
