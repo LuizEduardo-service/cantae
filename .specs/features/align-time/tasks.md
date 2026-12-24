@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/align-time/spec.md`
 **Design**: inline. The engine gains `int? trackDurationMs(String trackId)`. `TrackAlignNotifier` exposes `ValueListenable<int> position` (timeline ms; the Início when not testing) and keeps `trackDurationMsByTrackId` in `TrackAlignState`, filled once on load. `TrackAlignRow` takes `position`, `loopStartMs`, `loopEndMs` and `trackDurationMs`; its header stays a plain build, and only a `_TrackTime` text and the `_Waveform` (bars + needle) sit inside a `ValueListenableBuilder`. No new dependency.
 **Branch**: `feature/align-time`
-**Status**: Fix round 2 done, awaiting re-verify (iteration 3)
+**Status**: Done (Verifier iteration 3 PASS, 2026-12-23)
 
 ---
 

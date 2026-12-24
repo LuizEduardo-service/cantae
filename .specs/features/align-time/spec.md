@@ -115,26 +115,26 @@ Na tela Alinhar entradas não aparece tempo nenhum: quem ajusta o atraso de um n
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| ALT-01 | P1: Tempo de cada faixa | Execute | Implemented |
-| ALT-02 | P1: Tempo de cada faixa | Execute | Implemented |
-| ALT-03 | P1: Tempo de cada faixa | Execute | Implemented |
-| ALT-04 | P1: Tempo de cada faixa | Execute | Implemented |
-| ALT-05 | P1: Tempo de cada faixa | Execute | Implemented |
-| ALT-06 | P1: Tempo de cada faixa | Execute | Implemented |
-| ALT-07 | P1: Tempo de cada faixa | Execute | Implemented |
-| ALT-08 | P1: Tempo de cada faixa | Execute | Implemented |
-| ALT-09 | P1: Tempo de cada faixa | Execute | Implemented |
-| ALT-10 | P1: Tempo de cada faixa | Execute | Implemented |
-| ALT-11 | P1: Tempo de cada faixa | Execute | Implemented |
-| ALT-12 | P1: Onda do trecho com agulha | Execute | Implemented |
-| ALT-13 | P1: Onda do trecho com agulha | Execute | Implemented |
-| ALT-14 | P1: Onda do trecho com agulha | Execute | Implemented |
-| ALT-15 | P1: Onda do trecho com agulha | Execute | Implemented |
-| ALT-16 | P1: Onda do trecho com agulha | Execute | Implemented |
-| ALT-17 | P1: Onda do trecho com agulha | Execute | Implemented |
-| ALT-18 | P1: Só o tempo redesenha | Execute | Implemented |
-| ALT-19 | P1: Só o tempo redesenha | Execute | Implemented |
-| ALT-20 | P1: Só o tempo redesenha | Execute | Implemented |
+| ALT-01 | P1: Tempo de cada faixa | Execute | Verified |
+| ALT-02 | P1: Tempo de cada faixa | Execute | Verified |
+| ALT-03 | P1: Tempo de cada faixa | Execute | Verified |
+| ALT-04 | P1: Tempo de cada faixa | Execute | Verified |
+| ALT-05 | P1: Tempo de cada faixa | Execute | Verified |
+| ALT-06 | P1: Tempo de cada faixa | Execute | Verified |
+| ALT-07 | P1: Tempo de cada faixa | Execute | Verified |
+| ALT-08 | P1: Tempo de cada faixa | Execute | Verified |
+| ALT-09 | P1: Tempo de cada faixa | Execute | Verified |
+| ALT-10 | P1: Tempo de cada faixa | Execute | Verified |
+| ALT-11 | P1: Tempo de cada faixa | Execute | Verified |
+| ALT-12 | P1: Onda do trecho com agulha | Execute | Verified |
+| ALT-13 | P1: Onda do trecho com agulha | Execute | Verified |
+| ALT-14 | P1: Onda do trecho com agulha | Execute | Verified |
+| ALT-15 | P1: Onda do trecho com agulha | Execute | Verified |
+| ALT-16 | P1: Onda do trecho com agulha | Execute | Verified |
+| ALT-17 | P1: Onda do trecho com agulha | Execute | Verified |
+| ALT-18 | P1: Só o tempo redesenha | Execute | Verified |
+| ALT-19 | P1: Só o tempo redesenha | Execute | Verified |
+| ALT-20 | P1: Só o tempo redesenha | Execute | Verified |
 
 **Coverage:** 20 total, 20 mapped to tasks (T1-T5), 0 unmapped
 
