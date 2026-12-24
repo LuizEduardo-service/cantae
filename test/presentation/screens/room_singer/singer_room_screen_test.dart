@@ -889,6 +889,9 @@ void main() {
             ],
             child: const SingerRoomScreen(),
           ),
+          // The compact layout turns on after a post-frame measurement:
+          // check what the person sees then, not the first frame (RLS-03).
+          settle: true,
         );
       });
     }

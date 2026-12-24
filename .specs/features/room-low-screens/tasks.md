@@ -262,7 +262,7 @@ T10 → T11 → T12 → T13
 
 ---
 
-### T12: Singer layout matrix checks the settled layout [ ]
+### T12: Singer layout matrix checks the settled layout [x]
 
 **What**: ui-reviewer #2 (sev 1): the Cantor's `expectLayoutMatrix` checks the first frame, before the measured compact mode turns on. Run it on the settled layout.
 **Where**: `test/presentation/screens/room_singer/singer_room_screen_test.dart`
@@ -271,7 +271,7 @@ T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [ ] The matrix runs after the post-frame measurement and stays green
+- [x] The matrix runs after the post-frame measurement and stays green (`settle: true`; 3 states × 24 cells, green)
 
 **Tests**: widget
 **Gate**: quick
