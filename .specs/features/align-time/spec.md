@@ -31,7 +31,7 @@ Na tela Alinhar entradas não aparece tempo nenhum: quem ajusta o atraso de um n
 | Duração de cada faixa | Duração do arquivo da faixa, lida pelo motor de áudio (novo `trackDurationMs(trackId)`); desconhecida, mostra só a posição | O protótipo mostra durações diferentes por faixa (3:15.0, 3:14.2, 3:13.8); a duração da música inteira já inclui atrasos | y (usuário, 2026-12-23) |
 | Fora do teste | Posição = Início do trecho; agulha no começo da onda. Ao parar, volta para o Início | Mostra de onde o próximo teste vai partir | y (usuário, 2026-12-23) |
 | Onda | Ocupa o trecho Início–Fim; as barras começam onde a faixa entra dentro do trecho (`(atraso − Início) / (Fim − Início)`, entre 0 e 1). Substitui o deslocamento fixo de 6 px/s | A agulha e o "entra em" precisam bater com a onda | y (usuário, 2026-12-23) |
-| Parte tocada | Barras antes da agulha em `accent`, depois em tom apagado do tema | Visual aprovado | y (comentário da #3) |
+| Parte tocada | Barras antes da agulha em `accent`, depois em `text3` (≥ 3:1 com `surface` nos dois temas; `accentTrack` dava 1,5:1, ui-reviewer) | Visual aprovado | y (comentário da #3) |
 | Faixa muda | Só a onda e a agulha ficam esmaecidas (25%, como hoje); o tempo fica com contraste normal | Visual aprovado | y (comentário da #3) |
 | Formato | `m:ss.s` (`TrackAlignDuration.format`), Geist Mono | Exibições usam `m:ss.s`; campos usam `TimeCode` (TCF-14) | y (decisão da #7) |
 | Leitor de tela | Um rótulo por faixa, "Tempo de Tenor: 0:03.9 de 3:13.8" (ou "entra em 0:00.8"), sem região viva | Anunciar a cada tick seria ruído contínuo | y (usuário, 2026-12-23) |
@@ -77,7 +77,7 @@ Na tela Alinhar entradas não aparece tempo nenhum: quem ajusta o atraso de um n
 
 1. The onda de cada linha SHALL representar o trecho Início–Fim: a agulha fica em `(P − Início) / (Fim − Início)` da largura, entre 0 e 1. <!-- ALT-12 -->
 2. The barras SHALL começar em `(atraso − Início) / (Fim − Início)` da largura, entre 0 e 1; antes disso a onda fica vazia. <!-- ALT-13 -->
-3. The barras antes da agulha SHALL usar `accent`, e as depois, um tom apagado do tema. <!-- ALT-14 -->
+3. The barras antes da agulha SHALL usar `accent`, e as depois, `text3`, nos dois temas. <!-- ALT-14 -->
 4. WHEN a faixa está muda THEN a onda e a agulha SHALL ficar com opacidade 25%. <!-- ALT-15 -->
 5. WHEN Início, Fim ou o atraso mudam THEN a onda SHALL redesenhar as barras na nova posição. <!-- ALT-16 -->
 6. The legenda "Testar trecho" SHALL ganhar o complemento "as ondas acima mostram este trecho". <!-- ALT-17 -->

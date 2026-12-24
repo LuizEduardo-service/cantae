@@ -462,6 +462,12 @@ void main() {
       p = painted(tester);
       expect(p.needle!.right, lessThanOrEqualTo(p.width + 0.01));
       expect(p.needle!.center.dx, closeTo(p.width, 1.5));
+
+      position.value = 1000;
+      await tester.pump();
+      p = painted(tester);
+      expect(p.needle!.left, greaterThanOrEqualTo(0));
+      expect(p.needle!.center.dx, closeTo(0, 1.5));
     });
 
     testWidgets('the bars start where the track enters (ALT-13)',
@@ -483,22 +489,40 @@ void main() {
       expect(painted(tester).bars, isEmpty);
     });
 
-    testWidgets('played bars are accent, the rest accentTrack (ALT-14)',
-        (tester) async {
-      await tester.pumpWidget(_wrap(waved(ValueNotifier(7500))));
+    for (final theme in [AppTheme.light, AppTheme.dark]) {
+      testWidgets(
+          'played bars are accent, the rest text3 (ALT-14, '
+          '${theme.brightness.name})', (tester) async {
+        final palette = theme.extension<CantaeColors>()!;
+        await tester
+            .pumpWidget(_wrap(waved(ValueNotifier(7500)), theme: theme));
 
-      final p = painted(tester);
-      final needleX = p.needle!.center.dx;
-      for (final (rect, color) in p.bars) {
+        final p = painted(tester);
+        final needleX = p.needle!.center.dx;
+        for (final (rect, color) in p.bars) {
+          expect(
+              color,
+              _opaque(
+                  rect.center.dx <= needleX ? palette.accent : palette.text3));
+        }
         expect(
-            color,
-            _opaque(rect.center.dx <= needleX
-                ? colors.accent
-                : colors.accentTrack));
-      }
-      expect(p.bars.where((b) => b.$2 == _opaque(colors.accent)), isNotEmpty);
+            p.bars.where((b) => b.$2 == _opaque(palette.accent)), isNotEmpty);
+        expect(p.bars.where((b) => b.$2 == _opaque(palette.text3)), isNotEmpty);
+      });
+    }
+
+    testWidgets('the waveform repaints on its own layer', (tester) async {
+      await tester.pumpWidget(_wrap(waved(ValueNotifier(0))));
+
       expect(
-          p.bars.where((b) => b.$2 == _opaque(colors.accentTrack)), isNotEmpty);
+        find.ancestor(
+          of: wave,
+          matching: find.descendant(
+              of: find.byType(TrackAlignRow),
+              matching: find.byType(RepaintBoundary)),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('muted: waveform and needle at 25% (ALT-15)', (tester) async {

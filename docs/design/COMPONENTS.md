@@ -187,7 +187,7 @@ Círculo `accentSoft` com a foto de perfil ou a inicial do nome (`listTitle`, `o
 
 ### `TrackAlignRow`
 Alinhamento de faixas: selo, nome, campo de atraso (`TimeCodeField.compact`, rótulo "Atraso", leitor "Atraso de Soprano"; com fonte grande desce para baixo do nome), botões M (mudo) e S (solo) via `MuteSoloToggle`, forma de onda estilizada do trecho testado e, embaixo dela, `posição / duração` da faixa (mono) com "entra em …" antes de a faixa entrar. Mudo esmaece a onda e a agulha (25%), nunca o tempo; solo destaca o card com borda `accent`.
-- Onda: `CustomPainter` com 32 barras sobre Início–Fim; barras a partir de `(atraso − Início)/(Fim − Início)`; agulha (`text`) em `(posição − Início)/(Fim − Início)`; barras tocadas em `accent`, o resto em `accentTrack`. Repinta pela posição sem reconstruir o card.
+- Onda: `CustomPainter` com 32 barras sobre Início–Fim; barras a partir de `(atraso − Início)/(Fim − Início)`; agulha (`text`) em `(posição − Início)/(Fim − Início)`; barras tocadas em `accent`, o resto em `text3`. Repinta pela posição, numa camada própria (`RepaintBoundary`), sem reconstruir o card.
 - Props: `naipe`, `customNaipe`, `division`, `startDelayMs`, `position` (`ValueListenable<int>`, posição da timeline), `loopStartMs`, `loopEndMs`, `trackDurationMs` (`null` mostra só a posição), `muted`, `solo`, `onOffsetChanged`, `onMuteChanged`, `onSoloChanged`.
 
 ### `SegmentRow`

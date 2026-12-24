@@ -288,23 +288,26 @@ class _Waveform extends StatelessWidget {
     final colors = Theme.of(context).extension<CantaeColors>()!;
     final random = Random(seed);
     return ExcludeSemantics(
-      child: SizedBox(
-        height: _height,
-        width: double.infinity,
-        child: CustomPaint(
-          key: const ValueKey('trackWave'),
-          painter: _WavePainter(
-            heights: [
-              for (var i = 0; i < _WavePainter.barCount; i++)
-                0.25 + random.nextDouble() * 0.75,
-            ],
-            startDelayMs: startDelayMs,
-            loopStartMs: loopStartMs,
-            loopEndMs: loopEndMs,
-            position: position,
-            played: colors.accent,
-            unplayed: colors.accentTrack,
-            needle: colors.text,
+      child: RepaintBoundary(
+        child: SizedBox(
+          height: _height,
+          width: double.infinity,
+          child: CustomPaint(
+            key: const ValueKey('trackWave'),
+            painter: _WavePainter(
+              heights: [
+                for (var i = 0; i < _WavePainter.barCount; i++)
+                  0.25 + random.nextDouble() * 0.75,
+              ],
+              startDelayMs: startDelayMs,
+              loopStartMs: loopStartMs,
+              loopEndMs: loopEndMs,
+              position: position,
+              played: colors.accent,
+              // text3: ≥ 3:1 on surface in both themes (WCAG 1.4.11).
+              unplayed: colors.text3,
+              needle: colors.text,
+            ),
           ),
         ),
       ),

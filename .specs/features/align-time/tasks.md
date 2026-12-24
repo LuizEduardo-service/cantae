@@ -156,7 +156,7 @@ T6 → T7 → T8
 
 ---
 
-### T7: Unplayed bars readable, needle before the Início, repaint boundary [ ]
+### T7: Unplayed bars readable, needle before the Início, repaint boundary [x]
 
 **What**: ui-reviewer sev. 2: unplayed bars use `text3` (≥ 3:1 on `surface` in both themes) instead of `accentTrack` (1.5:1); spec ALT-14 names the token (Verifier gap 4) and its test runs in both themes. Verifier gap 3: a position before the Início puts the needle at x ≈ 0. ui-reviewer sev. 1: `RepaintBoundary` around the waveform.
 **Where**: `lib/presentation/widgets/track_align_row.dart`, `test/presentation/widgets/track_align_row_test.dart`, `.specs/features/align-time/spec.md`, `docs/design/UI_SPEC.md`, `docs/design/COMPONENTS.md`
@@ -165,7 +165,7 @@ T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Each new assertion went red before the code change
+- [x] The colour (both themes) and `RepaintBoundary` assertions went red before the code change; the needle-before-Início case passed at once (the clamp already existed: a coverage gap, not a bug)
 
 **Tests**: widget
 **Gate**: quick
