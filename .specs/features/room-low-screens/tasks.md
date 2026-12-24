@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/room-low-screens/spec.md`
 **Design**: `.specs/features/room-low-screens/design.md`
 **Branch**: `feature/room-low-screens`
-**Status**: In Progress (Phase 1 and 2 done, T7 done)
+**Status**: In Progress (Phases 1-3 done)
 
 ---
 
@@ -189,7 +189,7 @@ T9
 
 ---
 
-### T8: Ten consecutive green full suites [ ]
+### T8: Ten consecutive green full suites [x]
 
 **What**: run the full test suite 10 times in a row; record each run's pass/fail and test count in `stability.log`. Any failure → back to T7 with the failing test's log.
 **Where**: `.specs/features/room-low-screens/stability.log`
@@ -198,7 +198,7 @@ T9
 
 **Done when**:
 
-- [ ] 10/10 runs green, log committed
+- [x] 10/10 runs green, log committed (3256 tests each, commit be60569)
 
 **Tests**: none
 **Gate**: build
