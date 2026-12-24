@@ -534,6 +534,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: singer_room_screen_test.dart:1487 (RLS-06) (presentation-tests)
 - last seen: 2026-12-24T16:31:50Z
 
+### L-090 - Count a mutant as killed only when an assertion fails, not when pumpAndSettle times out from a mutant-induced setState loop
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `widget-tests` · harmful: 0
+- features: room-low-screens
+- evidence: validation.md N5/N5b; singer_room_screen_test.dart:1471-1472,1589-1590 (widget-tests)
+- last seen: 2026-12-24T17:32:28Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

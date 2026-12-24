@@ -239,7 +239,7 @@ T10 → T11 → T12 → T13
 
 - [x] Test fails before the change and passes after (red: footer viewport 0 dp at 320, 9 dp at 360)
 - [x] RLS-08 worst case still green
-- Deviation: a control is ~150 dp tall at 200 %, so "whole" was replaced by "one touch target shown once scrolled to" at 360. At 320×640 200 % with the warning only ~45 dp remain for list + footer (top block 257, fixed rows 212): the footer gets all of it (33.5 dp viewport). Accepted by the user 2026-12-24.
+- Deviation: a control is ~150 dp tall at 200 %, so "whole" was replaced by "one touch target shown once scrolled to" at 360. At 320×640 200 % with the warning only ~45 dp remain for list + footer (top block 257, fixed rows 212): the footer gets all of it (33.5 dp viewport). Accepted by the user 2026-12-24. The ui-reviewer (round 2) showed the list gives way more widely: with the warning at 200 %, on 320 dp wide screens up to ~760 dp tall and at 360×640 (57 dp, under two rows) the people list and "Seu naipe" are out of reach until "Manter aberta". Accepted by the user 2026-12-24; UI_SPEC §6.9 says so.
 
 **Tests**: widget
 **Gate**: quick
@@ -287,7 +287,7 @@ T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [x] Each new assertion fails against a mutant of the code it guards (`_footerOverflow` never set: "Trocar" and scale tests fail; no reset on shape change: the 1.3 -> 1.0 step fails; the warning never going away: the requests test fails)
+- [x] Each new assertion fails against a mutant of the code it guards (measured compact never turning on: the "Trocar" and scale tests fail by assertion; no reset on shape change: the 1.3 -> 1.0 step fails; the warning never going away: the requests test fails). Correction after validation iteration 2: the first scale test used a state the regular layout already fit and the "never set" mutant only timed out `pumpAndSettle`; the scale test now runs in the divided-naipe state and checks "Trocar" at 1.3 (L-090)
 - [x] Build gate passes
 
 **Tests**: widget
