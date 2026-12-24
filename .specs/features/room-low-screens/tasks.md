@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/room-low-screens/spec.md`
 **Design**: `.specs/features/room-low-screens/design.md`
 **Branch**: `feature/room-low-screens`
-**Status**: In Progress (Phase 1 and 2 done)
+**Status**: In Progress (Phase 1 and 2 done, T7 done)
 
 ---
 
@@ -171,7 +171,7 @@ T9
 
 ---
 
-### T7: Peer reset during send ends the connection quietly [ ]
+### T7: Peer reset during send ends the connection quietly [x]
 
 **What**: systematic debugging first: reproduce the 10054 in a transport test (peer `destroy()` while a large send is in flight). If confirmed, `send` treats a `SocketException` on the live socket as peer closed (design); other errors propagate. If the reproduction shows another cause, STOP and report before changing code.
 **Where**: `lib/infrastructure/network/tcp_session_transport.dart`
@@ -180,9 +180,9 @@ T9
 
 **Done when**:
 
-- [ ] Regression test red before the fix, green after
-- [ ] `closedConnections` emits the id exactly once
-- [ ] A non-socket error still propagates
+- [x] Regression test red before the fix, green after (red: `SocketException: Write failed ... errno = 10054`)
+- [x] `closedConnections` emits the id exactly once
+- [x] A non-socket error still propagates: by the typed `on SocketException` clause only; the transport has no seam to make a real socket throw anything else, so no test
 
 **Tests**: unit
 **Gate**: quick

@@ -140,8 +140,8 @@ Em celulares de 640 dp de altura com fonte de 130% a 200%, e em alguns estados r
 | RLS-11 | P1: Sala do Mestre | Tasks (T5) | Implemented |
 | RLS-12 | P1: Sala do Mestre | Tasks (T6) | Implemented |
 | RLS-13 | P1: Sala do Mestre | Tasks (T4) | Implemented |
-| RLS-14 | P1: Testes estáveis | Tasks | Pending |
-| RLS-15 | P1: Testes estáveis | Tasks | Pending |
+| RLS-14 | P1: Testes estáveis | Tasks (T7) | Implemented |
+| RLS-15 | P1: Testes estáveis | Tasks (T7) | Implemented |
 | RLS-16 | P1: Testes estáveis | Tasks | Pending |
 | RLS-17 | Edge | Tasks | Pending |
 | RLS-18 | P2: NavPill | Tasks | Pending |
