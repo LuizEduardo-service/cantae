@@ -400,6 +400,19 @@ void main() {
       expect(find.text('00:01.5'), findsOneWidget);
     });
 
+    testWidgets('a instrução fala do atraso e do som, sem solo (LST-12)',
+        (tester) async {
+      final engine = _FakeAudioPlaybackEngine();
+      final repo = _FakeSongRepository(initialSong: _songWith());
+      await tester.pumpWidget(_wrap(engine: engine, repo: repo));
+      await tester.pumpAndSettle();
+
+      expect(
+          find.text('Ajuste o atraso de entrada de cada naipe. Desligue o '
+              'som das faixas que você não quer ouvir no teste.'),
+          findsOneWidget);
+    });
+
     testWidgets('tocar o botão de som reflete visualmente na linha', (
       tester,
     ) async {

@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/mute-listen/spec.md`
 **Design**: inline. New `ListenToggle` (`widgets/listen_toggle.dart`): `naipeName`, `listening`, `onTap`; height `minTouchTarget`, width fixed to the wider of "Ouvir"/"Mudo" (icon + label) at the current text scale, measured with `TextPainter` like the row's name. `TrackAlignRow` drops `solo`/`onSoloChanged` and the two `MuteSoloToggle`s; `muted` drives the name color and the toggle. `TrackAlignNotifier` drops `soloTrackId`/`setSolo`. `MuteSoloToggle` stays for `MixTrackRow`. Engine untouched. No new dependency.
 **Branch**: `feature/mute-listen`
-**Status**: Implementing (T1-T3 done)
+**Status**: Implemented (T1-T4 done, awaiting Verifier)
 
 ---
 
@@ -99,7 +99,7 @@ T1 → T2 → T3 → T4
 
 ---
 
-### T4: Screen instruction text [ ]
+### T4: Screen instruction text [x]
 
 **What**: `alignIntro` = "Ajuste o atraso de entrada de cada naipe. Desligue o som das faixas que você não quer ouvir no teste." UI_SPEC §6.5 updated (one sound button, no solo, new instruction).
 **Where**: `lib/l10n/app_pt.arb` (+ generated), `docs/design/UI_SPEC.md`
@@ -108,8 +108,8 @@ T1 → T2 → T3 → T4
 
 **Done when**:
 
-- [ ] Screen test finds the exact instruction
-- [ ] Build gate passes
+- [x] Screen test finds the exact instruction
+- [x] Build gate passes
 
 **Tests**: widget
 **Gate**: build

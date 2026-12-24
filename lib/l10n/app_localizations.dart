@@ -2053,7 +2053,7 @@ abstract class AppLocalizations {
   /// No description provided for @alignIntro.
   ///
   /// In pt, this message translates to:
-  /// **'Ajuste o atraso de entrada de cada naipe e teste com mudo, solo e loop.'**
+  /// **'Ajuste o atraso de entrada de cada naipe. Desligue o som das faixas que você não quer ouvir no teste.'**
   String get alignIntro;
 
   /// No description provided for @testSegment.

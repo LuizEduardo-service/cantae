@@ -1157,7 +1157,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get alignIntro =>
-      'Ajuste o atraso de entrada de cada naipe e teste com mudo, solo e loop.';
+      'Ajuste o atraso de entrada de cada naipe. Desligue o som das faixas que você não quer ouvir no teste.';
 
   @override
   String get testSegment => 'Testar trecho';
