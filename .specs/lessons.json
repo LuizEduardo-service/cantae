@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 87,
+  "next_id": 89,
   "lessons": [
     {
       "id": "L-003",
@@ -1523,6 +1523,42 @@
       ],
       "created": "2026-12-24T01:15:58Z",
       "last_seen": "2026-12-24T01:15:58Z"
+    },
+    {
+      "id": "L-087",
+      "key": "surviving_mutant::every spec edge case gets its own test even when the current code satisfies it by doing nothing",
+      "text": "Every spec edge case gets its own test, even when the current code satisfies it by doing nothing.",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "mute-listen"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md M14; spec Edge Cases (all muted, loop silent) (tests)"
+      ],
+      "created": "2026-12-24T12:31:13Z",
+      "last_seen": "2026-12-24T12:31:13Z"
+    },
+    {
+      "id": "L-088",
+      "key": "surviving_mutant::a test fake records every call that could break the asserted outcome not only the calls the code makes today",
+      "text": "A test fake records every call that could break the asserted outcome, not only the calls the code makes today.",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "mute-listen"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md M15 (track_align_notifier_test.dart:47 pause no-op) (tests)"
+      ],
+      "created": "2026-12-24T12:41:25Z",
+      "last_seen": "2026-12-24T12:41:25Z"
     }
   ]
 }

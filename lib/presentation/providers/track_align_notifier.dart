@@ -19,7 +19,7 @@ enum TrackAlignStatus { loading, notFound, noTracks, error, loaded }
 
 /// State for `track-align` — see `design.md`'s `TrackAlignNotifier`.
 ///
-/// Mute/solo/loop fields are ephemeral test state: they're never persisted
+/// Mute/loop fields are ephemeral test state: they're never persisted
 /// and never set [hasUnsavedChanges] (spec.md's Assumptions table — only
 /// editing a track's offset counts as an unsaved change).
 class TrackAlignState {
@@ -28,7 +28,6 @@ class TrackAlignState {
     this.song,
     this.startDelayMsByTrackId = const {},
     this.mutedByTrackId = const {},
-    this.soloTrackId,
     this.loopStartMs = 0,
     this.loopEndMs = 2000,
     this.testing = false,
@@ -45,7 +44,6 @@ class TrackAlignState {
   final Song? song;
   final Map<String, int> startDelayMsByTrackId;
   final Map<String, bool> mutedByTrackId;
-  final String? soloTrackId;
   final int loopStartMs;
   final int loopEndMs;
   final bool testing;
@@ -63,8 +61,6 @@ class TrackAlignState {
     Song? song,
     Map<String, int>? startDelayMsByTrackId,
     Map<String, bool>? mutedByTrackId,
-    String? soloTrackId,
-    bool clearSolo = false,
     int? loopStartMs,
     int? loopEndMs,
     bool? testing,
@@ -81,7 +77,6 @@ class TrackAlignState {
       startDelayMsByTrackId:
           startDelayMsByTrackId ?? this.startDelayMsByTrackId,
       mutedByTrackId: mutedByTrackId ?? this.mutedByTrackId,
-      soloTrackId: clearSolo ? null : (soloTrackId ?? this.soloTrackId),
       loopStartMs: loopStartMs ?? this.loopStartMs,
       loopEndMs: loopEndMs ?? this.loopEndMs,
       testing: testing ?? this.testing,
@@ -208,16 +203,6 @@ class TrackAlignNotifier extends StateNotifier<TrackAlignState> {
       mutedByTrackId: {...state.mutedByTrackId, trackId: muted},
     );
     await _engine.setTrackMuted(trackId, muted);
-  }
-
-  Future<void> setSolo(String trackId, bool solo) async {
-    if (!state.mutedByTrackId.containsKey(trackId)) return;
-
-    state = state.copyWith(
-      soloTrackId: solo ? trackId : null,
-      clearSolo: !solo && state.soloTrackId == trackId,
-    );
-    await _engine.setTrackSolo(trackId, solo);
   }
 
   /// A start at or past the end pushes the end along, keeping the length,

@@ -78,6 +78,15 @@
   "mixSliderLabel": "Minha voz e coro",
   "mute": "Mudo",
   "solo": "Solo",
+  "listen": "Ouvir",
+  "soundOf": "Som de {name}",
+  "@soundOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "trackVolume": "Volume do {track}",
   "@trackVolume": {
     "placeholders": {
@@ -822,7 +831,7 @@
   "noTracksAlignBody": "Grave ou envie pelo menos uma faixa antes de alinhar entradas.",
   "audioLoadFailedTitle": "Não foi possível carregar o áudio",
   "checkTrackFiles": "Verifique os arquivos das faixas e tente de novo.",
-  "alignIntro": "Ajuste o atraso de entrada de cada naipe e teste com mudo, solo e loop.",
+  "alignIntro": "Ajuste o atraso de entrada de cada naipe. Desligue o som das faixas que você não quer ouvir no teste.",
   "testSegment": "Testar trecho",
   "testSegmentHint": "As ondas acima mostram este trecho.",
   "delay": "Atraso",

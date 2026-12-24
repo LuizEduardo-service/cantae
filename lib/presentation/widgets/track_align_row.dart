@@ -10,7 +10,7 @@ import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
 import 'mono_numbers_text.dart';
-import 'mute_solo_toggle.dart';
+import 'listen_toggle.dart';
 import 'naipe_labels.dart';
 import 'time_code_field.dart';
 
@@ -28,7 +28,7 @@ abstract final class TrackAlignDuration {
 }
 
 /// One naipe row in `track-align` — selo, nome, campo de atraso `mm:ss.s`,
-/// botões M/S e uma forma de onda estilizada deslocada pelo atraso atual.
+/// botão de som (`ListenToggle`) e uma forma de onda estilizada deslocada pelo atraso atual.
 /// See `docs/design/COMPONENTS.md`'s `TrackAlignRow`.
 ///
 /// SPEC_DEVIATION: tasks.md's T5 description says the waveform bars are
@@ -47,10 +47,8 @@ class TrackAlignRow extends StatefulWidget {
     required this.loopEndMs,
     required this.trackDurationMs,
     required this.muted,
-    required this.solo,
     required this.onOffsetChanged,
     required this.onMuteChanged,
-    required this.onSoloChanged,
     this.customNaipe,
     this.division,
   });
@@ -73,10 +71,8 @@ class TrackAlignRow extends StatefulWidget {
   /// The file's own duration; `null` shows only the position (ALT-05).
   final int? trackDurationMs;
   final bool muted;
-  final bool solo;
   final ValueChanged<int> onOffsetChanged;
   final ValueChanged<bool> onMuteChanged;
-  final ValueChanged<bool> onSoloChanged;
 
   @override
   State<TrackAlignRow> createState() => _TrackAlignRowState();
@@ -111,30 +107,39 @@ class _TrackAlignRowState extends State<TrackAlignRow> {
       maxLines: 1,
     )..layout())
         .width;
+    final toggle = ListenToggle(
+      naipeName: name,
+      listening: !widget.muted,
+      onTap: () => widget.onMuteChanged(!widget.muted),
+    );
+    final toggleWidth = ListenToggle.widthOf(context);
     return LayoutBuilder(builder: (context, box) {
-      // The delay sits beside the name only when the whole name still fits
-      // on one line; otherwise it drops below (TCF-19, TCF-26).
+      // Card padding plus its 1 dp border on both sides.
+      final content = box.maxWidth - 2 * (CantaeSpacing.space3 + 1);
+      final controls = fieldWidth + CantaeSpacing.space2 + toggleWidth;
+      // Delay and button sit beside the name only when the whole name still
+      // fits on one line; otherwise both drop below it, side by side when
+      // they fit (TCF-19, TCF-26, LST-08).
       final beside = NaipeBadge.defaultSize +
           nameWidth +
-          fieldWidth +
-          2 * CantaeSpacing.minTouchTarget +
-          3 * CantaeSpacing.space2 +
-          CantaeSpacing.space1;
-      // Card padding plus its widest (solo) border on both sides.
-      final inline = box.maxWidth - 2 * (CantaeSpacing.space3 + 2) >= beside;
-      return _card(colors, name, delay, inline);
+          controls +
+          2 * CantaeSpacing.space2;
+      final layout = content >= beside
+          ? _Controls.beside
+          : content >= controls
+              ? _Controls.belowInRow
+              : _Controls.stacked;
+      return _card(colors, name, delay, toggle, layout);
     });
   }
 
-  Widget _card(CantaeColors colors, String name, Widget delay, bool inline) {
+  Widget _card(CantaeColors colors, String name, Widget delay, Widget toggle,
+      _Controls layout) {
     return Container(
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(CantaeRadii.radiusMd),
-        border: Border.all(
-          color: widget.solo ? colors.accent : colors.divider,
-          width: widget.solo ? 2 : 1,
-        ),
+        border: Border.all(color: colors.divider),
       ),
       padding: const EdgeInsets.all(CantaeSpacing.space3),
       child: Column(
@@ -150,32 +155,34 @@ class _TrackAlignRowState extends State<TrackAlignRow> {
               Expanded(
                 child: Text(
                   name,
-                  style: CantaeTypography.body.copyWith(color: colors.text),
+                  style: CantaeTypography.body.copyWith(
+                      color: widget.muted ? colors.text2 : colors.text),
                 ),
               ),
-              const SizedBox(width: CantaeSpacing.space2),
-              if (inline) ...[
+              if (layout == _Controls.beside) ...[
+                const SizedBox(width: CantaeSpacing.space2),
                 delay,
                 const SizedBox(width: CantaeSpacing.space2),
+                toggle,
               ],
-              MuteSoloToggle(
-                label: 'M',
-                semanticLabel: context.l10n.mute,
-                active: widget.muted,
-                onTap: () => widget.onMuteChanged(!widget.muted),
-              ),
-              const SizedBox(width: CantaeSpacing.space1),
-              MuteSoloToggle(
-                label: 'S',
-                semanticLabel: context.l10n.solo,
-                active: widget.solo,
-                onTap: () => widget.onSoloChanged(!widget.solo),
-              ),
             ],
           ),
-          if (!inline) ...[
+          if (layout == _Controls.belowInRow) ...[
+            const SizedBox(height: CantaeSpacing.space2),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                delay,
+                const SizedBox(width: CantaeSpacing.space2),
+                toggle,
+              ],
+            ),
+          ],
+          if (layout == _Controls.stacked) ...[
             const SizedBox(height: CantaeSpacing.space2),
             Align(alignment: AlignmentDirectional.centerEnd, child: delay),
+            const SizedBox(height: CantaeSpacing.space2),
+            Align(alignment: AlignmentDirectional.centerEnd, child: toggle),
           ],
           const SizedBox(height: CantaeSpacing.space2),
           Opacity(
@@ -200,6 +207,9 @@ class _TrackAlignRowState extends State<TrackAlignRow> {
     );
   }
 }
+
+/// Where the delay and the sound button go (LST-08).
+enum _Controls { beside, belowInRow, stacked }
 
 /// `posição / duração` of one track, its delay already subtracted, and
 /// "entra em" before it enters (ALT-01..06, ALT-11). Muting never dims it.

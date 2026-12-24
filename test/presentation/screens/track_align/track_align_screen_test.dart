@@ -14,6 +14,7 @@ import 'package:cantae/presentation/providers/song_repository_provider.dart';
 import 'package:cantae/presentation/providers/track_align_notifier.dart';
 import 'package:cantae/presentation/screens/track_align/track_align_screen.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
+import 'package:cantae/presentation/widgets/listen_toggle.dart';
 import 'package:cantae/presentation/widgets/buttons.dart';
 import 'package:cantae/presentation/widgets/voice_part_badge.dart';
 import 'package:flutter/material.dart';
@@ -318,7 +319,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Solista'), findsOneWidget);
-      // Soprano's "S" and Solista's initial (each row also has an S toggle).
+      // Soprano's "S" and Solista's initial.
       expect(
         find.descendant(
           of: find.byType(VoicePartBadge),
@@ -399,7 +400,20 @@ void main() {
       expect(find.text('00:01.5'), findsOneWidget);
     });
 
-    testWidgets('tocar mudo/solo reflete visualmente na linha', (
+    testWidgets('a instrução fala do atraso e do som, sem solo (LST-12)',
+        (tester) async {
+      final engine = _FakeAudioPlaybackEngine();
+      final repo = _FakeSongRepository(initialSong: _songWith());
+      await tester.pumpWidget(_wrap(engine: engine, repo: repo));
+      await tester.pumpAndSettle();
+
+      expect(
+          find.text('Ajuste o atraso de entrada de cada naipe. Desligue o '
+              'som das faixas que você não quer ouvir no teste.'),
+          findsOneWidget);
+    });
+
+    testWidgets('tocar o botão de som reflete visualmente na linha', (
       tester,
     ) async {
       final engine = _FakeAudioPlaybackEngine();
@@ -407,7 +421,7 @@ void main() {
       await tester.pumpWidget(_wrap(engine: engine, repo: repo));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(InkWell, 'M').first);
+      await tester.tap(find.byType(ListenToggle).first);
       await tester.pumpAndSettle();
 
       final opacity = tester.widget<Opacity>(find.byType(Opacity).first);

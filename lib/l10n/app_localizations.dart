@@ -316,6 +316,18 @@ abstract class AppLocalizations {
   /// **'Solo'**
   String get solo;
 
+  /// No description provided for @listen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ouvir'**
+  String get listen;
+
+  /// No description provided for @soundOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Som de {name}'**
+  String soundOf(String name);
+
   /// No description provided for @trackVolume.
   ///
   /// In pt, this message translates to:
@@ -561,12 +573,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Parar'**
   String get stop;
-
-  /// No description provided for @listen.
-  ///
-  /// In pt, this message translates to:
-  /// **'Ouvir'**
-  String get listen;
 
   /// No description provided for @stopSegmentOf.
   ///
@@ -2047,7 +2053,7 @@ abstract class AppLocalizations {
   /// No description provided for @alignIntro.
   ///
   /// In pt, this message translates to:
-  /// **'Ajuste o atraso de entrada de cada naipe e teste com mudo, solo e loop.'**
+  /// **'Ajuste o atraso de entrada de cada naipe. Desligue o som das faixas que você não quer ouvir no teste.'**
   String get alignIntro;
 
   /// No description provided for @testSegment.

@@ -516,6 +516,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: F1 track_align_row.dart:371 / ALT-16 (test/presentation/widgets)
 - last seen: 2026-12-24T01:15:58Z
 
+### L-087 - Every spec edge case gets its own test, even when the current code satisfies it by doing nothing.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: mute-listen
+- evidence: validation.md M14; spec Edge Cases (all muted, loop silent) (tests)
+- last seen: 2026-12-24T12:31:13Z
+
+### L-088 - A test fake records every call that could break the asserted outcome, not only the calls the code makes today.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: mute-listen
+- evidence: validation.md M15 (track_align_notifier_test.dart:47 pause no-op) (tests)
+- last seen: 2026-12-24T12:41:25Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

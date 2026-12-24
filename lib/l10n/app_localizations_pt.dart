@@ -130,6 +130,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get solo => 'Solo';
 
   @override
+  String get listen => 'Ouvir';
+
+  @override
+  String soundOf(String name) {
+    return 'Som de $name';
+  }
+
+  @override
   String trackVolume(String track) {
     return 'Volume do $track';
   }
@@ -280,9 +288,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get stop => 'Parar';
-
-  @override
-  String get listen => 'Ouvir';
 
   @override
   String stopSegmentOf(String name) {
@@ -1152,7 +1157,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get alignIntro =>
-      'Ajuste o atraso de entrada de cada naipe e teste com mudo, solo e loop.';
+      'Ajuste o atraso de entrada de cada naipe. Desligue o som das faixas que você não quer ouvir no teste.';
 
   @override
   String get testSegment => 'Testar trecho';

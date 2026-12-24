@@ -24,6 +24,7 @@ class _FakeAudioPlaybackEngine implements AudioPlaybackEngine {
   final List<String> playAtCalls = [];
   final List<int> seekAllToCalls = [];
   bool stopped = false;
+  bool paused = false;
   final Map<String, bool> mutedCalls = {};
   final Map<String, bool> soloCalls = {};
   final Map<String, int> startDelayCalls = {};
@@ -44,7 +45,9 @@ class _FakeAudioPlaybackEngine implements AudioPlaybackEngine {
   }
 
   @override
-  Future<void> pause() async {}
+  Future<void> pause() async {
+    paused = true;
+  }
 
   @override
   Future<void> stop() async {
@@ -270,7 +273,7 @@ void main() {
     });
   });
 
-  group('mute/solo', () {
+  group('mute', () {
     test('setMuted calls engine.setTrackMuted and updates visual state',
         () async {
       final setup = _setUp();
@@ -290,21 +293,55 @@ void main() {
       );
     });
 
-    test('setSolo calls engine.setTrackSolo and is exclusive in the store',
+    // Failure modes (LST-09, 11): muting one track touches another's state
+    // or engine flag; the engine still gets a solo call.
+    test('muting one track changes only that track, never solo (LST-11)',
         () async {
       final setup = _setUp();
       addTearDown(setup.container.dispose);
       final notifier =
           setup.container.read(trackAlignProvider('song-1').notifier);
       await _settle(setup.container, 'song-1');
+      TrackAlignState state() =>
+          setup.container.read(trackAlignProvider('song-1'));
 
-      await notifier.setSolo('soprano', true);
-      await notifier.setSolo('contralto', true);
+      await notifier.setMuted('soprano', true);
+      expect(setup.engine.mutedCalls, {'soprano': true});
+      expect(state().mutedByTrackId, {'soprano': true, 'contralto': false});
 
-      final state = setup.container.read(trackAlignProvider('song-1'));
-      expect(state.soloTrackId, 'contralto');
-      expect(setup.engine.soloCalls['contralto'], isTrue);
+      await notifier.setMuted('contralto', true);
+      expect(setup.engine.mutedCalls, {'soprano': true, 'contralto': true});
+      expect(state().mutedByTrackId, {'soprano': true, 'contralto': true});
+
+      await notifier.setMuted('soprano', false);
+      expect(state().mutedByTrackId, {'soprano': false, 'contralto': true});
+      expect(setup.engine.soloCalls, isEmpty);
     });
+  });
+
+  // Edge case (spec): with every track muted the loop keeps running in
+  // silence. Failure mode: muting the last track stops or pauses the test,
+  // or freezes the position.
+  test('every track muted: the loop keeps running and the position moves',
+      () async {
+    final setup = _setUp();
+    setup.engine.durationMsValue = 10000;
+    addTearDown(setup.container.dispose);
+    final notifier =
+        setup.container.read(trackAlignProvider('song-1').notifier);
+    await _settle(setup.container, 'song-1');
+    notifier.setLoopEnd(4000);
+    await notifier.toggleTest();
+
+    await notifier.setMuted('soprano', true);
+    await notifier.setMuted('contralto', true);
+    setup.engine.emitPosition(1500);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(setup.container.read(trackAlignProvider('song-1')).testing, isTrue);
+    expect(setup.engine.stopped, isFalse);
+    expect(setup.engine.paused, isFalse);
+    expect(notifier.position.value, 1500);
   });
 
   group('loop region + test', () {
@@ -501,7 +538,7 @@ void main() {
   });
 
   group('hasUnsavedChanges', () {
-    test('mute/solo/loop edits never set hasUnsavedChanges', () async {
+    test('mute/loop edits never set hasUnsavedChanges', () async {
       final setup = _setUp();
       setup.engine.durationMsValue = 10000;
       addTearDown(setup.container.dispose);
@@ -510,7 +547,6 @@ void main() {
       await _settle(setup.container, 'song-1');
 
       await notifier.setMuted('soprano', true);
-      await notifier.setSolo('contralto', true);
       notifier.setLoopStart(100);
       notifier.setLoopEnd(2000);
 
