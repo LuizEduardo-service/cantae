@@ -239,7 +239,7 @@ T10 → T11 → T12 → T13
 
 - [x] Test fails before the change and passes after (red: footer viewport 0 dp at 320, 9 dp at 360)
 - [x] RLS-08 worst case still green
-- Deviation: a control is ~150 dp tall at 200 %, so "whole" was replaced by "one touch target shown once scrolled to" at 360. At 320×640 200 % with the warning only ~45 dp remain for list + footer (top block 257, fixed rows 212): the footer gets all of it (33.5 dp viewport). Reported to the user for acceptance.
+- Deviation: a control is ~150 dp tall at 200 %, so "whole" was replaced by "one touch target shown once scrolled to" at 360. At 320×640 200 % with the warning only ~45 dp remain for list + footer (top block 257, fixed rows 212): the footer gets all of it (33.5 dp viewport). Accepted by the user 2026-12-24.
 
 **Tests**: widget
 **Gate**: quick

@@ -1603,7 +1603,7 @@ void main() {
       // At 360 the list gives way until the footer shows one touch target.
       // At 320 the top block (warning + "Manter aberta", half the screen)
       // and the fixed rows leave about 45 dp for list and footer together:
-      // the footer takes all of it (limit reported to the user 2026-12-24;
+      // the footer takes all of it (limit accepted by the user 2026-12-24;
       // any tap of the Mestre, "Manter aberta" first, clears the warning).
       // Failure modes: a footer too short to drag; a control that, scrolled
       // to, shows less than the room it could have.
