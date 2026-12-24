@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/room-low-screens/spec.md`
 **Design**: `.specs/features/room-low-screens/design.md`
 **Branch**: `feature/room-low-screens`
-**Status**: In Progress (Phase 1 done)
+**Status**: In Progress (Phase 1, T4 done)
 
 ---
 
@@ -119,7 +119,7 @@ T9
 
 ---
 
-### T4: Mestre primary and "Silenciar" in the fixed rows [ ]
+### T4: Mestre primary and "Silenciar" in the fixed rows [x]
 
 **What**: split `_Footer` into scrolling part and fixed part; the fixed part goes to `RoomLayout.footerFixed` (design). Test: every matrix cell, worst case (25-min warning + 1 request + "Trecho recusado" + song) → primary and "Silenciar" whole without scrolling.
 **Where**: `lib/presentation/screens/room_master/master_room_screen.dart`
@@ -128,9 +128,9 @@ T9
 
 **Done when**:
 
-- [ ] Failure modes listed in the test before the code
-- [ ] Worst-case test fails before the change at 320×640 200% and passes after
-- [ ] Existing Mestre tests (SAL-01..04) stay green
+- [x] Failure modes listed in the test before the code
+- [x] Worst-case test fails before the change at 320×640 200% and passes after
+- [x] Existing Mestre tests (SAL-01..04) stay green
 
 **Tests**: widget
 **Gate**: quick

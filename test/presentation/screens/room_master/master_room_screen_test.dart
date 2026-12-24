@@ -1568,6 +1568,34 @@ void main() {
         });
       }
 
+      // #17 item 7 (RLS-08): the worst case (warning + request + refused
+      // loop + song) cut "Iniciar" and "Silenciar" at 320/360x640 200 %.
+      // Failure modes: either button clipped by the footer scroll, or the
+      // fixed rows pushed off the screen.
+      for (final size in layoutMatrixSizes) {
+        for (final scale in [1.0, 1.3, 2.0]) {
+          testWidgets(
+              'worst case: the primary and "Silenciar" are whole at '
+              '${size.width.toInt()}x${size.height.toInt()} $scale (RLS-08)',
+              (tester) async {
+            await pump(
+              tester,
+              _state(
+                view: _view(people: eight, closingSoon: true),
+                requests: const [RoomPersonView(id: _ana, name: 'Ana')],
+                loopRefused: true,
+              ),
+              size: size,
+              textScale: scale,
+            );
+
+            expect(tester.takeException(), isNull);
+            expectFullyVisible(tester, find.byType(PrimaryButton), size);
+            expectFullyVisible(tester, find.text('Silenciar'), size);
+          });
+        }
+      }
+
       // The 25-min warning sits in the fixed top block, not in the footer
       // scroll (ui-reviewer round 2).
       for (final size in layoutMatrixSizes) {

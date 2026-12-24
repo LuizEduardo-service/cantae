@@ -193,7 +193,12 @@ class _MasterRoomScreenState extends ConsumerState<MasterRoomScreen> {
                   onChooseSong: () => _chooseSong(view.song?.id),
                   onPassMaster: _passMaster,
                 ),
-          footer: _Footer(state: state, notifier: _notifier),
+          footer: _Footer(
+              state: state, notifier: _notifier, part: _FooterPart.scrolling),
+          // The primary and "Silenciar" get their height first: never cut
+          // (RLS-08).
+          footerFixed: _Footer(
+              state: state, notifier: _notifier, part: _FooterPart.fixed),
         ),
       ),
     );
@@ -1005,13 +1010,22 @@ class RoomNaipePicker extends StatelessWidget {
   }
 }
 
-/// The fixed footer (SAL-02): the warnings, the room controls,
-/// "Silenciar" and the one primary action, with why it is off.
+/// Which rows a [_Footer] builds: the refused banner and the room
+/// controls scroll; "Silenciar" and the primary stay fixed (RLS-08).
+enum _FooterPart { scrolling, fixed }
+
+/// The footer (SAL-02): the warnings, the room controls, "Silenciar" and
+/// the one primary action, with why it is off.
 class _Footer extends StatelessWidget {
-  const _Footer({required this.state, required this.notifier});
+  const _Footer({
+    required this.state,
+    required this.notifier,
+    required this.part,
+  });
 
   final MasterRoomState state;
   final MasterRoomNotifier notifier;
+  final _FooterPart part;
 
   @override
   Widget build(BuildContext context) {
@@ -1038,35 +1052,42 @@ class _Footer extends StatelessWidget {
       minHeight: CantaeSpacing.roomActionHeight,
       onPressed: state.inRoom && state.actionEnabled ? notifier.primary : null,
     );
+    if (part == _FooterPart.scrolling) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (refused != null) ...[
+            Semantics(
+              liveRegion: true,
+              child: InlineBanner(
+                variant: InlineBannerVariant.error,
+                title: context.l10n.loopRefused,
+                message: refused,
+              ),
+            ),
+            const SizedBox(height: CantaeSpacing.space3),
+          ],
+          if (state.song != null) ...[
+            MasterRoomControls(
+              loopLabel: loop.label,
+              loopPositive: loop.positive,
+              onLoop: loop.enabled ? notifier.loopAction : null,
+              loopBlockedReason: loop.blockedReason,
+              metronomeLabel: state.metronomeLabel,
+              metronomeOn: state.metronomeOn,
+              onMetronome:
+                  state.metronomeEnabled ? notifier.toggleMetronome : null,
+              metronomeBlockedReason: state.metronomeBlockedReason,
+            ),
+          ],
+        ],
+      );
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (refused != null) ...[
-          Semantics(
-            liveRegion: true,
-            child: InlineBanner(
-              variant: InlineBannerVariant.error,
-              title: context.l10n.loopRefused,
-              message: refused,
-            ),
-          ),
-          const SizedBox(height: CantaeSpacing.space3),
-        ],
-        if (state.song != null) ...[
-          MasterRoomControls(
-            loopLabel: loop.label,
-            loopPositive: loop.positive,
-            onLoop: loop.enabled ? notifier.loopAction : null,
-            loopBlockedReason: loop.blockedReason,
-            metronomeLabel: state.metronomeLabel,
-            metronomeOn: state.metronomeOn,
-            onMetronome:
-                state.metronomeEnabled ? notifier.toggleMetronome : null,
-            metronomeBlockedReason: state.metronomeBlockedReason,
-          ),
-          const SizedBox(height: CantaeSpacing.space3),
-        ],
         if (listening && !compact) ...[
           silence,
           const SizedBox(height: CantaeSpacing.space3),
