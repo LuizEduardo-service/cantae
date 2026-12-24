@@ -1596,6 +1596,59 @@ void main() {
         }
       }
 
+      // ui-reviewer #1 (RLS-10): with the primary fixed first, the warning
+      // at 640 dp and 200 % left the scrolling footer 0 dp tall (320) or
+      // 9 dp (360), so loop and metronome could not be reached. A control is
+      // about 150 dp tall here, so whole is impossible; reachable is not.
+      // At 360 the list gives way until the footer shows one touch target.
+      // At 320 the top block (warning + "Manter aberta", half the screen)
+      // and the fixed rows leave about 45 dp for list and footer together:
+      // the footer takes all of it (limit reported to the user 2026-12-24;
+      // any tap of the Mestre, "Manter aberta" first, clears the warning).
+      // Failure modes: a footer too short to drag; a control that, scrolled
+      // to, shows less than the room it could have.
+      for (final width in [320.0, 360.0]) {
+        final size = Size(width, 640);
+        testWidgets(
+            'worst case at ${width.toInt()}x640 2.0: loop and metronome can '
+            'be scrolled to and tapped (RLS-10)', (tester) async {
+          await pump(
+            tester,
+            _state(
+              view: _view(people: eight, closingSoon: true),
+              requests: const [RoomPersonView(id: _ana, name: 'Ana')],
+              loopRefused: true,
+            ),
+            size: size,
+            textScale: 2,
+          );
+
+          expect(tester.takeException(), isNull);
+          for (final control in [
+            find.text('Marcar início do loop'),
+            find.textContaining('Metrônomo'),
+          ]) {
+            await tester.ensureVisible(control);
+            await tester.pumpAndSettle();
+            final viewport = tester.getRect(find
+                .ancestor(of: control, matching: find.byType(Scrollable))
+                .first);
+            final shown = viewport.intersect(tester.getRect(control));
+            if (width == 360) {
+              expect(shown.height,
+                  greaterThanOrEqualTo(CantaeSpacing.minTouchTarget - 0.5),
+                  reason: '$control');
+            } else {
+              // All ~45 dp left, less the footer's 12 dp top padding.
+              expect(viewport.height, greaterThanOrEqualTo(33),
+                  reason: '$control');
+              expect(shown.height, closeTo(viewport.height, 0.5),
+                  reason: '$control fills the footer');
+            }
+          }
+        });
+      }
+
       // #17 item 6 (RLS-09..11): with the warning and a request at 640 dp
       // and 200 %, the top block scrolled and hid the warning behind the
       // requests button. Failure modes: the warning or "Manter aberta" out

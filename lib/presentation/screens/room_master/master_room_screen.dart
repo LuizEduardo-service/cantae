@@ -196,7 +196,10 @@ class _MasterRoomScreenState extends ConsumerState<MasterRoomScreen> {
           footer: _Footer(
               state: state, notifier: _notifier, part: _FooterPart.scrolling),
           // The primary and "Silenciar" get their height first: never cut
-          // (RLS-08).
+          // (RLS-08). The scrolling part keeps a draggable height, so loop,
+          // metronome and "Trecho recusado" stay reachable (RLS-10).
+          // One touch target plus the footer's top padding.
+          minFooter: CantaeSpacing.minTouchTarget + CantaeSpacing.space3,
           footerFixed: _Footer(
               state: state, notifier: _notifier, part: _FooterPart.fixed),
         ),
@@ -825,9 +828,9 @@ class RoomLayout extends StatefulWidget {
   /// Cantor's naipe choice and "Silenciar", user decision 2026-12-23).
   final Widget? footerFixed;
 
-  /// With [footerFixed], the scrolling footer's height before [minMiddle]:
-  /// one whole mix, so it can be dragged (controls, then the mix, then the
-  /// lyrics).
+  /// With [footerFixed], the scrolling footer's height before [minMiddle],
+  /// so it can be dragged: the Cantor's whole mix (controls, then the mix,
+  /// then the lyrics); one touch target for the Mestre.
   final double minFooter;
 
   /// Lets the screen see whether even [footerFixed] scrolls.

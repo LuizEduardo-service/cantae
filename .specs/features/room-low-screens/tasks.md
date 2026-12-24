@@ -228,7 +228,7 @@ T9
 T10 → T11 → T12 → T13
 ```
 
-### T10: Master scrolling footer keeps a minimum height [ ]
+### T10: Master scrolling footer keeps a minimum height [x]
 
 **What**: ui-reviewer #1 (sev 2, regression from T4): with the 25-min warning at 640 dp height and 200%, the scrolling part of the master footer shrinks to 0 dp (320) / 41 dp (360), so loop, metronome and "Trecho recusado" cannot be reached. Give the scrolling footer a minimum (`minFooter`, about one control row) so the people list (`minMiddle`) gives way first. Test red first: worst case + warning at 320×640 and 360×640 200%, `MasterRoomControls` brought into view by scrolling is whole.
 **Where**: `lib/presentation/screens/room_master/master_room_screen.dart`
@@ -237,8 +237,9 @@ T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [ ] Test fails before the change and passes after
-- [ ] RLS-08 worst case still green
+- [x] Test fails before the change and passes after (red: footer viewport 0 dp at 320, 9 dp at 360)
+- [x] RLS-08 worst case still green
+- Deviation: a control is ~150 dp tall at 200 %, so "whole" was replaced by "one touch target shown once scrolled to" at 360. At 320×640 200 % with the warning only ~45 dp remain for list + footer (top block 257, fixed rows 212): the footer gets all of it (33.5 dp viewport). Reported to the user for acceptance.
 
 **Tests**: widget
 **Gate**: quick
