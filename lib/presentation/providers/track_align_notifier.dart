@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
@@ -33,6 +34,7 @@ class TrackAlignState {
     this.testing = false,
     this.hasUnsavedChanges = false,
     this.durationMs,
+    this.trackDurationMsByTrackId = const {},
     this.saving = false,
     this.saveError,
   });
@@ -49,6 +51,10 @@ class TrackAlignState {
   final bool testing;
   final bool hasUnsavedChanges;
   final int? durationMs;
+
+  /// Each track's file duration, without its delay (ALT-05). A track the
+  /// engine has no duration for is absent.
+  final Map<String, int> trackDurationMsByTrackId;
   final bool saving;
   final String? saveError;
 
@@ -64,6 +70,7 @@ class TrackAlignState {
     bool? testing,
     bool? hasUnsavedChanges,
     int? durationMs,
+    Map<String, int>? trackDurationMsByTrackId,
     bool? saving,
     String? saveError,
     bool clearSaveError = false,
@@ -80,6 +87,8 @@ class TrackAlignState {
       testing: testing ?? this.testing,
       hasUnsavedChanges: hasUnsavedChanges ?? this.hasUnsavedChanges,
       durationMs: durationMs ?? this.durationMs,
+      trackDurationMsByTrackId:
+          trackDurationMsByTrackId ?? this.trackDurationMsByTrackId,
       saving: saving ?? this.saving,
       saveError: clearSaveError ? null : (saveError ?? this.saveError),
     );
@@ -110,6 +119,12 @@ class TrackAlignNotifier extends StateNotifier<TrackAlignState> {
   final String _songId;
   final AudioPlaybackEngine _engine;
   StreamSubscription<int>? _positionSubscription;
+  final _position = ValueNotifier<int>(0);
+
+  /// Timeline position: the engine's while testing, the Início otherwise.
+  /// Kept out of [TrackAlignState] so a tick redraws only the time and the
+  /// waveform (ALT-18).
+  ValueListenable<int> get position => _position;
 
   void _onSongResult(AsyncValue<Result<Song, Failure>> async) {
     async.when(
@@ -152,6 +167,10 @@ class TrackAlignNotifier extends StateNotifier<TrackAlignState> {
       startDelayMsByTrackId: startDelayMsByTrackId,
       mutedByTrackId: mutedByTrackId,
       durationMs: _engine.durationMs,
+      trackDurationMsByTrackId: {
+        for (final track in song.tracks)
+          if (_engine.trackDurationMs(track.id) case final ms?) track.id: ms,
+      },
       clearSaveError: true,
     );
   }
@@ -215,6 +234,7 @@ class TrackAlignNotifier extends StateNotifier<TrackAlignState> {
       if (durationMs != null && endMs > durationMs) endMs = durationMs;
     }
     state = state.copyWith(loopStartMs: startMs, loopEndMs: endMs);
+    if (!state.testing) _position.value = startMs;
     return true;
   }
 
@@ -246,6 +266,7 @@ class TrackAlignNotifier extends StateNotifier<TrackAlignState> {
     await _engine.seekAllTo(controller.startMs);
     await _engine.playAt(DateTime.now());
     _positionSubscription = _engine.positionMs.listen((positionMs) {
+      _position.value = positionMs;
       if (controller.shouldReposition(positionMs)) {
         _engine.seekAllTo(controller.repositionTarget);
       }
@@ -261,6 +282,7 @@ class TrackAlignNotifier extends StateNotifier<TrackAlignState> {
     _positionSubscription = null;
     await _engine.stop();
     state = state.copyWith(testing: false);
+    _position.value = state.loopStartMs;
   }
 
   Future<void> save() async {
@@ -320,6 +342,7 @@ class TrackAlignNotifier extends StateNotifier<TrackAlignState> {
   @override
   void dispose() {
     _positionSubscription?.cancel();
+    _position.dispose();
     _engine.stop();
     super.dispose();
   }

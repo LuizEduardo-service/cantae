@@ -13,6 +13,7 @@ import 'package:cantae/presentation/providers/audio_playback_engine_provider.dar
 import 'package:cantae/presentation/providers/song_detail_providers.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
 import 'package:cantae/presentation/providers/track_align_notifier.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -516,6 +517,119 @@ void main() {
         setup.container.read(trackAlignProvider('song-1')).hasUnsavedChanges,
         isFalse,
       );
+    });
+  });
+
+  // Position failure modes (ALT-07, 08, 18, 20): the clock never leaves 0
+  // or ignores the Início while idle; engine ticks never reach it; it
+  // freezes on the last tick after stopping; late ticks after stop move it;
+  // each tick rebuilds the whole state; the listenable outlives the screen;
+  // the per-track durations never reach the state.
+  group('position', () {
+    Future<
+        ({
+          TrackAlignNotifier notifier,
+          _FakeAudioPlaybackEngine engine,
+          ProviderContainer container
+        })> loaded() async {
+      final setup = _setUp();
+      setup.engine.durationMsValue = 10000;
+      setup.engine.trackDurations
+        ..['soprano'] = 9000
+        ..['contralto'] = 8800;
+      addTearDown(setup.container.dispose);
+      final notifier =
+          setup.container.read(trackAlignProvider('song-1').notifier);
+      await _settle(setup.container, 'song-1');
+      return (
+        notifier: notifier,
+        engine: setup.engine,
+        container: setup.container
+      );
+    }
+
+    test('is the Início while idle and follows a new Início (ALT-07)',
+        () async {
+      final s = await loaded();
+      expect(s.notifier.position.value, 0);
+
+      s.notifier.setLoopEnd(4000);
+      s.notifier.setLoopStart(1500);
+      expect(s.notifier.position.value, 1500);
+
+      s.notifier.setLoopStart(-1);
+      expect(s.notifier.position.value, 1500);
+    });
+
+    test('follows the engine ticks while testing', () async {
+      final s = await loaded();
+      s.notifier.setLoopEnd(4000);
+      await s.notifier.toggleTest();
+
+      s.engine.emitPosition(1234);
+      await Future<void>.delayed(Duration.zero);
+      expect(s.notifier.position.value, 1234);
+    });
+
+    test('goes back to the Início on stop and ignores late ticks (ALT-08)',
+        () async {
+      final s = await loaded();
+      s.notifier.setLoopEnd(4000);
+      s.notifier.setLoopStart(500);
+      await s.notifier.toggleTest();
+      s.engine.emitPosition(2100);
+      await Future<void>.delayed(Duration.zero);
+
+      await s.notifier.toggleTest();
+      expect(s.notifier.position.value, 500);
+
+      s.engine.emitPosition(3000);
+      await Future<void>.delayed(Duration.zero);
+      expect(s.notifier.position.value, 500);
+    });
+
+    test('a tick never changes the state (ALT-18)', () async {
+      final s = await loaded();
+      s.notifier.setLoopEnd(4000);
+      await s.notifier.toggleTest();
+      var changes = 0;
+      s.container.listen(trackAlignProvider('song-1'), (_, __) => changes++);
+
+      for (var ms = 100; ms <= 1000; ms += 100) {
+        s.engine.emitPosition(ms);
+      }
+      await Future<void>.delayed(Duration.zero);
+
+      expect(changes, 0);
+      expect(s.notifier.position.value, 1000);
+    });
+
+    test('the state carries each track\'s file duration (ALT-05)', () async {
+      final s = await loaded();
+      expect(
+        s.container.read(trackAlignProvider('song-1')).trackDurationMsByTrackId,
+        {'soprano': 9000, 'contralto': 8800},
+      );
+    });
+
+    test('is disposed with the notifier (ALT-20)', () async {
+      final setup = _setUp();
+      setup.engine.durationMsValue = 10000;
+      final subscription =
+          setup.container.listen(trackAlignProvider('song-1'), (_, __) {});
+      final notifier =
+          setup.container.read(trackAlignProvider('song-1').notifier);
+      await setup.container.read(songByIdProvider('song-1').future);
+      for (var i = 0; i < 5; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      final position = notifier.position as ChangeNotifier;
+
+      subscription.close();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      setup.container.dispose();
+
+      expect(() => position.addListener(() {}), throwsFlutterError);
     });
   });
 

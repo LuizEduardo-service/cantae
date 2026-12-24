@@ -66,7 +66,7 @@ T1 → T2 → T3 → T4 → T5
 
 ---
 
-### T2: Notifier exposes the position and the track durations [ ]
+### T2: Notifier exposes the position and the track durations [x]
 
 **What**: `ValueListenable<int> position`: engine ticks during the test; the Início when not testing, when the Início changes, and after stop. `TrackAlignState.trackDurationMsByTrackId` filled on load. Ticks never change the state. Dispose cancels the subscription and disposes the notifier.
 **Where**: `lib/presentation/providers/track_align_notifier.dart`
@@ -75,8 +75,8 @@ T1 → T2 → T3 → T4 → T5
 
 **Done when**:
 
-- [ ] Failure modes listed in the test file before the code
-- [ ] Each AC clause has its own assertion (L-038)
+- [x] Failure modes listed in the test file before the code
+- [x] Each AC clause has its own assertion (L-038)
 
 **Tests**: unit
 **Gate**: quick
