@@ -28,6 +28,7 @@ import 'package:cantae/presentation/widgets/playback_progress.dart';
 import 'package:cantae/presentation/widgets/status_pill.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -805,16 +806,37 @@ void main() {
     Finder inLyrics(Finder finder) =>
         find.descendant(of: lyricsArea(), matching: finder);
 
+    // Failure modes (RLS-01..03): the area shows the card's top (the naipe
+    // badge) but none of the line's words; the check passes on the card
+    // while the words are out of view.
+    // The words of the current line in view: their top inside the lyrics
+    // area (RLS-02), and their first line of text whole while the area is
+    // at least that tall (RLS-01). At 320x640 and 200 % offline the area is
+    // shorter than one line (user decision 2026-12-24).
+    void expectWordsInLyrics(WidgetTester tester, String text) {
+      final area = tester.getRect(lyricsArea());
+      final words = find.text(text);
+      final top = tester.getRect(words).top;
+      final firstLine = tester
+          .renderObject<RenderParagraph>(words)
+          .getFullHeightForCaret(const TextPosition(offset: 0));
+      expect(top, greaterThanOrEqualTo(area.top - 0.5), reason: text);
+      expect(top, lessThan(area.bottom), reason: text);
+      if (area.height >= firstLine) {
+        expect(top + firstLine, lessThanOrEqualTo(area.bottom + 0.5),
+            reason: text);
+      }
+    }
+
     // The current line's card whole in the lyrics area. Round 4 (controls,
     // then the mix, then the lyrics): where the naipe options stay open for
-    // a one-tap change and leave the area shorter than the card, its top
-    // stays in view instead.
+    // a one-tap change and leave the area shorter than the card, the words
+    // stay in view instead (RLS-03).
     void expectLineInLyrics(WidgetTester tester, Finder card, String text) {
       final area = tester.getRect(lyricsArea());
       final rect = tester.getRect(card);
       if (find.text('Trocar').evaluate().isEmpty && area.height < rect.height) {
-        expect(rect.top, greaterThanOrEqualTo(area.top - 0.5), reason: text);
-        expect(rect.top, lessThan(area.bottom), reason: text);
+        expectWordsInLyrics(tester, text);
         return;
       }
       expect(area, _contains(rect), reason: text);
@@ -1342,6 +1364,19 @@ void main() {
         for (final (name, state) in [
           ('no naipe', _state(phase: RoomPhase.playing, lyrics: ave)),
           ...rehearsing,
+          // #17 item 1: the area left only the naipe badge (RLS-02).
+          (
+            'no network, the metronome and a naipe',
+            _state(
+              phase: RoomPhase.playing,
+              lyrics: ave,
+              metronomeOn: true,
+              connection: MemberConnection.offline,
+              attempt: 2,
+              listening:
+                  const RoomListeningState(naipe: tenor, metronomeOn: true),
+            ),
+          ),
         ]) {
           testWidgets('with $name at $at the controls win', (tester) async {
             final semantics = tester.ensureSemantics();
@@ -1378,15 +1413,7 @@ void main() {
               await tester.pump();
               await tester.pump();
 
-              final area = tester.getRect(lyricsArea());
-              final card = tester.getRect(find
-                  .ancestor(
-                      of: find.text(line.text),
-                      matching: find.byType(Container))
-                  .first);
-              expect(card.top, greaterThanOrEqualTo(area.top - 0.5),
-                  reason: line.text);
-              expect(card.top, lessThan(area.bottom), reason: line.text);
+              expectWordsInLyrics(tester, line.text);
             }
           });
         }
