@@ -157,7 +157,7 @@
 
 Snapshot 2026-12-19. Phase 5 (UI): every feature below is verified (`validate_state.py` PASS) and merged to `develop`: **theme-tokens**, **library-screen**, **song-detail-screen**, **track-align-screen**, **lyrics-editor**, **solo-player**, **solo-metronome**, **background-audio**, **stabilize-flaky-tests**, **rehearsal-history**, **track-upload**, **fix/phase-5-state-debts**, **room-entry**, **rehearsal-room**, **rehearsal-room-controls**, **room-visitor**, **profile-privacy**, **cantae-package** (pushed up to `9afb077`) and **studio** (merged locally, **not pushed**).
 
-- **room-low-screens** (epic #16, issue #17; branch `feature/room-low-screens`, not merged, not pushed): 13 tasks (9 + 4 review fixes), inline.
+- **room-low-screens** (epic #16, issue #17; merged to `develop` (`a8a81a8`) and pushed): 13 tasks (9 + 4 review fixes), inline.
   - Cantor: current line words kept in view; compact footer turns on when the regular one would scroll (measured); exceptions recorded in UI_SPEC §6.10. Mestre: primary + "Silenciar" in a fixed footer part, the 25-min warning before the requests button, "Trecho recusado" scrolled into view, the scrolling footer keeps one touch target. Network: a peer reset mid-send (Windows 10054) ends the connection quietly; 10/10 full suites green (`stability.log`). `NavPill` hugs its label.
   - User-accepted limits: RLS-02 (320/360×640 200 %, only the top of the words); with the 25-min warning at 200 %, on 320 dp wide screens up to ~760 dp tall and at 360×640 the people list and "Seu naipe" are out of reach until "Manter aberta" (UI_SPEC §6.9).
   - Verifier: 2 iterations, both PASS (report `.specs/features/room-low-screens/validation.md`); candidate lessons L-089, L-090. ui-reviewer round 2: approved, only severity 0–1.
