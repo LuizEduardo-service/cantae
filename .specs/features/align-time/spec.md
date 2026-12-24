@@ -115,28 +115,28 @@ Na tela Alinhar entradas não aparece tempo nenhum: quem ajusta o atraso de um n
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| ALT-01 | P1: Tempo de cada faixa | Design | Pending |
-| ALT-02 | P1: Tempo de cada faixa | Design | Pending |
-| ALT-03 | P1: Tempo de cada faixa | Design | Pending |
-| ALT-04 | P1: Tempo de cada faixa | Design | Pending |
-| ALT-05 | P1: Tempo de cada faixa | Design | Pending |
-| ALT-06 | P1: Tempo de cada faixa | Design | Pending |
-| ALT-07 | P1: Tempo de cada faixa | Design | Pending |
-| ALT-08 | P1: Tempo de cada faixa | Design | Pending |
-| ALT-09 | P1: Tempo de cada faixa | Design | Pending |
-| ALT-10 | P1: Tempo de cada faixa | Design | Pending |
-| ALT-11 | P1: Tempo de cada faixa | Design | Pending |
-| ALT-12 | P1: Onda do trecho com agulha | Design | Pending |
-| ALT-13 | P1: Onda do trecho com agulha | Design | Pending |
-| ALT-14 | P1: Onda do trecho com agulha | Design | Pending |
-| ALT-15 | P1: Onda do trecho com agulha | Design | Pending |
-| ALT-16 | P1: Onda do trecho com agulha | Design | Pending |
-| ALT-17 | P1: Onda do trecho com agulha | Design | Pending |
-| ALT-18 | P1: Só o tempo redesenha | Design | Pending |
-| ALT-19 | P1: Só o tempo redesenha | Design | Pending |
-| ALT-20 | P1: Só o tempo redesenha | Design | Pending |
+| ALT-01 | P1: Tempo de cada faixa | Execute | Implemented |
+| ALT-02 | P1: Tempo de cada faixa | Execute | Implemented |
+| ALT-03 | P1: Tempo de cada faixa | Execute | Implemented |
+| ALT-04 | P1: Tempo de cada faixa | Execute | Implemented |
+| ALT-05 | P1: Tempo de cada faixa | Execute | Implemented |
+| ALT-06 | P1: Tempo de cada faixa | Execute | Implemented |
+| ALT-07 | P1: Tempo de cada faixa | Execute | Implemented |
+| ALT-08 | P1: Tempo de cada faixa | Execute | Implemented |
+| ALT-09 | P1: Tempo de cada faixa | Execute | Implemented |
+| ALT-10 | P1: Tempo de cada faixa | Execute | Implemented |
+| ALT-11 | P1: Tempo de cada faixa | Execute | Implemented |
+| ALT-12 | P1: Onda do trecho com agulha | Execute | Implemented |
+| ALT-13 | P1: Onda do trecho com agulha | Execute | Implemented |
+| ALT-14 | P1: Onda do trecho com agulha | Execute | Implemented |
+| ALT-15 | P1: Onda do trecho com agulha | Execute | Implemented |
+| ALT-16 | P1: Onda do trecho com agulha | Execute | Implemented |
+| ALT-17 | P1: Onda do trecho com agulha | Execute | Implemented |
+| ALT-18 | P1: Só o tempo redesenha | Execute | Implemented |
+| ALT-19 | P1: Só o tempo redesenha | Execute | Implemented |
+| ALT-20 | P1: Só o tempo redesenha | Execute | Implemented |
 
-**Coverage:** 20 total, 0 mapped to tasks, 20 unmapped
+**Coverage:** 20 total, 20 mapped to tasks (T1-T5), 0 unmapped
 
 ---
 

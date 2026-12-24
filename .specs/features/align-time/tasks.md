@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/align-time/spec.md`
 **Design**: inline. The engine gains `int? trackDurationMs(String trackId)`. `TrackAlignNotifier` exposes `ValueListenable<int> position` (timeline ms; the Início when not testing) and keeps `trackDurationMsByTrackId` in `TrackAlignState`, filled once on load. `TrackAlignRow` takes `position`, `loopStartMs`, `loopEndMs` and `trackDurationMs`; its header stays a plain build, and only a `_TrackTime` text and the `_Waveform` (bars + needle) sit inside a `ValueListenableBuilder`. No new dependency.
 **Branch**: `feature/align-time`
-**Status**: In progress
+**Status**: Implemented, awaiting Verifier
 
 ---
 
@@ -117,17 +117,17 @@ T1 → T2 → T3 → T4 → T5
 
 ---
 
-### T5: Screen wiring, caption and docs [ ]
+### T5: Screen wiring, caption and docs [x]
 
-**What**: the screen passes the notifier's `position`, the loop range and each track's duration to the rows; "Testar trecho" gets the caption "as ondas acima mostram este trecho". Layout matrix (130%/200%, 320/390 dp) stays green with the new lines. Update `UI_SPEC.md` §6.5 and `COMPONENTS.md` (`TrackAlignRow`).
+**What**: the screen passes the notifier's `position`, the loop range and each track's duration to the rows; "Testar trecho" gets the caption "As ondas acima mostram este trecho." (a line under the title). Layout matrix (130%/200%, 320/390 dp) stays green with the new lines. Update `UI_SPEC.md` §6.5 and `COMPONENTS.md` (`TrackAlignRow`).
 **Where**: `lib/presentation/screens/track_align/track_align_screen.dart`, `lib/l10n/app_pt.arb` (+ generated), `docs/design/UI_SPEC.md`, `docs/design/COMPONENTS.md`
 **Depends on**: T4
 **Requirement**: ALT-17, ALT-19
 
 **Done when**:
 
-- [ ] A screen test drives engine ticks and sees each row's time change
-- [ ] Build gate passes
+- [x] A screen test drives engine ticks and sees each row's time change
+- [x] Build gate passes
 
 **Tests**: widget
 **Gate**: build

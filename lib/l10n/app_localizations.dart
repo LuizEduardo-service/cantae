@@ -2056,6 +2056,12 @@ abstract class AppLocalizations {
   /// **'Testar trecho'**
   String get testSegment;
 
+  /// No description provided for @testSegmentHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'As ondas acima mostram este trecho.'**
+  String get testSegmentHint;
+
   /// No description provided for @delay.
   ///
   /// In pt, this message translates to:

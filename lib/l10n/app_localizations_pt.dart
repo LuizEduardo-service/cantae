@@ -1158,6 +1158,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get testSegment => 'Testar trecho';
 
   @override
+  String get testSegmentHint => 'As ondas acima mostram este trecho.';
+
+  @override
   String get delay => 'Atraso';
 
   @override

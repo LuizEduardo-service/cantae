@@ -32,6 +32,8 @@ class _FakeAudioPlaybackEngine implements AudioPlaybackEngine {
   int? durationMsValue = 10000;
   final _positionController = StreamController<int>.broadcast();
 
+  void emitPosition(int ms) => _positionController.add(ms);
+
   @override
   Future<void> loadSong(Song song) async {
     if (throwOnLoad) throw Exception('load failed');
@@ -539,6 +541,53 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Ouvir em loop'), findsOneWidget);
+    });
+
+    // Screen failure modes (ALT-17, ALT-19): the rows never get the clock,
+    // the loop range or the track durations; the caption is missing.
+    testWidgets('each row follows the test clock with its own delay',
+        (tester) async {
+      final engine = _FakeAudioPlaybackEngine()
+        ..trackDurations['soprano'] = 9000
+        ..trackDurations['contralto'] = 8800;
+      final repo =
+          _FakeSongRepository(initialSong: _songWith(sopranoDelayMs: 1200));
+      await tester.pumpWidget(_wrap(engine: engine, repo: repo));
+      await tester.pumpAndSettle();
+      Finder rich(String text) => find.text(text, findRichText: true);
+
+      expect(rich('0:00.0 / 0:09.0'), findsOneWidget);
+      expect(rich('entra em 0:01.2'), findsOneWidget);
+      expect(rich('0:00.0 / 0:08.8'), findsOneWidget);
+
+      await tester.tap(find.text('Ouvir em loop'));
+      await tester.pumpAndSettle();
+      engine.emitPosition(1500);
+      // The event arrives in a microtask; the next frame shows it.
+      await tester.pump();
+      await tester.pump();
+
+      expect(rich('0:00.3 / 0:09.0'), findsOneWidget);
+      expect(rich('0:01.5 / 0:08.8'), findsOneWidget);
+      expect(find.textContaining('entra em', findRichText: true), findsNothing);
+
+      await tester.tap(find.text('Parar'));
+      await tester.pumpAndSettle();
+      expect(rich('0:00.0 / 0:08.8'), findsOneWidget);
+      expect(rich('entra em 0:01.2'), findsOneWidget);
+    });
+
+    testWidgets('"Testar trecho" says the waves show this range (ALT-17)',
+        (tester) async {
+      await tester.pumpWidget(_wrap(
+          engine: _FakeAudioPlaybackEngine(),
+          repo: _FakeSongRepository(initialSong: _songWith())));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Fim'), 200,
+          scrollable: find.byType(Scrollable).first);
+
+      expect(find.text('Testar trecho'), findsOneWidget);
+      expect(find.text('As ondas acima mostram este trecho.'), findsOneWidget);
     });
 
     testWidgets('"Salvar atrasos" bem-sucedido mostra Toast "Atrasos salvos"', (

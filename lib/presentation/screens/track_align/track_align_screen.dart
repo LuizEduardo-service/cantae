@@ -328,6 +328,10 @@ class _LoadedScaffold extends StatelessWidget {
             context.l10n.testSegment,
             style: CantaeTypography.caption.copyWith(color: colors.text2),
           ),
+          Text(
+            context.l10n.testSegmentHint,
+            style: CantaeTypography.caption.copyWith(color: colors.text2),
+          ),
           const SizedBox(height: CantaeSpacing.space2),
           TimeCodeFieldPair(
             start: TimeCodeField.compact(
