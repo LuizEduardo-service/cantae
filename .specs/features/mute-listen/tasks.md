@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/mute-listen/spec.md`
 **Design**: inline. New `ListenToggle` (`widgets/listen_toggle.dart`): `naipeName`, `listening`, `onTap`; height `minTouchTarget`, width fixed to the wider of "Ouvir"/"Mudo" (icon + label) at the current text scale, measured with `TextPainter` like the row's name. `TrackAlignRow` drops `solo`/`onSoloChanged` and the two `MuteSoloToggle`s; `muted` drives the name color and the toggle. `TrackAlignNotifier` drops `soloTrackId`/`setSolo`. `MuteSoloToggle` stays for `MixTrackRow`. Engine untouched. No new dependency.
 **Branch**: `feature/mute-listen`
-**Status**: Fix round 1 (Verifier iteration 1 FAIL: edge case untested, M14 survived)
+**Status**: Fix round 2 (Verifier iteration 2 FAIL: M15 survived)
 
 ---
 
@@ -49,6 +49,12 @@ T1 → T2 → T3 → T4
 
 ```
 T5 → T6
+```
+
+### Phase 3: Fix round 2 (sequential)
+
+```
+T7
 ```
 
 ---
@@ -150,4 +156,20 @@ T5 → T6
 - [x] The props list matches the constructor
 
 **Tests**: none
+**Gate**: quick
+
+---
+
+### T7: The all-muted test sees a pause too [x]
+
+**What**: Verifier iteration 2: mutant M15 (pause the engine once every track is muted, `testing` stays true) survived, because the fake's `pause()` recorded nothing. The fake records `paused`; the all-muted test asserts it stays false.
+**Where**: `test/presentation/providers/track_align_notifier_test.dart`
+**Depends on**: T6
+**Requirement**: Edge case "todas as faixas mudas"
+
+**Done when**:
+
+- [x] The test passes on the code and fails with M15 applied
+
+**Tests**: unit
 **Gate**: quick

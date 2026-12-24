@@ -24,6 +24,7 @@ class _FakeAudioPlaybackEngine implements AudioPlaybackEngine {
   final List<String> playAtCalls = [];
   final List<int> seekAllToCalls = [];
   bool stopped = false;
+  bool paused = false;
   final Map<String, bool> mutedCalls = {};
   final Map<String, bool> soloCalls = {};
   final Map<String, int> startDelayCalls = {};
@@ -44,7 +45,9 @@ class _FakeAudioPlaybackEngine implements AudioPlaybackEngine {
   }
 
   @override
-  Future<void> pause() async {}
+  Future<void> pause() async {
+    paused = true;
+  }
 
   @override
   Future<void> stop() async {
@@ -317,8 +320,8 @@ void main() {
   });
 
   // Edge case (spec): with every track muted the loop keeps running in
-  // silence. Failure mode: muting the last track stops the test or freezes
-  // the position.
+  // silence. Failure mode: muting the last track stops or pauses the test,
+  // or freezes the position.
   test('every track muted: the loop keeps running and the position moves',
       () async {
     final setup = _setUp();
@@ -337,6 +340,7 @@ void main() {
 
     expect(setup.container.read(trackAlignProvider('song-1')).testing, isTrue);
     expect(setup.engine.stopped, isFalse);
+    expect(setup.engine.paused, isFalse);
     expect(notifier.position.value, 1500);
   });
 
