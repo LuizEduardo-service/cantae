@@ -49,7 +49,7 @@ T1 → T2 → T3 → T4 → T5
 
 ## Task Breakdown
 
-### T1: Engine tells each track's file duration [ ]
+### T1: Engine tells each track's file duration [x]
 
 **What**: `AudioPlaybackEngine.trackDurationMs(String trackId)`: the loaded file's duration, `null` for an unknown id or an unknown duration. `MultiTrackAudioEngine` returns its `_fileDurationMsByTrackId` entry; the test fakes return `null` (or a test-driven map in `RecordingAudioEngine`).
 **Where**: `lib/domain/audio/audio_playback_engine.dart`, `lib/infrastructure/audio/multi_track_audio_engine.dart`, `test/fixtures/recording_audio_engine.dart`, the six `_FakeAudioPlaybackEngine`s
@@ -58,8 +58,8 @@ T1 → T2 → T3 → T4 → T5
 
 **Done when**:
 
-- [ ] Failure modes listed in the test file before the code
-- [ ] Two loaded tracks report their own durations; an unknown id and a removed track report `null`
+- [x] Failure modes listed in the test file before the code
+- [x] Two loaded tracks report their own durations; an unknown id and a removed track report `null`
 
 **Tests**: unit
 **Gate**: quick

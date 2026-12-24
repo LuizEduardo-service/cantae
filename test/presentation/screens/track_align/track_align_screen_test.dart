@@ -73,6 +73,11 @@ class _FakeAudioPlaybackEngine implements AudioPlaybackEngine {
   @override
   int? get durationMs => durationMsValue;
 
+  final Map<String, int> trackDurations = {};
+
+  @override
+  int? trackDurationMs(String trackId) => trackDurations[trackId];
+
   @override
   Stream<int> get positionMs => _positionController.stream;
 }

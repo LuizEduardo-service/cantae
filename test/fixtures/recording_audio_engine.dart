@@ -102,6 +102,12 @@ class RecordingAudioEngine implements AudioPlaybackEngine {
   @override
   int? get durationMs => duration;
 
+  /// Returned by [trackDurationMs]; absent ids answer `null`.
+  final Map<String, int> trackDurations = {};
+
+  @override
+  int? trackDurationMs(String trackId) => trackDurations[trackId];
+
   @override
   Stream<int> get positionMs => _position.stream;
 }
