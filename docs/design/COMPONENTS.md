@@ -215,6 +215,13 @@ Botão quadrado 48×48 (`minTouchTarget`) de mudo ("M") ou solo ("S") de uma fai
 - Leitor de tela: nome completo ("Mudo", "Solo") e estado ligado/desligado (toggled), nunca só pela cor.
 - Props: `label`, `semanticLabel`, `active`, `onTap`.
 
+### `ListenToggle`
+Botão de som de uma faixa no Alinhar entradas: ícone + texto, um toque liga ou desliga o som da faixa no teste.
+- Ouvindo: alto-falante + "Ouvir", fundo `accentSoft`, texto e ícone `onAccentSoft`. Mudo: alto-falante cortado + "Mudo", fundo `fillSecondary`, texto e ícone `text2`.
+- Altura mínima `minTouchTarget`; largura fixa, a do rótulo mais largo na escala de fonte atual, para a troca de estado não empurrar a linha. Raio `radiusXs`, ícone `buttonIcon`.
+- Leitor de tela: switch "Som de {naipe}", marcado quando está ouvindo.
+- Props: `naipeName`, `listening`, `onTap`.
+
 ---
 
 ## Reprodução e letra

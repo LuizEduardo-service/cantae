@@ -78,6 +78,15 @@
   "mixSliderLabel": "Minha voz e coro",
   "mute": "Mudo",
   "solo": "Solo",
+  "listen": "Ouvir",
+  "soundOf": "Som de {name}",
+  "@soundOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "trackVolume": "Volume do {track}",
   "@trackVolume": {
     "placeholders": {

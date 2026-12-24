@@ -316,6 +316,18 @@ abstract class AppLocalizations {
   /// **'Solo'**
   String get solo;
 
+  /// No description provided for @listen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ouvir'**
+  String get listen;
+
+  /// No description provided for @soundOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Som de {name}'**
+  String soundOf(String name);
+
   /// No description provided for @trackVolume.
   ///
   /// In pt, this message translates to:
@@ -561,12 +573,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Parar'**
   String get stop;
-
-  /// No description provided for @listen.
-  ///
-  /// In pt, this message translates to:
-  /// **'Ouvir'**
-  String get listen;
 
   /// No description provided for @stopSegmentOf.
   ///
