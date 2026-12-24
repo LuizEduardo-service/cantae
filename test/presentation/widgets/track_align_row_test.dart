@@ -11,6 +11,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/geist_fonts.dart';
 
+/// Paint stores colours as 8-bit ints; compare them that way.
+Color _opaque(Color c) => Color(c.toARGB32());
+
 Widget _wrap(Widget child, {ThemeData? theme}) {
   return MaterialApp(
       theme: theme ?? AppTheme.light, home: Scaffold(body: child));
@@ -380,6 +383,165 @@ void main() {
       await tester.pump();
       expect(find.bySemanticsLabel('Tempo de Tenor: 0:05.1'), findsOneWidget);
       handle.dispose();
+    });
+  });
+
+  // Waveform failure modes (ALT-12..16, 19): the needle ignores the range
+  // (or runs past it); the bars keep the old fixed shift instead of where
+  // the track enters in the range; a delay before the Início still leaves a
+  // gap; a delay past the Fim still draws bars; played and unplayed bars
+  // share a colour; a muted row's needle stays bright; a range or delay
+  // change keeps the old bars; a tick rebuilds the row's header.
+  group('waveform', () {
+    final colors = AppTheme.light.extension<CantaeColors>()!;
+
+    Widget waved(
+      ValueNotifier<int> position, {
+      int delay = 0,
+      int start = 0,
+      int end = 15000,
+      bool muted = false,
+    }) =>
+        TrackAlignRow(
+          naipe: Naipe.tenor,
+          startDelayMs: delay,
+          position: position,
+          loopStartMs: start,
+          loopEndMs: end,
+          trackDurationMs: 195000,
+          muted: muted,
+          solo: false,
+          onOffsetChanged: (_) {},
+          onMuteChanged: (_) {},
+          onSoloChanged: (_) {},
+        );
+
+    final wave = find.byKey(const ValueKey('trackWave'));
+
+    /// Bars (rounded rects) and the needle (plain rect) as painted, in the
+    /// waveform's own coordinates.
+    ({List<(Rect, Color)> bars, Rect? needle, Color? needleColor, double width})
+        painted(WidgetTester tester) {
+      final box = tester.renderObject<RenderCustomPaint>(wave);
+      final canvas = TestRecordingCanvas();
+      box.painter!.paint(canvas, box.size);
+      final bars = <(Rect, Color)>[];
+      Rect? needle;
+      Color? needleColor;
+      for (final call in canvas.invocations) {
+        final args = call.invocation.positionalArguments;
+        if (call.invocation.memberName == #drawRRect) {
+          bars.add((
+            (args[0] as RRect).outerRect,
+            _opaque((args[1] as Paint).color)
+          ));
+        } else if (call.invocation.memberName == #drawRect) {
+          needle = args[0] as Rect;
+          needleColor = _opaque((args[1] as Paint).color);
+        }
+      }
+      return (
+        bars: bars,
+        needle: needle,
+        needleColor: needleColor,
+        width: box.size.width
+      );
+    }
+
+    testWidgets('the needle sits at its place in the range (ALT-12)',
+        (tester) async {
+      final position = ValueNotifier(9000);
+      await tester.pumpWidget(_wrap(waved(position, start: 3000)));
+
+      var p = painted(tester);
+      expect(p.needle!.center.dx, closeTo(p.width / 2, 1.5));
+      expect(p.needleColor, _opaque(colors.text));
+
+      position.value = 20000;
+      await tester.pump();
+      p = painted(tester);
+      expect(p.needle!.right, lessThanOrEqualTo(p.width + 0.01));
+      expect(p.needle!.center.dx, closeTo(p.width, 1.5));
+    });
+
+    testWidgets('the bars start where the track enters (ALT-13)',
+        (tester) async {
+      await tester.pumpWidget(_wrap(waved(ValueNotifier(0), delay: 1200)));
+      var p = painted(tester);
+      final firstLeft =
+          p.bars.map((b) => b.$1.left).reduce((a, b) => a < b ? a : b);
+      expect(firstLeft, greaterThanOrEqualTo(p.width * 0.08 - 0.01));
+      expect(firstLeft, lessThan(p.width * 0.08 + p.width / 32 + 0.01));
+
+      await tester.pumpWidget(
+          _wrap(waved(ValueNotifier(2000), delay: 1200, start: 2000)));
+      p = painted(tester);
+      expect(p.bars.map((b) => b.$1.left).reduce((a, b) => a < b ? a : b),
+          lessThan(p.width / 32));
+
+      await tester.pumpWidget(_wrap(waved(ValueNotifier(0), delay: 15000)));
+      expect(painted(tester).bars, isEmpty);
+    });
+
+    testWidgets('played bars are accent, the rest accentTrack (ALT-14)',
+        (tester) async {
+      await tester.pumpWidget(_wrap(waved(ValueNotifier(7500))));
+
+      final p = painted(tester);
+      final needleX = p.needle!.center.dx;
+      for (final (rect, color) in p.bars) {
+        expect(
+            color,
+            _opaque(rect.center.dx <= needleX
+                ? colors.accent
+                : colors.accentTrack));
+      }
+      expect(p.bars.where((b) => b.$2 == _opaque(colors.accent)), isNotEmpty);
+      expect(
+          p.bars.where((b) => b.$2 == _opaque(colors.accentTrack)), isNotEmpty);
+    });
+
+    testWidgets('muted: waveform and needle at 25% (ALT-15)', (tester) async {
+      await tester.pumpWidget(_wrap(waved(ValueNotifier(7500), muted: true)));
+
+      final opacity = tester.widget<Opacity>(
+          find.ancestor(of: wave, matching: find.byType(Opacity)));
+      expect(opacity.opacity, 0.25);
+    });
+
+    testWidgets('a new range or delay moves the bars (ALT-16)', (tester) async {
+      final position = ValueNotifier(0);
+      await tester.pumpWidget(_wrap(waved(position, delay: 3000)));
+      double first() => painted(tester)
+          .bars
+          .map((b) => b.$1.left)
+          .reduce((a, b) => a < b ? a : b);
+      final at3000 = first();
+
+      await tester.pumpWidget(_wrap(waved(position, delay: 6000)));
+      expect(first(), greaterThan(at3000));
+
+      await tester.pumpWidget(_wrap(waved(position, delay: 6000, end: 30000)));
+      expect(first(), lessThan(at3000 + 0.01 + painted(tester).width / 32));
+    });
+
+    testWidgets('a tick redraws the time but not the header (ALT-19)',
+        (tester) async {
+      final position = ValueNotifier(0);
+      await tester.pumpWidget(_wrap(waved(position)));
+      final badge = tester.widget(find.byType(NaipeBadge));
+      final waveWidget = tester.widget(wave);
+
+      for (var ms = 100; ms <= 1000; ms += 100) {
+        position.value = ms;
+        await tester.pump();
+      }
+
+      expect(identical(tester.widget(find.byType(NaipeBadge)), badge), isTrue);
+      expect(identical(tester.widget(wave), waveWidget), isTrue);
+      expect(find.text('0:01.0 / 3:15.0', findRichText: true), findsOneWidget);
+      expect(painted(tester).needle!.center.dx,
+          closeTo(painted(tester).width * 1000 / 15000, 1.5));
     });
   });
 

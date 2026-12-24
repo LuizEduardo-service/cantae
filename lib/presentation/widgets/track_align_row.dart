@@ -182,8 +182,10 @@ class _TrackAlignRowState extends State<TrackAlignRow> {
             opacity: widget.muted ? 0.25 : 1.0,
             child: _Waveform(
               seed: widget.naipe.index,
-              offsetMs: widget.startDelayMs,
-              color: colors.accent,
+              startDelayMs: widget.startDelayMs,
+              loopStartMs: widget.loopStartMs,
+              loopEndMs: widget.loopEndMs,
+              position: widget.position,
             ),
           ),
           const SizedBox(height: CantaeSpacing.space1),
@@ -260,55 +262,115 @@ class _TrackTime extends StatelessWidget {
   }
 }
 
-/// Stylized, non-decoded waveform — deterministic bars from [seed], shifted
-/// right by [offsetMs] (spec.md's Out of Scope: never the real audio).
+/// Stylized, non-decoded waveform of the tested range (spec.md's Out of
+/// Scope: never the real audio). Bars start where the track enters the
+/// range (ALT-13); the needle follows [position] by repainting only, with
+/// no rebuild (ALT-12, ALT-19).
 class _Waveform extends StatelessWidget {
   const _Waveform({
     required this.seed,
-    required this.offsetMs,
-    required this.color,
+    required this.startDelayMs,
+    required this.loopStartMs,
+    required this.loopEndMs,
+    required this.position,
   });
 
   final int seed;
-  final int offsetMs;
-  final Color color;
+  final int startDelayMs;
+  final int loopStartMs;
+  final int loopEndMs;
+  final ValueListenable<int> position;
 
-  static const int _barCount = 24;
-  static const double _barWidth = 3;
-  static const double _gap = 2;
   static const double _height = 28;
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<CantaeColors>()!;
     final random = Random(seed);
-    final bars = List.generate(
-      _barCount,
-      (_) => 0.25 + random.nextDouble() * 0.75,
-    );
-    final shiftPx = (offsetMs / 1000 * 6).clamp(0, 48).toDouble();
-
-    return SizedBox(
-      height: _height,
-      child: Padding(
-        padding: EdgeInsets.only(left: shiftPx),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (final heightFraction in bars)
-              Padding(
-                padding: const EdgeInsets.only(right: _gap),
-                child: Container(
-                  width: _barWidth,
-                  height: _height * heightFraction,
-                  decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(1.5),
-                  ),
-                ),
-              ),
-          ],
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: _height,
+        width: double.infinity,
+        child: CustomPaint(
+          key: const ValueKey('trackWave'),
+          painter: _WavePainter(
+            heights: [
+              for (var i = 0; i < _WavePainter.barCount; i++)
+                0.25 + random.nextDouble() * 0.75,
+            ],
+            startDelayMs: startDelayMs,
+            loopStartMs: loopStartMs,
+            loopEndMs: loopEndMs,
+            position: position,
+            played: colors.accent,
+            unplayed: colors.accentTrack,
+            needle: colors.text,
+          ),
         ),
       ),
     );
   }
+}
+
+class _WavePainter extends CustomPainter {
+  _WavePainter({
+    required this.heights,
+    required this.startDelayMs,
+    required this.loopStartMs,
+    required this.loopEndMs,
+    required this.position,
+    required this.played,
+    required this.unplayed,
+    required this.needle,
+  }) : super(repaint: position);
+
+  static const int barCount = 32;
+  static const double _needleWidth = 2;
+
+  final List<double> heights;
+  final int startDelayMs;
+  final int loopStartMs;
+  final int loopEndMs;
+  final ValueListenable<int> position;
+  final Color played;
+  final Color unplayed;
+  final Color needle;
+
+  double _fraction(int ms) =>
+      ((ms - loopStartMs) / max(1, loopEndMs - loopStartMs)).clamp(0.0, 1.0);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final slot = size.width / barCount;
+    final startX = _fraction(startDelayMs) * size.width;
+    final needleX = _fraction(position.value) * size.width;
+    for (var i = 0; i < barCount; i++) {
+      final left = i * slot;
+      if (left < startX) continue;
+      final height = size.height * heights[i];
+      final bar = Rect.fromLTWH(left, size.height - height, slot * 0.6, height);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(bar, Radius.circular(bar.width / 2)),
+        Paint()..color = bar.center.dx <= needleX ? played : unplayed,
+      );
+    }
+    final needleLeft = (needleX - _needleWidth / 2)
+        .clamp(0.0, max(0.0, size.width - _needleWidth))
+        .toDouble();
+    canvas.drawRect(
+      Rect.fromLTWH(needleLeft, 0, _needleWidth, size.height),
+      Paint()..color = needle,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_WavePainter old) =>
+      old.startDelayMs != startDelayMs ||
+      old.loopStartMs != loopStartMs ||
+      old.loopEndMs != loopEndMs ||
+      old.position != position ||
+      old.played != played ||
+      old.unplayed != unplayed ||
+      old.needle != needle ||
+      old.heights.length != heights.length;
 }

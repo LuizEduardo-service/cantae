@@ -100,7 +100,7 @@ T1 → T2 → T3 → T4 → T5
 
 ---
 
-### T4: Waveform covers the tested range, with a needle [ ]
+### T4: Waveform covers the tested range, with a needle [x]
 
 **What**: `_Waveform` spans Início–Fim: bars start at `(atraso − Início)/(Fim − Início)` clamped to 0..1 (replaces the 6 px/s shift); needle at `(P − Início)/(Fim − Início)`; bars before the needle in `accent`, after it in a muted theme token; waveform and needle at 25% when muted. Only the waveform listens to `position`; the header does not rebuild per tick.
 **Where**: `lib/presentation/widgets/track_align_row.dart`
@@ -109,8 +109,8 @@ T1 → T2 → T3 → T4 → T5
 
 **Done when**:
 
-- [ ] Failure modes listed in the test file before the code
-- [ ] Header rebuild count stays at 1 over 10 ticks
+- [x] Failure modes listed in the test file before the code
+- [x] Over 10 ticks the header and the waveform widget stay the same instances (the needle repaints through `CustomPainter(repaint:)`)
 
 **Tests**: widget
 **Gate**: quick
