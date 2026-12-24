@@ -184,22 +184,29 @@ class _ActiveLine extends StatefulWidget {
 }
 
 class _ActiveLineState extends State<_ActiveLine> {
+  final _words = GlobalKey();
+
   @override
   void initState() {
     super.initState();
     if (!widget.keepInView) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      // Fully visible: aligned to the end when below the view, to the start
-      // when above it.
-      Scrollable.ensureVisible(
-        context,
-        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-      );
-      Scrollable.ensureVisible(
-        context,
-        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-      );
+      // The card, then its words: where the area is shorter than the card,
+      // the words win over the naipe badge (RLS-01).
+      for (final target in [context, _words.currentContext]) {
+        if (target == null) continue;
+        // Fully visible: aligned to the end when below the view, to the
+        // start when above it.
+        Scrollable.ensureVisible(
+          target,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        );
+        Scrollable.ensureVisible(
+          target,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        );
+      }
     });
   }
 
@@ -258,6 +265,7 @@ class _ActiveLineState extends State<_ActiveLine> {
             ],
             Text(
               line.text,
+              key: _words,
               style: CantaeTypography.lyricActive.copyWith(color: colors.text),
             ),
           ],

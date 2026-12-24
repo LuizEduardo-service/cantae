@@ -98,6 +98,10 @@ class TcpSessionTransport implements SessionTransport {
     _pendingWrites[id] = write;
     try {
       await write;
+    } on SocketException {
+      // The peer reset the connection mid-write (it left): same as a read
+      // error, the connection is just closed. Other errors still propagate.
+      if (identical(_sockets[id], socket)) _handlePeerClosed(id);
     } finally {
       if (identical(_pendingWrites[id], write)) _pendingWrites.remove(id);
     }

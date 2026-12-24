@@ -28,6 +28,7 @@ import 'package:cantae/presentation/widgets/playback_progress.dart';
 import 'package:cantae/presentation/widgets/status_pill.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -112,6 +113,7 @@ SingerRoomState _state({
   int? loopEndMs,
   bool metronomeOn = false,
   bool clickFailed = false,
+  Song song = _ave,
 }) =>
     SingerRoomState(
       inRoom: true,
@@ -119,7 +121,7 @@ SingerRoomState _state({
       listening: listening,
       view: RehearsalMemberView(
         manifest: load == MemberLoad.waiting ? null : _manifest(lyrics: lyrics),
-        song: load == MemberLoad.ready ? _ave : null,
+        song: load == MemberLoad.ready ? song : null,
         load: load,
         state: RoomPlaybackState(
           songId: 'ave-verum',
@@ -200,6 +202,9 @@ class _FakeRemote implements PlaybackRemote {
 void main() {
   late _FakeSinger singer;
 
+  /// The system font scale; a test changes it while the room is open.
+  final liveScale = ValueNotifier<double>(1);
+
   Future<void> pump(
     WidgetTester tester,
     SingerRoomState initial, {
@@ -247,9 +252,13 @@ void main() {
         ),
         ...extra,
       ],
-      child: MediaQuery(
-        data: MediaQueryData.fromView(tester.view)
-            .copyWith(textScaler: TextScaler.linear(textScale)),
+      child: ValueListenableBuilder<double>(
+        valueListenable: liveScale..value = textScale,
+        builder: (_, scale, child) => MediaQuery(
+          data: MediaQueryData.fromView(tester.view)
+              .copyWith(textScaler: TextScaler.linear(scale)),
+          child: child!,
+        ),
         child: MaterialApp.router(
           theme: theme ?? AppTheme.light,
           routerConfig: router,
@@ -805,16 +814,37 @@ void main() {
     Finder inLyrics(Finder finder) =>
         find.descendant(of: lyricsArea(), matching: finder);
 
+    // Failure modes (RLS-01..03): the area shows the card's top (the naipe
+    // badge) but none of the line's words; the check passes on the card
+    // while the words are out of view.
+    // The words of the current line in view: their top inside the lyrics
+    // area (RLS-02), and their first line of text whole while the area is
+    // at least that tall (RLS-01). At 320x640 and 200 % offline the area is
+    // shorter than one line (user decision 2026-12-24).
+    void expectWordsInLyrics(WidgetTester tester, String text) {
+      final area = tester.getRect(lyricsArea());
+      final words = find.text(text);
+      final top = tester.getRect(words).top;
+      final firstLine = tester
+          .renderObject<RenderParagraph>(words)
+          .getFullHeightForCaret(const TextPosition(offset: 0));
+      expect(top, greaterThanOrEqualTo(area.top - 0.5), reason: text);
+      expect(top, lessThan(area.bottom), reason: text);
+      if (area.height >= firstLine) {
+        expect(top + firstLine, lessThanOrEqualTo(area.bottom + 0.5),
+            reason: text);
+      }
+    }
+
     // The current line's card whole in the lyrics area. Round 4 (controls,
     // then the mix, then the lyrics): where the naipe options stay open for
-    // a one-tap change and leave the area shorter than the card, its top
-    // stays in view instead.
+    // a one-tap change and leave the area shorter than the card, the words
+    // stay in view instead (RLS-03).
     void expectLineInLyrics(WidgetTester tester, Finder card, String text) {
       final area = tester.getRect(lyricsArea());
       final rect = tester.getRect(card);
       if (find.text('Trocar').evaluate().isEmpty && area.height < rect.height) {
-        expect(rect.top, greaterThanOrEqualTo(area.top - 0.5), reason: text);
-        expect(rect.top, lessThan(area.bottom), reason: text);
+        expectWordsInLyrics(tester, text);
         return;
       }
       expect(area, _contains(rect), reason: text);
@@ -866,6 +896,9 @@ void main() {
             ],
             child: const SingerRoomScreen(),
           ),
+          // The compact layout turns on after a post-frame measurement:
+          // check what the person sees then, not the first frame (RLS-03).
+          settle: true,
         );
       });
     }
@@ -1342,6 +1375,19 @@ void main() {
         for (final (name, state) in [
           ('no naipe', _state(phase: RoomPhase.playing, lyrics: ave)),
           ...rehearsing,
+          // #17 item 1: the area left only the naipe badge (RLS-02).
+          (
+            'no network, the metronome and a naipe',
+            _state(
+              phase: RoomPhase.playing,
+              lyrics: ave,
+              metronomeOn: true,
+              connection: MemberConnection.offline,
+              attempt: 2,
+              listening:
+                  const RoomListeningState(naipe: tenor, metronomeOn: true),
+            ),
+          ),
         ]) {
           testWidgets('with $name at $at the controls win', (tester) async {
             final semantics = tester.ensureSemantics();
@@ -1370,27 +1416,188 @@ void main() {
             expect(values.join(' '), contains('2:58'));
             semantics.dispose();
 
-            // With no naipe the stacked options leave the lyrics no room at
-            // 640 dp and 200 %: a known severity-2 finding, outside round 4.
-            if (state.listening.naipe == null) return;
+            // With no naipe the options win and the lyrics may have no line
+            // (UI_SPEC §6.10 exception, RLS-04): every option is whole.
+            if (state.listening.naipe == null) {
+              for (final name in ['Soprano', 'Tenor', 'Baixo']) {
+                expectFullyVisible(
+                    tester,
+                    find.descendant(
+                        of: find.byType(NaipeSelector),
+                        matching: find.text(name)),
+                    size);
+              }
+              return;
+            }
             for (final line in ave) {
               singer.positionValue.value = line.onsetMs! + 500;
               await tester.pump();
               await tester.pump();
 
-              final area = tester.getRect(lyricsArea());
-              final card = tester.getRect(find
-                  .ancestor(
-                      of: find.text(line.text),
-                      matching: find.byType(Container))
-                  .first);
-              expect(card.top, greaterThanOrEqualTo(area.top - 0.5),
-                  reason: line.text);
-              expect(card.top, lessThan(area.bottom), reason: line.text);
+              expectWordsInLyrics(tester, line.text);
             }
           });
         }
       }
+
+      // #17 items 4 and 5 (RLS-05, RLS-06): at 390x844 up to 130 % the
+      // screen is not compact by size or scale, so the regular footer
+      // scrolled and hid "Silenciar", "Reconectar agora" or "Trocar".
+      // Failure modes: a control below or above the footer's visible part;
+      // the measured switch flipping back and forth between frames.
+      const tall = Size(390, 844);
+      for (final (songName, song) in [
+        ('3 naipes', _ave),
+        ('SATB', _satbSong)
+      ]) {
+        for (final scale in [1.15, 1.3]) {
+          testWidgets(
+              'offline with no naipe, $songName, at 390x844 $scale: "Silenciar" and '
+              '"Reconectar agora" whole without scrolling (RLS-05)',
+              (tester) async {
+            await pump(
+                tester,
+                _state(
+                  phase: RoomPhase.playing,
+                  lyrics: longAve,
+                  connection: MemberConnection.offline,
+                  attempt: 2,
+                  song: song,
+                ),
+                size: tall,
+                textScale: scale);
+
+            expect(tester.takeException(), isNull);
+            expectFullyVisible(tester, find.text('Silenciar'), tall);
+            expectFullyVisible(tester, find.text('Reconectar agora'), tall);
+          });
+        }
+
+        testWidgets(
+            'offline with the metronome and a naipe, $songName, at 390x844 1.3: the naipe '
+            'choice ("Trocar" included) is whole without scrolling (RLS-06)',
+            (tester) async {
+          await pump(
+              tester,
+              _state(
+                phase: RoomPhase.playing,
+                lyrics: longAve,
+                metronomeOn: true,
+                connection: MemberConnection.offline,
+                attempt: 2,
+                listening:
+                    const RoomListeningState(naipe: tenor, metronomeOn: true),
+                song: song,
+              ),
+              size: tall,
+              textScale: 1.3);
+
+          expect(tester.takeException(), isNull);
+          expectFullyVisible(tester, find.byType(NaipeSelector), tall);
+          if (find.text('Trocar').evaluate().isNotEmpty) {
+            expectFullyVisible(tester, find.text('Trocar'), tall);
+          }
+          expectFullyVisible(tester, find.text('Silenciar'), tall);
+
+          // The measured switch holds over later frames.
+          final selector = tester.getRect(find.byType(NaipeSelector));
+          for (var i = 0; i < 5; i++) {
+            await tester.pump();
+          }
+          expect(tester.getRect(find.byType(NaipeSelector)), selector);
+        });
+      }
+
+      // Validation gap 1 (RLS-06, L-089): "Trocar" asserted where it shows.
+      // With divided naipes the options do not fit one line at 390 dp, so
+      // the chosen naipe and "Trocar" stand for them. Failure mode:
+      // "Trocar" below the footer's visible part.
+      const divided = Song(
+        id: 'ave-verum',
+        name: 'Ave Verum Corpus',
+        author: 'W. A. Mozart',
+        tracks: [
+          SongTrack(
+              id: 't-s1',
+              filePath: 's1.mp3',
+              naipe: Naipe.soprano,
+              division: 1),
+          SongTrack(
+              id: 't-s2',
+              filePath: 's2.mp3',
+              naipe: Naipe.soprano,
+              division: 2),
+          SongTrack(
+              id: 't-c1',
+              filePath: 'c1.mp3',
+              naipe: Naipe.contralto,
+              division: 1),
+          SongTrack(
+              id: 't-c2',
+              filePath: 'c2.mp3',
+              naipe: Naipe.contralto,
+              division: 2),
+          SongTrack(id: 't-t', filePath: 't.mp3', naipe: Naipe.tenor),
+          SongTrack(id: 't-b', filePath: 'b.mp3', naipe: Naipe.bass),
+        ],
+      );
+      testWidgets(
+          'offline with the metronome and a naipe, divided naipes, at '
+          '390x844 1.3: "Trocar" is whole without scrolling (RLS-06)',
+          (tester) async {
+        await pump(
+            tester,
+            _state(
+              phase: RoomPhase.playing,
+              lyrics: longAve,
+              metronomeOn: true,
+              connection: MemberConnection.offline,
+              attempt: 2,
+              listening:
+                  const RoomListeningState(naipe: tenor, metronomeOn: true),
+              song: divided,
+            ),
+            size: tall,
+            textScale: 1.3);
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('Trocar'), findsOneWidget);
+        expectFullyVisible(tester, find.text('Trocar'), tall);
+      });
+
+      // Validation gap 3 (RLS-05, RLS-06): the font scale changes with the
+      // room open. The divided-naipe state is the one where 1.3 needs the
+      // measured compact layout ("Trocar" hidden otherwise). Failure modes:
+      // the compact layout not turning on at the new scale; staying compact
+      // after going back.
+      testWidgets(
+          'the font scale going 1.0 -> 1.3 -> 1.0 at 390x844 re-measures the '
+          'footer (RLS-05, RLS-06)', (tester) async {
+        await pump(
+            tester,
+            _state(
+              phase: RoomPhase.playing,
+              lyrics: longAve,
+              metronomeOn: true,
+              connection: MemberConnection.offline,
+              attempt: 2,
+              listening:
+                  const RoomListeningState(naipe: tenor, metronomeOn: true),
+              song: divided,
+            ),
+            size: tall);
+        final regular = tester.getRect(find.text('Silenciar'));
+
+        liveScale.value = 1.3;
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expectFullyVisible(tester, find.text('Trocar'), tall);
+        expectFullyVisible(tester, find.text('Silenciar'), tall);
+
+        liveScale.value = 1;
+        await tester.pumpAndSettle();
+        expect(tester.getRect(find.text('Silenciar')), regular);
+      });
 
       // M1 (FUNDAMENTOS_UX): changing naipe is one tap while the options fit
       // one line, short phone or not.

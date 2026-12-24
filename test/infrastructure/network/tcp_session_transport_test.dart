@@ -1,6 +1,8 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:cantae/domain/session/ids.dart';
 import 'package:cantae/infrastructure/network/tcp_session_transport.dart';
 
 void main() {
@@ -135,6 +137,38 @@ void main() {
       await sending;
 
       await masterClosedFuture.timeout(const Duration(seconds: 5));
+    });
+
+    // Regression (room-low-screens, RLS-14/15): a singer leaving while the
+    // master was still writing to them reset the connection (Windows 10054)
+    // and send() rethrew it, an unhandled error in the room under load.
+    test(
+        'regression: the peer resetting while a send is in flight ends the '
+        'connection quietly, reported once as closed', () async {
+      final master = TcpSessionTransport();
+      await master.listen(0);
+      final incoming = master.incomingConnections.first;
+      // A raw socket that never reads, so the master's writes back up and the
+      // flush is still pending when the reset arrives.
+      final peer = await Socket.connect('127.0.0.1', master.boundPort);
+      final masterConnId = await incoming;
+      final closed = <ParticipantId>[];
+      final sub = master.closedConnections.listen(closed.add);
+
+      final sending = master.send(
+        masterConnId,
+        Uint8List.fromList(List<int>.filled(32 * 1024 * 1024, 7)),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      peer.destroy();
+
+      await expectLater(
+        sending.timeout(const Duration(seconds: 10)),
+        completes,
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(closed, [masterConnId]);
+      await sub.cancel();
     });
   });
 }

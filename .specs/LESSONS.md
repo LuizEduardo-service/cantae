@@ -528,6 +528,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: validation.md M15 (track_align_notifier_test.dart:47 pause no-op) (tests)
 - last seen: 2026-12-24T12:41:25Z
 
+### L-089 - Assert a control named by an acceptance criterion unconditionally, in a state that renders it, never behind an if-present guard
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `presentation-tests` · harmful: 0
+- features: room-low-screens
+- evidence: singer_room_screen_test.dart:1487 (RLS-06) (presentation-tests)
+- last seen: 2026-12-24T16:31:50Z
+
+### L-090 - Count a mutant as killed only when an assertion fails, not when pumpAndSettle times out from a mutant-induced setState loop
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `widget-tests` · harmful: 0
+- features: room-low-screens
+- evidence: validation.md N5/N5b; singer_room_screen_test.dart:1471-1472,1589-1590 (widget-tests)
+- last seen: 2026-12-24T17:32:28Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

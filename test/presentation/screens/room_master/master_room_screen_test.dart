@@ -1568,6 +1568,198 @@ void main() {
         });
       }
 
+      // #17 item 7 (RLS-08): the worst case (warning + request + refused
+      // loop + song) cut "Iniciar" and "Silenciar" at 320/360x640 200 %.
+      // Failure modes: either button clipped by the footer scroll, or the
+      // fixed rows pushed off the screen.
+      for (final size in layoutMatrixSizes) {
+        for (final scale in [1.0, 1.3, 2.0]) {
+          testWidgets(
+              'worst case: the primary and "Silenciar" are whole at '
+              '${size.width.toInt()}x${size.height.toInt()} $scale (RLS-08)',
+              (tester) async {
+            await pump(
+              tester,
+              _state(
+                view: _view(people: eight, closingSoon: true),
+                requests: const [RoomPersonView(id: _ana, name: 'Ana')],
+                loopRefused: true,
+              ),
+              size: size,
+              textScale: scale,
+            );
+
+            expect(tester.takeException(), isNull);
+            expectFullyVisible(tester, find.byType(PrimaryButton), size);
+            expectFullyVisible(tester, find.text('Silenciar'), size);
+          });
+        }
+      }
+
+      // ui-reviewer #1 (RLS-10): with the primary fixed first, the warning
+      // at 640 dp and 200 % left the scrolling footer 0 dp tall (320) or
+      // 9 dp (360), so loop and metronome could not be reached. A control is
+      // about 150 dp tall here, so whole is impossible; reachable is not.
+      // At 360 the list gives way until the footer shows one touch target.
+      // At 320 the top block (warning + "Manter aberta", half the screen)
+      // and the fixed rows leave about 45 dp for list and footer together:
+      // the footer takes all of it (limit accepted by the user 2026-12-24;
+      // any tap of the Mestre, "Manter aberta" first, clears the warning).
+      // Failure modes: a footer too short to drag; a control that, scrolled
+      // to, shows less than the room it could have.
+      for (final width in [320.0, 360.0]) {
+        final size = Size(width, 640);
+        testWidgets(
+            'worst case at ${width.toInt()}x640 2.0: loop and metronome can '
+            'be scrolled to and tapped (RLS-10)', (tester) async {
+          await pump(
+            tester,
+            _state(
+              view: _view(people: eight, closingSoon: true),
+              requests: const [RoomPersonView(id: _ana, name: 'Ana')],
+              loopRefused: true,
+            ),
+            size: size,
+            textScale: 2,
+          );
+
+          expect(tester.takeException(), isNull);
+          for (final control in [
+            find.text('Marcar início do loop'),
+            find.textContaining('Metrônomo'),
+          ]) {
+            await tester.ensureVisible(control);
+            await tester.pumpAndSettle();
+            final viewport = tester.getRect(find
+                .ancestor(of: control, matching: find.byType(Scrollable))
+                .first);
+            final shown = viewport.intersect(tester.getRect(control));
+            if (width == 360) {
+              expect(shown.height,
+                  greaterThanOrEqualTo(CantaeSpacing.minTouchTarget - 0.5),
+                  reason: '$control');
+            } else {
+              // All ~45 dp left, less the footer's 12 dp top padding.
+              expect(viewport.height, greaterThanOrEqualTo(33),
+                  reason: '$control');
+              expect(shown.height, closeTo(viewport.height, 0.5),
+                  reason: '$control fills the footer');
+            }
+          }
+        });
+      }
+
+      // #17 item 6 (RLS-09..11): with the warning and a request at 640 dp
+      // and 200 %, the top block scrolled and hid the warning behind the
+      // requests button. Failure modes: the warning or "Manter aberta" out
+      // of view; the requests button clipped instead of reachable.
+      for (final width in [320.0, 360.0]) {
+        final size = Size(width, 640);
+        testWidgets(
+            'warning and a request at ${width.toInt()}x640 2.0: the warning '
+            'and "Manter aberta" whole, the requests button reachable '
+            '(RLS-10, RLS-11)', (tester) async {
+          await pump(
+            tester,
+            _state(
+              view: _view(people: eight, closingSoon: true),
+              requests: const [RoomPersonView(id: _ana, name: 'Ana')],
+            ),
+            size: size,
+            textScale: 2,
+          );
+
+          expect(tester.takeException(), isNull);
+          expectFullyVisible(
+              tester, find.text('A sala fecha em 5 min sem atividade'), size);
+          expectFullyVisible(tester, find.text('Manter aberta'), size);
+
+          // Priority 4 scrolls first: inside the top block, whole once
+          // scrolled to (RLS-09, RLS-10).
+          final requests = find.text('1 pedido para entrar');
+          final warning = find.text('A sala fecha em 5 min sem atividade');
+          expect(tester.getRect(requests).top,
+              greaterThan(tester.getRect(warning).top));
+          await tester.ensureVisible(requests);
+          await tester.pumpAndSettle();
+          expectFullyVisible(tester, requests, size);
+        });
+      }
+
+      // Validation gap 3 (RLS-09/10 edge): once the warning goes away
+      // ("Manter aberta" or any action), the requests button it pushed into
+      // the top block's scroll is back in view. Failure mode: the button
+      // stays scrolled out after the warning is gone.
+      testWidgets(
+          'the warning going away at 320x640 2.0 brings the requests button '
+          'back into view (RLS-10)', (tester) async {
+        const size = Size(320, 640);
+        await pump(
+          tester,
+          _state(
+            view: _view(people: eight, closingSoon: true),
+            requests: const [RoomPersonView(id: _ana, name: 'Ana')],
+          ),
+          size: size,
+          textScale: 2,
+        );
+        final requests = find.text('1 pedido para entrar');
+        final viewport = tester.getRect(find
+            .ancestor(of: requests, matching: find.byType(Scrollable))
+            .first);
+        expect(
+            viewport.contains(tester.getRect(requests).bottomCenter), isFalse,
+            reason: 'precondition: the warning pushes it out');
+
+        master.state = master.state.copyWith(view: _view(people: eight));
+        await tester.pumpAndSettle();
+
+        expect(find.text('A sala fecha em 5 min sem atividade'), findsNothing);
+        expectFullyVisible(tester, requests, size);
+      });
+
+      // #17 item 8 (RLS-12): right after a refused "Marcar fim do loop" the
+      // banner sat above the footer's visible part. Failure mode: the banner
+      // appears but stays scrolled out of view.
+      for (final (size, scale) in [
+        (const Size(320, 640), 1.3),
+        (const Size(360, 640), 1.3),
+        (const Size(390, 844), 2.0),
+      ]) {
+        for (final closing in [false, true]) {
+          testWidgets(
+              'a refused loop end shows "Trecho recusado" whole at '
+              '${size.width.toInt()}x${size.height.toInt()} $scale'
+              '${closing ? ' with the warning and a request' : ''} (RLS-12)',
+              (tester) async {
+            await pump(
+              tester,
+              _state(
+                view: _view(
+                    people: eight,
+                    phase: RoomPhase.playing,
+                    metronomeOn: true,
+                    closingSoon: closing,
+                    pendingLoopStartMs: 41000),
+                requests: closing
+                    ? const [RoomPersonView(id: _ana, name: 'Ana')]
+                    : const [],
+              ),
+              size: size,
+              textScale: scale,
+            );
+            expect(find.text('Trecho recusado'), findsNothing);
+
+            master.state = master.state.copyWith(loopRefused: true);
+            await tester.pump();
+            await tester.pumpAndSettle();
+
+            expect(tester.takeException(), isNull);
+            expectFullyVisible(tester, find.text('Trecho recusado'), size);
+          });
+        }
+      }
+
       // The 25-min warning sits in the fixed top block, not in the footer
       // scroll (ui-reviewer round 2).
       for (final size in layoutMatrixSizes) {

@@ -193,15 +193,23 @@ class _MasterRoomScreenState extends ConsumerState<MasterRoomScreen> {
                   onChooseSong: () => _chooseSong(view.song?.id),
                   onPassMaster: _passMaster,
                 ),
-          footer: _Footer(state: state, notifier: _notifier),
+          footer: _Footer(
+              state: state, notifier: _notifier, part: _FooterPart.scrolling),
+          // The primary and "Silenciar" get their height first: never cut
+          // (RLS-08). The scrolling part keeps a draggable height, so loop,
+          // metronome and "Trecho recusado" stay reachable (RLS-10).
+          // One touch target plus the footer's top padding.
+          minFooter: CantaeSpacing.minTouchTarget + CantaeSpacing.space3,
+          footerFixed: _Footer(
+              state: state, notifier: _notifier, part: _FooterPart.fixed),
         ),
       ),
     );
   }
 }
 
-/// Fixed below the top line, out of the footer scroll: the requests button
-/// and the 25-min warning with "Manter aberta" (SAL-01, CTL-28). With a
+/// Fixed below the top line, out of the footer scroll: the 25-min warning
+/// with "Manter aberta", then the requests button (SAL-01, CTL-28, RLS-09). With a
 /// large font on a short phone it scrolls inside itself (SAL-11).
 class _TopBlock extends StatelessWidget {
   const _TopBlock({
@@ -222,17 +230,9 @@ class _TopBlock extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      // The warning first: when the block scrolls, the requests button
+      // goes out of view before it (RLS-09).
       children: [
-        if (requests > 0) ...[
-          const SizedBox(height: CantaeSpacing.space3),
-          Semantics(
-            liveRegion: true,
-            child: TonalButton(
-              label: context.l10n.masterRoomRequests(requests),
-              onPressed: onRequests,
-            ),
-          ),
-        ],
         if (closingSoon != null) ...[
           const SizedBox(height: CantaeSpacing.space3),
           Semantics(
@@ -248,6 +248,16 @@ class _TopBlock extends StatelessWidget {
           TonalButton(
             label: context.l10n.masterRoomKeepOpen,
             onPressed: onKeepOpen,
+          ),
+        ],
+        if (requests > 0) ...[
+          const SizedBox(height: CantaeSpacing.space3),
+          Semantics(
+            liveRegion: true,
+            child: TonalButton(
+              label: context.l10n.masterRoomRequests(requests),
+              onPressed: onRequests,
+            ),
           ),
         ],
       ],
@@ -818,9 +828,9 @@ class RoomLayout extends StatefulWidget {
   /// Cantor's naipe choice and "Silenciar", user decision 2026-12-23).
   final Widget? footerFixed;
 
-  /// With [footerFixed], the scrolling footer's height before [minMiddle]:
-  /// one whole mix, so it can be dragged (controls, then the mix, then the
-  /// lyrics).
+  /// With [footerFixed], the scrolling footer's height before [minMiddle],
+  /// so it can be dragged: the Cantor's whole mix (controls, then the mix,
+  /// then the lyrics); one touch target for the Mestre.
   final double minFooter;
 
   /// Lets the screen see whether even [footerFixed] scrolls.
@@ -1005,13 +1015,22 @@ class RoomNaipePicker extends StatelessWidget {
   }
 }
 
-/// The fixed footer (SAL-02): the warnings, the room controls,
-/// "Silenciar" and the one primary action, with why it is off.
+/// Which rows a [_Footer] builds: the refused banner and the room
+/// controls scroll; "Silenciar" and the primary stay fixed (RLS-08).
+enum _FooterPart { scrolling, fixed }
+
+/// The footer (SAL-02): the warnings, the room controls, "Silenciar" and
+/// the one primary action, with why it is off.
 class _Footer extends StatelessWidget {
-  const _Footer({required this.state, required this.notifier});
+  const _Footer({
+    required this.state,
+    required this.notifier,
+    required this.part,
+  });
 
   final MasterRoomState state;
   final MasterRoomNotifier notifier;
+  final _FooterPart part;
 
   @override
   Widget build(BuildContext context) {
@@ -1038,35 +1057,35 @@ class _Footer extends StatelessWidget {
       minHeight: CantaeSpacing.roomActionHeight,
       onPressed: state.inRoom && state.actionEnabled ? notifier.primary : null,
     );
+    if (part == _FooterPart.scrolling) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (refused != null) ...[
+            _RefusedBanner(message: refused),
+            const SizedBox(height: CantaeSpacing.space3),
+          ],
+          if (state.song != null) ...[
+            MasterRoomControls(
+              loopLabel: loop.label,
+              loopPositive: loop.positive,
+              onLoop: loop.enabled ? notifier.loopAction : null,
+              loopBlockedReason: loop.blockedReason,
+              metronomeLabel: state.metronomeLabel,
+              metronomeOn: state.metronomeOn,
+              onMetronome:
+                  state.metronomeEnabled ? notifier.toggleMetronome : null,
+              metronomeBlockedReason: state.metronomeBlockedReason,
+            ),
+          ],
+        ],
+      );
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (refused != null) ...[
-          Semantics(
-            liveRegion: true,
-            child: InlineBanner(
-              variant: InlineBannerVariant.error,
-              title: context.l10n.loopRefused,
-              message: refused,
-            ),
-          ),
-          const SizedBox(height: CantaeSpacing.space3),
-        ],
-        if (state.song != null) ...[
-          MasterRoomControls(
-            loopLabel: loop.label,
-            loopPositive: loop.positive,
-            onLoop: loop.enabled ? notifier.loopAction : null,
-            loopBlockedReason: loop.blockedReason,
-            metronomeLabel: state.metronomeLabel,
-            metronomeOn: state.metronomeOn,
-            onMetronome:
-                state.metronomeEnabled ? notifier.toggleMetronome : null,
-            metronomeBlockedReason: state.metronomeBlockedReason,
-          ),
-          const SizedBox(height: CantaeSpacing.space3),
-        ],
         if (listening && !compact) ...[
           silence,
           const SizedBox(height: CantaeSpacing.space3),
@@ -1101,6 +1120,46 @@ class _Footer extends StatelessWidget {
       ],
     );
   }
+}
+
+/// "Trecho recusado", brought into the footer's view when it appears: the
+/// footer scroll shows its end first, and the banner sits at its start
+/// (RLS-12).
+class _RefusedBanner extends StatefulWidget {
+  const _RefusedBanner({required this.message});
+
+  final String message;
+
+  @override
+  State<_RefusedBanner> createState() => _RefusedBannerState();
+}
+
+class _RefusedBannerState extends State<_RefusedBanner> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Scrollable.ensureVisible(
+        context,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+      Scrollable.ensureVisible(
+        context,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        liveRegion: true,
+        child: InlineBanner(
+          variant: InlineBannerVariant.error,
+          title: context.l10n.loopRefused,
+          message: widget.message,
+        ),
+      );
 }
 
 /// "Pedidos para entrar": approve or refuse, live while open.

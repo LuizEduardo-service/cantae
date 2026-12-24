@@ -71,6 +71,13 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
   double? _mixHeight;
   bool _mixFixed = false;
 
+  /// Measured: the regular footer scrolls, so a control is out of view;
+  /// the compact layout turns on, where the controls win (RLS-05, RLS-06).
+  bool _footerOverflow = false;
+
+  /// Compact by size and scale, or measured.
+  bool _compact(BuildContext context) => _isCompact(context) || _footerOverflow;
+
   void _measureFooter(SingerRoomState state) {
     final shape = (
       MediaQuery.sizeOf(context),
@@ -86,7 +93,27 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
       _barOnly = false;
       _mixHeight = null;
       _mixFixed = false;
+      _footerOverflow = false;
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          _footerOverflow ||
+          _isCompact(context) ||
+          state.load != MemberLoad.ready ||
+          state.rejoinFailed ||
+          !_footer.hasClients ||
+          _footer.position.maxScrollExtent <= 0) {
+        return;
+      }
+      // The compact panel is measured again from scratch.
+      setState(() {
+        _footerOverflow = true;
+        _collapseNaipe = false;
+        _barOnly = false;
+        _mixHeight = null;
+        _mixFixed = false;
+      });
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final mix = _mix.currentContext?.size?.height;
@@ -96,12 +123,13 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
           !_mixFixed &&
           _footer.hasClients &&
           _footer.position.viewportDimension < _mixHeight! - 0.5 &&
-          _isCompact(context)) {
+          _compact(context)) {
         setState(() => _mixFixed = true);
       }
     });
     if (!_barOnly && state.load == MemberLoad.ready) {
-      final minimum = _lyricsMinimum(context, state);
+      final minimum =
+          _lyricsMinimum(context, state, compact: _compact(context));
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final height = _middle.currentContext?.size?.height;
         if (!mounted || _barOnly || height == null) return;
@@ -202,7 +230,7 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
     _measureFooter(state);
     // Compact: the naipe choice and "Silenciar" stay fixed and get their
     // height first; the lyrics give way to them (user decision 2026-12-23).
-    final split = _isCompact(context) &&
+    final split = _compact(context) &&
         state.load == MemberLoad.ready &&
         !state.rejoinFailed;
     Widget footer(RoomPanelPart part) => _Footer(
@@ -227,14 +255,10 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
         }
       },
       child: CantaeScaffold(
-        // NavPill fills the width it gets; here it takes only its label's, so
-        // the status shares the top line.
-        topLeft: IntrinsicWidth(
-          child: NavPill(
-            variant: NavPillVariant.exit,
-            label: context.l10n.leave,
-            onTap: state.inRoom ? _confirmLeave : null,
-          ),
+        topLeft: NavPill(
+          variant: NavPillVariant.exit,
+          label: context.l10n.leave,
+          onTap: state.inRoom ? _confirmLeave : null,
         ),
         topRight: state.inRoom
             ? StatusPill(
@@ -243,32 +267,36 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
               )
             : null,
         body: state.inRoom
-            ? RoomLayout(
-                top: _Header(
-                  state: state,
-                  notifier: _notifier,
-                  barOnly: _barOnly,
+            ? _MeasuredCompact(
+                on: _footerOverflow,
+                child: RoomLayout(
+                  top: _Header(
+                    state: state,
+                    notifier: _notifier,
+                    barOnly: _barOnly,
+                  ),
+                  middle: KeyedSubtree(
+                    key: _middle,
+                    child: _Body(state: state, notifier: _notifier),
+                  ),
+                  // The lyrics area keeps a whole current line of two lines (one
+                  // past 130 %); below that the footer gives way and scrolls
+                  // (SAL-09, SAL-10).
+                  minMiddle: _lyricsMinimum(context, state,
+                      compact: _compact(context)),
+                  footerController: _footer,
+                  // Without a naipe, the choice is the next step (REH-29; user
+                  // decision 2026-12-23). On a short phone the naipe already
+                  // sits at the footer's end, in view first.
+                  footerFromTop: state.load == MemberLoad.ready &&
+                      state.listening.naipe == null &&
+                      !_compact(context),
+                  footer: footer(
+                      split ? RoomPanelPart.scrolling : RoomPanelPart.all),
+                  footerFixed: split ? footer(RoomPanelPart.fixed) : null,
+                  minFooter: (_mixHeight ?? 0) + CantaeSpacing.space3,
+                  fixedController: _fixed,
                 ),
-                middle: KeyedSubtree(
-                  key: _middle,
-                  child: _Body(state: state, notifier: _notifier),
-                ),
-                // The lyrics area keeps a whole current line of two lines (one
-                // past 130 %); below that the footer gives way and scrolls
-                // (SAL-09, SAL-10).
-                minMiddle: _lyricsMinimum(context, state),
-                footerController: _footer,
-                // Without a naipe, the choice is the next step (REH-29; user
-                // decision 2026-12-23). On a short phone the naipe already
-                // sits at the footer's end, in view first.
-                footerFromTop: state.load == MemberLoad.ready &&
-                    state.listening.naipe == null &&
-                    !_isCompact(context),
-                footer:
-                    footer(split ? RoomPanelPart.scrolling : RoomPanelPart.all),
-                footerFixed: split ? footer(RoomPanelPart.fixed) : null,
-                minFooter: (_mixHeight ?? 0) + CantaeSpacing.space3,
-                fixedController: _fixed,
               )
             : const SizedBox.shrink(),
       ),
@@ -290,7 +318,23 @@ StatusPillVariant _pillOf(MemberConnection connection) => switch (connection) {
 /// takes the room a short screen lacks.
 bool _isCompact(BuildContext context) =>
     MediaQuery.sizeOf(context).height < CantaeSpacing.compactScreenHeight ||
-    _largeText(context);
+    _largeText(context) ||
+    _MeasuredCompact.of(context);
+
+/// Tells the widgets below the screen's state that the footer measured too
+/// tall for the regular layout (RLS-05, RLS-06).
+class _MeasuredCompact extends InheritedWidget {
+  const _MeasuredCompact({required this.on, required super.child});
+
+  final bool on;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_MeasuredCompact>()?.on ??
+      false;
+
+  @override
+  bool updateShouldNotify(_MeasuredCompact oldWidget) => oldWidget.on != on;
+}
 
 bool _largeText(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(1) > 1.3;
@@ -301,8 +345,8 @@ bool _titleScrolls(BuildContext context) => _largeText(context);
 
 /// The lyrics area keeps the current-line card whole for the song's
 /// tallest line, measured at the lyrics width and the text scale (SAL-09).
-double _lyricsMinimum(BuildContext context, SingerRoomState state) {
-  final compact = _isCompact(context);
+double _lyricsMinimum(BuildContext context, SingerRoomState state,
+    {required bool compact}) {
   final width = math.min(
           MediaQuery.sizeOf(context).width, CantaeSpacing.maxContentWidth) -
       2 * CantaeSpacing.space5;

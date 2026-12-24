@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 89,
+  "next_id": 91,
   "lessons": [
     {
       "id": "L-003",
@@ -1559,6 +1559,42 @@
       ],
       "created": "2026-12-24T12:41:25Z",
       "last_seen": "2026-12-24T12:41:25Z"
+    },
+    {
+      "id": "L-089",
+      "key": "spec_precision_gap::assert a control named by an acceptance criterion unconditionally in a state that renders it never behind an if present guard",
+      "text": "Assert a control named by an acceptance criterion unconditionally, in a state that renders it, never behind an if-present guard",
+      "signal": "spec_precision_gap",
+      "scope": "presentation-tests",
+      "status": "candidate",
+      "features": [
+        "room-low-screens"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "singer_room_screen_test.dart:1487 (RLS-06) (presentation-tests)"
+      ],
+      "created": "2026-12-24T16:31:50Z",
+      "last_seen": "2026-12-24T16:31:50Z"
+    },
+    {
+      "id": "L-090",
+      "key": "surviving_mutant::count a mutant as killed only when an assertion fails not when pumpandsettle times out from a mutant induced setstate loop",
+      "text": "Count a mutant as killed only when an assertion fails, not when pumpAndSettle times out from a mutant-induced setState loop",
+      "signal": "surviving_mutant",
+      "scope": "widget-tests",
+      "status": "candidate",
+      "features": [
+        "room-low-screens"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md N5/N5b; singer_room_screen_test.dart:1471-1472,1589-1590 (widget-tests)"
+      ],
+      "created": "2026-12-24T17:32:28Z",
+      "last_seen": "2026-12-24T17:32:28Z"
     }
   ]
 }

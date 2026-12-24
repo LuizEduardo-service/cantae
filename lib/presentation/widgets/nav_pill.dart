@@ -10,7 +10,8 @@ enum NavPillVariant { back, exit, cancel, action }
 /// Top navigation pill. `back` prefixes its [label] with "‹ "; the other
 /// three variants render [label] as-is (caller decides the exact copy, e.g.
 /// "Sair", "Cancelar", "Importar"). A null [onTap] renders it disabled
-/// (`textDisabled` label, semantics not enabled).
+/// (`textDisabled` label, semantics not enabled). It takes only its label's
+/// width (at least 48 dp), never the whole width it is given.
 class NavPill extends StatelessWidget {
   const NavPill({
     super.key,
@@ -53,7 +54,9 @@ class NavPill extends StatelessWidget {
               padding: const EdgeInsets.symmetric(
                 horizontal: CantaeSpacing.space4,
               ),
+              // widthFactor 1: the pill hugs its label, not the width given.
               child: Center(
+                widthFactor: 1,
                 child: Text(
                   displayText,
                   style: CantaeTypography.label.copyWith(

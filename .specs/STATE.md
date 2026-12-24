@@ -157,7 +157,13 @@
 
 Snapshot 2026-12-19. Phase 5 (UI): every feature below is verified (`validate_state.py` PASS) and merged to `develop`: **theme-tokens**, **library-screen**, **song-detail-screen**, **track-align-screen**, **lyrics-editor**, **solo-player**, **solo-metronome**, **background-audio**, **stabilize-flaky-tests**, **rehearsal-history**, **track-upload**, **fix/phase-5-state-debts**, **room-entry**, **rehearsal-room**, **rehearsal-room-controls**, **room-visitor**, **profile-privacy**, **cantae-package** (pushed up to `9afb077`) and **studio** (merged locally, **not pushed**).
 
-- **mute-listen** (epic #16 step 6, issue #4; branch `feature/mute-listen`, not merged, not pushed): 7 tasks (4 + 3 validation fixes), inline.
+- **room-low-screens** (epic #16, issue #17; branch `feature/room-low-screens`, not merged, not pushed): 13 tasks (9 + 4 review fixes), inline.
+  - Cantor: current line words kept in view; compact footer turns on when the regular one would scroll (measured); exceptions recorded in UI_SPEC §6.10. Mestre: primary + "Silenciar" in a fixed footer part, the 25-min warning before the requests button, "Trecho recusado" scrolled into view, the scrolling footer keeps one touch target. Network: a peer reset mid-send (Windows 10054) ends the connection quietly; 10/10 full suites green (`stability.log`). `NavPill` hugs its label.
+  - User-accepted limits: RLS-02 (320/360×640 200 %, only the top of the words); with the 25-min warning at 200 %, on 320 dp wide screens up to ~760 dp tall and at 360×640 the people list and "Seu naipe" are out of reach until "Manter aberta" (UI_SPEC §6.9).
+  - Verifier: 2 iterations, both PASS (report `.specs/features/room-low-screens/validation.md`); candidate lessons L-089, L-090. ui-reviewer round 2: approved, only severity 0–1.
+  - Not run on a device: dragging a 33 dp footer, Android font curve, screen reader.
+
+- **mute-listen** (epic #16 step 6, issue #4; merged to `develop` and pushed): 7 tasks (4 + 3 validation fixes), inline.
   - Alinhar entradas: the M/S buttons become one `ListenToggle` per track ("Ouvir"/"Mudo", switch "Som de {naipe}", fixed width); no solo in the row or `TrackAlignNotifier`; muted name in `text2`; delay and button drop below the name together; new instruction text. `MuteSoloToggle` stays in `MixTrackRow`.
   - Verifier: 3 iterations. 1: the all-muted edge case had no test (M14). 2: the fake's `pause()` recorded nothing (M15). 3: PASS, 12/12 requirements, 10/10 mutants, 3227 tests. Report: `.specs/features/mute-listen/validation.md`. ui-reviewer: approved, only severity 1 notes ("Ouvir" reads like an action; isolating one track now takes N−1 taps).
 
