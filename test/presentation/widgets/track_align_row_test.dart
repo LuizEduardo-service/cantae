@@ -1,6 +1,7 @@
 import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/theme/cantae_colors.dart';
+import 'package:cantae/presentation/theme/cantae_typography.dart';
 import 'package:cantae/l10n/l10n.dart';
 import 'package:cantae/presentation/widgets/naipe_labels.dart';
 import 'package:cantae/presentation/widgets/track_align_row.dart';
@@ -25,6 +26,10 @@ void main() {
           TrackAlignRow(
             naipe: Naipe.soprano,
             startDelayMs: 1500,
+            position: ValueNotifier(0),
+            loopStartMs: 0,
+            loopEndMs: 15000,
+            trackDurationMs: null,
             muted: false,
             solo: false,
             onOffsetChanged: (_) {},
@@ -44,6 +49,10 @@ void main() {
     TrackAlignRow row(List<int> sent, {int ms = 0}) => TrackAlignRow(
           naipe: Naipe.soprano,
           startDelayMs: ms,
+          position: ValueNotifier(0),
+          loopStartMs: 0,
+          loopEndMs: 15000,
+          trackDurationMs: null,
           muted: false,
           solo: false,
           onOffsetChanged: sent.add,
@@ -97,6 +106,10 @@ void main() {
           TrackAlignRow(
             naipe: Naipe.soprano,
             startDelayMs: 0,
+            position: ValueNotifier(0),
+            loopStartMs: 0,
+            loopEndMs: 15000,
+            trackDurationMs: null,
             muted: false,
             solo: false,
             onOffsetChanged: (_) {},
@@ -120,6 +133,10 @@ void main() {
           TrackAlignRow(
             naipe: Naipe.soprano,
             startDelayMs: 0,
+            position: ValueNotifier(0),
+            loopStartMs: 0,
+            loopEndMs: 15000,
+            trackDurationMs: null,
             muted: false,
             solo: false,
             onOffsetChanged: (_) {},
@@ -140,6 +157,10 @@ void main() {
           TrackAlignRow(
             naipe: Naipe.soprano,
             startDelayMs: 0,
+            position: ValueNotifier(0),
+            loopStartMs: 0,
+            loopEndMs: 15000,
+            trackDurationMs: null,
             muted: true,
             solo: false,
             onOffsetChanged: (_) {},
@@ -159,6 +180,10 @@ void main() {
           TrackAlignRow(
             naipe: Naipe.soprano,
             startDelayMs: 0,
+            position: ValueNotifier(0),
+            loopStartMs: 0,
+            loopEndMs: 15000,
+            trackDurationMs: null,
             muted: false,
             solo: true,
             onOffsetChanged: (_) {},
@@ -184,6 +209,10 @@ void main() {
           TrackAlignRow(
             naipe: Naipe.contralto,
             startDelayMs: 0,
+            position: ValueNotifier(0),
+            loopStartMs: 0,
+            loopEndMs: 15000,
+            trackDurationMs: null,
             muted: false,
             solo: false,
             onOffsetChanged: (_) {},
@@ -195,6 +224,162 @@ void main() {
       );
 
       expect(find.text('Contralto'), findsOneWidget);
+    });
+  });
+
+  // Time failure modes (ALT-01..06, 09..11): the delay is not subtracted, or
+  // subtracted twice; a negative time before the track enters; "entra em"
+  // kept after it enters; the song duration shown instead of the file's; a
+  // "/ ?" with no duration; a time past the file's end; the time dimmed
+  // with a muted wave; a stale time after the delay or the position moves;
+  // the screen reader reads the bare digits or chatters as a live region.
+  group('track time', () {
+    Widget timed(
+      ValueNotifier<int> position, {
+      int delay = 0,
+      int? duration = 195000,
+      bool muted = false,
+      Naipe naipe = Naipe.tenor,
+    }) =>
+        TrackAlignRow(
+          naipe: naipe,
+          startDelayMs: delay,
+          position: position,
+          loopStartMs: 0,
+          loopEndMs: 15000,
+          trackDurationMs: duration,
+          muted: muted,
+          solo: false,
+          onOffsetChanged: (_) {},
+          onMuteChanged: (_) {},
+          onSoloChanged: (_) {},
+        );
+
+    Finder rich(String text) => find.text(text, findRichText: true);
+
+    testWidgets('subtracts each track\'s delay (ALT-01, ALT-02)',
+        (tester) async {
+      final position = ValueNotifier(5100);
+      await tester.pumpWidget(_wrap(Column(children: [
+        timed(position, naipe: Naipe.soprano),
+        timed(position, delay: 1200, duration: 193800),
+      ])));
+
+      expect(rich('0:05.1 / 3:15.0'), findsOneWidget);
+      expect(rich('0:03.9 / 3:13.8'), findsOneWidget);
+    });
+
+    testWidgets('the digits are Geist Mono (ALT-01)', (tester) async {
+      await tester.pumpWidget(_wrap(timed(ValueNotifier(5100))));
+
+      final paragraph = tester.widget<RichText>(rich('0:05.1 / 3:15.0'));
+      final spans = <TextSpan>[];
+      paragraph.text.visitChildren((span) {
+        if (span is TextSpan && (span.text ?? '').contains('0:05.1')) {
+          spans.add(span);
+        }
+        return true;
+      });
+      expect(spans.single.style!.fontFamily, CantaeTypography.mono.fontFamily);
+    });
+
+    testWidgets('before the track enters: 0:00.0 and "entra em" (ALT-03)',
+        (tester) async {
+      await tester.pumpWidget(_wrap(timed(ValueNotifier(400), delay: 1200)));
+
+      expect(rich('0:00.0 / 3:15.0'), findsOneWidget);
+      expect(rich('entra em 0:00.8'), findsOneWidget);
+    });
+
+    testWidgets('"entra em" goes away once the track enters (ALT-04)',
+        (tester) async {
+      final position = ValueNotifier(400);
+      await tester.pumpWidget(_wrap(timed(position, delay: 1200)));
+
+      position.value = 1200;
+      await tester.pump();
+
+      expect(find.textContaining('entra em', findRichText: true), findsNothing);
+      expect(rich('0:00.0 / 3:15.0'), findsOneWidget);
+    });
+
+    testWidgets('with no duration only the position shows (ALT-05)',
+        (tester) async {
+      await tester
+          .pumpWidget(_wrap(timed(ValueNotifier(5100), duration: null)));
+
+      expect(rich('0:05.1'), findsOneWidget);
+      expect(find.textContaining('/', findRichText: true), findsNothing);
+    });
+
+    testWidgets('stops at the file duration (ALT-06)', (tester) async {
+      await tester
+          .pumpWidget(_wrap(timed(ValueNotifier(200000), duration: 190000)));
+
+      expect(rich('3:10.0 / 3:10.0'), findsOneWidget);
+    });
+
+    testWidgets('follows each tick', (tester) async {
+      final position = ValueNotifier(5100);
+      await tester.pumpWidget(_wrap(timed(position)));
+
+      position.value = 6000;
+      await tester.pump();
+
+      expect(rich('0:06.0 / 3:15.0'), findsOneWidget);
+    });
+
+    testWidgets('a new delay shows at once, with no tick (ALT-09)',
+        (tester) async {
+      final position = ValueNotifier(5100);
+      await tester.pumpWidget(_wrap(timed(position)));
+
+      await tester.pumpWidget(_wrap(timed(position, delay: 6000)));
+
+      expect(rich('0:00.0 / 3:15.0'), findsOneWidget);
+      expect(rich('entra em 0:00.9'), findsOneWidget);
+    });
+
+    testWidgets('a muted track keeps the time at full opacity (ALT-10)',
+        (tester) async {
+      await tester.pumpWidget(_wrap(timed(ValueNotifier(5100), muted: true)));
+
+      final faded = find.ancestor(
+        of: rich('0:05.1 / 3:15.0'),
+        matching: find.byWidgetPredicate((w) =>
+            (w is Opacity && w.opacity < 1) ||
+            (w is FadeTransition && w.opacity.value < 1)),
+      );
+      expect(faded, findsNothing);
+    });
+
+    testWidgets('the screen reader reads "Tempo de Tenor: …" (ALT-11)',
+        (tester) async {
+      final handle = tester.ensureSemantics();
+      final position = ValueNotifier(5100);
+      await tester
+          .pumpWidget(_wrap(timed(position, delay: 1200, duration: 193800)));
+
+      expect(
+        find.bySemanticsLabel('Tempo de Tenor: 0:03.9 de 3:13.8'),
+        findsOneWidget,
+      );
+      expect(
+        tester.getSemantics(
+            find.bySemanticsLabel('Tempo de Tenor: 0:03.9 de 3:13.8')),
+        isSemantics(isLiveRegion: false),
+      );
+
+      position.value = 400;
+      await tester.pump();
+      expect(find.bySemanticsLabel('Tempo de Tenor: entra em 0:00.8'),
+          findsOneWidget);
+
+      await tester.pumpWidget(_wrap(timed(position, duration: null)));
+      position.value = 5100;
+      await tester.pump();
+      expect(find.bySemanticsLabel('Tempo de Tenor: 0:05.1'), findsOneWidget);
+      handle.dispose();
     });
   });
 
@@ -222,6 +407,10 @@ void main() {
               TrackAlignRow(
                 naipe: naipe,
                 startDelayMs: 0,
+                position: ValueNotifier(0),
+                loopStartMs: 0,
+                loopEndMs: 15000,
+                trackDurationMs: null,
                 muted: false,
                 solo: false,
                 onOffsetChanged: (_) {},

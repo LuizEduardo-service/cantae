@@ -2068,6 +2068,36 @@ abstract class AppLocalizations {
   /// **'Atraso de {name}'**
   String delayOf(String name);
 
+  /// No description provided for @trackTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'{position} / {duration}'**
+  String trackTime(String position, String duration);
+
+  /// No description provided for @trackEntersIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'entra em {time}'**
+  String trackEntersIn(String time);
+
+  /// No description provided for @trackTimeOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tempo de {name}: {position} de {duration}'**
+  String trackTimeOf(String name, String position, String duration);
+
+  /// No description provided for @trackPositionOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tempo de {name}: {position}'**
+  String trackPositionOf(String name, String position);
+
+  /// No description provided for @trackEntersOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tempo de {name}: entra em {time}'**
+  String trackEntersOf(String name, String time);
+
   /// No description provided for @listenInLoop.
   ///
   /// In pt, this message translates to:

@@ -83,17 +83,17 @@ T1 → T2 → T3 → T4 → T5
 
 ---
 
-### T3: Row shows each track's time [ ]
+### T3: Row shows each track's time [x]
 
-**What**: `TrackAlignRow` gets `position`, `loopStartMs`, `loopEndMs`, `trackDurationMs`. Under the waveform: `posição / duração` in Geist Mono (`TrackAlignDuration.format`), "entra em {tempo}" before the track enters, the position capped at the duration, full opacity when muted, semantics "Tempo de {naipe}: …" with no live region. New ARB keys. Only the time text listens to `position`.
+**What**: `TrackAlignRow` gets `position`, `loopStartMs`, `loopEndMs`, `trackDurationMs`. Under the waveform: `posição / duração` in Geist Mono (`TrackAlignDuration.format`), "entra em {tempo}" before the track enters, the position capped at the duration, full opacity when muted, semantics "Tempo de {naipe}: …" with no live region. New ARB keys. Only the time text listens to `position`. The screen passes the new props here (required props; the screen must compile), and its "Testar trecho" tests scroll to the fields, now below the taller rows.
 **Where**: `lib/presentation/widgets/track_align_row.dart`, `lib/l10n/app_pt.arb` (+ generated)
 **Depends on**: T2
 **Requirement**: ALT-01..06, ALT-09..11
 
 **Done when**:
 
-- [ ] Failure modes listed in the test file before the code
-- [ ] Each AC clause has its own assertion (L-038)
+- [x] Failure modes listed in the test file before the code
+- [x] Each AC clause has its own assertion (L-038)
 
 **Tests**: widget
 **Gate**: quick

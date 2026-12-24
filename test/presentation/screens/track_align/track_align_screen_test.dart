@@ -372,6 +372,8 @@ void main() {
         expect(find.text('Soprano'), findsOneWidget);
         expect(find.text('Contralto'), findsOneWidget);
         expect(find.text('Tenor'), findsNothing);
+        await tester.scrollUntilVisible(find.text('Fim'), 200,
+            scrollable: find.byType(Scrollable).first);
         expect(find.text('Início'), findsOneWidget);
         expect(find.text('Fim'), findsOneWidget);
         expect(find.text('Ouvir em loop'), findsOneWidget);
@@ -416,6 +418,12 @@ void main() {
               tester.element(find.byType(TrackAlignScreen)))
           .read(trackAlignProvider('song-1'));
 
+      // Taller rows (track time, ALT-01) push the fields past the lazy list's
+      // first build.
+      Future<void> toLoop(WidgetTester tester) =>
+          tester.scrollUntilVisible(find.text('Fim'), 200,
+              scrollable: find.byType(Scrollable).first);
+
       Future<void> submit(WidgetTester tester, String label, String digits,
           {bool done = true}) async {
         await tester.enterText(field(label), digits);
@@ -431,6 +439,7 @@ void main() {
             engine: _FakeAudioPlaybackEngine(),
             repo: _FakeSongRepository(initialSong: _songWith())));
         await tester.pumpAndSettle();
+        await toLoop(tester);
         expect(find.text('00:02.0'), findsOneWidget);
 
         await submit(tester, 'Início', '00010', done: false);
@@ -451,6 +460,7 @@ void main() {
             engine: _FakeAudioPlaybackEngine(),
             repo: _FakeSongRepository(initialSong: _songWith())));
         await tester.pumpAndSettle();
+        await toLoop(tester);
 
         await submit(tester, 'Fim', '00120'); // 12 s on a 10 s song
         await tester.pump();
@@ -470,6 +480,7 @@ void main() {
             engine: _FakeAudioPlaybackEngine(),
             repo: _FakeSongRepository(initialSong: _songWith())));
         await tester.pumpAndSettle();
+        await toLoop(tester);
 
         await tester.enterText(field('Início'), '00050');
         await tester.tap(field('Fim')); // the start leaves, pushing the end
@@ -488,6 +499,7 @@ void main() {
             engine: _FakeAudioPlaybackEngine(),
             repo: _FakeSongRepository(initialSong: _songWith())));
         await tester.pumpAndSettle();
+        await toLoop(tester);
 
         await submit(tester, 'Início', '00999'); // 00:99.9
         expect(state(tester).loopStartMs, 0);

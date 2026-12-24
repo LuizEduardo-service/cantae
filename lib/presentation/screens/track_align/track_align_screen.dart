@@ -311,6 +311,10 @@ class _LoadedScaffold extends StatelessWidget {
               division: track.division,
               startDelayMs:
                   state.startDelayMsByTrackId[track.id] ?? track.startDelayMs,
+              position: notifier.position,
+              loopStartMs: state.loopStartMs,
+              loopEndMs: state.loopEndMs,
+              trackDurationMs: state.trackDurationMsByTrackId[track.id],
               muted: state.mutedByTrackId[track.id] ?? false,
               solo: state.soloTrackId == track.id,
               onOffsetChanged: (ms) => notifier.setOffset(track.id, ms),

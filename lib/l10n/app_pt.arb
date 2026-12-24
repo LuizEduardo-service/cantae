@@ -833,6 +833,61 @@
       }
     }
   },
+  "trackTime": "{position} / {duration}",
+  "@trackTime": {
+    "placeholders": {
+      "position": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trackEntersIn": "entra em {time}",
+  "@trackEntersIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trackTimeOf": "Tempo de {name}: {position} de {duration}",
+  "@trackTimeOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "position": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trackPositionOf": "Tempo de {name}: {position}",
+  "@trackPositionOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "position": {
+        "type": "String"
+      }
+    }
+  },
+  "trackEntersOf": "Tempo de {name}: entra em {time}",
+  "@trackEntersOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "listenInLoop": "Ouvir em loop",
   "saveDelays": "Salvar atrasos",
   "delaysSaveFailed": "Não foi possível salvar os atrasos.",

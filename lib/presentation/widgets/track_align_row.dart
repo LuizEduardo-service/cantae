@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
@@ -8,6 +9,7 @@ import '../../domain/entities/naipe.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
+import 'mono_numbers_text.dart';
 import 'mute_solo_toggle.dart';
 import 'naipe_labels.dart';
 import 'time_code_field.dart';
@@ -40,6 +42,10 @@ class TrackAlignRow extends StatefulWidget {
     super.key,
     required this.naipe,
     required this.startDelayMs,
+    required this.position,
+    required this.loopStartMs,
+    required this.loopEndMs,
+    required this.trackDurationMs,
     required this.muted,
     required this.solo,
     required this.onOffsetChanged,
@@ -57,6 +63,15 @@ class TrackAlignRow extends StatefulWidget {
   /// The named custom naipe, shown with its name and neutral badge.
   final CustomNaipe? customNaipe;
   final int startDelayMs;
+
+  /// Timeline position (the screen's clock); only the time line and the
+  /// waveform listen to it (ALT-19).
+  final ValueListenable<int> position;
+  final int loopStartMs;
+  final int loopEndMs;
+
+  /// The file's own duration; `null` shows only the position (ALT-05).
+  final int? trackDurationMs;
   final bool muted;
   final bool solo;
   final ValueChanged<int> onOffsetChanged;
@@ -171,8 +186,76 @@ class _TrackAlignRowState extends State<TrackAlignRow> {
               color: colors.accent,
             ),
           ),
+          const SizedBox(height: CantaeSpacing.space1),
+          _TrackTime(
+            name: name,
+            position: widget.position,
+            startDelayMs: widget.startDelayMs,
+            durationMs: widget.trackDurationMs,
+          ),
         ],
       ),
+    );
+  }
+}
+
+/// `posição / duração` of one track, its delay already subtracted, and
+/// "entra em" before it enters (ALT-01..06, ALT-11). Muting never dims it.
+class _TrackTime extends StatelessWidget {
+  const _TrackTime({
+    required this.name,
+    required this.position,
+    required this.startDelayMs,
+    required this.durationMs,
+  });
+
+  final String name;
+  final ValueListenable<int> position;
+  final int startDelayMs;
+  final int? durationMs;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<CantaeColors>()!;
+    final l10n = context.l10n;
+    return ValueListenableBuilder<int>(
+      valueListenable: position,
+      builder: (context, timelineMs, _) {
+        final duration = durationMs;
+        var localMs = max(0, timelineMs - startDelayMs);
+        if (duration != null) localMs = min(localMs, duration);
+        final at = TrackAlignDuration.format(localMs);
+        final waitMs = startDelayMs - timelineMs;
+        final wait = waitMs > 0 ? TrackAlignDuration.format(waitMs) : null;
+        final shown = duration == null
+            ? at
+            : l10n.trackTime(at, TrackAlignDuration.format(duration));
+        final spoken = wait != null
+            ? l10n.trackEntersOf(name, wait)
+            : duration == null
+                ? l10n.trackPositionOf(name, at)
+                : l10n.trackTimeOf(
+                    name, at, TrackAlignDuration.format(duration));
+        return Semantics(
+          label: spoken,
+          excludeSemantics: true,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: CantaeSpacing.space2,
+            children: [
+              MonoNumbersText(
+                shown,
+                style: CantaeTypography.mono.copyWith(color: colors.text),
+              ),
+              if (wait != null)
+                MonoNumbersText(
+                  l10n.trackEntersIn(wait),
+                  style: CantaeTypography.caption.copyWith(color: colors.text2),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
