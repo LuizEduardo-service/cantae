@@ -255,14 +255,10 @@ class _SingerRoomScreenState extends ConsumerState<SingerRoomScreen> {
         }
       },
       child: CantaeScaffold(
-        // NavPill fills the width it gets; here it takes only its label's, so
-        // the status shares the top line.
-        topLeft: IntrinsicWidth(
-          child: NavPill(
-            variant: NavPillVariant.exit,
-            label: context.l10n.leave,
-            onTap: state.inRoom ? _confirmLeave : null,
-          ),
+        topLeft: NavPill(
+          variant: NavPillVariant.exit,
+          label: context.l10n.leave,
+          onTap: state.inRoom ? _confirmLeave : null,
         ),
         topRight: state.inRoom
             ? StatusPill(

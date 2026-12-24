@@ -27,7 +27,7 @@ Barra inferior com as 3 abas: Biblioteca (`library_music`), Ensaiar (`groups`), 
 ### `NavPill`
 Pílula de navegação no topo.
 - Variantes: `back` ("‹ Biblioteca", "‹ Voltar"), `exit` ("Sair"), `cancel` ("Cancelar"), `action` ("Exportar", "Importar").
-- Altura mínima 48 (`minTouchTarget`), fundo `fillMuted`, texto `label` 15/500; cresce com a fonte.
+- Altura mínima 48 (`minTouchTarget`), fundo `fillMuted`, texto `label` 15/500; cresce com a fonte. Largura do próprio rótulo mais o respiro (mínimo 48), nunca a largura toda que recebe; rótulo maior que o espaço quebra dentro dele.
 - `exit` em sala abre `ConfirmSheet` antes de sair.
 - Sem `onTap`, fica desabilitada: texto `textDisabled` e semântica "não habilitado". Usar junto de uma frase que explique o motivo (ex.: banner "Sem faixas para ouvir" no Editor de letra).
 - Leitor de tela: lê o rótulo uma vez (o `Text` visível não se soma ao rótulo) e mantém a ação de tocar. Vale também para os botões e o `SegmentedControl`.

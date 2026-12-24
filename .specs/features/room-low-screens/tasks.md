@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/room-low-screens/spec.md`
 **Design**: `.specs/features/room-low-screens/design.md`
 **Branch**: `feature/room-low-screens`
-**Status**: In Progress (Phases 1-3 done)
+**Status**: Done (all phases)
 
 ---
 
@@ -205,7 +205,7 @@ T9
 
 ---
 
-### T9: NavPill hugs its label [ ]
+### T9: NavPill hugs its label [x]
 
 **What**: `NavPill` sizes to its content (min 48×48); remove the `IntrinsicWidth` around the Cantor's `NavPill`; COMPONENTS.md describes the width. Widget test: inside a 360 dp parent the pill is narrower than the parent and ≥ 48×48.
 **Where**: `lib/presentation/widgets/nav_pill.dart`
@@ -214,8 +214,8 @@ T9
 
 **Done when**:
 
-- [ ] Failure modes listed in the test before the code
-- [ ] Every screen matrix stays green (build gate)
+- [x] Failure modes listed in the test before the code
+- [x] Every screen matrix stays green (build gate)
 
 **Tests**: widget
 **Gate**: build

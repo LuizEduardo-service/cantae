@@ -175,6 +175,53 @@ void main() {
       expect(size.height, greaterThanOrEqualTo(44));
       expect(size.width, greaterThanOrEqualTo(44));
     });
+
+    // Width (RLS-18). Failure modes: (1) the pill fills every width it is
+    // given, pushing what sits beside it to another line; (2) hugging the
+    // label shrinks a short pill below the 48 dp touch target; (3) a label
+    // longer than the parent overflows instead of wrapping inside it.
+    Widget inWidth(double width, String label) => _wrap(
+          SizedBox(
+            width: width,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: NavPill(
+                variant: NavPillVariant.exit,
+                label: label,
+                onTap: () {},
+              ),
+            ),
+          ),
+          theme: AppTheme.light,
+        );
+
+    testWidgets('takes only its label width inside a 360 dp parent (RLS-18)',
+        (tester) async {
+      await tester.pumpWidget(inWidth(360, 'Sair'));
+
+      final pill = tester.getSize(find.byType(NavPill));
+      final text = tester.getSize(find.text('Sair'));
+      expect(pill.width, lessThan(360));
+      expect(pill.width, lessThanOrEqualTo(text.width + 2 * 16 + 0.5));
+    });
+
+    testWidgets('a one-letter label keeps a 48x48 touch target (RLS-18)',
+        (tester) async {
+      await tester.pumpWidget(inWidth(360, 'X'));
+
+      final pill = tester.getSize(find.byType(NavPill));
+      expect(pill.width, greaterThanOrEqualTo(48));
+      expect(pill.height, greaterThanOrEqualTo(48));
+    });
+
+    testWidgets('a label wider than its parent wraps inside it (RLS-18)',
+        (tester) async {
+      await tester.pumpWidget(inWidth(120, 'Voltar para a biblioteca'));
+
+      expect(tester.takeException(), isNull);
+      expect(
+          tester.getSize(find.byType(NavPill)).width, lessThanOrEqualTo(120));
+    });
   });
 
   testWidgets(

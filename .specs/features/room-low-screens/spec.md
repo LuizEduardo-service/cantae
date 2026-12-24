@@ -144,10 +144,10 @@ Em celulares de 640 dp de altura com fonte de 130% a 200%, e em alguns estados r
 | RLS-15 | P1: Testes estáveis | Tasks (T7) | Implemented |
 | RLS-16 | P1: Testes estáveis | Tasks (T8) | Implemented |
 | RLS-17 | Edge | Tasks (T8) | Implemented |
-| RLS-18 | P2: NavPill | Tasks | Pending |
-| RLS-19 | P2: NavPill | Tasks | Pending |
-| RLS-20 | P2: NavPill | Tasks | Pending |
-| RLS-21 | P2: NavPill | Tasks | Pending |
+| RLS-18 | P2: NavPill | Tasks (T9) | Implemented |
+| RLS-19 | P2: NavPill | Tasks (T9) | Implemented |
+| RLS-20 | P2: NavPill | Tasks (T9) | Implemented |
+| RLS-21 | P2: NavPill | Tasks (T9) | Implemented |
 
 **Coverage:** 21 total, 21 mapped to tasks, 0 unmapped
 
