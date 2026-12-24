@@ -11,7 +11,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Spec**: `.specs/features/mute-listen/spec.md`
 **Design**: inline. New `ListenToggle` (`widgets/listen_toggle.dart`): `naipeName`, `listening`, `onTap`; height `minTouchTarget`, width fixed to the wider of "Ouvir"/"Mudo" (icon + label) at the current text scale, measured with `TextPainter` like the row's name. `TrackAlignRow` drops `solo`/`onSoloChanged` and the two `MuteSoloToggle`s; `muted` drives the name color and the toggle. `TrackAlignNotifier` drops `soloTrackId`/`setSolo`. `MuteSoloToggle` stays for `MixTrackRow`. Engine untouched. No new dependency.
 **Branch**: `feature/mute-listen`
-**Status**: Fix round 2 (Verifier iteration 2 FAIL: M15 survived)
+**Status**: Done (Verifier iteration 3 PASS, 2026-12-24)
 
 ---
 

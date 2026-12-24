@@ -103,18 +103,18 @@ No Alinhar entradas cada faixa tem dois botões de uma letra: "M" (mudo) e "S" (
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| LST-01 | P1: Um botão de som por faixa | Tasks (T2) | Implemented |
-| LST-02 | P1: Um botão de som por faixa | Tasks (T1) | Implemented |
-| LST-03 | P1: Um botão de som por faixa | Tasks (T1) | Implemented |
-| LST-04 | P1: Um botão de som por faixa | Tasks (T2) | Implemented |
-| LST-05 | P1: Um botão de som por faixa | Tasks (T1) | Implemented |
-| LST-06 | P1: Um botão de som por faixa | Tasks (T1) | Implemented |
-| LST-07 | P1: Um botão de som por faixa | Tasks (T2) | Implemented |
-| LST-08 | P1: Um botão de som por faixa | Tasks (T2) | Implemented |
-| LST-09 | P1: Sem solo no alinhamento | Tasks (T3) | Implemented |
-| LST-10 | P1: Sem solo no alinhamento | Tasks (T2) | Implemented |
-| LST-11 | P1: Sem solo no alinhamento | Tasks (T3) | Implemented |
-| LST-12 | P2: Instrução da tela | Tasks (T4) | Implemented |
+| LST-01 | P1: Um botão de som por faixa | Execute | Verified |
+| LST-02 | P1: Um botão de som por faixa | Execute | Verified |
+| LST-03 | P1: Um botão de som por faixa | Execute | Verified |
+| LST-04 | P1: Um botão de som por faixa | Execute | Verified |
+| LST-05 | P1: Um botão de som por faixa | Execute | Verified |
+| LST-06 | P1: Um botão de som por faixa | Execute | Verified |
+| LST-07 | P1: Um botão de som por faixa | Execute | Verified |
+| LST-08 | P1: Um botão de som por faixa | Execute | Verified |
+| LST-09 | P1: Sem solo no alinhamento | Execute | Verified |
+| LST-10 | P1: Sem solo no alinhamento | Execute | Verified |
+| LST-11 | P1: Sem solo no alinhamento | Execute | Verified |
+| LST-12 | P2: Instrução da tela | Execute | Verified |
 
 **Coverage:** 12 total, 12 mapped to tasks, 0 unmapped
 

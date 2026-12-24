@@ -157,6 +157,10 @@
 
 Snapshot 2026-12-19. Phase 5 (UI): every feature below is verified (`validate_state.py` PASS) and merged to `develop`: **theme-tokens**, **library-screen**, **song-detail-screen**, **track-align-screen**, **lyrics-editor**, **solo-player**, **solo-metronome**, **background-audio**, **stabilize-flaky-tests**, **rehearsal-history**, **track-upload**, **fix/phase-5-state-debts**, **room-entry**, **rehearsal-room**, **rehearsal-room-controls**, **room-visitor**, **profile-privacy**, **cantae-package** (pushed up to `9afb077`) and **studio** (merged locally, **not pushed**).
 
+- **mute-listen** (epic #16 step 6, issue #4; branch `feature/mute-listen`, not merged, not pushed): 7 tasks (4 + 3 validation fixes), inline.
+  - Alinhar entradas: the M/S buttons become one `ListenToggle` per track ("Ouvir"/"Mudo", switch "Som de {naipe}", fixed width); no solo in the row or `TrackAlignNotifier`; muted name in `text2`; delay and button drop below the name together; new instruction text. `MuteSoloToggle` stays in `MixTrackRow`.
+  - Verifier: 3 iterations. 1: the all-muted edge case had no test (M14). 2: the fake's `pause()` recorded nothing (M15). 3: PASS, 12/12 requirements, 10/10 mutants, 3227 tests. Report: `.specs/features/mute-listen/validation.md`. ui-reviewer: approved, only severity 1 notes ("Ouvir" reads like an action; isolating one track now takes N−1 taps).
+
 - **studio:** 32 tasks (27 + 5 validation fixes), executed inline in sequence on `feature/phase-5-studio`. Cuts one long recording into per-naipe tracks of a song (UI_SPEC Studio section).
   - Audio cutting via `ffmpeg_kit_flutter_new_audio` behind the `AudioToolkit` port (AD-023); extraction writes to a temp folder and lands in `library/` only when complete; leaving mid-extraction cancels it.
   - Draft per song (source, waveform, segments) persists across restarts, stays out of shares, and is discarded with its song; Detalhe shows a pending-cut banner; route `/studio/:id`; system back asks before leaving.
