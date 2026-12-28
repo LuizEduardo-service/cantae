@@ -42,6 +42,7 @@ Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no 
 - **Sem altura fixa.** O layout usa o espaço que o aparelho dá. A área útil real de um celular fica entre 640 e 700 de altura com as barras do sistema.
 - **Cartões dentro da área que rola não encolhem.** Eles têm a altura do próprio conteúdo; quem rola é a área, não o cartão.
 - **Linhas quebram com a fonte.** Com fonte grande, botões, selos e números de uma linha de lista descem para a linha de baixo. O texto nunca é cortado nem quebrado no meio da palavra.
+- **Rodapé com dois botões:** lado a lado enquanto os rótulos cabem; senão, empilhados com a ação principal embaixo (`COMPONENTS.md`, `FooterButtonPair`).
 - **Limites de crescimento da fonte:** títulos até 1,6×; rótulos da barra inferior até a maior escala em que os três cabem inteiros (`DESIGN_SYSTEM.md` §3); selos de naipe e números grandes (código da sala, tempos do seletor) até 1,3×; o resto acompanha a fonte do sistema até 2×.
 - **Toast:** no alto da tela nas telas de ensaio (salas e Modo solo), para não cobrir os controles na zona do polegar; nas demais, acima do rodapé, sem cobri-lo (`COMPONENTS.md`, `Toast`).
 - **Naipe sempre com cor, letra e nome.** No seletor de naipe, o nome completo (Soprano, Contralto…) aparece abaixo da letra.
@@ -57,6 +58,7 @@ Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no 
 - **Passo 3:** título "Nas salas"; `CantaeSwitch` "Mostrar meu nome nas salas" (ligado); nota "Desligado, o Mestre vê "Cantor sem nome" quando você pede para entrar. Dá para mudar depois no Perfil." Rodapé: [S] Voltar · [P] Começar.
 - **Validação:** nome de 1 a 40 caracteres, sem contar espaços nas pontas; com o nome vazio, Continuar fica desabilitado com a dica "Digite seu nome para continuar.".
 - **Voltar:** Voltar e o voltar do sistema recuam um passo mantendo o que foi digitado; só o passo 1 sai do app.
+- **Rolagem:** cada passo abre no topo, mesmo que o anterior tenha sido rolado.
 - **Foto:** JPG, PNG ou HEIC até 10 MB; outra escolha mostra o toast "Escolha uma foto JPG, PNG ou HEIC de até 10 MB."; cancelar não muda nada.
 - **Estados:** salvando (Começar com carregamento, Voltar desabilitado); falha ao salvar: fica no passo 3 com o toast "Não deu para salvar. Tente de novo.". Sem estados de rede.
 

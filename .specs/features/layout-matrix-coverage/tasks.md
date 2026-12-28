@@ -45,8 +45,10 @@ T1
 
 ### Phase 2: Library and solo screens
 
+T12 and T13 were added while doing T2 (see their notes).
+
 ```
-T2 → T3 → T4 → T5 → T6
+T12 → T13 → T2 → T3 → T4 → T5 → T6
 ```
 
 ### Phase 3: Import, privacy and room screens
@@ -86,11 +88,68 @@ T7 → T8 → T9 → T10 → T11
 
 ---
 
+### T12: prepare hook in the layout matrix
+
+**What**: `expectLayoutMatrix` takes an async `prepare` that reaches the state to check (taps, typing) in every cell before the checks.
+**Where**: `test/helpers/layout_matrix.dart`
+**Depends on**: None
+**Reuses**: -
+**Requirement**: LMX-01, LMX-13, LMX-15
+
+Added during T2: onboarding steps 2 and 3, the chosen conflict option and the typed "APAGAR" are private state reached only by taps, and the matrix pumped a fresh widget per cell with no way to tap.
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [x] `prepare` runs in all 24 cells, before the checks (helper tests red first)
+- [x] Gate check passes: quick (`flutter test test/helpers/layout_matrix_test.dart`)
+- [x] Test count: 14 helper tests (12 + 2), all passing
+
+**Tests**: widget
+**Gate**: quick
+
+**Commit**: `test(layout): reach a tapped state before the matrix checks`
+
+---
+
+### T13: FooterButtonPair component
+
+**What**: Secondary + primary footer buttons side by side at 1:2 while both labels fit, else stacked full width with the primary below.
+**Where**: `lib/presentation/widgets/footer_button_pair.dart`
+**Depends on**: T12
+**Reuses**: `SecondaryButton`, `PrimaryButton`, `CantaeSpacing.space2`
+**Requirement**: LMX-01, LMX-20, LMX-21
+
+Added during T2: at 320 dp and 200 % "Voltar" needs 82 dp and gets 67; an even split cuts "Continuar". User decision (2026-12-28): stack, primary below.
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `flutter-ui-ux`
+
+**Done when**:
+
+- [x] Failure modes listed first, then the widget, then its tests (red first)
+- [x] `COMPONENTS.md` documents it
+- [x] Gate check passes: quick (`flutter test test/presentation/widgets/footer_button_pair_test.dart`)
+- [x] Test count: 5 tests, all passing
+
+**Tests**: widget
+**Gate**: quick
+
+**Commit**: `feat(widgets): add FooterButtonPair, stacked when a label would be cut`
+
+---
+
 ### T2: Matrix for the Primeiro uso
 
 **What**: Matrix test for onboarding steps 1, 2 and 3.
 **Where**: `test/presentation/screens/onboarding/onboarding_screen_test.dart`
-**Depends on**: None
+**Depends on**: T13
 **Reuses**: `expectLayoutMatrix`, `expectTextNotCut`, the file's fakes
 **Requirement**: LMX-01, LMX-20, LMX-25
 
@@ -99,11 +158,13 @@ T7 → T8 → T9 → T10 → T11
 - MCP: NONE
 - Skill: `flutter-ui-ux` (only if a fix is needed)
 
+Found by the matrix, fixed red first: the footer cut "Voltar" at 320 dp and 200 % (now `FooterButtonPair`, T13); step 3 opened at step 2's scroll, its title above the screen (each step now has its own scroll view).
+
 **Done when**:
 
-- [ ] Three matrix tests (one per step) pass; any fix made red first (LMX-21 if behavior would change)
-- [ ] Gate check passes: quick
-- [ ] Test count: file count + 3, all passing
+- [x] Three matrix tests (one per step) pass; any fix made red first (LMX-21 if behavior would change)
+- [x] Gate check passes: quick
+- [x] Test count: 15 in the file (12 + 3), all passing
 
 **Tests**: widget
 **Gate**: quick
@@ -352,7 +413,7 @@ T7 → T8 → T9 → T10 → T11
 Phase 1 → Phase 2 → Phase 3
 
 Phase 1:  T1
-Phase 2:  T2 → T3 → T4 → T5 → T6
+Phase 2:  T12 → T13 → T2 → T3 → T4 → T5 → T6
 Phase 3:  T7 → T8 → T9 → T10 → T11
 ```
 
@@ -368,7 +429,9 @@ Phase 3:  T7 → T8 → T9 → T10 → T11
 | Task | Depends On (task body) | Diagram Shows | Status |
 | --- | --- | --- | --- |
 | T1 | None | none | ✅ Match |
-| T2 | None | none | ✅ Match |
+| T12 | None | none | ✅ Match |
+| T13 | T12 | T12 → T13 | ✅ Match |
+| T2 | T13 | T13 → T2 | ✅ Match |
 | T3 | T2 | T2 → T3 | ✅ Match |
 | T4 | T3 | T3 → T4 | ✅ Match |
 | T5 | T4 | T4 → T5 | ✅ Match |
@@ -384,4 +447,6 @@ Phase 3:  T7 → T8 → T9 → T10 → T11
 | Task | Code Layer Created/Modified | Matrix Requires | Task Says | Status |
 | --- | --- | --- | --- | --- |
 | T1 | Dead code removal | none | none | ✅ OK |
+| T12 | Test helper | widget | widget | ✅ OK |
+| T13 | Shared widget | widget | widget | ✅ OK |
 | T2–T11 | Presentation screen test (+ layout fix) | widget | widget | ✅ OK |

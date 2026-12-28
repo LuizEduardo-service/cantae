@@ -30,6 +30,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../fixtures/profile_fakes.dart';
 import '../../../fixtures/room_fakes.dart';
+import '../../../helpers/geist_fonts.dart';
+import '../../../helpers/layout_matrix.dart';
 
 /// Holds "Começar" until [gate] completes and counts the saves.
 class _SlowProfiles extends InMemoryLocalProfiles {
@@ -341,4 +343,66 @@ void main() {
       expect(find.text('Passo 2 de 3'), findsOneWidget);
     });
   }
+
+  // Real glyph widths: the default test font would cut every label.
+  group('with Geist', () {
+    setUpAll(loadGeistFonts);
+
+    // LMX-01, LMX-20, LMX-25: each step in 4 sizes x 3 font scales x 2 themes,
+    // title and footer labels whole, the primary action on screen unscrolled.
+    for (final (step, title, footer, reach) in [
+      (
+        1,
+        'Tudo fica neste aparelho',
+        ['Continuar'],
+        (WidgetTester _) async {},
+      ),
+      (
+        2,
+        'Como o grupo vai te chamar?',
+        ['Voltar', 'Continuar'],
+        (WidgetTester tester) async {
+          await _toStep2(tester);
+          await tester.enterText(find.byType(TextField), 'Ana Paula Souza');
+          await tester.pump();
+        },
+      ),
+      (
+        3,
+        'Nas salas',
+        ['Voltar', 'Começar'],
+        (WidgetTester tester) => _toStep3(tester, name: 'Ana Paula Souza'),
+      ),
+    ]) {
+      testWidgets('step $step fits every size, font scale and theme (LMX-01)',
+          (tester) async {
+        await expectLayoutMatrix(
+          tester,
+          (_) => ProviderScope(
+            overrides: [
+              localProfileRepositoryProvider.overrideWithValue(_profiles),
+              profilePhotoFilesProvider.overrideWithValue(_photos),
+            ],
+            child: const OnboardingScreen(),
+          ),
+          settle: true,
+          prepare: (_) => reach(tester),
+          verify: (combination) {
+            expect(find.text('Passo $step de 3'), findsOneWidget);
+            expectTextNotCut(tester, find.text(title));
+            // A step opens at its top, not at the previous step's scroll.
+            expect(tester.getRect(find.text(title)).top,
+                greaterThanOrEqualTo(0),
+                reason: 'title scrolled above the screen');
+            for (final label in footer) {
+              expectTextNotCut(tester, find.text(label));
+            }
+            final primary = tester.getRect(_primary(footer.last));
+            expect(primary.bottom, lessThanOrEqualTo(combination.size.height),
+                reason: 'primary action below the screen');
+          },
+        );
+      });
+    }
+  });
 }
