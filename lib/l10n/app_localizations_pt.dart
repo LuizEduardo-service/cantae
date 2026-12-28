@@ -677,12 +677,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get comingSoonTitle => 'Em breve';
-
-  @override
-  String get comingSoonBody => 'Essa tela ainda está sendo construída.';
-
-  @override
   String displayNameTooLong(int max) {
     return 'Use até $max caracteres.';
   }

@@ -120,8 +120,8 @@ O épico #16 só fecha quando toda tela foi conferida em 320×640, 360×640, 390
 | LMX-19 | P1: Telas cobertas pela matriz | Tasks | Pending |
 | LMX-20 | P1: Telas cobertas pela matriz | Tasks | Pending |
 | LMX-21 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-22 | P2: Remover a tela morta | Tasks | Pending |
-| LMX-23 | P2: Remover a tela morta | Tasks | Pending |
+| LMX-22 | P2: Remover a tela morta | T1 | Implementing |
+| LMX-23 | P2: Remover a tela morta | T1 | Implementing |
 | LMX-24 | P1: Telas cobertas pela matriz | Tasks | Pending |
 | LMX-25 | P1: Telas cobertas pela matriz | Tasks | Pending |
 

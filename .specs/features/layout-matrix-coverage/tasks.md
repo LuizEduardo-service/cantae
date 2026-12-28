@@ -74,10 +74,10 @@ T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] `grep -r ComingSoon lib test` finds nothing
-- [ ] Keys used only by the screen are gone from `app_pt.arb` and the generated files are regenerated
-- [ ] Gate check passes: build gate
-- [ ] Test count: 3264 minus the deleted coming-soon tests, all passing
+- [x] `grep -r ComingSoon lib test` finds nothing
+- [x] Keys used only by the screen are gone from `app_pt.arb` and the generated files are regenerated
+- [x] Gate check passes: build gate
+- [x] Test count: 3261 (3264 minus the 3 coming-soon tests), all passing
 
 **Tests**: none
 **Gate**: build
