@@ -108,37 +108,37 @@ O épico #16 só fecha quando toda tela foi conferida em 320×640, 360×640, 390
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| LMX-01 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-02 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-03 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-04 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-05 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-06 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-07 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-08 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-09 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-10 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-11 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-12 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-13 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-14 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-15 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-16 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-17 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-18 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-19 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-20 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-21 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-22 | P2: Remover a tela morta | Execute | Implementing |
-| LMX-23 | P2: Remover a tela morta | Execute | Implementing |
-| LMX-24 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-25 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-26 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-27 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-28 | P1: Telas cobertas pela matriz | Execute | Implementing |
-| LMX-29 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-01 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-02 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-03 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-04 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-05 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-06 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-07 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-08 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-09 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-10 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-11 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-12 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-13 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-14 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-15 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-16 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-17 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-18 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-19 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-20 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-21 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-22 | P2: Remover a tela morta | Execute | Verified |
+| LMX-23 | P2: Remover a tela morta | Execute | Verified |
+| LMX-24 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-25 | P1: Telas cobertas pela matriz | Execute | Verified (spec-precision note: screens not listed) |
+| LMX-26 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-27 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-28 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-29 | P1: Telas cobertas pela matriz | Execute | Verified |
 
-**Coverage:** 26 total, 0 mapped to tasks, 25 unmapped ⚠️
+**Coverage:** 29 total, 29 mapped to tasks, 0 unmapped. All Verified (iteration 2).
 
 ---
 
