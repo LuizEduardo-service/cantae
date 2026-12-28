@@ -298,11 +298,13 @@ Found by the matrix, fixed red first: the empty state's title cut "registrado" a
 - MCP: NONE
 - Skill: `flutter-ui-ux` (only if a fix is needed)
 
+Found by the matrix, fixed red first: at 320 dp and 200 % the `EmptyState` actions had a fixed 54 height and cut the wrapped "Escolher outro pacote"; they are now `PrimaryButton`/`SecondaryButton`, which grow. The taller block then overflowed the import body, which does not scroll; it now sits in a `SliverFillRemaining`, as the Biblioteca does (a `LayoutBuilder` inside `EmptyState` broke the Biblioteca's intrinsic sizing, so the scroll stays per screen).
+
 **Done when**:
 
-- [ ] One matrix test passes; any fix made red first
-- [ ] Gate check passes: quick
-- [ ] Test count: file count + 1, all passing
+- [x] One matrix test passes; any fix made red first
+- [x] Gate check passes: quick
+- [x] Test count: file count + 1, all passing
 
 **Tests**: widget
 **Gate**: quick

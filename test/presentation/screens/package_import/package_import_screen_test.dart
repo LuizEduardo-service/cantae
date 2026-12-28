@@ -17,6 +17,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../helpers/geist_fonts.dart';
+import '../../../helpers/layout_matrix.dart';
+
 // Failure modes (PKG-09..14, PKG-25..29, PKG-38..40): the chooser never
 // opens; a cancelled chooser shows a toast or stays here; "Verificando
 // pacote…" is missing or silent for the screen reader; a corrupt and a
@@ -451,4 +454,35 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  // LMX-12, LMX-20, LMX-24: 4 sizes x 3 font scales x 2 themes.
+  group('layout matrix', () {
+    setUpAll(loadGeistFonts);
+
+    testWidgets('an invalid package fits (LMX-12)', (tester) async {
+      await expectLayoutMatrix(
+        tester,
+        (_) => ProviderScope(
+          overrides: [
+            songPackagePickerProvider.overrideWithValue(_FakePicker()),
+            songPackageImporterProvider.overrideWithValue(_FakeImporter()
+              ..onOpen = () async =>
+                  Result.failure(PackageFailure(code: 'package.corrupt'))),
+          ],
+          child: const PackageImportScreen(),
+        ),
+        settle: true,
+        verify: (_) {
+          for (final label in [
+            'Não deu para importar',
+            _corrupt,
+            'Escolher outro pacote',
+            'Voltar à Biblioteca',
+          ]) {
+            expectTextNotCut(tester, find.text(label));
+          }
+        },
+      );
+    });
+  });
 }
