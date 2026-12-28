@@ -102,32 +102,32 @@ O épico #16 só fecha quando toda tela foi conferida em 320×640, 360×640, 390
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| LMX-01 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-02 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-03 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-04 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-05 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-06 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-07 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-08 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-09 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-10 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-11 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-12 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-13 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-14 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-15 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-16 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-17 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-18 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-19 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-20 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-21 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-22 | P2: Remover a tela morta | T1 | Implementing |
-| LMX-23 | P2: Remover a tela morta | T1 | Implementing |
-| LMX-24 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-25 | P1: Telas cobertas pela matriz | Tasks | Pending |
-| LMX-26 | P1: Telas cobertas pela matriz | Tasks | Pending |
+| LMX-01 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-02 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-03 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-04 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-05 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-06 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-07 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-08 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-09 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-10 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-11 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-12 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-13 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-14 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-15 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-16 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-17 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-18 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-19 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-20 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-21 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-22 | P2: Remover a tela morta | Execute | Implementing |
+| LMX-23 | P2: Remover a tela morta | Execute | Implementing |
+| LMX-24 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-25 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-26 | P1: Telas cobertas pela matriz | Execute | Implementing |
 
 **Coverage:** 26 total, 0 mapped to tasks, 25 unmapped ⚠️
 

@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: none (Design skipped: no new component or pattern; reuses `expectLayoutMatrix`)
-**Status**: Approved
+**Status**: Done (awaiting verification)
 
 ---
 
@@ -410,11 +410,13 @@ No layout fault found.
 - MCP: NONE
 - Skill: `flutter-ui-ux` (only if a fix is needed)
 
+No layout fault found. Build gate: the full run caught `studio_screen_test` asserting "no `PrimaryButton`" on the empty Studio, broken by `EmptyState` now using `PrimaryButton`; the assertion now names the one primary action (separate commit).
+
 **Done when**:
 
-- [ ] One matrix test passes; any fix made red first
-- [ ] Gate check passes: quick, then build (end of feature)
-- [ ] Test count: file count + 1, all passing
+- [x] One matrix test passes; any fix made red first
+- [x] Gate check passes: quick, then build (end of feature)
+- [x] Test count: file count + 1, all passing
 
 **Tests**: widget
 **Gate**: build
