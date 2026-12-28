@@ -26,9 +26,8 @@ class FooterButtonPair extends MultiChildRenderObjectWidget {
       _RenderFooterButtonPair(secondFlex);
 
   @override
-  void updateRenderObject(
-          BuildContext context, _RenderFooterButtonPair renderObject) =>
-      renderObject.secondFlex = secondFlex;
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderFooterButtonPair).secondFlex = secondFlex;
 }
 
 class _PairParentData extends ContainerBoxParentData<RenderBox> {}
