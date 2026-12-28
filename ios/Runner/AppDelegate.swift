@@ -7,7 +7,24 @@ import UIKit
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    excludeDocumentsFromBackup()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  /// Keeps the database, library and profile photo out of the iCloud backup
+  /// (PRD §11.2, QR-02). Some file operations reset the flag, and erasing all
+  /// data recreates the database, so it is reapplied at every launch.
+  private func excludeDocumentsFromBackup() {
+    let manager = FileManager.default
+    guard let documents = manager.urls(for: .documentDirectory, in: .userDomainMask).first
+    else { return }
+    let items = (try? manager.contentsOfDirectory(
+      at: documents, includingPropertiesForKeys: nil)) ?? []
+    var values = URLResourceValues()
+    values.isExcludedFromBackup = true
+    for var url in [documents] + items {
+      try? url.setResourceValues(values)
+    }
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
