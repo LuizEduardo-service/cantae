@@ -326,11 +326,13 @@ Found by the matrix, fixed red first: at 320 dp and 200 % the `EmptyState` actio
 - MCP: NONE
 - Skill: `flutter-ui-ux` (only if a fix is needed)
 
+No layout fault found; the choice is a constructor value, so no `prepare` was needed.
+
 **Done when**:
 
-- [ ] One matrix test passes; any fix made red first
-- [ ] Gate check passes: quick
-- [ ] Test count: file count + 1, all passing
+- [x] One matrix test passes; any fix made red first
+- [x] Gate check passes: quick
+- [x] Test count: file count + 1, all passing
 
 **Tests**: widget
 **Gate**: quick

@@ -15,6 +15,9 @@ import 'package:cantae/presentation/widgets/choice_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../helpers/geist_fonts.dart';
+import '../../../helpers/layout_matrix.dart';
+
 // Failure modes (PKG-20..24, PKG-38): a tile comes pre-chosen, so a tap on
 // confirm replaces the person's song; confirm is live with no choice; the
 // confirm text does not say what will happen, or "Substituir" looks like a
@@ -315,5 +318,46 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.byType(Scrollable), findsOneWidget);
+  });
+
+  // LMX-13, LMX-20: 4 sizes x 3 font scales x 2 themes, "Substituir a
+  // minha" chosen so the loss warning shows.
+  group('layout matrix', () {
+    setUpAll(loadGeistFonts);
+
+    testWidgets('the sheet with "Substituir a minha" chosen fits (LMX-13)',
+        (tester) async {
+      await expectLayoutMatrix(
+        tester,
+        (_) => Scaffold(
+          body: Align(
+            alignment: Alignment.bottomCenter,
+            child: PackageConflictSheet(
+              fileName: 'Ave Verum.cantae',
+              yours: _yours,
+              incoming: _incoming,
+              choice: PackageChoice.replace,
+              onChoose: (_) {},
+              onConfirm: () {},
+              onCancel: () {},
+            ),
+          ),
+        ),
+        verify: (_) {
+          for (final label in [
+            'Você já tem esta música',
+            'Manter as duas',
+            'Ignorar o pacote',
+            'Substituir a minha',
+            'Suas faixas, alinhamento e letra desta música serão '
+                'trocados pelos do pacote.',
+            'Substituir minha música',
+            'Cancelar',
+          ]) {
+            expectTextNotCut(tester, find.text(label));
+          }
+        },
+      );
+    });
   });
 }
