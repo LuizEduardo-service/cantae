@@ -898,7 +898,8 @@ void main() {
 
   // LMX-07, LMX-08, LMX-20, LMX-24, LMX-25: 4 sizes x 3 scales x 2 themes.
   group('layout matrix', () {
-    setUpAll(loadGeistFonts);
+    // The time labels are Geist Mono: see loadGeistFonts on textContrast.
+    setUpAll(() => loadGeistFonts(mono: false));
 
     Widget screen(_FakeSongRepository repo) => ProviderScope(
           overrides: [
