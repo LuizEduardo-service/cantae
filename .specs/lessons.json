@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 94,
+  "next_id": 96,
   "lessons": [
     {
       "id": "L-003",
@@ -1649,6 +1649,42 @@
       ],
       "created": "2026-12-28T14:28:58Z",
       "last_seen": "2026-12-28T14:28:58Z"
+    },
+    {
+      "id": "L-094",
+      "key": "surviving_mutant::when a trigger ors several sources write one test per source so dropping any one fails",
+      "text": "When a trigger ORs several sources, write one test per source so dropping any one fails",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "layout-matrix-coverage"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "solo_player_screen.dart:461 M9 (tests)"
+      ],
+      "created": "2026-12-28T15:47:16Z",
+      "last_seen": "2026-12-28T15:47:16Z"
+    },
+    {
+      "id": "L-095",
+      "key": "surviving_mutant::when code takes a coarse step then a fine one test a case where the coarse step alone falls short",
+      "text": "When code takes a coarse step then a fine one, test a case where the coarse step alone falls short",
+      "signal": "surviving_mutant",
+      "scope": "tests",
+      "status": "candidate",
+      "features": [
+        "layout-matrix-coverage"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "solo_player_screen.dart:465-468 M10 (tests)"
+      ],
+      "created": "2026-12-28T15:47:17Z",
+      "last_seen": "2026-12-28T15:47:17Z"
     }
   ]
 }

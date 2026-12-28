@@ -558,6 +558,18 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: LMX-25 (specs)
 - last seen: 2026-12-28T14:28:58Z
 
+### L-094 - When a trigger ORs several sources, write one test per source so dropping any one fails
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: layout-matrix-coverage
+- evidence: solo_player_screen.dart:461 M9 (tests)
+- last seen: 2026-12-28T15:47:16Z
+
+### L-095 - When code takes a coarse step then a fine one, test a case where the coarse step alone falls short
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests` · harmful: 0
+- features: layout-matrix-coverage
+- evidence: solo_player_screen.dart:465-468 M10 (tests)
+- last seen: 2026-12-28T15:47:17Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
