@@ -51,6 +51,55 @@ jobs:
       - name: Testes (unidade, widget e E2E de test/e2e)
         run: flutter test --reporter=expanded
 
+  # Pega quebra de configuração nativa (manifesto, Gradle, Info.plist, Swift) antes do merge.
+  build-android:
+    name: Build Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+
+      # AGP 9 e android/app/build.gradle.kts pedem Java 17.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.6
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Código gerado (drift)
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: APK de debug
+        run: flutter build apk --debug
+
+  build-ios:
+    name: Build iOS (sem assinatura)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.6
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Código gerado (drift)
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: App iOS sem assinatura
+        run: flutter build ios --debug --no-codesign
+
   dependencies:
     name: Dependências com vulnerabilidade conhecida
     uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.8.0
