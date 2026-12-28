@@ -159,7 +159,7 @@ T5 → T6
 **Done when**:
 
 - [ ] Goldens generated and matching locally and on CI (Linux)
-- [ ] Gate check passes: build
+- [x] Gate check passes: build
 
 **Tests**: golden
 **Gate**: build
