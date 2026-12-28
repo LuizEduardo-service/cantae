@@ -57,6 +57,12 @@ Rótulo de seção ("Naipes", "Seus dados"). `caption` 13/600 `text2`. Pode ter 
 ### `SecondaryButton`
 Fundo `fillSecondary`, texto `text`. Mesmas medidas do primário.
 
+### `FooterButtonPair`
+Rodapé com um botão secundário e um principal (ex.: Voltar · Continuar).
+- Lado a lado, 1:2 (secundário · principal), com 8 entre eles, enquanto os dois rótulos cabem inteiros.
+- Se um rótulo não cabe (palavra única com fonte grande, ex.: 320 dp a 200%), empilha na largura toda: secundário em cima, principal embaixo, na zona do polegar.
+- A decisão é medida pela largura mínima de cada botão, não pela escala da fonte.
+
 ### `TonalButton`
 Dentro de cards ou ao lado do botão primário (ações de loop do Modo solo). Fundo `fillOnSurface` (neutro, texto `text`) ou `accentSoft` (positivo, texto `onAccentSoft`). Altura mínima 48 (`minTouchTarget`), pílula, ocupa a largura disponível; um rótulo que quebra em duas linhas com a fonte grande aumenta a altura em vez de vazar do botão.
 - Desabilitado (sem `onPressed`): fundo `fillField`, texto `textDisabled`, semântica "não habilitado".

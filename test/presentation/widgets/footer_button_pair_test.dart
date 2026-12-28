@@ -1,0 +1,128 @@
+// Failure modes the footer pair must handle (CLAUDE.md: failure-first):
+// 1. At normal font it stacks anyway and wastes the footer's height.
+// 2. It stays side by side when a one-word label would be cut (LMX-01:
+//    "Voltar" at 320 dp and 200 %).
+// 3. Stacked, the primary ends on top, away from the thumb.
+// 4. Side by side, the split is not the 1:2 of the footers it replaces.
+// 5. A tap misses a button in either arrangement.
+// 6. Its reported height is wrong, so the footer overlaps the content.
+import 'package:cantae/presentation/theme/app_theme.dart';
+import 'package:cantae/presentation/theme/cantae_spacing.dart';
+import 'package:cantae/presentation/widgets/buttons.dart';
+import 'package:cantae/presentation/widgets/footer_button_pair.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/geist_fonts.dart';
+import '../../helpers/layout_matrix.dart';
+
+Future<(List<String>, Key)> _pump(
+  WidgetTester tester, {
+  required double width,
+  required double scale,
+}) async {
+  final taps = <String>[];
+  const pairKey = Key('pair');
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = Size(width, 640);
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(MaterialApp(
+    theme: AppTheme.light,
+    home: MediaQuery(
+      data: MediaQueryData(
+        size: Size(width, 640),
+        textScaler: TextScaler.linear(scale),
+      ),
+      child: Scaffold(
+        body: Align(
+          alignment: Alignment.topCenter,
+          child: Padding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: CantaeSpacing.space5),
+            child: FooterButtonPair(
+              key: pairKey,
+              secondary: SecondaryButton(
+                  label: 'Voltar', onPressed: () => taps.add('Voltar')),
+              primary: PrimaryButton(
+                  label: 'Continuar', onPressed: () => taps.add('Continuar')),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ));
+  return (taps, pairKey);
+}
+
+Rect _rect(WidgetTester tester, Type type) => tester.getRect(find.byType(type));
+
+void main() {
+  setUpAll(loadGeistFonts);
+
+  testWidgets('side by side at 1:2 when both labels fit (modes 1, 4)',
+      (tester) async {
+    final (_, key) = await _pump(tester, width: 360, scale: 1);
+    final secondary = _rect(tester, SecondaryButton);
+    final primary = _rect(tester, PrimaryButton);
+    final pair = tester.getRect(find.byKey(key));
+
+    expect(primary.center.dy, moreOrLessEquals(secondary.center.dy));
+    expect(secondary.right, lessThan(primary.left));
+    expect(
+        primary.left - secondary.right, moreOrLessEquals(CantaeSpacing.space2));
+    expect(primary.width, moreOrLessEquals(secondary.width * 2));
+    expect(secondary.left, moreOrLessEquals(pair.left));
+    expect(primary.right, moreOrLessEquals(pair.right));
+  });
+
+  testWidgets(
+      'stacked, primary below, when a label would be cut: '
+      '320 dp at 200 % (modes 2, 3, 6)', (tester) async {
+    final (_, key) = await _pump(tester, width: 320, scale: 2);
+    final secondary = _rect(tester, SecondaryButton);
+    final primary = _rect(tester, PrimaryButton);
+    final pair = tester.getRect(find.byKey(key));
+
+    expect(
+        primary.top - secondary.bottom, moreOrLessEquals(CantaeSpacing.space2));
+    expect(secondary.width, moreOrLessEquals(pair.width));
+    expect(primary.width, moreOrLessEquals(pair.width));
+    expect(pair.top, moreOrLessEquals(secondary.top));
+    expect(pair.bottom, moreOrLessEquals(primary.bottom));
+    expectTextNotCut(tester, find.text('Voltar'));
+    expectTextNotCut(tester, find.text('Continuar'));
+  });
+
+  for (final (width, scale) in [(360.0, 1.0), (320.0, 2.0)]) {
+    testWidgets(
+        'both buttons take taps at $width dp, ${scale * 100} % (mode 5)',
+        (tester) async {
+      final (taps, _) = await _pump(tester, width: width, scale: scale);
+      await tester.tap(find.byType(SecondaryButton));
+      await tester.tap(find.byType(PrimaryButton));
+      expect(taps, ['Voltar', 'Continuar']);
+    });
+  }
+
+  testWidgets('fits every size, font scale and theme (LMX-01)', (tester) async {
+    await expectLayoutMatrix(
+      tester,
+      (_) => Scaffold(
+        body: Center(
+          child: Padding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: CantaeSpacing.space5),
+            child: FooterButtonPair(
+              secondary: SecondaryButton(label: 'Voltar', onPressed: () {}),
+              primary: PrimaryButton(label: 'Começar', onPressed: () {}),
+            ),
+          ),
+        ),
+      ),
+      verify: (_) {
+        expectTextNotCut(tester, find.text('Voltar'));
+        expectTextNotCut(tester, find.text('Começar'));
+      },
+    );
+  });
+}
