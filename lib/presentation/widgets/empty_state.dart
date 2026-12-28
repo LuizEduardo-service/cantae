@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
+import 'buttons.dart';
 
 /// Generic empty-state block: icon, title, message, a primary action and an
 /// optional secondary action. See `docs/design/COMPONENTS.md`'s `EmptyState`.
@@ -22,8 +23,6 @@ class EmptyState extends StatelessWidget {
 
   /// Title ceiling, the UI_SPEC "títulos até 1,6×" (DESIGN_SYSTEM §3).
   static const double _titleMaxScale = 1.6;
-
-  static const double _actionHeight = 54;
 
   final IconData icon;
   final String title;
@@ -73,63 +72,13 @@ class EmptyState extends StatelessWidget {
               style: CantaeTypography.body.copyWith(color: colors.textBody),
             ),
             const SizedBox(height: CantaeSpacing.space6),
-            _Action(
-              label: primaryLabel,
-              onTap: onPrimary,
-              background: colors.accent,
-              foreground: colors.onAccent,
-            ),
+            // The house buttons: a wrapped label makes them taller.
+            PrimaryButton(label: primaryLabel, onPressed: onPrimary),
             if (secondaryLabel != null && onSecondary != null) ...[
               const SizedBox(height: CantaeSpacing.space2),
-              _Action(
-                label: secondaryLabel!,
-                onTap: onSecondary!,
-                background: colors.fillSecondary,
-                foreground: colors.text,
-              ),
+              SecondaryButton(label: secondaryLabel!, onPressed: onSecondary),
             ],
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Action extends StatelessWidget {
-  const _Action({
-    required this.label,
-    required this.onTap,
-    required this.background,
-    required this.foreground,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-  final Color background;
-  final Color foreground;
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = CantaeRadii.radiusPill(EmptyState._actionHeight);
-    return Semantics(
-      button: true,
-      label: label,
-      child: SizedBox(
-        width: double.infinity,
-        height: EmptyState._actionHeight,
-        child: Material(
-          color: background,
-          borderRadius: BorderRadius.circular(radius),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(radius),
-            child: Center(
-              child: Text(
-                label,
-                style: CantaeTypography.label.copyWith(color: foreground),
-              ),
-            ),
-          ),
         ),
       ),
     );

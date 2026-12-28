@@ -319,7 +319,7 @@ Folha inferior "Andamento" do metrônomo (RF50), com o mesmo scrim e raio da `Co
 - API: `TempoSheet.show(context, initial:, onSave:)`; `onSave` devolve nulo (fecha) ou a mensagem de erro.
 
 ### `EmptyState`
-Ícone 72×72 em `accentSoft`, título 28/700 (cresce até 1,6×), frase, ação primária + secundária opcional.
+Ícone 72×72 em `accentSoft`, título 28/700 (cresce até 1,6×), frase, ação primária + secundária opcional (`PrimaryButton` e `SecondaryButton`: um rótulo que quebra aumenta a altura). Numa área que não rola, a tela põe o bloco num `SliverFillRemaining(hasScrollBody: false)` para rolar quando não couber (Biblioteca vazia, Importar).
 
 ---
 
