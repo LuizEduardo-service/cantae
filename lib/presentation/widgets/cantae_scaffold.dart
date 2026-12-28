@@ -18,9 +18,6 @@ class CantaeScaffold extends StatelessWidget {
     this.footer,
   });
 
-  /// Display tokens may have a ceiling (UI_GUIDELINES §2.1): 32 × 1.375 = 44.
-  static const double _titleMaxScale = 1.375;
-
   /// Widget shown at the left of the top row (e.g. a back `NavPill`).
   final Widget? topLeft;
 
@@ -63,7 +60,7 @@ class CantaeScaffold extends StatelessWidget {
                     Padding(
                       padding: side.copyWith(top: CantaeSpacing.space3),
                       child: MediaQuery.withClampedTextScaling(
-                        maxScaleFactor: _titleMaxScale,
+                        maxScaleFactor: CantaeTypography.pageTitleMaxScale,
                         child: Semantics(
                           header: true,
                           child: Text(

@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: none (Design skipped: no new component or pattern; reuses `expectLayoutMatrix`)
-**Status**: In progress (Phase 4: ui-reviewer re-review fixes)
+**Status**: Done (awaiting verification)
 
 ---
 
@@ -550,8 +550,8 @@ Red first: at 360×640, scrolled to the bottom, "Metrônomo desligado" was not h
 **Reuses**: none
 **Requirement**: LMX-29
 
-- [ ] No literal 1.375 left in widgets; LMX-29 test checks the label
-- [ ] Gate check passes: build (end of feature)
+- [x] No literal 1.375 left in widgets; LMX-29 test checks the label
+- [x] Gate check passes: build (end of feature)
 
 **Tests**: widget
 **Gate**: build

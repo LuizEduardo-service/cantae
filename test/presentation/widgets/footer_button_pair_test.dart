@@ -170,5 +170,7 @@ void main() {
     expect(second.height, moreOrLessEquals(first.height));
     expect(
         tester.getRect(find.byKey(key)).height, moreOrLessEquals(first.height));
+    // The taller height, not the shorter: the wrapped label is whole.
+    expectTextNotCut(tester, find.text('Marcar início do loop'));
   });
 }

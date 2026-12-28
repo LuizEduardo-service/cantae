@@ -137,4 +137,7 @@ abstract final class CantaeTypography {
   /// Sheet and empty-state title ceiling: the UI_SPEC "títulos até 1,6×"
   /// (DESIGN_SYSTEM §3, tetos de escala).
   static const double titleMaxScale = 1.6;
+
+  /// Page title (`titlePage`) ceiling: 32 × 1.375 = 44 px (DESIGN_SYSTEM §3).
+  static const double pageTitleMaxScale = 1.375;
 }

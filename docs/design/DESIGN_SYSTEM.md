@@ -143,7 +143,7 @@ Fontes empacotadas no app (não depender de rede). Toda medida escala com a font
 Rótulos de seção usam **frase normal** ("Naipes", "Seus dados"), não CAIXA ALTA.
 
 **Tetos de escala.** Toda medida segue a fonte do sistema, com as exceções registradas abaixo. O teto de 1,6× dos títulos é uma constante só, `CantaeTypography.titleMaxScale`.
-- Título do `CantaeScaffold` (`titlePage`): teto de 44 px (32 × 1,375).
+- Título de página (`titlePage`) no `CantaeScaffold` e no Entrar em sala: teto de 44 px (32 × 1,375), `CantaeTypography.pageTitleMaxScale`.
 - Título do `EmptyState` (`titleSheet`, 28/700 no `COMPONENTS.md`): teto de 1,6× (≈ 42 px), a regra "títulos até 1,6×" da UI_SPEC. Sem ele, "registrado" não cabe em 320 dp com fonte em 200%. Aprovado pelo usuário em 2026-12-28.
 - Título do `ConfirmSheet` (`titleSheet`): teto de 1,6×, pela mesma regra e o mesmo motivo ("Última confirmação" a 320 dp com 200%). Aprovado pelo usuário em 2026-12-28.
 - Título da folha "Escolher música" (`titleSheet`, Criar sala): teto de 1,6×, pela mesma regra.
