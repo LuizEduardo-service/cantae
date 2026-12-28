@@ -930,6 +930,59 @@ void main() {
       );
     });
 
+    // Regression (ui-reviewer, sev. 3): the two error banners sat in the fixed
+    // footer and pushed "Pausar" off a 640 dp screen at 200 % font.
+    testWidgets('both error banners keep "Pausar" on screen (LMX-27)',
+        (tester) async {
+      late _FakeAudioPlaybackEngine engine;
+      await expectLayoutMatrix(
+        tester,
+        (_) {
+          engine = _FakeAudioPlaybackEngine();
+          return ProviderScope(
+            overrides: [
+              audioPlaybackEngineProvider.overrideWithValue(engine),
+              songRepositoryProvider.overrideWithValue(_FakeSongRepository(
+                  song: _song(
+                      metronomeConfig:
+                          const MetronomeConfig(bpm: 72, beatsPerMeasure: 4)))),
+              clickTrackBuilderProvider
+                  .overrideWithValue(_FakeClickTrackBuilder()..fail = true),
+              audioInterruptionsProvider
+                  .overrideWithValue(_FakeInterruptions()),
+              playbackRemoteProvider.overrideWithValue(_FakeRemote()),
+            ],
+            child: const SoloPlayerScreen(songId: 'ave'),
+          );
+        },
+        settle: true,
+        prepare: (_) async {
+          await _tapText(tester, 'Tocar');
+          await _tapText(tester, 'Marcar início do loop');
+          await _tapText(tester, 'Marcar fim do loop'); // same instant
+          await _tapText(tester, 'Metrônomo ♩ 72');
+          await tester.pumpAndSettle();
+          // At 200 % the body is short and lazy: scroll to the banners.
+          for (final title in ['Trecho recusado', 'Metrônomo desligado']) {
+            await tester.scrollUntilVisible(find.text(title), 100,
+                scrollable: find
+                    .descendant(
+                        of: find.byType(ListView),
+                        matching: find.byType(Scrollable))
+                    .first);
+            await tester.ensureVisible(find.text(title));
+            await tester.pumpAndSettle();
+          }
+        },
+        verify: (combination) {
+          expectTextNotCut(tester, find.text('Pausar'));
+          expect(tester.getRect(find.text('Pausar')).bottom,
+              lessThanOrEqualTo(combination.size.height),
+              reason: '"Pausar" below the screen');
+        },
+      );
+    });
+
     testWidgets('read error fits (LMX-08)', (tester) async {
       await expectLayoutMatrix(
         tester,

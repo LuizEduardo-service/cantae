@@ -29,6 +29,8 @@ O épico #16 só fecha quando toda tela foi conferida em 320×640, 360×640, 390
 | --- | --- | --- | --- |
 | Rodapé com dois botões quando um rótulo não cabe (achado no T2) | Empilhar na largura toda, secundário em cima, principal embaixo (`FooterButtonPair`) | Palavra única não quebra; nenhuma divisão lado a lado cabe a 320 dp e 200 %; principal na zona do polegar | y (2026-12-28) |
 | Título do `EmptyState` corta uma palavra longa a 320 dp e 200 % (achado no T6) | Teto de 1,6× no título, registrado no DESIGN_SYSTEM §3 | Regra "títulos até 1,6×" da UI_SPEC; o COMPONENTS.md já trata o título como 28/700 | y (2026-12-28) |
+| Banners de erro do Modo solo empurram "Pausar" para fora da tela a 320/360×640 e 200 % (ui-reviewer, sev. 3) | Banners "Trecho recusado" e "Metrônomo desligado" saem do rodapé fixo e vão para a área que rola, abaixo do título, como na Tela do Cantor | O rodapé fica só com progresso e ações; mesmo padrão da Tela do Cantor | y (2026-12-28) |
+| Teto de 1,6× no título da `ConfirmSheet` | Mantido e registrado no DESIGN_SYSTEM §3 | Mesma regra "títulos até 1,6×" da UI_SPEC | y (2026-12-28) |
 | Quais estados entram na matriz | O estado com mais conteúdo de cada tela, mais os estados que trocam o rodapé ou acrescentam banner/`EmptyState` (lista por requisito abaixo). Estados que só trocam um texto curto ficam de fora. | 24 combinações por estado; cobrir todos os estados do Editor de letra e do Visitante custaria minutos de suíte sem achar nada que o estado maior não ache. | n |
 | O que fazer quando uma combinação falha | Corrigir o layout na mesma tarefa, com o teste da matriz vermelho antes da correção. Se a única correção mudar o comportamento descrito na UI_SPEC (esconder conteúdo, tirar ação do rodapé), parar e perguntar; o usuário decide se vira limite aceito. | Mesmo critério da room-low-screens (RLS-02); limites aceitos são decisão do usuário. | n |
 | O que cada combinação verifica | O que `expectLayoutMatrix` já verifica (sem exceção de layout, `androidTapTarget`, `iOSTapTarget`, `labeledTapTarget`, `textContrast`) mais `expectTextNotCut` no título e no rótulo de cada botão do rodapé. | Mesmo padrão dos testes de matriz existentes (ex.: `profile_screen_test.dart`). | n |
@@ -75,6 +77,10 @@ O épico #16 só fecha quando toda tela foi conferida em 320×640, 360×640, 390
 **Independent Test**: `flutter test` nos 9 arquivos de teste citados; a saída nomeia a combinação que falha.
 
 ---
+
+27. WHEN o Modo solo mostra ao mesmo tempo os banners "Trecho recusado" e "Metrônomo desligado" THEN o teste SHALL passar a matriz completa com "Pausar" inteiro dentro da tela. (LMX-27)
+28. WHEN o Estúdio é mostrado vazio e com a fonte sumida THEN o teste SHALL passar a matriz completa sem falha. (LMX-28)
+29. WHEN o `FooterButtonPair` põe os dois botões lado a lado THEN os dois SHALL ter a mesma altura, a do mais alto. (LMX-29)
 
 ### P2: Remover a tela morta
 
@@ -128,6 +134,9 @@ O épico #16 só fecha quando toda tela foi conferida em 320×640, 360×640, 390
 | LMX-24 | P1: Telas cobertas pela matriz | Execute | Implementing |
 | LMX-25 | P1: Telas cobertas pela matriz | Execute | Implementing |
 | LMX-26 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-27 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-28 | P1: Telas cobertas pela matriz | Execute | Implementing |
+| LMX-29 | P1: Telas cobertas pela matriz | Execute | Implementing |
 
 **Coverage:** 26 total, 0 mapped to tasks, 25 unmapped ⚠️
 

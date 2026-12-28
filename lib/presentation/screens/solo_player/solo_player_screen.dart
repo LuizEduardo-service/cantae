@@ -355,6 +355,24 @@ class _ReadyScaffold extends StatelessWidget {
             style: CantaeTypography.body.copyWith(color: colors.text2),
           ),
           const SizedBox(height: CantaeSpacing.space5),
+          // In the body, not the footer: in the footer they pushed "Pausar"
+          // off a 640 dp screen at 200 % font.
+          for (final (title, message) in [
+            if (view.loopError != null)
+              (context.l10n.loopRefused, view.loopError),
+            if (view.metronomeError != null)
+              (context.l10n.metronomeOff, view.metronomeError),
+          ]) ...[
+            Semantics(
+              liveRegion: true,
+              child: InlineBanner(
+                variant: InlineBannerVariant.error,
+                title: title,
+                message: message,
+              ),
+            ),
+            const SizedBox(height: CantaeSpacing.space4),
+          ],
           if (timedLines.isEmpty)
             Text(
               context.l10n.noSyncedLyricsYet,
@@ -484,28 +502,6 @@ class _Footer extends StatelessWidget {
             );
           },
         ),
-        if (view.loopError != null) ...[
-          const SizedBox(height: CantaeSpacing.space2),
-          Semantics(
-            liveRegion: true,
-            child: InlineBanner(
-              variant: InlineBannerVariant.error,
-              title: context.l10n.loopRefused,
-              message: view.loopError,
-            ),
-          ),
-        ],
-        if (view.metronomeError != null) ...[
-          const SizedBox(height: CantaeSpacing.space2),
-          Semantics(
-            liveRegion: true,
-            child: InlineBanner(
-              variant: InlineBannerVariant.error,
-              title: context.l10n.metronomeOff,
-              message: view.metronomeError,
-            ),
-          ),
-        ],
         const SizedBox(height: CantaeSpacing.space3),
         // Two rows so the three actions fit 360 dp at 130 % font; the pair
         // stacks when "Metrônomo" would be cut (320 dp at 200 %).

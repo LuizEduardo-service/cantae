@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: none (Design skipped: no new component or pattern; reuses `expectLayoutMatrix`)
-**Status**: Done (awaiting verification)
+**Status**: In progress (Phase 4: ui-reviewer fixes)
 
 ---
 
@@ -55,6 +55,14 @@ T12 → T13 → T2 → T3 → T4 → T5 → T6
 
 ```
 T7 → T8 → T9 → T10 → T11
+```
+
+### Phase 4: ui-reviewer fixes
+
+Added after the ui-reviewer pass on 2026-12-28 (one severity-3 finding, several severity 1).
+
+```
+T14 → T15 → T16 → T17
 ```
 
 ---
@@ -425,14 +433,98 @@ No layout fault found. Build gate: the full run caught `studio_screen_test` asse
 
 ---
 
+### T14: Solo error banners move into the scroll area
+
+**What**: Move "Trecho recusado" and "Metrônomo desligado" from the fixed footer to the body, under the title; matrix test with both banners shown.
+**Where**: `lib/presentation/screens/solo_player/solo_player_screen.dart`, its test, `docs/design/UI_SPEC.md` §6.12
+**Depends on**: None
+**Reuses**: `expectLayoutMatrix` (`prepare`), the file's fakes
+**Requirement**: LMX-27
+
+Red first: with the banners in the footer, 320×640 at 200 % overflows by 73 px. The loop is marked at 0:00: at 0:41 the thin "4" and "1" of the Geist Mono time read 2.19:1 in `textContrast` at pixel ratio 1 (antialiasing, the color is `colors.text`).
+
+**Done when**:
+
+- [x] Matrix test red before the move, green after
+- [x] UI_SPEC §6.12 places the banners in the content
+- [x] Gate check passes: quick
+
+**Tests**: widget
+**Gate**: quick
+
+**Commit**: `fix(solo): move the error banners out of the footer`
+
+---
+
+### T15: FooterButtonPair gives both buttons the same height
+
+**What**: Side by side, both children are laid out at the taller child's height.
+**Where**: `lib/presentation/widgets/footer_button_pair.dart`, its test
+**Depends on**: T14
+**Reuses**: none
+**Requirement**: LMX-29
+
+**Done when**:
+
+- [ ] Failure-mode test red first, green after
+- [ ] Gate check passes: quick
+
+**Tests**: widget
+**Gate**: quick
+
+**Commit**: `fix(widgets): give both footer buttons the same height`
+
+---
+
+### T16: Matrix for the Studio empty and missing-source states
+
+**What**: Full matrix for the empty Studio and the "fonte sumiu" state.
+**Where**: `test/presentation/screens/studio/studio_screen_test.dart`
+**Depends on**: T15
+**Reuses**: `expectLayoutMatrix`, the file's fakes
+**Requirement**: LMX-28
+
+**Done when**:
+
+- [ ] Two matrix tests pass; any fix made red first
+- [ ] Gate check passes: quick
+
+**Tests**: widget
+**Gate**: quick
+
+**Commit**: `test(studio): check the empty and missing-source states in the layout matrix`
+
+---
+
+### T17: Docs for the title caps and stacking order
+
+**What**: UI_GUIDELINES §2.1 points to the DESIGN_SYSTEM §3 ceilings list instead of "exceção única"; COMPONENTS records the stacking order of `ConfirmSheet` (safe action below, in the thumb zone) and `EmptyState` (in the body, primary first); the 1.6 title cap becomes one theme constant.
+**Where**: `docs/design/UI_GUIDELINES.md`, `docs/design/COMPONENTS.md`, `docs/design/DESIGN_SYSTEM.md`, `lib/presentation/theme/`, `empty_state.dart`, `confirm_sheet.dart`
+**Depends on**: T16
+**Reuses**: none
+**Requirement**: LMX-20
+
+**Done when**:
+
+- [ ] Docs updated; no literal 1.6 left in widgets
+- [ ] Gate check passes: build (end of feature)
+
+**Tests**: none
+**Gate**: build
+
+**Commit**: `docs(design): record the title caps and stacking order`
+
+---
+
 ## Phase Execution Map
 
 ```
-Phase 1 → Phase 2 → Phase 3
+Phase 1 → Phase 2 → Phase 3 → Phase 4
 
 Phase 1:  T1
 Phase 2:  T12 → T13 → T2 → T3 → T4 → T5 → T6
 Phase 3:  T7 → T8 → T9 → T10 → T11
+Phase 4:  T14 → T15 → T16 → T17
 ```
 
 ## Task Granularity Check
@@ -441,6 +533,8 @@ Phase 3:  T7 → T8 → T9 → T10 → T11
 | --- | --- | --- |
 | T1 | 1 screen removed | ✅ Granular |
 | T2–T11 | 1 test file (+ the screen it covers, if a fix is needed) | ✅ Granular |
+| T14–T16 | 1 screen or widget + its test | ✅ Granular |
+| T17 | docs + one constant | ✅ Granular |
 
 ## Diagram-Definition Cross-Check
 
@@ -459,6 +553,10 @@ Phase 3:  T7 → T8 → T9 → T10 → T11
 | T9 | T8 | T8 → T9 | ✅ Match |
 | T10 | T9 | T9 → T10 | ✅ Match |
 | T11 | T10 | T10 → T11 | ✅ Match |
+| T14 | None | none | ✅ Match |
+| T15 | T14 | T14 → T15 | ✅ Match |
+| T16 | T15 | T15 → T16 | ✅ Match |
+| T17 | T16 | T16 → T17 | ✅ Match |
 
 ## Test Co-location Validation
 
@@ -468,3 +566,5 @@ Phase 3:  T7 → T8 → T9 → T10 → T11
 | T12 | Test helper | widget | widget | ✅ OK |
 | T13 | Shared widget | widget | widget | ✅ OK |
 | T2–T11 | Presentation screen test (+ layout fix) | widget | widget | ✅ OK |
+| T14–T16 | Presentation screen / shared widget | widget | widget | ✅ OK |
+| T17 | Docs + theme constant | none | none | ✅ OK |
