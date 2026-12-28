@@ -32,6 +32,10 @@ jobs:
       - name: Formatação
         run: dart format --output=none --set-exit-if-changed .
 
+      # *.g.dart fica fora do git (.gitignore): o drift gera app_database.g.dart aqui.
+      - name: Código gerado (drift)
+        run: dart run build_runner build --delete-conflicting-outputs
+
       - name: Análise estática (inclui complexidade ≤ 15)
         run: flutter analyze
 
