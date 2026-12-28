@@ -570,6 +570,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: solo_player_screen.dart:465-468 M10 (tests)
 - last seen: 2026-12-28T15:47:17Z
 
+### L-096 - A source-reading guard test must assert the exact construct that carries the behavior (e.g. the loop header), not just that a related API name appears somewhere in the file.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `test/platform` · harmful: 0
+- features: quality-release
+- evidence: M4b ios/Runner/AppDelegate.swift:25 (test/platform)
+- last seen: 2026-12-28T20:05:22Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 96,
+  "next_id": 97,
   "lessons": [
     {
       "id": "L-003",
@@ -1685,6 +1685,24 @@
       ],
       "created": "2026-12-28T15:47:17Z",
       "last_seen": "2026-12-28T15:47:17Z"
+    },
+    {
+      "id": "L-096",
+      "key": "surviving_mutant::a source reading guard test must assert the exact construct that carries the behavior e g the loop header not just that a related api name appears somewhere in the file",
+      "text": "A source-reading guard test must assert the exact construct that carries the behavior (e.g. the loop header), not just that a related API name appears somewhere in the file.",
+      "signal": "surviving_mutant",
+      "scope": "test/platform",
+      "status": "candidate",
+      "features": [
+        "quality-release"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M4b ios/Runner/AppDelegate.swift:25 (test/platform)"
+      ],
+      "created": "2026-12-28T20:05:22Z",
+      "last_seen": "2026-12-28T20:05:22Z"
     }
   ]
 }

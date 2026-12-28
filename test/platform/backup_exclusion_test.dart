@@ -35,6 +35,8 @@ void main() {
     expect(delegate, contains('func excludeDocumentsFromBackup()'));
     expect(delegate, contains('.documentDirectory'));
     expect(delegate, contains('contentsOfDirectory'));
+    expect(delegate, contains('for var url in [documents] + items'),
+        reason: 'each item in Documents is marked, not only the folder');
     expect(delegate, contains('isExcludedFromBackup = true'));
   });
 }
