@@ -77,12 +77,18 @@ class _RenderFooterButtonPair extends RenderBox
           _secondary, BoxConstraints.tightFor(width: secondaryWidth));
       final p = layoutChild(_primary,
           BoxConstraints.tightFor(width: width - _gap - secondaryWidth));
+      // Both at the taller one's height, so a wrapped label does not leave
+      // the other button shorter.
       final height = math.max(s.height, p.height);
-      return (
-        height,
-        Offset(0, (height - s.height) / 2),
-        Offset(secondaryWidth + _gap, (height - p.height) / 2),
-      );
+      if (s.height != p.height) {
+        layoutChild(_secondary,
+            BoxConstraints.tightFor(width: secondaryWidth, height: height));
+        layoutChild(
+            _primary,
+            BoxConstraints.tightFor(
+                width: width - _gap - secondaryWidth, height: height));
+      }
+      return (height, Offset.zero, Offset(secondaryWidth + _gap, 0));
     }
     final full = BoxConstraints.tightFor(width: width);
     final s = layoutChild(_secondary, full);

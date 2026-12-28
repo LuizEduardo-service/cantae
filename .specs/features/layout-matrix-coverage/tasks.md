@@ -466,8 +466,10 @@ Red first: with the banners in the footer, 320×640 at 200 % overflows by 73 px.
 
 **Done when**:
 
-- [ ] Failure-mode test red first, green after
-- [ ] Gate check passes: quick
+Red first: side by side at 360 dp and 130 %, "Marcar início do loop" wraps and "Metrônomo" sat 4 dp lower and shorter.
+
+- [x] Failure-mode test red first, green after
+- [x] Gate check passes: quick
 
 **Tests**: widget
 **Gate**: quick

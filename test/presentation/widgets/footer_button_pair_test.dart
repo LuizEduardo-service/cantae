@@ -8,6 +8,8 @@
 // 6. Its reported height is wrong, so the footer overlaps the content.
 // 7. Two equal buttons (Modo solo: loop · Metrônomo, LMX-07) get 1:2, or
 //    stay side by side when "Metrônomo" would be cut.
+// 8. Side by side, a label that wraps makes one button taller than the
+//    other (ui-reviewer: "Marcar início do loop" · "Metrônomo", LMX-29).
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/theme/cantae_spacing.dart';
 import 'package:cantae/presentation/widgets/buttons.dart';
@@ -23,6 +25,8 @@ Future<(List<String>, Key)> _pump(
   required double width,
   required double scale,
   int secondFlex = 2,
+  String firstLabel = 'Voltar',
+  String secondLabel = 'Continuar',
 }) async {
   final taps = <String>[];
   const pairKey = Key('pair');
@@ -46,9 +50,9 @@ Future<(List<String>, Key)> _pump(
               key: pairKey,
               secondFlex: secondFlex,
               first: SecondaryButton(
-                  label: 'Voltar', onPressed: () => taps.add('Voltar')),
+                  label: firstLabel, onPressed: () => taps.add(firstLabel)),
               second: PrimaryButton(
-                  label: 'Continuar', onPressed: () => taps.add('Continuar')),
+                  label: secondLabel, onPressed: () => taps.add(secondLabel)),
             ),
           ),
         ),
@@ -148,5 +152,23 @@ void main() {
 
     expect(second.top - first.bottom, moreOrLessEquals(CantaeSpacing.space2));
     expectTextNotCut(tester, find.text('Continuar'));
+  });
+
+  testWidgets(
+      'side by side, a wrapped label gives both the same height '
+      '(mode 8, LMX-29)', (tester) async {
+    final (_, key) = await _pump(tester,
+        width: 360,
+        scale: 1.3,
+        secondFlex: 1,
+        firstLabel: 'Marcar início do loop',
+        secondLabel: 'Metrônomo');
+    final first = _rect(tester, SecondaryButton);
+    final second = _rect(tester, PrimaryButton);
+
+    expect(first.top, moreOrLessEquals(second.top), reason: 'side by side');
+    expect(second.height, moreOrLessEquals(first.height));
+    expect(
+        tester.getRect(find.byKey(key)).height, moreOrLessEquals(first.height));
   });
 }

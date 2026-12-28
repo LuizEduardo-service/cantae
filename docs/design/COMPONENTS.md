@@ -62,6 +62,7 @@ Dois botões de rodapé (ex.: Voltar · Continuar).
 - Lado a lado, com 8 entre eles, enquanto os dois rótulos cabem inteiros: 1:2 (secundário · principal) por padrão, 1:1 para dois botões de mesmo peso (Modo solo: loop · Metrônomo).
 - Se um rótulo não cabe (palavra única com fonte grande, ex.: 320 dp a 200%), empilha na largura toda: o primeiro em cima, o segundo embaixo, na zona do polegar. A ação principal vai em segundo.
 - A decisão é medida pela largura mínima de cada botão, não pela escala da fonte.
+- Lado a lado, os dois têm a mesma altura: se um rótulo quebra em duas linhas, o outro botão cresce junto.
 
 ### `TonalButton`
 Dentro de cards ou ao lado do botão primário (ações de loop do Modo solo). Fundo `fillOnSurface` (neutro, texto `text`) ou `accentSoft` (positivo, texto `onAccentSoft`). Altura mínima 48 (`minTouchTarget`), pílula, ocupa a largura disponível; um rótulo que quebra em duas linhas com a fonte grande aumenta a altura em vez de vazar do botão.
