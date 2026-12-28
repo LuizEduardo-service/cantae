@@ -19,6 +19,10 @@ class EmptyState extends StatelessWidget {
   });
 
   static const double _iconSize = 72;
+
+  /// Title ceiling, the UI_SPEC "títulos até 1,6×" (DESIGN_SYSTEM §3).
+  static const double _titleMaxScale = 1.6;
+
   static const double _actionHeight = 54;
 
   final IconData icon;
@@ -49,13 +53,18 @@ class EmptyState extends StatelessWidget {
               child: Icon(icon, color: colors.onAccentSoft, size: 36),
             ),
             const SizedBox(height: CantaeSpacing.space4),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              // SPEC_DEVIATION: COMPONENTS.md specifies 28/700 for this
-              // title; no token in the typography scale is exactly 28/700.
-              // titleSheet (26/700) is the closest documented token.
-              style: CantaeTypography.titleSheet.copyWith(color: colors.text),
+            // UI_SPEC: títulos até 1,6×; past it a long word would not fit
+            // 320 dp at 200 % (DESIGN_SYSTEM §3, tetos de escala).
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: _titleMaxScale,
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                // SPEC_DEVIATION: COMPONENTS.md specifies 28/700 for this
+                // title; no token in the typography scale is exactly 28/700.
+                // titleSheet (26/700) is the closest documented token.
+                style: CantaeTypography.titleSheet.copyWith(color: colors.text),
+              ),
             ),
             const SizedBox(height: CantaeSpacing.space2),
             Text(

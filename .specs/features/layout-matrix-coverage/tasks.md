@@ -270,11 +270,13 @@ Found by the matrix, fixed red first: "Metrônomo" cut at 320 dp and 200 % in th
 - MCP: NONE
 - Skill: `flutter-ui-ux` (only if a fix is needed)
 
+Found by the matrix, fixed red first: the empty state's title cut "registrado" at 320 dp and 200 %. User decision (2026-12-28): the `EmptyState` title stops at 1.6× (UI_SPEC "títulos até 1,6×"), registered in DESIGN_SYSTEM §3. Full gate at the end of phase 2: 3286 tests, analyze clean.
+
 **Done when**:
 
-- [ ] Three matrix tests pass; any fix made red first
-- [ ] Gate check passes: quick, then full (end of phase 2)
-- [ ] Test count: file count + 3, all passing
+- [x] Three matrix tests pass; any fix made red first
+- [x] Gate check passes: quick, then full (end of phase 2)
+- [x] Test count: file count + 3, all passing
 
 **Tests**: widget
 **Gate**: full

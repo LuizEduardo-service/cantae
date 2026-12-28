@@ -1,6 +1,8 @@
 import 'package:cantae/presentation/theme/app_theme.dart';
+import 'package:cantae/presentation/theme/cantae_typography.dart';
 import 'package:cantae/presentation/widgets/empty_state.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _wrap(Widget child, {required ThemeData theme}) {
@@ -134,6 +136,37 @@ void main() {
       );
 
       expect(find.text('Título'), findsOneWidget);
+    });
+
+    // LMX-10: at 200 % the title stops at 1.6x (UI_SPEC: títulos até 1,6×);
+    // the message still follows the system font to 2x.
+    testWidgets('at 200 % the title grows to 1.6x, the message to 2x',
+        (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.light,
+        home: MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: Scaffold(
+            body: EmptyState(
+              icon: Icons.history,
+              title: 'Nenhum ensaio registrado ainda',
+              message: 'Ensaie no Modo solo.',
+              primaryLabel: 'Ensaiar agora',
+              onPrimary: () {},
+            ),
+          ),
+        ),
+      ));
+
+      double scaled(String text) {
+        final paragraph = tester.renderObject<RenderParagraph>(find.text(text));
+        return paragraph.textScaler.scale(paragraph.text.style!.fontSize!);
+      }
+
+      expect(scaled('Nenhum ensaio registrado ainda'),
+          moreOrLessEquals(CantaeTypography.titleSheet.fontSize! * 1.6));
+      expect(scaled('Ensaie no Modo solo.'),
+          moreOrLessEquals(CantaeTypography.body.fontSize! * 2));
     });
   });
 }
