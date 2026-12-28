@@ -297,7 +297,7 @@ Card com raio 16, padding 14–16.
 Fundo `toastBg`, texto `onToast`, raio 14, check à esquerda. Posição: abaixo do topo nas telas de ensaio (salas e Modo solo), para não cobrir os controles na zona do polegar; acima do rodapé nas demais, sem cobri-lo. Some sozinho em ~2,5 s (5 s com leitor de tela ligado). É região viva: o leitor de tela anuncia a frase ao aparecer.
 
 ### `ConfirmSheet`
-Folha inferior com scrim.
+Folha inferior com scrim. O título cresce até 1,6×.
 - Props: `title`, `message`, `safeLabel`, `destructiveLabel`, `steps` (1 ou 2), `typedConfirmation` (ex.: `"APAGAR"`), `caseSensitive`.
 - Na etapa final, botão final desabilitado até a confirmação digitada coincidir (sem diferenciar maiúsculas; com `caseSensitive`, só a palavra exata). O campo se chama "Digite APAGAR". Uma folha de uma etapa também pode pedir a palavra.
 - A folha rola quando o conteúdo não cabe e sobe com o teclado.
