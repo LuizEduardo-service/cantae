@@ -54,6 +54,7 @@ O épico #16 só fecha quando toda tela foi conferida em 320×640, 360×640, 390
 4. WHEN o Editor de letra é mostrado editando uma letra com linhas marcadas THEN o teste SHALL passar a matriz completa sem falha. (LMX-04)
 5. WHEN o Editor de letra é mostrado vazio (sem linhas) THEN o teste SHALL passar a matriz completa sem falha. (LMX-05)
 6. WHEN o Editor de letra é mostrado com o banner de erro ao salvar THEN o teste SHALL passar a matriz completa sem falha. (LMX-06)
+6b. WHEN o Editor de letra é mostrado marcando, com o áudio tocando (rodapé com "Marcar agora", "Pausar" e "Salvar letra") THEN o teste SHALL passar a matriz completa sem falha. (LMX-26)
 7. WHEN o Modo solo é mostrado pronto, com faixas e letra THEN o teste SHALL passar a matriz completa sem falha. (LMX-07)
 8. WHEN o Modo solo é mostrado no erro de leitura THEN o teste SHALL passar a matriz completa sem falha. (LMX-08)
 9. WHEN o Histórico de ensaios é mostrado com ensaios THEN o teste SHALL passar a matriz completa sem falha. (LMX-09)
@@ -125,13 +126,14 @@ O épico #16 só fecha quando toda tela foi conferida em 320×640, 360×640, 390
 | LMX-23 | P2: Remover a tela morta | T1 | Implementing |
 | LMX-24 | P1: Telas cobertas pela matriz | Tasks | Pending |
 | LMX-25 | P1: Telas cobertas pela matriz | Tasks | Pending |
+| LMX-26 | P1: Telas cobertas pela matriz | Tasks | Pending |
 
-**Coverage:** 25 total, 0 mapped to tasks, 25 unmapped ⚠️
+**Coverage:** 26 total, 0 mapped to tasks, 25 unmapped ⚠️
 
 ---
 
 ## Success Criteria
 
-- [ ] 19 estados × 24 combinações passam em `flutter test`.
+- [ ] 20 estados × 24 combinações passam em `flutter test`.
 - [ ] Nenhuma ocorrência de `ComingSoon` em `lib/` e `test/`.
 - [ ] Suíte completa, `flutter analyze` e o CI do PR verdes.

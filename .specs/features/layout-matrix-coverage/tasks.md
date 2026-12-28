@@ -203,22 +203,24 @@ No layout fault found. The helper now names the cell when a check in `prepare` f
 
 ### T4: Matrix for the Editor de letra
 
-**What**: Matrix tests for editing with marked lines, empty, and the save-error banner.
+**What**: Matrix tests for editing with marked lines, empty, the save-error banner and marking while playing (LMX-26, added: it swaps the footer).
 **Where**: `test/presentation/screens/lyrics_editor/lyrics_editor_screen_test.dart`
 **Depends on**: T3
 **Reuses**: `expectLayoutMatrix`, the file's fakes
-**Requirement**: LMX-04, LMX-05, LMX-06, LMX-20, LMX-24
+**Requirement**: LMX-04, LMX-05, LMX-06, LMX-26, LMX-20, LMX-24
 
 **Tools**:
 
 - MCP: NONE
 - Skill: `flutter-ui-ux` (only if a fix is needed)
 
+No layout fault found.
+
 **Done when**:
 
-- [ ] Three matrix tests pass; any fix made red first
-- [ ] Gate check passes: quick
-- [ ] Test count: file count + 3, all passing
+- [x] Four matrix tests pass; any fix made red first
+- [x] Gate check passes: quick
+- [x] Test count: file count + 4, all passing
 
 **Tests**: widget
 **Gate**: quick

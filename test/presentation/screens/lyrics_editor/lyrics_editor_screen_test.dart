@@ -20,6 +20,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../helpers/geist_fonts.dart';
+import '../../../helpers/layout_matrix.dart';
+
 class _FakeAudioPlaybackEngine implements AudioPlaybackEngine {
   bool throwOnLoad = false;
   final List<String> calls = [];
@@ -579,6 +582,80 @@ void main() {
       final count = tester.getSemantics(find.text('1 de 2 marcadas'));
       expect(count.flagsCollection.isLiveRegion, isTrue);
       handle.dispose();
+    });
+  });
+
+  // LMX-04..06, LMX-26, LMX-20, LMX-24: 4 sizes x 3 font scales x 2 themes.
+  group('layout matrix', () {
+    setUpAll(loadGeistFonts);
+
+    Future<void> matrix(
+      WidgetTester tester, {
+      Song? song,
+      Future<void> Function(
+              _FakeAudioPlaybackEngine engine, _FakeSongRepository repo)?
+          reach,
+      required List<String> whole,
+    }) async {
+      late _FakeAudioPlaybackEngine engine;
+      late _FakeSongRepository repo;
+      await expectLayoutMatrix(
+        tester,
+        (_) {
+          engine = _FakeAudioPlaybackEngine();
+          repo = _FakeSongRepository(song: song ?? _song());
+          return ProviderScope(
+            overrides: [
+              audioPlaybackEngineProvider.overrideWithValue(engine),
+              songRepositoryProvider.overrideWithValue(repo),
+            ],
+            child: const LyricsEditorScreen(songId: 'ave'),
+          );
+        },
+        settle: true,
+        prepare: (_) async {
+          // The title first: reaching a state may scroll it away.
+          expectTextNotCut(tester, find.text('Letra'));
+          await reach?.call(engine, repo);
+        },
+        verify: (_) {
+          for (final label in whole) {
+            expectTextNotCut(tester, find.text(label));
+          }
+        },
+      );
+    }
+
+    testWidgets('editing marked lines fits (LMX-04)', (tester) async {
+      await matrix(tester, whole: ['Salvar letra']);
+    });
+
+    testWidgets('no lines fits (LMX-05)', (tester) async {
+      await matrix(
+        tester,
+        song: _song(lyrics: const []),
+        whole: ['Nenhuma linha ainda', 'Acrescentar linha'],
+      );
+    });
+
+    testWidgets('the save-failure banner fits (LMX-06)', (tester) async {
+      await matrix(
+        tester,
+        reach: (_, repo) async {
+          repo.saveResult = Result.failure(StorageFailure(code: 'disk_full'));
+          await tester.tap(find.text('Salvar letra'));
+          await tester.pumpAndSettle();
+        },
+        whole: ['Não foi possível salvar', 'Salvar letra'],
+      );
+    });
+
+    testWidgets('marking while playing fits (LMX-26)', (tester) async {
+      await matrix(
+        tester,
+        reach: (engine, _) => _startPreviewAt(tester, engine, 1000),
+        whole: ['Marcar agora', 'Pausar', 'Salvar letra'],
+      );
     });
   });
 }
