@@ -354,11 +354,13 @@ No layout fault found; the choice is a constructor value, so no `prepare` was ne
 - MCP: NONE
 - Skill: `flutter-ui-ux` (only if a fix is needed)
 
+Found by the matrix, fixed red first: the `ConfirmSheet` title cut "confirmação" at 320 dp and 200 %. Same rule as the `EmptyState` decision (UI_SPEC "títulos até 1,6×"): the title stops at 1.6×, registered in DESIGN_SYSTEM §3. The list builds the actions lazily at large font, so `prepare` scrolls to them.
+
 **Done when**:
 
-- [ ] Two matrix tests pass; any fix made red first
-- [ ] Gate check passes: quick
-- [ ] Test count: file count + 2, all passing
+- [x] Two matrix tests pass; any fix made red first
+- [x] Gate check passes: quick
+- [x] Test count: file count + 2, all passing
 
 **Tests**: widget
 **Gate**: quick
