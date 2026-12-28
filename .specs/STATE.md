@@ -248,6 +248,10 @@ Snapshot 2026-12-19. Phase 5 (UI): every feature below is verified (`validate_st
   - no l10n;
   - each `room_session_controller_test` test takes ~5 s when the file runs alone (also on `develop`; the join itself takes ~70 ms); cause not found, no failures.
 
-**Next:** pushing `develop` (studio merge) needs the user's go-ahead. Candidates after that:
-- run the device scripts (background audio, file chooser, rooms, Studio toolkit);
-- Phase 6 (quality / release: CI gates, security checklist, platform testing).
+- **ci-gates** (Phase 6 start; PR #18 merged to `develop`): `.github/workflows/ci.yml` runs format, drift codegen, analyze, layer check, l10n diff and `flutter test` on every PR and push to develop/master, plus osv-scanner and gitleaks. `integration_test/` stays out (needs a device).
+
+- **layout-matrix-coverage** (branch `feature/layout-matrix-coverage`, PR to `develop`): 20 tasks, inline. The 9 screens without `expectLayoutMatrix` now run the 24-combination matrix; `ComingSoonScreen` removed. New `FooterButtonPair` (stacks when a label would be cut, primary below), `prepare` hook in the matrix helper, title caps as `CantaeTypography.titleMaxScale` (1.6) and `pageTitleMaxScale` (1.375). Modo solo error banners moved to the scroll area; a new error jumps the list to the top. Seven real layout cuts fixed red-first.
+  - Verifier: 4 iterations (4th approved by the user), final PASS, 30/30 requirements, 3304 tests. ui-reviewer: approved, severity ≤ 1.
+  - Known limit: a repeated loop refusal while its banner is open and scrolled away does not jump (T20).
+
+**Next:** device scripts (background audio, file chooser, rooms, Studio toolkit) when a phone is available; Phase 6 remaining: security checklist, platform testing, release build (App Bundle or `--split-per-abi`, AD-023).
