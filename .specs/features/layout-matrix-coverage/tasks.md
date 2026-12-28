@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: none (Design skipped: no new component or pattern; reuses `expectLayoutMatrix`)
-**Status**: In progress (Phase 4: ui-reviewer fixes)
+**Status**: Done (awaiting verification)
 
 ---
 
@@ -510,8 +510,10 @@ No layout fault found: both states pass all 24 combinations ("Áudio indisponív
 
 **Done when**:
 
-- [ ] Docs updated; no literal 1.6 left in widgets
-- [ ] Gate check passes: build (end of feature)
+The constant also replaced a third copy found in the "Escolher música" sheet, which is now listed in DESIGN_SYSTEM §3.
+
+- [x] Docs updated; no literal 1.6 left in widgets
+- [x] Gate check passes: build (end of feature)
 
 **Tests**: none
 **Gate**: build

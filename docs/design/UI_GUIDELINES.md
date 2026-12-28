@@ -48,7 +48,7 @@ Base: Flutter *Adaptive and responsive design*, Material 3 *window size classes*
 - O layout depende da **largura disponível** (`MediaQuery.sizeOf`, `LayoutBuilder`), nunca do tipo de aparelho nem da orientação. Alvo: celular compacto (< 600 dp), de **320 a 599 dp**. A partir de 600 dp, o conteúdo ganha largura máxima e fica centralizado.
 - **Título grande nunca divide a linha com ações.** As pílulas do topo (voltar, "Importar") ficam na linha de cima; o título vem embaixo, com a largura toda.
 - Texto em linha com outros elementos fica em `Expanded`/`Flexible`. Com fonte grande, a linha **reorganiza** (empilha ou quebra) em vez de cortar. Truncar só onde o texto completo está a um toque.
-- O app nunca substitui a escala de fonte do sistema. Só tokens de exibição (≥ 28) podem ter teto, aplicado só naquele widget e registrado no `DESIGN_SYSTEM.md`. Exceção única: os rótulos da barra inferior (§2.2).
+- O app nunca substitui a escala de fonte do sistema. Teto só onde a UI_SPEC permite ("Regras de layout comuns": títulos até 1,6×, selos e números grandes até 1,3×), aplicado só naquele widget e registrado na lista "Tetos de escala" do `DESIGN_SYSTEM.md` §3. Os rótulos da barra inferior (§2.2) também estão nessa lista.
 - Contêiner com texto não tem altura fixa; altura fixa só para ícone e área de toque.
 - Com o teclado aberto, o campo em foco continua visível.
 

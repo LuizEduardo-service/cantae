@@ -21,9 +21,6 @@ class EmptyState extends StatelessWidget {
 
   static const double _iconSize = 72;
 
-  /// Title ceiling, the UI_SPEC "títulos até 1,6×" (DESIGN_SYSTEM §3).
-  static const double _titleMaxScale = 1.6;
-
   final IconData icon;
   final String title;
   final String message;
@@ -55,7 +52,7 @@ class EmptyState extends StatelessWidget {
             // UI_SPEC: títulos até 1,6×; past it a long word would not fit
             // 320 dp at 200 % (DESIGN_SYSTEM §3, tetos de escala).
             MediaQuery.withClampedTextScaling(
-              maxScaleFactor: _titleMaxScale,
+              maxScaleFactor: CantaeTypography.titleMaxScale,
               child: Text(
                 title,
                 textAlign: TextAlign.center,
