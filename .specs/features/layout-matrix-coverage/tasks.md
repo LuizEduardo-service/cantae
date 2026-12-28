@@ -1,0 +1,387 @@
+# Layout Matrix Coverage Tasks
+
+## Execution Protocol (MANDATORY -- do not skip)
+
+Implement these tasks with the `tlc-spec-driven` skill: **activate it by name and follow its Execute flow and Critical Rules.** Do not search for skill files by filesystem path. The skill is the source of truth for the full flow (per-task cycle, sub-agent delegation, adequacy review, Verifier, discrimination sensor).
+
+**If the skill cannot be activated, STOP and tell the user - do not proceed without it.**
+
+---
+
+**Design**: none (Design skipped: no new component or pattern; reuses `expectLayoutMatrix`)
+**Status**: Approved
+
+---
+
+## Test Coverage Matrix
+
+> Generated from codebase, project guidelines, and spec - confirm before Execute. Guidelines found: `CLAUDE.md` (Testing Rules), `AGENTS.md` §5 and §7, `docs/design/UI_GUIDELINES.md` §2.1, `test/helpers/layout_matrix.dart`.
+
+| Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
+| --- | --- | --- | --- | --- |
+| Presentation screen / sheet | widget (layout matrix) | Every state named by LMX-01..LMX-19 runs the 24-combination matrix; title and footer button labels checked with `expectTextNotCut` (LMX-20); loaded screens use `settle: true` (LMX-24) | `test/presentation/screens/<screen>/<screen>_test.dart` | `flutter test <file>` |
+| Layout fix found by the matrix | widget (layout matrix, red first) | The failing matrix case is red before the fix and green after | same file as the screen's matrix test | `flutter test <file>` |
+| Dead code removal | none | build gate only (analyze + full suite) | - | build gate |
+
+## Gate Check Commands
+
+> Generated from codebase (`.github/workflows/ci.yml`) - confirm before Execute. Local runs set `TEMP=D:\tmp_cantae_flutter` (drive C: is nearly full).
+
+| Gate Level | When to Use | Command |
+| --- | --- | --- |
+| Quick | After each screen task | `flutter test test/presentation/screens/<screen>/<file>_test.dart` |
+| Full | After the last task of a phase | `flutter test` |
+| Build | After T1 and at the end | `dart format --output=none --set-exit-if-changed . && flutter analyze && python scripts/check_layers.py && flutter test` |
+
+---
+
+## Execution Plan
+
+### Phase 1: Remove dead code
+
+```
+T1
+```
+
+### Phase 2: Library and solo screens
+
+```
+T2 → T3 → T4 → T5 → T6
+```
+
+### Phase 3: Import, privacy and room screens
+
+```
+T7 → T8 → T9 → T10 → T11
+```
+
+---
+
+## Task Breakdown
+
+### T1: Delete ComingSoonScreen
+
+**What**: Remove `ComingSoonScreen`, its test and any l10n key used only by it.
+**Where**: `lib/presentation/screens/coming_soon/coming_soon_screen.dart` (delete)
+**Depends on**: None
+**Reuses**: -
+**Requirement**: LMX-22, LMX-23
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] `grep -r ComingSoon lib test` finds nothing
+- [ ] Keys used only by the screen are gone from `app_pt.arb` and the generated files are regenerated
+- [ ] Gate check passes: build gate
+- [ ] Test count: 3264 minus the deleted coming-soon tests, all passing
+
+**Tests**: none
+**Gate**: build
+
+**Commit**: `refactor(ui): remove the unused ComingSoonScreen`
+
+---
+
+### T2: Matrix for the Primeiro uso
+
+**What**: Matrix test for onboarding steps 1, 2 and 3.
+**Where**: `test/presentation/screens/onboarding/onboarding_screen_test.dart`
+**Depends on**: None
+**Reuses**: `expectLayoutMatrix`, `expectTextNotCut`, the file's fakes
+**Requirement**: LMX-01, LMX-20, LMX-25
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `flutter-ui-ux` (only if a fix is needed)
+
+**Done when**:
+
+- [ ] Three matrix tests (one per step) pass; any fix made red first (LMX-21 if behavior would change)
+- [ ] Gate check passes: quick
+- [ ] Test count: file count + 3, all passing
+
+**Tests**: widget
+**Gate**: quick
+
+**Commit**: `test(onboarding): check every step in the layout matrix`
+
+---
+
+### T3: Matrix for the Detalhe da música
+
+**What**: Matrix tests for the complete song (custom naipe + pending-cut banner) and the incomplete song.
+**Where**: `test/presentation/screens/song_detail/song_detail_screen_test.dart`
+**Depends on**: T2
+**Reuses**: `expectLayoutMatrix`, the file's fakes
+**Requirement**: LMX-02, LMX-03, LMX-20, LMX-24
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `flutter-ui-ux` (only if a fix is needed)
+
+**Done when**:
+
+- [ ] Two matrix tests pass; any fix made red first
+- [ ] Gate check passes: quick
+- [ ] Test count: file count + 2, all passing
+
+**Tests**: widget
+**Gate**: quick
+
+**Commit**: `test(song-detail): check complete and incomplete songs in the layout matrix`
+
+---
+
+### T4: Matrix for the Editor de letra
+
+**What**: Matrix tests for editing with marked lines, empty, and the save-error banner.
+**Where**: `test/presentation/screens/lyrics_editor/lyrics_editor_screen_test.dart`
+**Depends on**: T3
+**Reuses**: `expectLayoutMatrix`, the file's fakes
+**Requirement**: LMX-04, LMX-05, LMX-06, LMX-20, LMX-24
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `flutter-ui-ux` (only if a fix is needed)
+
+**Done when**:
+
+- [ ] Three matrix tests pass; any fix made red first
+- [ ] Gate check passes: quick
+- [ ] Test count: file count + 3, all passing
+
+**Tests**: widget
+**Gate**: quick
+
+**Commit**: `test(lyrics): check the editor states in the layout matrix`
+
+---
+
+### T5: Matrix for the Modo solo
+
+**What**: Matrix tests for ready (tracks + lyrics) and the read error.
+**Where**: `test/presentation/screens/solo_player/solo_player_screen_test.dart`
+**Depends on**: T4
+**Reuses**: `expectLayoutMatrix`, the file's fakes
+**Requirement**: LMX-07, LMX-08, LMX-20, LMX-24, LMX-25
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `flutter-ui-ux` (only if a fix is needed)
+
+**Done when**:
+
+- [ ] Two matrix tests pass; any fix made red first
+- [ ] Gate check passes: quick
+- [ ] Test count: file count + 2, all passing
+
+**Tests**: widget
+**Gate**: quick
+
+**Commit**: `test(solo): check ready and error states in the layout matrix`
+
+---
+
+### T6: Matrix for the Histórico de ensaios
+
+**What**: Matrix tests for the list, empty and read-error states.
+**Where**: `test/presentation/screens/history/rehearsal_history_screen_test.dart`
+**Depends on**: T5
+**Reuses**: `expectLayoutMatrix`, the file's fakes
+**Requirement**: LMX-09, LMX-10, LMX-11, LMX-20, LMX-24
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `flutter-ui-ux` (only if a fix is needed)
+
+**Done when**:
+
+- [ ] Three matrix tests pass; any fix made red first
+- [ ] Gate check passes: quick, then full (end of phase 2)
+- [ ] Test count: file count + 3, all passing
+
+**Tests**: widget
+**Gate**: full
+
+**Commit**: `test(history): check list, empty and error states in the layout matrix`
+
+---
+
+### T7: Matrix for Importar .cantae
+
+**What**: Matrix test for the invalid-package state.
+**Where**: `test/presentation/screens/package_import/package_import_screen_test.dart`
+**Depends on**: None
+**Reuses**: `expectLayoutMatrix`, the file's fakes
+**Requirement**: LMX-12, LMX-20, LMX-24
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `flutter-ui-ux` (only if a fix is needed)
+
+**Done when**:
+
+- [ ] One matrix test passes; any fix made red first
+- [ ] Gate check passes: quick
+- [ ] Test count: file count + 1, all passing
+
+**Tests**: widget
+**Gate**: quick
+
+**Commit**: `test(import): check the invalid package state in the layout matrix`
+
+---
+
+### T8: Matrix for the folha de conflito
+
+**What**: Matrix test with "Substituir a minha" chosen and its warning visible.
+**Where**: `test/presentation/screens/package_import/package_conflict_sheet_test.dart`
+**Depends on**: T7
+**Reuses**: `expectLayoutMatrix`, the file's fakes
+**Requirement**: LMX-13, LMX-20
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `flutter-ui-ux` (only if a fix is needed)
+
+**Done when**:
+
+- [ ] One matrix test passes; any fix made red first
+- [ ] Gate check passes: quick
+- [ ] Test count: file count + 1, all passing
+
+**Tests**: widget
+**Gate**: quick
+
+**Commit**: `test(import): check the conflict sheet in the layout matrix`
+
+---
+
+### T9: Matrix for Seus dados
+
+**What**: Matrix tests for the computed storage and the second delete step with "APAGAR" typed.
+**Where**: `test/presentation/screens/privacy/your_data_screen_test.dart`
+**Depends on**: T8
+**Reuses**: `expectLayoutMatrix`, the file's fakes
+**Requirement**: LMX-14, LMX-15, LMX-20, LMX-24
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `flutter-ui-ux` (only if a fix is needed)
+
+**Done when**:
+
+- [ ] Two matrix tests pass; any fix made red first
+- [ ] Gate check passes: quick
+- [ ] Test count: file count + 2, all passing
+
+**Tests**: widget
+**Gate**: quick
+
+**Commit**: `test(privacy): check storage and the final delete step in the layout matrix`
+
+---
+
+### T10: Matrix for the Tela do Visitante
+
+**What**: Matrix tests for audio released and playing with lyrics, no song, and the load-failure banner.
+**Where**: `test/presentation/screens/room_visitor/visitor_room_screen_test.dart`
+**Depends on**: T9
+**Reuses**: `expectLayoutMatrix`, the file's fakes
+**Requirement**: LMX-16, LMX-17, LMX-18, LMX-20, LMX-25
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `flutter-ui-ux` (only if a fix is needed)
+
+**Done when**:
+
+- [ ] Three matrix tests pass; any fix made red first
+- [ ] Gate check passes: quick
+- [ ] Test count: file count + 3, all passing
+
+**Tests**: widget
+**Gate**: quick
+
+**Commit**: `test(visitor): check the visitor states in the layout matrix`
+
+---
+
+### T11: Matrix for the folha do nome na sala
+
+**What**: Matrix test with the name empty and the hint visible.
+**Where**: `test/presentation/screens/room/display_name_sheet_test.dart`
+**Depends on**: T10
+**Reuses**: `expectLayoutMatrix`, the file's fakes
+**Requirement**: LMX-19, LMX-20
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `flutter-ui-ux` (only if a fix is needed)
+
+**Done when**:
+
+- [ ] One matrix test passes; any fix made red first
+- [ ] Gate check passes: quick, then build (end of feature)
+- [ ] Test count: file count + 1, all passing
+
+**Tests**: widget
+**Gate**: build
+
+**Commit**: `test(room): check the name sheet in the layout matrix`
+
+---
+
+## Phase Execution Map
+
+```
+Phase 1 → Phase 2 → Phase 3
+
+Phase 1:  T1
+Phase 2:  T2 → T3 → T4 → T5 → T6
+Phase 3:  T7 → T8 → T9 → T10 → T11
+```
+
+## Task Granularity Check
+
+| Task | Scope | Status |
+| --- | --- | --- |
+| T1 | 1 screen removed | ✅ Granular |
+| T2–T11 | 1 test file (+ the screen it covers, if a fix is needed) | ✅ Granular |
+
+## Diagram-Definition Cross-Check
+
+| Task | Depends On (task body) | Diagram Shows | Status |
+| --- | --- | --- | --- |
+| T1 | None | none | ✅ Match |
+| T2 | None | none | ✅ Match |
+| T3 | T2 | T2 → T3 | ✅ Match |
+| T4 | T3 | T3 → T4 | ✅ Match |
+| T5 | T4 | T4 → T5 | ✅ Match |
+| T6 | T5 | T5 → T6 | ✅ Match |
+| T7 | None | none | ✅ Match |
+| T8 | T7 | T7 → T8 | ✅ Match |
+| T9 | T8 | T8 → T9 | ✅ Match |
+| T10 | T9 | T9 → T10 | ✅ Match |
+| T11 | T10 | T10 → T11 | ✅ Match |
+
+## Test Co-location Validation
+
+| Task | Code Layer Created/Modified | Matrix Requires | Task Says | Status |
+| --- | --- | --- | --- | --- |
+| T1 | Dead code removal | none | none | ✅ OK |
+| T2–T11 | Presentation screen test (+ layout fix) | widget | widget | ✅ OK |
