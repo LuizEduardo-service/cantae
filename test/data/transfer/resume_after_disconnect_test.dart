@@ -144,13 +144,25 @@ void main() {
       storageRoot: storageRoot,
     );
     final progressEvents = <TransferProgress>[];
+    int chunksAcked() =>
+        progressEvents.where((p) => p.phase == TransferPhase.inProgress).length;
+    // Drop on the 3rd chunk from the listener itself: polling on a timer let
+    // a fast runner land all 10 chunks before the drop (flaky on CI).
+    final dropped = Completer<void>();
     receiver
         .receiveTrack(
-          trackId: track.id,
-          expectedSha256: expectedSha256,
-          totalSizeBytes: fileBytes.length,
-        )
-        .listen(progressEvents.add);
+      trackId: track.id,
+      expectedSha256: expectedSha256,
+      totalSizeBytes: fileBytes.length,
+    )
+        .listen((progress) {
+      progressEvents.add(progress);
+      if (!dropped.isCompleted && chunksAcked() >= 3) {
+        dropped.complete(
+          visitorTransport.destroy(visitor.debugMasterConnection!),
+        );
+      }
+    });
 
     final sender = ChunkedFileSender(
       controller: master,
@@ -165,22 +177,14 @@ void main() {
       to: participantId,
     );
 
-    // Let a handful of chunks land, then abruptly destroy the visitor's
-    // socket (simulating a Wi-Fi drop) mid-transfer.
-    while (progressEvents
-            .where((p) => p.phase == TransferPhase.inProgress)
-            .length <
-        3) {
-      await Future<void>.delayed(const Duration(milliseconds: 15));
-    }
-    final chunksAckedBeforeDrop =
-        progressEvents.where((p) => p.phase == TransferPhase.inProgress).length;
+    // A handful of chunks land, then the listener above abruptly destroys
+    // the visitor's socket (simulating a Wi-Fi drop) mid-transfer.
+    await dropped.future;
+    final firstResult = await firstAttempt;
+    final chunksAckedBeforeDrop = chunksAcked();
     expect(chunksAckedBeforeDrop, greaterThan(0));
     expect(chunksAckedBeforeDrop, lessThan(totalChunks));
 
-    await visitorTransport.destroy(visitor.debugMasterConnection!);
-
-    final firstResult = await firstAttempt;
     expect(
       firstResult.isFailure,
       isTrue,
@@ -223,8 +227,7 @@ void main() {
     );
     expect(secondAttempt.isSuccess, isTrue);
 
-    final totalChunksAcked =
-        progressEvents.where((p) => p.phase == TransferPhase.inProgress).length;
+    final totalChunksAcked = chunksAcked();
     final chunksSentInSecondAttempt = totalChunksAcked - chunksAckedBeforeDrop;
 
     expect(

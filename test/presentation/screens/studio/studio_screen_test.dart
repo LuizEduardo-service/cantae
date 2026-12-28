@@ -197,7 +197,10 @@ void main() {
 
       expect(find.text('Importe o áudio com os naipes em sequência.'),
           findsOneWidget);
-      expect(find.byType(PrimaryButton), findsNothing);
+      // One primary action, the empty state's: no footer button besides it.
+      expect(find.byType(PrimaryButton), findsOneWidget);
+      expect(
+          find.widgetWithText(PrimaryButton, 'Importar áudio'), findsOneWidget);
       await tester.tap(find.text('Importar áudio'));
       expect(fake.calls, ['import']);
     });
@@ -636,6 +639,41 @@ void main() {
         settle: true,
       );
     });
+
+    for (final (name, state, title, action)
+        in <(String, StudioState, String, String)>[
+      ('empty', const StudioEmpty(), 'Nenhum áudio ainda', 'Importar áudio'),
+      (
+        'source missing',
+        const StudioSourceMissing(),
+        'Áudio indisponível',
+        'Descartar rascunho'
+      ),
+    ]) {
+      testWidgets('$name fits every size, scale and theme (LMX-28)',
+          (tester) async {
+        await expectLayoutMatrix(
+          tester,
+          (_) => ProviderScope(
+            overrides: [
+              studioProvider.overrideWith((ref, id) => _FakeStudio(state)),
+              songByIdProvider
+                  .overrideWith((ref, id) async => const Result.success(_song)),
+            ],
+            child: const StudioScreen(songId: _songId),
+          ),
+          settle: true,
+          prepare: (_) async {
+            await tester.ensureVisible(find.text(action));
+            await tester.pumpAndSettle();
+          },
+          verify: (_) {
+            expectTextNotCut(tester, find.text(title));
+            expectTextNotCut(tester, find.text(action));
+          },
+        );
+      });
+    }
 
     // The list builds only what shows: scroll to the last field at the
     // narrowest size with the largest fonts (TCF-19).

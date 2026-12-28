@@ -120,10 +120,15 @@ class _ConfirmSheetBodyState extends State<_ConfirmSheetBody> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  widget.title,
-                  style: CantaeTypography.titleSheet.copyWith(
-                    color: colors.text,
+                // UI_SPEC: títulos até 1,6×; past it "confirmação" does not
+                // fit 320 dp at 200 % (DESIGN_SYSTEM §3, tetos de escala).
+                MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: CantaeTypography.titleMaxScale,
+                  child: Text(
+                    widget.title,
+                    style: CantaeTypography.titleSheet.copyWith(
+                      color: colors.text,
+                    ),
                   ),
                 ),
                 const SizedBox(height: CantaeSpacing.space2),

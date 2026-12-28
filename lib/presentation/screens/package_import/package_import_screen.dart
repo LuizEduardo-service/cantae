@@ -83,20 +83,27 @@ class _PackageImportScreenState extends ConsumerState<PackageImportScreen> {
           body: switch (state) {
             // Saving checks every hash again: still "Verificando pacote…".
             ImportVerifying() || ImportSaving() => const _Verifying(),
-            ImportRefused(:final error) => Semantics(
-                liveRegion: true,
-                child: EmptyState(
-                  icon: Icons.error_outline,
-                  title: context.l10n.importFailedTitle,
-                  message: error == PackageImportError.newerVersion
-                      ? context.l10n.packageNewer
-                      : context.l10n.packageCorrupt,
-                  primaryLabel: context.l10n.chooseOtherPackage,
-                  onPrimary: notifier.retry,
-                  secondaryLabel: context.l10n.backToLibrary,
-                  onSecondary: notifier.cancel,
+            // Centered when it fits; scrolls when large font makes the
+            // wrapped buttons taller than the screen (LMX-12).
+            ImportRefused(:final error) => CustomScrollView(slivers: [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Semantics(
+                    liveRegion: true,
+                    child: EmptyState(
+                      icon: Icons.error_outline,
+                      title: context.l10n.importFailedTitle,
+                      message: error == PackageImportError.newerVersion
+                          ? context.l10n.packageNewer
+                          : context.l10n.packageCorrupt,
+                      primaryLabel: context.l10n.chooseOtherPackage,
+                      onPrimary: notifier.retry,
+                      secondaryLabel: context.l10n.backToLibrary,
+                      onSecondary: notifier.cancel,
+                    ),
+                  ),
                 ),
-              ),
+              ]),
             _ => const SizedBox.shrink(),
           },
         ),

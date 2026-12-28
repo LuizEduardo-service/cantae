@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../fixtures/room_fakes.dart';
+import '../../../helpers/geist_fonts.dart';
+import '../../../helpers/layout_matrix.dart';
 
 // Failure modes (ROOM-01..04): a blank or 41-character name can be saved;
 // nothing says why the button is off for a long name; the name is saved
@@ -133,5 +135,36 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Salvar nome'), findsOneWidget);
+  });
+
+  // LMX-19, LMX-20: 4 sizes x 3 font scales x 2 themes, the name empty.
+  group('layout matrix', () {
+    setUpAll(loadGeistFonts);
+
+    testWidgets('the sheet with an empty name fits (LMX-19)', (tester) async {
+      await expectLayoutMatrix(
+        tester,
+        (_) => ProviderScope(
+          overrides: [
+            localProfileRepositoryProvider
+                .overrideWithValue(InMemoryLocalProfiles('ana')),
+          ],
+          child: _Host(ValueNotifier<String?>(null)),
+        ),
+        prepare: (_) async {
+          await tester.tap(find.text('abrir'));
+          await tester.pumpAndSettle();
+        },
+        verify: (_) {
+          for (final label in [
+            'Como você quer aparecer na sala?',
+            'O Mestre vê esse nome quando você pede para entrar.',
+            'Salvar nome',
+          ]) {
+            expectTextNotCut(tester, find.text(label));
+          }
+        },
+      );
+    });
   });
 }

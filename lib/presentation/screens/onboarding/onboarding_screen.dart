@@ -12,6 +12,7 @@ import '../../theme/cantae_typography.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/cantae_scaffold.dart';
 import '../../widgets/cantae_switch.dart';
+import '../../widgets/footer_button_pair.dart';
 import '../../widgets/mono_numbers_text.dart';
 import '../../widgets/toast.dart';
 import '../profile/profile_form.dart';
@@ -122,6 +123,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       },
       child: CantaeScaffold(
         body: SingleChildScrollView(
+          // Each step opens at its top, not at the previous step's scroll.
+          key: ValueKey(_step),
           padding: const EdgeInsets.only(top: CantaeSpacing.space4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -159,17 +162,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             loading: _saving,
             onPressed: _start,
           );
-    return Row(
-      children: [
-        Expanded(
-          child: SecondaryButton(
-            label: context.l10n.back,
-            onPressed: _saving ? null : () => setState(() => _step--),
-          ),
-        ),
-        const SizedBox(width: CantaeSpacing.space2),
-        Expanded(flex: 2, child: primary),
-      ],
+    return FooterButtonPair(
+      first: SecondaryButton(
+        label: context.l10n.back,
+        onPressed: _saving ? null : () => setState(() => _step--),
+      ),
+      second: primary,
     );
   }
 }

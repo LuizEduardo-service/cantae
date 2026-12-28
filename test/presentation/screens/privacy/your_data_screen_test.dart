@@ -37,6 +37,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../fixtures/profile_fakes.dart';
 import '../../../fixtures/room_fakes.dart';
+import '../../../helpers/geist_fonts.dart';
+import '../../../helpers/layout_matrix.dart';
 
 const _mb = 1024 * 1024;
 const _erase = 'Apagar perfil e tudo deste aparelho';
@@ -478,5 +480,77 @@ void main() {
         );
       });
     }
+  });
+
+  // LMX-14, LMX-15, LMX-20, LMX-24: 4 sizes x 3 font scales x 2 themes.
+  group('layout matrix', () {
+    setUpAll(loadGeistFonts);
+
+    Widget screen() => ProviderScope(
+          overrides: [
+            localProfileRepositoryProvider.overrideWithValue(
+                InMemoryLocalProfiles('ana', displayName: 'Ana Souza')),
+            storageUsageReaderProvider.overrideWithValue(_usage),
+            localDataEraserProvider.overrideWithValue(_eraser),
+            activeRoomProvider
+                .overrideWith((ref) => FakeActiveRoomNotifier(inRoom: false)),
+            personalDataExporterProvider.overrideWithValue(_exporter),
+            fileSharerProvider.overrideWithValue(_sharer),
+          ],
+          child: const YourDataScreen(),
+        );
+
+    Future<void> computed(WidgetTester tester) async {
+      _answer();
+      await tester.pumpAndSettle();
+    }
+
+    /// The list builds the actions only once scrolled to at large font;
+    /// aligned at the top so no line sits half outside the list.
+    Future<void> toActions(WidgetTester tester) async {
+      await tester.scrollUntilVisible(find.text(_erase), 100);
+      await tester.ensureVisible(find.text(_erase));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the computed storage fits (LMX-14)', (tester) async {
+      await expectLayoutMatrix(
+        tester,
+        (_) => screen(),
+        settle: true,
+        prepare: (_) async {
+          await computed(tester);
+          expectTextNotCut(tester, find.text('Seus dados'));
+          expectTextNotCut(tester, find.text('Espaço usado'));
+          await toActions(tester);
+        },
+        verify: (_) {
+          expectTextNotCut(tester, find.text(_erase));
+          expectTextNotCut(tester, find.text('Exportar meus dados'));
+        },
+      );
+    });
+
+    testWidgets('the last step with "APAGAR" typed fits (LMX-15)',
+        (tester) async {
+      await expectLayoutMatrix(
+        tester,
+        (_) => screen(),
+        settle: true,
+        prepare: (_) async {
+          await computed(tester);
+          await toActions(tester);
+          await _toFinalStep(tester);
+          await tester.enterText(find.byType(TextField), 'APAGAR');
+          await tester.pumpAndSettle();
+          expect(_finalEnabled(tester), Tristate.isTrue);
+        },
+        verify: (_) {
+          for (final label in ['Última confirmação', 'Cancelar', _final]) {
+            expectTextNotCut(tester, find.text(label));
+          }
+        },
+      );
+    });
   });
 }

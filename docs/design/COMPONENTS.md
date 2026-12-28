@@ -57,6 +57,13 @@ Rótulo de seção ("Naipes", "Seus dados"). `caption` 13/600 `text2`. Pode ter 
 ### `SecondaryButton`
 Fundo `fillSecondary`, texto `text`. Mesmas medidas do primário.
 
+### `FooterButtonPair`
+Dois botões de rodapé (ex.: Voltar · Continuar).
+- Lado a lado, com 8 entre eles, enquanto os dois rótulos cabem inteiros: 1:2 (secundário · principal) por padrão, 1:1 para dois botões de mesmo peso (Modo solo: loop · Metrônomo).
+- Se um rótulo não cabe (palavra única com fonte grande, ex.: 320 dp a 200%), empilha na largura toda: o primeiro em cima, o segundo embaixo, na zona do polegar. A ação principal vai em segundo.
+- A decisão é medida pela largura mínima de cada botão, não pela escala da fonte.
+- Lado a lado, os dois têm a mesma altura: se um rótulo quebra em duas linhas, o outro botão cresce junto.
+
 ### `TonalButton`
 Dentro de cards ou ao lado do botão primário (ações de loop do Modo solo). Fundo `fillOnSurface` (neutro, texto `text`) ou `accentSoft` (positivo, texto `onAccentSoft`). Altura mínima 48 (`minTouchTarget`), pílula, ocupa a largura disponível; um rótulo que quebra em duas linhas com a fonte grande aumenta a altura em vez de vazar do botão.
 - Desabilitado (sem `onPressed`): fundo `fillField`, texto `textDisabled`, semântica "não habilitado".
@@ -291,7 +298,7 @@ Card com raio 16, padding 14–16.
 Fundo `toastBg`, texto `onToast`, raio 14, check à esquerda. Posição: abaixo do topo nas telas de ensaio (salas e Modo solo), para não cobrir os controles na zona do polegar; acima do rodapé nas demais, sem cobri-lo. Some sozinho em ~2,5 s (5 s com leitor de tela ligado). É região viva: o leitor de tela anuncia a frase ao aparecer.
 
 ### `ConfirmSheet`
-Folha inferior com scrim.
+Folha inferior com scrim. O título cresce até 1,6×. Ações empilhadas: a destrutiva em cima e "Cancelar" embaixo, na zona do polegar, para o toque mais fácil ser o seguro.
 - Props: `title`, `message`, `safeLabel`, `destructiveLabel`, `steps` (1 ou 2), `typedConfirmation` (ex.: `"APAGAR"`), `caseSensitive`.
 - Na etapa final, botão final desabilitado até a confirmação digitada coincidir (sem diferenciar maiúsculas; com `caseSensitive`, só a palavra exata). O campo se chama "Digite APAGAR". Uma folha de uma etapa também pode pedir a palavra.
 - A folha rola quando o conteúdo não cabe e sobe com o teclado.
@@ -313,7 +320,7 @@ Folha inferior "Andamento" do metrônomo (RF50), com o mesmo scrim e raio da `Co
 - API: `TempoSheet.show(context, initial:, onSave:)`; `onSave` devolve nulo (fecha) ou a mensagem de erro.
 
 ### `EmptyState`
-Ícone 72×72 em `accentSoft`, título 28/700, frase, ação primária + secundária opcional.
+Ícone 72×72 em `accentSoft`, título 28/700 (cresce até 1,6×), frase, ação primária + secundária opcional (`PrimaryButton` e `SecondaryButton`: um rótulo que quebra aumenta a altura). Numa área que não rola, a tela põe o bloco num `SliverFillRemaining(hasScrollBody: false)` para rolar quando não couber (Biblioteca vazia, Importar). A ação primária vem antes da secundária: o bloco fica no corpo, não no rodapé, e a ordem segue a leitura (o `FooterButtonPair`, no rodapé, põe a principal embaixo).
 
 ---
 

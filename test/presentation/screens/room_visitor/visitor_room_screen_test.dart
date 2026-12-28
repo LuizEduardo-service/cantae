@@ -29,6 +29,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../fixtures/room_fakes.dart';
+import '../../../helpers/geist_fonts.dart';
+import '../../../helpers/layout_matrix.dart';
 
 // States of the Tela do Visitante (UI_SPEC §6.11) and what can go wrong:
 // - top: no "Sair", or the pill is not "Visitante" / "Conexão fraca" /
@@ -537,4 +539,73 @@ void main() {
       }
     });
   }
+
+  // LMX-16..18, LMX-20, LMX-25: 4 sizes x 3 font scales x 2 themes.
+  group('layout matrix', () {
+    setUpAll(loadGeistFonts);
+
+    Future<void> matrix(
+      WidgetTester tester,
+      VisitorRoomState state, {
+      required List<String> whole,
+      String? onScreen,
+    }) =>
+        expectLayoutMatrix(
+          tester,
+          (_) => ProviderScope(
+            overrides: [
+              visitorRoomProvider.overrideWith((ref) => _FakeVisitor(state)),
+              activeRoomProvider
+                  .overrideWith((ref) => FakeActiveRoomNotifier(inRoom: false)),
+            ],
+            child: const VisitorRoomScreen(),
+          ),
+          settle: true,
+          verify: (combination) {
+            expectTextNotCut(tester, find.text('Sair'));
+            for (final label in whole) {
+              expectTextNotCut(tester, find.text(label));
+            }
+            if (onScreen != null) {
+              expect(tester.getRect(find.text(onScreen)).bottom,
+                  lessThanOrEqualTo(combination.size.height),
+                  reason: '"$onScreen" below the screen');
+            }
+          },
+        );
+
+    testWidgets('audio released, playing, with lyrics fits (LMX-16)',
+        (tester) async {
+      await matrix(
+        tester,
+        _state(
+          audio: VisitorAudio.granted,
+          load: MemberLoad.ready,
+          phase: RoomPhase.playing,
+        ),
+        whole: ['Ave Verum Corpus', 'Áudio liberado', 'Silenciar'],
+        onScreen: 'Silenciar',
+      );
+    });
+
+    testWidgets('no song fits (LMX-17)', (tester) async {
+      await matrix(
+        tester,
+        _state(song: false),
+        whole: ['Sala de Marina', 'Aguardando o Mestre escolher a música'],
+      );
+    });
+
+    testWidgets('the load-failure banner fits (LMX-18)', (tester) async {
+      await matrix(
+        tester,
+        _state(audio: VisitorAudio.granted, load: MemberLoad.failed),
+        whole: [
+          'Ave Verum Corpus',
+          'Não deu para carregar a música.',
+          'Tentar de novo',
+        ],
+      );
+    });
+  });
 }

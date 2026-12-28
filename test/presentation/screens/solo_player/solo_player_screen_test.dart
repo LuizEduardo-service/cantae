@@ -30,6 +30,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../helpers/geist_fonts.dart';
+import '../../../helpers/layout_matrix.dart';
+
 class _FakeAudioPlaybackEngine implements AudioPlaybackEngine {
   bool throwOnLoad = false;
   int loadCount = 0;
@@ -890,6 +893,148 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Música pausada: outro áudio começou'), findsOneWidget);
       await tester.pump(const Duration(seconds: 3));
+    });
+  });
+
+  // LMX-07, LMX-08, LMX-20, LMX-24, LMX-25: 4 sizes x 3 scales x 2 themes.
+  group('layout matrix', () {
+    // The time labels are Geist Mono: see loadGeistFonts on textContrast.
+    setUpAll(() => loadGeistFonts(mono: false));
+
+    Widget screen(_FakeSongRepository repo) => ProviderScope(
+          overrides: [
+            audioPlaybackEngineProvider
+                .overrideWithValue(_FakeAudioPlaybackEngine()),
+            songRepositoryProvider.overrideWithValue(repo),
+            clickTrackBuilderProvider
+                .overrideWithValue(_FakeClickTrackBuilder()),
+            audioInterruptionsProvider.overrideWithValue(_FakeInterruptions()),
+            playbackRemoteProvider.overrideWithValue(_FakeRemote()),
+          ],
+          child: const SoloPlayerScreen(songId: 'ave'),
+        );
+
+    testWidgets('ready with tracks and lyrics fits (LMX-07)', (tester) async {
+      await expectLayoutMatrix(
+        tester,
+        (_) => screen(_FakeSongRepository(song: _song())),
+        settle: true,
+        verify: (combination) {
+          expectTextNotCut(tester, find.text('Ave Verum Corpus'));
+          for (final label in ['Tocar', 'Marcar início do loop', 'Metrônomo']) {
+            expectTextNotCut(tester, find.text(label));
+          }
+          expect(tester.getRect(find.text('Tocar')).bottom,
+              lessThanOrEqualTo(combination.size.height),
+              reason: '"Tocar" below the screen');
+        },
+      );
+    });
+
+    // Regression (ui-reviewer, sev. 3): the two error banners sat in the fixed
+    // footer and pushed "Pausar" off a 640 dp screen at 200 % font.
+    testWidgets('both error banners keep "Pausar" on screen (LMX-27)',
+        (tester) async {
+      late _FakeAudioPlaybackEngine engine;
+      await expectLayoutMatrix(
+        tester,
+        (_) {
+          engine = _FakeAudioPlaybackEngine();
+          return ProviderScope(
+            overrides: [
+              audioPlaybackEngineProvider.overrideWithValue(engine),
+              songRepositoryProvider.overrideWithValue(_FakeSongRepository(
+                  song: _song(
+                      metronomeConfig:
+                          const MetronomeConfig(bpm: 72, beatsPerMeasure: 4)))),
+              clickTrackBuilderProvider
+                  .overrideWithValue(_FakeClickTrackBuilder()..fail = true),
+              audioInterruptionsProvider
+                  .overrideWithValue(_FakeInterruptions()),
+              playbackRemoteProvider.overrideWithValue(_FakeRemote()),
+            ],
+            child: const SoloPlayerScreen(songId: 'ave'),
+          );
+        },
+        settle: true,
+        prepare: (_) async {
+          await _tapText(tester, 'Tocar');
+          await _tapText(tester, 'Marcar início do loop');
+          await _tapText(tester, 'Marcar fim do loop'); // same instant
+          await _tapText(tester, 'Metrônomo ♩ 72');
+          await tester.pumpAndSettle();
+          // At 200 % the body is short and lazy: scroll to the banners.
+          for (final title in ['Trecho recusado', 'Metrônomo desligado']) {
+            await tester.scrollUntilVisible(find.text(title), 100,
+                scrollable: find
+                    .descendant(
+                        of: find.byType(ListView),
+                        matching: find.byType(Scrollable))
+                    .first);
+            await tester.ensureVisible(find.text(title));
+            await tester.pumpAndSettle();
+          }
+        },
+        verify: (combination) {
+          expectTextNotCut(tester, find.text('Pausar'));
+          expect(tester.getRect(find.text('Pausar')).bottom,
+              lessThanOrEqualTo(combination.size.height),
+              reason: '"Pausar" below the screen');
+        },
+      );
+    });
+
+    // Regression (ui-reviewer, sev. 2): the banner sits under the title, so
+    // with the list scrolled down the footer tap seemed to do nothing. Both
+    // sources, and 320 dp at 200 %, where jumping to the top is not enough
+    // (Verifier iteration 3, LMX-30).
+    for (final (size, scale) in [
+      (const Size(360, 640), 1.0),
+      (const Size(320, 640), 2.0),
+    ]) {
+      for (final loop in [true, false]) {
+        const tempo72 = MetronomeConfig(bpm: 72, beatsPerMeasure: 4);
+        final banner = loop ? 'Trecho recusado' : 'Metrônomo desligado';
+        testWidgets(
+            '"$banner" raised while scrolled down comes into view at '
+            '${size.width.toInt()} dp, font $scale (LMX-30)', (tester) async {
+          tester.view
+            ..devicePixelRatio = 1
+            ..physicalSize = size;
+          addTearDown(tester.view.reset);
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          await _open(tester,
+              song: _song(metronomeConfig: tempo72), clickFails: !loop);
+          if (loop) {
+            await _tapText(tester, 'Tocar');
+            await _tapText(tester, 'Marcar início do loop');
+          }
+          await tester.drag(
+              find.byType(Scrollable).first, const Offset(0, -3000));
+          await tester.pumpAndSettle();
+
+          await tester
+              .tap(find.text(loop ? 'Marcar fim do loop' : 'Metrônomo ♩ 72'));
+          await tester.pumpAndSettle();
+
+          expect(find.text(banner).hitTestable(), findsOneWidget);
+        });
+      }
+    }
+
+    testWidgets('read error fits (LMX-08)', (tester) async {
+      await expectLayoutMatrix(
+        tester,
+        (_) => screen(_FakeSongRepository(
+            song: _song(), failure: StorageFailure(code: 'db'))),
+        settle: true,
+        verify: (_) {
+          expectTextNotCut(
+              tester, find.text('Não foi possível abrir a música'));
+          expectTextNotCut(tester, find.text('Tentar de novo'));
+        },
+      );
     });
   });
 }

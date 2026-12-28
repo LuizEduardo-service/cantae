@@ -17,6 +17,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../fixtures/room_fakes.dart';
+import '../../../helpers/geist_fonts.dart';
+import '../../../helpers/layout_matrix.dart';
 
 RehearsalLog _log(String id, String songId, DateTime at, int ms, int loops) =>
     RehearsalLog(
@@ -342,6 +344,60 @@ void main() {
       ]) {
         expect(tester.getSize(button).height, greaterThanOrEqualTo(44));
       }
+    });
+  });
+
+  // LMX-09..11, LMX-20, LMX-24: 4 sizes x 3 font scales x 2 themes.
+  group('layout matrix', () {
+    setUpAll(loadGeistFonts);
+
+    Future<void> matrix(
+      WidgetTester tester, {
+      List<RehearsalLog>? logs,
+      bool failRead = false,
+      required List<String> whole,
+    }) =>
+        expectLayoutMatrix(
+          tester,
+          (_) => ProviderScope(
+            overrides: [
+              rehearsalRepositoryProvider.overrideWithValue(
+                  _Rehearsals(logs ?? _twoLogs())..failRead = failRead),
+              songRepositoryProvider.overrideWithValue(_Songs()),
+              activeRoomProvider
+                  .overrideWith((ref) => FakeActiveRoomNotifier(inRoom: false)),
+            ],
+            child: const RehearsalHistoryScreen(songId: 'ave'),
+          ),
+          settle: true,
+          verify: (_) {
+            for (final label in whole) {
+              expectTextNotCut(tester, find.text(label));
+            }
+          },
+        );
+
+    testWidgets('the list fits (LMX-09)', (tester) async {
+      await matrix(tester, whole: [
+        'Ensaios',
+        '25 nov 2026 · 19:40',
+        'Apagar desta música',
+        'Apagar tudo',
+      ]);
+    });
+
+    testWidgets('empty fits (LMX-10)', (tester) async {
+      await matrix(tester, logs: [], whole: [
+        'Ensaios',
+        'Nenhum ensaio registrado ainda',
+        'Ensaiar agora'
+      ]);
+    });
+
+    testWidgets('read error fits (LMX-11)', (tester) async {
+      await matrix(tester,
+          failRead: true,
+          whole: ['Não foi possível carregar os ensaios', 'Tentar de novo']);
     });
   });
 }

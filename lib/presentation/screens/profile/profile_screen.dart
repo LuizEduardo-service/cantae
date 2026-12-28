@@ -38,7 +38,7 @@ class ProfileScreen extends ConsumerWidget {
 
     // A tab root: the bar leads away, no "‹" (NAV-16).
     return CantaeScaffold(
-      // Capped growth, like every page title (UI_SPEC: up to 1.6×).
+      // Capped growth, like every page title (DESIGN_SYSTEM §3: 44 px).
       title: context.l10n.profile,
       body: profile.when(
         skipLoadingOnReload: true,

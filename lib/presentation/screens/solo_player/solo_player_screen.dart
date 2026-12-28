@@ -17,6 +17,7 @@ import '../../theme/cantae_typography.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/cantae_scaffold.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/footer_button_pair.dart';
 import '../../widgets/inline_banner.dart';
 import '../../widgets/lyric_view.dart';
 import '../../widgets/mix_track_row.dart';
@@ -341,68 +342,76 @@ class _ReadyScaffold extends StatelessWidget {
         onTap: onBack,
       ),
       topRight: StatusPill(label: context.l10n.worksOffline),
-      body: ListView(
-        children: [
-          const SizedBox(height: CantaeSpacing.space4),
-          Text(
-            song.name,
-            style: CantaeTypography.titlePage.copyWith(color: colors.text),
-          ),
-          const SizedBox(height: CantaeSpacing.space1),
-          Text(
-            song.author,
-            style: CantaeTypography.body.copyWith(color: colors.text2),
-          ),
-          const SizedBox(height: CantaeSpacing.space5),
-          if (timedLines.isEmpty)
+      body: _ErrorScroll(
+        errors: (view.loopError, view.metronomeError),
+        builder: (controller) => ListView(
+          controller: controller,
+          children: [
+            const SizedBox(height: CantaeSpacing.space4),
             Text(
-              context.l10n.noSyncedLyricsYet,
-              style: CantaeTypography.body.copyWith(color: colors.text2),
-            )
-          else
-            _Lyrics(songId: songId, lines: timedLines),
-          const SizedBox(height: CantaeSpacing.space5),
-          Text(
-            context.l10n.mixByNaipe,
-            style: CantaeTypography.caption.copyWith(color: colors.text2),
-          ),
-          const SizedBox(height: CantaeSpacing.space2),
-          for (final track in tracks) ...[
-            _mixRow(context, track),
-            const SizedBox(height: CantaeSpacing.space3),
-          ],
-          if (view.metronomeOn) ...[
-            MixTrackRow(
-              key: const ValueKey('mix-metronome'),
-              naipe: null,
-              label: context.l10n.metronome,
-              volume: view.metronomeVolume,
-              muted: view.metronomeMuted,
-              solo: false,
-              showSolo: false,
-              onVolumeChanged: notifier.setMetronomeVolume,
-              onMuteToggled: notifier.toggleMetronomeMute,
-              onSoloToggled: () {},
+              song.name,
+              style: CantaeTypography.titlePage.copyWith(color: colors.text),
             ),
-            const SizedBox(height: CantaeSpacing.space3),
-          ],
-          if (view.canEditTempo && song.metronomeConfig != null) ...[
+            const SizedBox(height: CantaeSpacing.space1),
             Text(
-              context.l10n.tempoSummary(
-                song.metronomeConfig!.bpm,
-                song.metronomeConfig!.beatsPerMeasure,
-              ),
+              song.author,
+              style: CantaeTypography.body.copyWith(color: colors.text2),
+            ),
+            const SizedBox(height: CantaeSpacing.space5),
+            _ErrorBanners(
+              loopError: view.loopError,
+              metronomeError: view.metronomeError,
+            ),
+            if (timedLines.isEmpty)
+              Text(
+                context.l10n.noSyncedLyricsYet,
+                style: CantaeTypography.body.copyWith(color: colors.text2),
+              )
+            else
+              _Lyrics(songId: songId, lines: timedLines),
+            const SizedBox(height: CantaeSpacing.space5),
+            Text(
+              context.l10n.mixByNaipe,
               style: CantaeTypography.caption.copyWith(color: colors.text2),
             ),
             const SizedBox(height: CantaeSpacing.space2),
-            TonalButton(
-              label: context.l10n.adjustTempo,
-              onPressed: () =>
-                  _openTempoSheet(context, notifier, song.metronomeConfig),
-            ),
-            const SizedBox(height: CantaeSpacing.space4),
+            for (final track in tracks) ...[
+              _mixRow(context, track),
+              const SizedBox(height: CantaeSpacing.space3),
+            ],
+            if (view.metronomeOn) ...[
+              MixTrackRow(
+                key: const ValueKey('mix-metronome'),
+                naipe: null,
+                label: context.l10n.metronome,
+                volume: view.metronomeVolume,
+                muted: view.metronomeMuted,
+                solo: false,
+                showSolo: false,
+                onVolumeChanged: notifier.setMetronomeVolume,
+                onMuteToggled: notifier.toggleMetronomeMute,
+                onSoloToggled: () {},
+              ),
+              const SizedBox(height: CantaeSpacing.space3),
+            ],
+            if (view.canEditTempo && song.metronomeConfig != null) ...[
+              Text(
+                context.l10n.tempoSummary(
+                  song.metronomeConfig!.bpm,
+                  song.metronomeConfig!.beatsPerMeasure,
+                ),
+                style: CantaeTypography.caption.copyWith(color: colors.text2),
+              ),
+              const SizedBox(height: CantaeSpacing.space2),
+              TonalButton(
+                label: context.l10n.adjustTempo,
+                onPressed: () =>
+                    _openTempoSheet(context, notifier, song.metronomeConfig),
+              ),
+              const SizedBox(height: CantaeSpacing.space4),
+            ],
           ],
-        ],
+        ),
       ),
       footer: _Footer(songId: songId, view: view, notifier: notifier),
     );
@@ -422,6 +431,78 @@ class _ReadyScaffold extends StatelessWidget {
       onVolumeChanged: (volume) => notifier.setVolume(track.id, volume),
       onMuteToggled: () => notifier.toggleMute(track.id),
       onSoloToggled: () => notifier.toggleSolo(track.id),
+    );
+  }
+}
+
+/// The error comes from a footer tap, but its banner sits under the title: a
+/// new one jumps the list to the top. That shows the banner even at 320 dp
+/// with 200 % font (LMX-30), so no second scroll to the banner itself.
+class _ErrorScroll extends StatefulWidget {
+  const _ErrorScroll({required this.errors, required this.builder});
+
+  final (String?, String?) errors;
+  final Widget Function(ScrollController controller) builder;
+
+  @override
+  State<_ErrorScroll> createState() => _ErrorScrollState();
+}
+
+class _ErrorScrollState extends State<_ErrorScroll> {
+  final _controller = ScrollController();
+
+  @override
+  void didUpdateWidget(_ErrorScroll old) {
+    super.didUpdateWidget(old);
+    final (loop, metronome) = widget.errors;
+    final appeared = (loop != null && old.errors.$1 == null) ||
+        (metronome != null && old.errors.$2 == null);
+    if (!appeared || !_controller.hasClients) return;
+    _controller.jumpTo(0);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_controller);
+}
+
+/// "Trecho recusado" and "Metrônomo desligado". In the body, not the footer:
+/// in the footer they pushed "Pausar" off a 640 dp screen at 200 % font.
+class _ErrorBanners extends StatelessWidget {
+  const _ErrorBanners({
+    required this.loopError,
+    required this.metronomeError,
+  });
+
+  final String? loopError;
+  final String? metronomeError;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (title, message) in [
+          if (loopError != null) (context.l10n.loopRefused, loopError),
+          if (metronomeError != null)
+            (context.l10n.metronomeOff, metronomeError),
+        ]) ...[
+          Semantics(
+            liveRegion: true,
+            child: InlineBanner(
+              variant: InlineBannerVariant.error,
+              title: title,
+              message: message,
+            ),
+          ),
+          const SizedBox(height: CantaeSpacing.space4),
+        ],
+      ],
     );
   }
 }
@@ -483,36 +564,13 @@ class _Footer extends StatelessWidget {
             );
           },
         ),
-        if (view.loopError != null) ...[
-          const SizedBox(height: CantaeSpacing.space2),
-          Semantics(
-            liveRegion: true,
-            child: InlineBanner(
-              variant: InlineBannerVariant.error,
-              title: context.l10n.loopRefused,
-              message: view.loopError,
-            ),
-          ),
-        ],
-        if (view.metronomeError != null) ...[
-          const SizedBox(height: CantaeSpacing.space2),
-          Semantics(
-            liveRegion: true,
-            child: InlineBanner(
-              variant: InlineBannerVariant.error,
-              title: context.l10n.metronomeOff,
-              message: view.metronomeError,
-            ),
-          ),
-        ],
         const SizedBox(height: CantaeSpacing.space3),
-        // Two rows so the three actions fit 360 dp at 130 % font.
-        Row(
-          children: [
-            Expanded(child: _loopButton(context)),
-            const SizedBox(width: CantaeSpacing.space3),
-            Expanded(child: _metronomeButton(context, config)),
-          ],
+        // Two rows so the three actions fit 360 dp at 130 % font; the pair
+        // stacks when "Metrônomo" would be cut (320 dp at 200 %).
+        FooterButtonPair(
+          secondFlex: 1,
+          first: _loopButton(context),
+          second: _metronomeButton(context, config),
         ),
         if (receivedWithoutTempo) ...[
           const SizedBox(height: CantaeSpacing.space2),

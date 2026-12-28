@@ -36,8 +36,6 @@ class _RoomJoinScreenState extends ConsumerState<RoomJoinScreen> {
   final _codeFocus = FocusNode();
   bool _named = false;
 
-  /// The cap `CantaeScaffold` puts on page titles (32 × 1.375 = 44).
-  static const double _titleMaxScale = 1.375;
   final _cardKey = GlobalKey();
 
   /// Whether the card was brought above the keyboard since it opened.
@@ -126,7 +124,7 @@ class _RoomJoinScreenState extends ConsumerState<RoomJoinScreen> {
                 // room for the code field and "Entrar" at 320 dp and 200 %
                 // or above the keyboard. Same cap as CantaeScaffold's title.
                 MediaQuery.withClampedTextScaling(
-                  maxScaleFactor: _titleMaxScale,
+                  maxScaleFactor: CantaeTypography.pageTitleMaxScale,
                   child: Semantics(
                     header: true,
                     child: Text(

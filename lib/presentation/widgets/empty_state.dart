@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
+import 'buttons.dart';
 
 /// Generic empty-state block: icon, title, message, a primary action and an
 /// optional secondary action. See `docs/design/COMPONENTS.md`'s `EmptyState`.
@@ -19,7 +20,6 @@ class EmptyState extends StatelessWidget {
   });
 
   static const double _iconSize = 72;
-  static const double _actionHeight = 54;
 
   final IconData icon;
   final String title;
@@ -49,13 +49,18 @@ class EmptyState extends StatelessWidget {
               child: Icon(icon, color: colors.onAccentSoft, size: 36),
             ),
             const SizedBox(height: CantaeSpacing.space4),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              // SPEC_DEVIATION: COMPONENTS.md specifies 28/700 for this
-              // title; no token in the typography scale is exactly 28/700.
-              // titleSheet (26/700) is the closest documented token.
-              style: CantaeTypography.titleSheet.copyWith(color: colors.text),
+            // UI_SPEC: títulos até 1,6×; past it a long word would not fit
+            // 320 dp at 200 % (DESIGN_SYSTEM §3, tetos de escala).
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: CantaeTypography.titleMaxScale,
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                // SPEC_DEVIATION: COMPONENTS.md specifies 28/700 for this
+                // title; no token in the typography scale is exactly 28/700.
+                // titleSheet (26/700) is the closest documented token.
+                style: CantaeTypography.titleSheet.copyWith(color: colors.text),
+              ),
             ),
             const SizedBox(height: CantaeSpacing.space2),
             Text(
@@ -64,63 +69,13 @@ class EmptyState extends StatelessWidget {
               style: CantaeTypography.body.copyWith(color: colors.textBody),
             ),
             const SizedBox(height: CantaeSpacing.space6),
-            _Action(
-              label: primaryLabel,
-              onTap: onPrimary,
-              background: colors.accent,
-              foreground: colors.onAccent,
-            ),
+            // The house buttons: a wrapped label makes them taller.
+            PrimaryButton(label: primaryLabel, onPressed: onPrimary),
             if (secondaryLabel != null && onSecondary != null) ...[
               const SizedBox(height: CantaeSpacing.space2),
-              _Action(
-                label: secondaryLabel!,
-                onTap: onSecondary!,
-                background: colors.fillSecondary,
-                foreground: colors.text,
-              ),
+              SecondaryButton(label: secondaryLabel!, onPressed: onSecondary),
             ],
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Action extends StatelessWidget {
-  const _Action({
-    required this.label,
-    required this.onTap,
-    required this.background,
-    required this.foreground,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-  final Color background;
-  final Color foreground;
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = CantaeRadii.radiusPill(EmptyState._actionHeight);
-    return Semantics(
-      button: true,
-      label: label,
-      child: SizedBox(
-        width: double.infinity,
-        height: EmptyState._actionHeight,
-        child: Material(
-          color: background,
-          borderRadius: BorderRadius.circular(radius),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(radius),
-            child: Center(
-              child: Text(
-                label,
-                style: CantaeTypography.label.copyWith(color: foreground),
-              ),
-            ),
-          ),
         ),
       ),
     );

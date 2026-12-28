@@ -24,7 +24,6 @@ import 'package:cantae/presentation/screens/room_create/room_create_screen.dart'
 import 'package:cantae/presentation/screens/room_join/room_join_screen.dart';
 import 'package:cantae/presentation/screens/room_master/master_room_screen.dart';
 import 'package:cantae/presentation/screens/room_singer/singer_room_screen.dart';
-import 'package:cantae/presentation/screens/coming_soon/coming_soon_screen.dart';
 import 'package:cantae/presentation/screens/onboarding/onboarding_screen.dart';
 import 'package:cantae/presentation/screens/package_import/package_import_screen.dart';
 import 'package:cantae/presentation/screens/rehearse/rehearse_screen.dart';
@@ -521,7 +520,6 @@ void main() {
       await _pumpRouter(tester);
 
       expect(find.byType(LibraryScreen), findsOneWidget);
-      expect(find.byType(ComingSoonScreen), findsNothing);
     });
 
     testWidgets('song-detail renders SongDetailScreen with the route id', (
@@ -594,7 +592,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(ProfileScreen), findsOneWidget);
-      expect(find.byType(ComingSoonScreen), findsNothing);
     });
 
     testWidgets('profile-edit and your-data render their screens',

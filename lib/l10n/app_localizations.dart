@@ -1198,18 +1198,6 @@ abstract class AppLocalizations {
   /// **'Passo {step} de 3'**
   String onboardingStep(int step);
 
-  /// No description provided for @comingSoonTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Em breve'**
-  String get comingSoonTitle;
-
-  /// No description provided for @comingSoonBody.
-  ///
-  /// In pt, this message translates to:
-  /// **'Essa tela ainda está sendo construída.'**
-  String get comingSoonBody;
-
   /// No description provided for @displayNameTooLong.
   ///
   /// In pt, this message translates to:

@@ -34,8 +34,6 @@ abstract final class SongChoiceSheet {
 class _SongChoiceBody extends ConsumerWidget {
   const _SongChoiceBody({required this.currentId});
 
-  static const double _titleMaxScale = 1.6;
-
   final String? currentId;
 
   @override
@@ -87,7 +85,7 @@ class _SongChoiceBody extends ConsumerWidget {
             children: [
               // Titles grow up to 1.6× (UI_SPEC, layout rules).
               MediaQuery.withClampedTextScaling(
-                maxScaleFactor: _titleMaxScale,
+                maxScaleFactor: CantaeTypography.titleMaxScale,
                 child: Text(
                   context.l10n.songChoiceTitle,
                   style:

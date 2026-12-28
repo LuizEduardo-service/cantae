@@ -588,8 +588,6 @@
       }
     }
   },
-  "comingSoonTitle": "Em breve",
-  "comingSoonBody": "Essa tela ainda está sendo construída.",
   "displayNameTooLong": "Use até {max} caracteres.",
   "@displayNameTooLong": {
     "placeholders": {
