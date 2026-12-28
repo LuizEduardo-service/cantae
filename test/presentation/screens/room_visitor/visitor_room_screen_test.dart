@@ -583,7 +583,7 @@ void main() {
           load: MemberLoad.ready,
           phase: RoomPhase.playing,
         ),
-        whole: ['Áudio liberado', 'Silenciar'],
+        whole: ['Ave Verum Corpus', 'Áudio liberado', 'Silenciar'],
         onScreen: 'Silenciar',
       );
     });
@@ -600,7 +600,11 @@ void main() {
       await matrix(
         tester,
         _state(audio: VisitorAudio.granted, load: MemberLoad.failed),
-        whole: ['Não deu para carregar a música.', 'Tentar de novo'],
+        whole: [
+          'Ave Verum Corpus',
+          'Não deu para carregar a música.',
+          'Tentar de novo',
+        ],
       );
     });
   });

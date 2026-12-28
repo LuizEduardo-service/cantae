@@ -387,8 +387,11 @@ void main() {
     });
 
     testWidgets('empty fits (LMX-10)', (tester) async {
-      await matrix(tester,
-          logs: [], whole: ['Nenhum ensaio registrado ainda', 'Ensaiar agora']);
+      await matrix(tester, logs: [], whole: [
+        'Ensaios',
+        'Nenhum ensaio registrado ainda',
+        'Ensaiar agora'
+      ]);
     });
 
     testWidgets('read error fits (LMX-11)', (tester) async {
