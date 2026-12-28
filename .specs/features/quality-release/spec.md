@@ -96,7 +96,7 @@ A Fase 6 do PRD (`docs/prd-cantae-refatorado.md` §14) ainda tem quatro itens ab
 | QR-02 | P1: Dados ficam no aparelho | Execute | Implemented |
 | QR-03 | P1: Dados ficam no aparelho | Execute | Implemented |
 | QR-04 | P1: Dados ficam no aparelho | Execute | Implemented |
-| QR-05 | P1: Checklist de segurança por PR | Execute | Pending |
+| QR-05 | P1: Checklist de segurança por PR | Execute | Implemented |
 | QR-06 | P1: Build nos dois sistemas | Execute | Pending |
 | QR-07 | P1: Build nos dois sistemas | Execute | Pending |
 | QR-08 | P2: Goldens de tema e naipes | Execute | Pending |

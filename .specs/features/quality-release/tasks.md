@@ -116,8 +116,8 @@ T5 → T6
 
 **Done when**:
 
-- [ ] Template has every item QR-05 names
-- [ ] Gate check passes: build
+- [x] Template has every item QR-05 names
+- [x] Gate check passes: build
 
 **Tests**: none
 **Gate**: build
