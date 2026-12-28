@@ -764,6 +764,25 @@ void main() {
       expect(_tonal(tester, 'Metrônomo ♩ 72').positive, isFalse);
     });
 
+    // Regression (ui-reviewer, sev. 2): the banner sits under the title, so
+    // with the list scrolled down the footer tap seemed to do nothing.
+    testWidgets('an error raised while scrolled down brings its banner in view',
+        (tester) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(360, 640);
+      addTearDown(tester.view.reset);
+      await _open(tester,
+          song: _song(metronomeConfig: tempo72), clickFails: true);
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -3000));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Metrônomo ♩ 72'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Metrônomo desligado').hitTestable(), findsOneWidget);
+    });
+
     testWidgets('"ligar ao abrir" opens with the metronome on', (tester) async {
       await _open(tester,
           song: _song(

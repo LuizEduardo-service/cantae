@@ -81,6 +81,7 @@ O épico #16 só fecha quando toda tela foi conferida em 320×640, 360×640, 390
 27. WHEN o Modo solo mostra ao mesmo tempo os banners "Trecho recusado" e "Metrônomo desligado" THEN o teste SHALL passar a matriz completa com "Pausar" inteiro dentro da tela. (LMX-27)
 28. WHEN o Estúdio é mostrado vazio e com a fonte sumida THEN o teste SHALL passar a matriz completa sem falha. (LMX-28)
 29. WHEN o `FooterButtonPair` põe os dois botões lado a lado THEN os dois SHALL ter a mesma altura, a do mais alto. (LMX-29)
+30. WHEN um erro novo do Modo solo aparece com a lista rolada para baixo THEN a lista SHALL rolar até o banner, que fica visível. (LMX-30)
 
 ### P2: Remover a tela morta
 
@@ -137,6 +138,7 @@ O épico #16 só fecha quando toda tela foi conferida em 320×640, 360×640, 390
 | LMX-27 | P1: Telas cobertas pela matriz | Execute | Verified |
 | LMX-28 | P1: Telas cobertas pela matriz | Execute | Verified |
 | LMX-29 | P1: Telas cobertas pela matriz | Execute | Verified |
+| LMX-30 | P1: Telas cobertas pela matriz | Execute | Implementing |
 
 **Coverage:** 29 total, 29 mapped to tasks, 0 unmapped. All Verified (iteration 2).
 

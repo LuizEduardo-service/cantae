@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: none (Design skipped: no new component or pattern; reuses `expectLayoutMatrix`)
-**Status**: Done (awaiting verification)
+**Status**: In progress (Phase 4: ui-reviewer re-review fixes)
 
 ---
 
@@ -62,7 +62,7 @@ T7 → T8 → T9 → T10 → T11
 Added after the ui-reviewer pass on 2026-12-28 (one severity-3 finding, several severity 1).
 
 ```
-T14 → T15 → T16 → T17
+T14 → T15 → T16 → T17 → T18 → T19
 ```
 
 ---
@@ -522,6 +522,44 @@ The constant also replaced a third copy found in the "Escolher música" sheet, w
 
 ---
 
+### T18: A new solo error scrolls its banner into view
+
+**What**: The ui-reviewer re-review (sev. 2) found the banner out of view when the list is scrolled down: the footer tap seemed to do nothing. A new error jumps the lazy list to the top and brings the banner into view. Not a toast: `Toast` always shows a check icon.
+**Where**: `lib/presentation/screens/solo_player/solo_player_screen.dart`, its test
+**Depends on**: T17
+**Reuses**: `Scrollable.ensureVisible`
+**Requirement**: LMX-30
+
+Red first: at 360×640, scrolled to the bottom, "Metrônomo desligado" was not hit-testable. A non-lazy body was tried and dropped: rows behind the footer then failed `textContrast`.
+
+- [x] Test red first, green after
+- [x] Gate check passes: quick
+
+**Tests**: widget
+**Gate**: quick
+
+**Commit**: `fix(solo): scroll a new error banner into view`
+
+---
+
+### T19: Page title cap constant and LMX-29 strength
+
+**What**: The 1.375 page-title cap becomes `CantaeTypography.pageTitleMaxScale` (CantaeScaffold, Entrar em sala; the latter listed in DESIGN_SYSTEM §3); fix the profile comment that says 1.6×; the LMX-29 test also checks the wrapped label is not cut.
+**Where**: `lib/presentation/theme/cantae_typography.dart`, `cantae_scaffold.dart`, `room_join_screen.dart`, `profile_screen.dart`, `footer_button_pair_test.dart`, `docs/design/DESIGN_SYSTEM.md`
+**Depends on**: T18
+**Reuses**: none
+**Requirement**: LMX-29
+
+- [ ] No literal 1.375 left in widgets; LMX-29 test checks the label
+- [ ] Gate check passes: build (end of feature)
+
+**Tests**: widget
+**Gate**: build
+
+**Commit**: `refactor(theme): one constant for the page title cap`
+
+---
+
 ## Phase Execution Map
 
 ```
@@ -530,7 +568,7 @@ Phase 1 → Phase 2 → Phase 3 → Phase 4
 Phase 1:  T1
 Phase 2:  T12 → T13 → T2 → T3 → T4 → T5 → T6
 Phase 3:  T7 → T8 → T9 → T10 → T11
-Phase 4:  T14 → T15 → T16 → T17
+Phase 4:  T14 → T15 → T16 → T17 → T18 → T19
 ```
 
 ## Task Granularity Check
@@ -563,6 +601,8 @@ Phase 4:  T14 → T15 → T16 → T17
 | T15 | T14 | T14 → T15 | ✅ Match |
 | T16 | T15 | T15 → T16 | ✅ Match |
 | T17 | T16 | T16 → T17 | ✅ Match |
+| T18 | T17 | T17 → T18 | ✅ Match |
+| T19 | T18 | T18 → T19 | ✅ Match |
 
 ## Test Co-location Validation
 

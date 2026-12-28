@@ -251,7 +251,7 @@ Decididas na reformulação do frontend (issues #8, #14 e #16) e verificadas no 
 - **Topo:** ‹ Voltar (→ Detalhe da música) · `StatusPill` neutro "Funciona offline". O texto não diz "Sozinha", para não supor o gênero de quem usa.
 - **Conteúdo:**
   - título (nome da música) e autor;
-  - banners de erro "Trecho recusado" e "Metrônomo desligado", logo abaixo do autor, na área que rola (no rodapé fixo, a 640 dp e 200 % empurravam "Pausar" para fora da tela);
+  - banners de erro "Trecho recusado" e "Metrônomo desligado", logo abaixo do autor, na área que rola (no rodapé fixo, a 640 dp e 200 % empurravam "Pausar" para fora da tela). Um erro novo rola a lista até o banner, porque vem de um toque no rodapé;
   - letra compacta (`LyricView`: passada, atual, "Próxima"), ou "Esta música ainda não tem letra sincronizada";
   - "Mix por naipe": um `MixTrackRow` por faixa, incluindo o Playback, com volume, M e S. Com o metrônomo ligado, também uma linha "Metrônomo" com volume e M, sem S.
   - Em música criada por você e com andamento: "72 BPM · 4 tempos" + `TonalButton` "Ajustar andamento" (abre a `TempoSheet`).
