@@ -69,7 +69,13 @@ Future<void> expectLayoutMatrix(
         ),
       );
       if (settle) await tester.pumpAndSettle();
-      if (prepare != null) await prepare(combination);
+      if (prepare != null) {
+        try {
+          await prepare(combination);
+        } on TestFailure catch (failure) {
+          fail('${combination.label}: $failure');
+        }
+      }
       final error = tester.takeException();
       if (error != null) {
         fail('${combination.label}: layout error: $error');

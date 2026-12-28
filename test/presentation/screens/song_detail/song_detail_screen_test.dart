@@ -43,6 +43,8 @@ import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../fixtures/room_fakes.dart';
+import '../../../helpers/geist_fonts.dart';
+import '../../../helpers/layout_matrix.dart';
 
 class _FakeSongRepository implements SongRepository {
   _FakeSongRepository({
@@ -279,7 +281,28 @@ Widget _wrap(
   StudioDraftRepository? drafts,
 }) {
   return ProviderScope(
-    overrides: [
+    overrides: _overrides(
+      repository,
+      rehearsals: rehearsals,
+      releaser: releaser,
+      inRoom: inRoom,
+      drafts: drafts,
+    ),
+    child: MaterialApp.router(
+      theme: theme ?? AppTheme.light,
+      routerConfig: _buildRouter(),
+    ),
+  );
+}
+
+List<Override> _overrides(
+  SongRepository repository, {
+  int rehearsals = 0,
+  _RecordingReleaser? releaser,
+  bool inRoom = false,
+  StudioDraftRepository? drafts,
+}) =>
+    [
       songRepositoryProvider.overrideWithValue(repository),
       studioDraftRepositoryProvider.overrideWithValue(drafts ?? _FakeDrafts()),
       activeRoomProvider
@@ -290,13 +313,7 @@ Widget _wrap(
           .overrideWithValue(_FakeRehearsals(rehearsals)),
       songPackageExporterProvider.overrideWithValue(_exporter),
       fileSharerProvider.overrideWithValue(_sharer),
-    ],
-    child: MaterialApp.router(
-      theme: theme ?? AppTheme.light,
-      routerConfig: _buildRouter(),
-    ),
-  );
-}
+    ];
 
 Song _completeSong({SongOrigin origin = SongOrigin.created}) {
   return Song(
@@ -1241,6 +1258,92 @@ void main() {
       expect(find.text('route:library'), findsOneWidget);
       expect(find.text('Não foi possível apagar'), findsNothing);
       expect(releaser.released, isNotEmpty);
+    });
+  });
+
+  // LMX-02, LMX-03, LMX-20, LMX-24: 4 sizes x 3 font scales x 2 themes.
+  group('layout matrix', () {
+    setUpAll(loadGeistFonts);
+
+    void verify(WidgetTester tester) {
+      expectTextNotCut(tester, find.text('Ave Maria'));
+      expectTextNotCut(tester, find.text('Ensaiar só'));
+      expectTextNotCut(tester, find.text('Ensaiar em grupo'));
+    }
+
+    testWidgets(
+        'complete song with a custom naipe and a pending cut fits (LMX-02)',
+        (tester) async {
+      final repo = _FakeSongRepository(
+        getById: (_) async => Result.success(Song(
+          id: 's1',
+          name: 'Ave Maria',
+          author: 'Schubert',
+          tracks: [
+            ..._completeSong().tracks,
+            const SongTrack(
+              id: 't5',
+              filePath: 'e.wav',
+              naipe: Naipe.custom,
+              customNaipe: CustomNaipe(id: 'n1', name: 'Solista'),
+            ),
+          ],
+        )),
+      );
+      await expectLayoutMatrix(
+        tester,
+        (_) => ProviderScope(
+          overrides: _overrides(repo, drafts: _FakeDrafts(has: true)),
+          child: const SongDetailScreen(songId: 's1'),
+        ),
+        settle: true,
+        // The top, then the custom naipe row the list builds only on scroll.
+        prepare: (_) async {
+          expect(find.textContaining('Incompleta'), findsNothing);
+          expectTextNotCut(tester, find.text('Ave Maria'));
+          expectTextNotCut(
+              tester, find.text('Você tem um corte em andamento.'));
+          await tester.scrollUntilVisible(find.text('Solista'), 100);
+          // At the list's top edge: no line half above it for the contrast
+          // check to sample.
+          await tester.ensureVisible(find.text('Solista'));
+          await tester.pumpAndSettle();
+        },
+        verify: (_) {
+          expectTextNotCut(tester, find.text('Solista'));
+          expectTextNotCut(tester, find.text('Ensaiar só'));
+          expectTextNotCut(tester, find.text('Ensaiar em grupo'));
+        },
+      );
+    });
+
+    testWidgets('incomplete song fits (LMX-03)', (tester) async {
+      final repo = _FakeSongRepository(
+        // AD-024: one naipe track completes a song; only a playback does not.
+        getById: (_) async => const Result.success(Song(
+          id: 's1',
+          name: 'Ave Maria',
+          author: 'Schubert',
+          playbackTrack: SongTrack(
+            id: 'pb',
+            filePath: 'pb.wav',
+            naipe: Naipe.custom,
+            isPlayback: true,
+          ),
+        )),
+      );
+      await expectLayoutMatrix(
+        tester,
+        (_) => ProviderScope(
+          overrides: _overrides(repo),
+          child: const SongDetailScreen(songId: 's1'),
+        ),
+        settle: true,
+        verify: (_) {
+          expect(find.textContaining('Incompleta'), findsOneWidget);
+          verify(tester);
+        },
+      );
     });
   });
 }

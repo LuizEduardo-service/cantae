@@ -186,11 +186,13 @@ Found by the matrix, fixed red first: the footer cut "Voltar" at 320 dp and 200 
 - MCP: NONE
 - Skill: `flutter-ui-ux` (only if a fix is needed)
 
+No layout fault found. The helper now names the cell when a check in `prepare` fails (one helper test, red first); the custom naipe row is reached by scrolling, since the list builds it lazily at 130 % and up.
+
 **Done when**:
 
-- [ ] Two matrix tests pass; any fix made red first
-- [ ] Gate check passes: quick
-- [ ] Test count: file count + 2, all passing
+- [x] Two matrix tests pass; any fix made red first
+- [x] Gate check passes: quick
+- [x] Test count: file count + 2, all passing
 
 **Tests**: widget
 **Gate**: quick

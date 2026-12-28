@@ -110,6 +110,23 @@ void main() {
       expect(prepared, hasLength(24));
     });
 
+    testWidgets('names the cell when a check in prepare fails (LMX-02)',
+        (tester) async {
+      Object? failure;
+      try {
+        await expectLayoutMatrix(
+          tester,
+          (_) => const Scaffold(body: Text('Ave Maria')),
+          prepare: (combination) async =>
+              expect(combination.scale, lessThan(1.3)),
+        );
+      } on TestFailure catch (error) {
+        failure = error;
+      }
+
+      expect(failure.toString(), contains('320x640 scale 1.3 light'));
+    });
+
     testWidgets('checks the layout prepare reached, not the first one (LMX-01)',
         (tester) async {
       Object? failure;
