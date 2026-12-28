@@ -163,11 +163,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             onPressed: _start,
           );
     return FooterButtonPair(
-      secondary: SecondaryButton(
+      first: SecondaryButton(
         label: context.l10n.back,
         onPressed: _saving ? null : () => setState(() => _step--),
       ),
-      primary: primary,
+      second: primary,
     );
   }
 }

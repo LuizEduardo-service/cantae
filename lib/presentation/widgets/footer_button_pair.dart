@@ -5,19 +5,30 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/cantae_spacing.dart';
 
-/// A footer's secondary and primary buttons: side by side at 1:2 while both
-/// labels fit, else stacked full width with the primary below, in the thumb
-/// zone. A one-word label cannot wrap, so at large font it would be cut.
+/// Two footer buttons: side by side at 1:[secondFlex] while both labels
+/// fit, else stacked full width with [second] below, in the thumb zone. A
+/// one-word label cannot wrap, so at large font it would be cut. Put the
+/// primary action in [second].
 class FooterButtonPair extends MultiChildRenderObjectWidget {
   FooterButtonPair({
     super.key,
-    required Widget secondary,
-    required Widget primary,
-  }) : super(children: [secondary, primary]);
+    required Widget first,
+    required Widget second,
+    this.secondFlex = 2,
+  }) : super(children: [first, second]);
+
+  /// The second button's share against the first's 1: 2 for secondary ·
+  /// primary, 1 for two equal buttons.
+  final int secondFlex;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderFooterButtonPair();
+      _RenderFooterButtonPair(secondFlex);
+
+  @override
+  void updateRenderObject(
+          BuildContext context, _RenderFooterButtonPair renderObject) =>
+      renderObject.secondFlex = secondFlex;
 }
 
 class _PairParentData extends ContainerBoxParentData<RenderBox> {}
@@ -26,7 +37,16 @@ class _RenderFooterButtonPair extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _PairParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _PairParentData> {
+  _RenderFooterButtonPair(this._secondFlex);
+
   static const _gap = CantaeSpacing.space2;
+
+  int _secondFlex;
+  set secondFlex(int value) {
+    if (value == _secondFlex) return;
+    _secondFlex = value;
+    markNeedsLayout();
+  }
 
   RenderBox get _secondary => firstChild!;
   RenderBox get _primary => lastChild!;
@@ -38,7 +58,7 @@ class _RenderFooterButtonPair extends RenderBox
     }
   }
 
-  double _secondaryWidth(double width) => (width - _gap) / 3;
+  double _secondaryWidth(double width) => (width - _gap) / (1 + _secondFlex);
 
   bool _fits(double width) =>
       _secondary.getMinIntrinsicWidth(double.infinity) <=

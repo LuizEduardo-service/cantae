@@ -17,6 +17,7 @@ import '../../theme/cantae_typography.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/cantae_scaffold.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/footer_button_pair.dart';
 import '../../widgets/inline_banner.dart';
 import '../../widgets/lyric_view.dart';
 import '../../widgets/mix_track_row.dart';
@@ -506,13 +507,12 @@ class _Footer extends StatelessWidget {
           ),
         ],
         const SizedBox(height: CantaeSpacing.space3),
-        // Two rows so the three actions fit 360 dp at 130 % font.
-        Row(
-          children: [
-            Expanded(child: _loopButton(context)),
-            const SizedBox(width: CantaeSpacing.space3),
-            Expanded(child: _metronomeButton(context, config)),
-          ],
+        // Two rows so the three actions fit 360 dp at 130 % font; the pair
+        // stacks when "Metrônomo" would be cut (320 dp at 200 %).
+        FooterButtonPair(
+          secondFlex: 1,
+          first: _loopButton(context),
+          second: _metronomeButton(context, config),
         ),
         if (receivedWithoutTempo) ...[
           const SizedBox(height: CantaeSpacing.space2),

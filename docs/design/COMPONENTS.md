@@ -58,9 +58,9 @@ Rótulo de seção ("Naipes", "Seus dados"). `caption` 13/600 `text2`. Pode ter 
 Fundo `fillSecondary`, texto `text`. Mesmas medidas do primário.
 
 ### `FooterButtonPair`
-Rodapé com um botão secundário e um principal (ex.: Voltar · Continuar).
-- Lado a lado, 1:2 (secundário · principal), com 8 entre eles, enquanto os dois rótulos cabem inteiros.
-- Se um rótulo não cabe (palavra única com fonte grande, ex.: 320 dp a 200%), empilha na largura toda: secundário em cima, principal embaixo, na zona do polegar.
+Dois botões de rodapé (ex.: Voltar · Continuar).
+- Lado a lado, com 8 entre eles, enquanto os dois rótulos cabem inteiros: 1:2 (secundário · principal) por padrão, 1:1 para dois botões de mesmo peso (Modo solo: loop · Metrônomo).
+- Se um rótulo não cabe (palavra única com fonte grande, ex.: 320 dp a 200%), empilha na largura toda: o primeiro em cima, o segundo embaixo, na zona do polegar. A ação principal vai em segundo.
 - A decisão é medida pela largura mínima de cada botão, não pela escala da fonte.
 
 ### `TonalButton`

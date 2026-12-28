@@ -30,6 +30,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../helpers/geist_fonts.dart';
+import '../../../helpers/layout_matrix.dart';
+
 class _FakeAudioPlaybackEngine implements AudioPlaybackEngine {
   bool throwOnLoad = false;
   int loadCount = 0;
@@ -890,6 +893,55 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Música pausada: outro áudio começou'), findsOneWidget);
       await tester.pump(const Duration(seconds: 3));
+    });
+  });
+
+  // LMX-07, LMX-08, LMX-20, LMX-24, LMX-25: 4 sizes x 3 scales x 2 themes.
+  group('layout matrix', () {
+    setUpAll(loadGeistFonts);
+
+    Widget screen(_FakeSongRepository repo) => ProviderScope(
+          overrides: [
+            audioPlaybackEngineProvider
+                .overrideWithValue(_FakeAudioPlaybackEngine()),
+            songRepositoryProvider.overrideWithValue(repo),
+            clickTrackBuilderProvider
+                .overrideWithValue(_FakeClickTrackBuilder()),
+            audioInterruptionsProvider.overrideWithValue(_FakeInterruptions()),
+            playbackRemoteProvider.overrideWithValue(_FakeRemote()),
+          ],
+          child: const SoloPlayerScreen(songId: 'ave'),
+        );
+
+    testWidgets('ready with tracks and lyrics fits (LMX-07)', (tester) async {
+      await expectLayoutMatrix(
+        tester,
+        (_) => screen(_FakeSongRepository(song: _song())),
+        settle: true,
+        verify: (combination) {
+          expectTextNotCut(tester, find.text('Ave Verum Corpus'));
+          for (final label in ['Tocar', 'Marcar início do loop', 'Metrônomo']) {
+            expectTextNotCut(tester, find.text(label));
+          }
+          expect(tester.getRect(find.text('Tocar')).bottom,
+              lessThanOrEqualTo(combination.size.height),
+              reason: '"Tocar" below the screen');
+        },
+      );
+    });
+
+    testWidgets('read error fits (LMX-08)', (tester) async {
+      await expectLayoutMatrix(
+        tester,
+        (_) => screen(_FakeSongRepository(
+            song: _song(), failure: StorageFailure(code: 'db'))),
+        settle: true,
+        verify: (_) {
+          expectTextNotCut(
+              tester, find.text('Não foi possível abrir a música'));
+          expectTextNotCut(tester, find.text('Tentar de novo'));
+        },
+      );
     });
   });
 }

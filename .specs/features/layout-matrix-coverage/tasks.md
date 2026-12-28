@@ -242,11 +242,13 @@ No layout fault found.
 - MCP: NONE
 - Skill: `flutter-ui-ux` (only if a fix is needed)
 
+Found by the matrix, fixed red first: "Metrônomo" cut at 320 dp and 200 % in the loop · metronome row. `FooterButtonPair` gained `secondFlex` (1 for two equal buttons; params renamed `first`/`second`) and the row now stacks like the onboarding footer (user rule of T13). Gap 12 → 8, the pair's.
+
 **Done when**:
 
-- [ ] Two matrix tests pass; any fix made red first
-- [ ] Gate check passes: quick
-- [ ] Test count: file count + 2, all passing
+- [x] Two matrix tests pass; any fix made red first
+- [x] Gate check passes: quick
+- [x] Test count: file count + 2, all passing
 
 **Tests**: widget
 **Gate**: quick

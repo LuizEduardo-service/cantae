@@ -6,6 +6,8 @@
 // 4. Side by side, the split is not the 1:2 of the footers it replaces.
 // 5. A tap misses a button in either arrangement.
 // 6. Its reported height is wrong, so the footer overlaps the content.
+// 7. Two equal buttons (Modo solo: loop · Metrônomo, LMX-07) get 1:2, or
+//    stay side by side when "Metrônomo" would be cut.
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/theme/cantae_spacing.dart';
 import 'package:cantae/presentation/widgets/buttons.dart';
@@ -20,6 +22,7 @@ Future<(List<String>, Key)> _pump(
   WidgetTester tester, {
   required double width,
   required double scale,
+  int secondFlex = 2,
 }) async {
   final taps = <String>[];
   const pairKey = Key('pair');
@@ -41,9 +44,10 @@ Future<(List<String>, Key)> _pump(
                 const EdgeInsets.symmetric(horizontal: CantaeSpacing.space5),
             child: FooterButtonPair(
               key: pairKey,
-              secondary: SecondaryButton(
+              secondFlex: secondFlex,
+              first: SecondaryButton(
                   label: 'Voltar', onPressed: () => taps.add('Voltar')),
-              primary: PrimaryButton(
+              second: PrimaryButton(
                   label: 'Continuar', onPressed: () => taps.add('Continuar')),
             ),
           ),
@@ -113,8 +117,8 @@ void main() {
             padding:
                 const EdgeInsets.symmetric(horizontal: CantaeSpacing.space5),
             child: FooterButtonPair(
-              secondary: SecondaryButton(label: 'Voltar', onPressed: () {}),
-              primary: PrimaryButton(label: 'Começar', onPressed: () {}),
+              first: SecondaryButton(label: 'Voltar', onPressed: () {}),
+              second: PrimaryButton(label: 'Começar', onPressed: () {}),
             ),
           ),
         ),
@@ -124,5 +128,25 @@ void main() {
         expectTextNotCut(tester, find.text('Começar'));
       },
     );
+  });
+
+  testWidgets('secondFlex 1 splits evenly while both fit (mode 7)',
+      (tester) async {
+    await _pump(tester, width: 390, scale: 1, secondFlex: 1);
+    final first = _rect(tester, SecondaryButton);
+    final second = _rect(tester, PrimaryButton);
+
+    expect(first.center.dy, moreOrLessEquals(second.center.dy));
+    expect(second.width, moreOrLessEquals(first.width));
+  });
+
+  testWidgets('secondFlex 1 stacks when a label would be cut (mode 7)',
+      (tester) async {
+    await _pump(tester, width: 320, scale: 2, secondFlex: 1);
+    final first = _rect(tester, SecondaryButton);
+    final second = _rect(tester, PrimaryButton);
+
+    expect(second.top - first.bottom, moreOrLessEquals(CantaeSpacing.space2));
+    expectTextNotCut(tester, find.text('Continuar'));
   });
 }
