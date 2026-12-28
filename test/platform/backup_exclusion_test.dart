@@ -19,4 +19,22 @@ void main() {
       reason: 'Auto Backup copies the database and library to Google Drive',
     );
   });
+
+  // Failure modes: the exclusion helper deleted, no longer called at launch,
+  // or setting the flag to false. The Swift itself compiles in the iOS CI
+  // job; the effect is checked on a phone (docs/device-test-backup-exclusion).
+  test('the iOS app keeps Documents out of the iCloud backup (QR-02, QR-03)',
+      () {
+    final delegate = File('ios/Runner/AppDelegate.swift').readAsStringSync();
+    final launch = RegExp(r'didFinishLaunchingWithOptions[\s\S]*?\n  \}')
+        .firstMatch(delegate);
+
+    expect(launch, isNotNull, reason: 'no didFinishLaunching in AppDelegate');
+    expect(launch!.group(0), contains('excludeDocumentsFromBackup()'),
+        reason: 'the exclusion must be reapplied at every launch');
+    expect(delegate, contains('func excludeDocumentsFromBackup()'));
+    expect(delegate, contains('.documentDirectory'));
+    expect(delegate, contains('contentsOfDirectory'));
+    expect(delegate, contains('isExcludedFromBackup = true'));
+  });
 }

@@ -94,9 +94,9 @@ T5 → T6
 
 **Done when**:
 
-- [ ] Guard test red before the Swift change, green after
-- [ ] Device script lists the Ajustes > iCloud > Backup check and the reapply-after-erase case
-- [ ] Gate check passes: build
+- [x] Guard test red before the Swift change, green after
+- [x] Device script lists the Ajustes > iCloud > Backup check and the reapply-after-erase case
+- [x] Gate check passes: build
 
 **Tests**: guard
 **Gate**: build
