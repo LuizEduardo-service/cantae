@@ -391,8 +391,8 @@ void main() {
             expect(find.text('Passo $step de 3'), findsOneWidget);
             expectTextNotCut(tester, find.text(title));
             // A step opens at its top, not at the previous step's scroll.
-            expect(tester.getRect(find.text(title)).top,
-                greaterThanOrEqualTo(0),
+            expect(
+                tester.getRect(find.text(title)).top, greaterThanOrEqualTo(0),
                 reason: 'title scrolled above the screen');
             for (final label in footer) {
               expectTextNotCut(tester, find.text(label));
