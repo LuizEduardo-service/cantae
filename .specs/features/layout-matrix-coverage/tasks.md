@@ -488,8 +488,10 @@ Red first: side by side at 360 dp and 130 %, "Marcar início do loop" wraps and 
 
 **Done when**:
 
-- [ ] Two matrix tests pass; any fix made red first
-- [ ] Gate check passes: quick
+No layout fault found: both states pass all 24 combinations ("Áudio indisponível" fits under the 1.6× title cap at 320 dp).
+
+- [x] Two matrix tests pass; any fix made red first
+- [x] Gate check passes: quick
 
 **Tests**: widget
 **Gate**: quick
