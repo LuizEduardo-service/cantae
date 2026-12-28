@@ -138,9 +138,9 @@ O épico #16 só fecha quando toda tela foi conferida em 320×640, 360×640, 390
 | LMX-27 | P1: Telas cobertas pela matriz | Execute | Verified |
 | LMX-28 | P1: Telas cobertas pela matriz | Execute | Verified |
 | LMX-29 | P1: Telas cobertas pela matriz | Execute | Verified |
-| LMX-30 | P1: Telas cobertas pela matriz | Execute | Needs Fix (iteration 3: loop-error path and ensureVisible untested) |
+| LMX-30 | P1: Telas cobertas pela matriz | Execute | Verified |
 
-**Coverage:** 30 total, 30 mapped to tasks, 0 unmapped. 29 Verified, LMX-30 Needs Fix (iteration 3).
+**Coverage:** 30 total, 30 mapped to tasks, 0 unmapped. 30 Verified (iteration 4).
 
 ---
 
