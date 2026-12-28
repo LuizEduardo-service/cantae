@@ -99,8 +99,8 @@ A Fase 6 do PRD (`docs/prd-cantae-refatorado.md` §14) ainda tem quatro itens ab
 | QR-05 | P1: Checklist de segurança por PR | Execute | Implemented |
 | QR-06 | P1: Build nos dois sistemas | Execute | Pending |
 | QR-07 | P1: Build nos dois sistemas | Execute | Pending |
-| QR-08 | P2: Goldens de tema e naipes | Execute | Pending |
-| QR-09 | P2: Goldens de tema e naipes | Execute | Pending |
+| QR-08 | P2: Goldens de tema e naipes | Execute | Implemented |
+| QR-09 | P2: Goldens de tema e naipes | Execute | Implemented |
 | QR-10 | P2: Goldens de tema e naipes | Execute | Pending |
 
 **Coverage:** 10 total, 10 mapped to tasks, 0 unmapped
