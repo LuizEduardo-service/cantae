@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 91,
+  "next_id": 94,
   "lessons": [
     {
       "id": "L-003",
@@ -1595,6 +1595,60 @@
       ],
       "created": "2026-12-24T17:32:28Z",
       "last_seen": "2026-12-24T17:32:28Z"
+    },
+    {
+      "id": "L-091",
+      "key": "gate_fail::run dart format set exit if changed before every commit including one line test edits the build gate and ci reject unformatted files",
+      "text": "Run dart format --set-exit-if-changed before every commit, including one-line test edits; the build gate and CI reject unformatted files.",
+      "signal": "gate_fail",
+      "scope": "test",
+      "status": "candidate",
+      "features": [
+        "layout-matrix-coverage"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "test/presentation/screens/studio/studio_screen_test.dart:202 (test)"
+      ],
+      "created": "2026-12-28T14:28:56Z",
+      "last_seen": "2026-12-28T14:28:56Z"
+    },
+    {
+      "id": "L-092",
+      "key": "ac_gap::when a requirement says check the title in every state assert the page title in each state s matrix test not only in the state with the most content",
+      "text": "When a requirement says check the title in every state, assert the page title in each state's matrix test, not only in the state with the most content.",
+      "signal": "ac_gap",
+      "scope": "presentation-tests",
+      "status": "candidate",
+      "features": [
+        "layout-matrix-coverage"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "LMX-20 (rehearsal_history_screen_test.dart:389, visitor_room_screen_test.dart:577,599) (presentation-tests)"
+      ],
+      "created": "2026-12-28T14:28:57Z",
+      "last_seen": "2026-12-28T14:28:57Z"
+    },
+    {
+      "id": "L-093",
+      "key": "spec_precision_gap::write edge case requirements that apply to many screens with the list of screens they cover so each one gets its own assertion",
+      "text": "Write edge-case requirements that apply to many screens with the list of screens they cover, so each one gets its own assertion.",
+      "signal": "spec_precision_gap",
+      "scope": "specs",
+      "status": "candidate",
+      "features": [
+        "layout-matrix-coverage"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "LMX-25 (specs)"
+      ],
+      "created": "2026-12-28T14:28:58Z",
+      "last_seen": "2026-12-28T14:28:58Z"
     }
   ]
 }

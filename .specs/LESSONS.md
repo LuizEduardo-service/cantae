@@ -540,6 +540,24 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: validation.md N5/N5b; singer_room_screen_test.dart:1471-1472,1589-1590 (widget-tests)
 - last seen: 2026-12-24T17:32:28Z
 
+### L-091 - Run dart format --set-exit-if-changed before every commit, including one-line test edits; the build gate and CI reject unformatted files.
+- signal: `gate_fail` · recurrence: 1 feature(s) · scope: `test` · harmful: 0
+- features: layout-matrix-coverage
+- evidence: test/presentation/screens/studio/studio_screen_test.dart:202 (test)
+- last seen: 2026-12-28T14:28:56Z
+
+### L-092 - When a requirement says check the title in every state, assert the page title in each state's matrix test, not only in the state with the most content.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `presentation-tests` · harmful: 0
+- features: layout-matrix-coverage
+- evidence: LMX-20 (rehearsal_history_screen_test.dart:389, visitor_room_screen_test.dart:577,599) (presentation-tests)
+- last seen: 2026-12-28T14:28:57Z
+
+### L-093 - Write edge-case requirements that apply to many screens with the list of screens they cover, so each one gets its own assertion.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `specs` · harmful: 0
+- features: layout-matrix-coverage
+- evidence: LMX-25 (specs)
+- last seen: 2026-12-28T14:28:58Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
