@@ -92,7 +92,7 @@ A Fase 6 do PRD (`docs/prd-cantae-refatorado.md` §14) ainda tem quatro itens ab
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| QR-01 | P1: Dados ficam no aparelho | Execute | Pending |
+| QR-01 | P1: Dados ficam no aparelho | Execute | Implemented |
 | QR-02 | P1: Dados ficam no aparelho | Execute | Pending |
 | QR-03 | P1: Dados ficam no aparelho | Execute | Pending |
 | QR-04 | P1: Dados ficam no aparelho | Execute | Pending |

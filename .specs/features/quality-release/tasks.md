@@ -73,8 +73,8 @@ T5 → T6
 
 **Done when**:
 
-- [ ] Guard test red before the manifest change, green after
-- [ ] Gate check passes: build
+- [x] Guard test red before the manifest change, green after
+- [x] Gate check passes: build
 
 **Tests**: guard
 **Gate**: build
