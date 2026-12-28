@@ -382,11 +382,13 @@ Found by the matrix, fixed red first: the `ConfirmSheet` title cut "confirmaçã
 - MCP: NONE
 - Skill: `flutter-ui-ux` (only if a fix is needed)
 
+No layout fault found.
+
 **Done when**:
 
-- [ ] Three matrix tests pass; any fix made red first
-- [ ] Gate check passes: quick
-- [ ] Test count: file count + 3, all passing
+- [x] Three matrix tests pass; any fix made red first
+- [x] Gate check passes: quick
+- [x] Test count: file count + 3, all passing
 
 **Tests**: widget
 **Gate**: quick
