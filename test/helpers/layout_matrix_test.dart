@@ -97,6 +97,39 @@ void main() {
       expect(failure.toString(), contains('320x640 scale 2.0 light'));
     });
 
+    // LMX-01: a state reached by taps (an onboarding step) is the one the
+    // matrix checks, so prepare runs in every cell before the checks.
+    testWidgets('runs prepare in every cell before checking (LMX-01)',
+        (tester) async {
+      final prepared = <String>[];
+      await expectLayoutMatrix(
+        tester,
+        (_) => const Scaffold(body: Text('Ave Maria')),
+        prepare: (combination) async => prepared.add(combination.label),
+      );
+      expect(prepared, hasLength(24));
+    });
+
+    testWidgets('checks the layout prepare reached, not the first one (LMX-01)',
+        (tester) async {
+      Object? failure;
+      try {
+        await expectLayoutMatrix(
+          tester,
+          (_) => const Scaffold(body: _OverflowAfterTap()),
+          prepare: (_) async {
+            await tester.tap(find.text('Continuar'));
+            await tester.pump();
+          },
+        );
+      } on TestFailure catch (error) {
+        failure = error;
+      }
+
+      expect(failure.toString(), contains('320x640 scale 1.0 light'));
+      expect(failure.toString(), contains('layout error'));
+    });
+
     testWidgets('expectTextNotCut fails on text clipped by a short box',
         (tester) async {
       await tester.pumpWidget(
@@ -252,4 +285,26 @@ void main() {
       expect(failure, isA<TestFailure>());
     });
   });
+}
+
+/// Fits until "Continuar" is tapped, then overflows every width.
+class _OverflowAfterTap extends StatefulWidget {
+  const _OverflowAfterTap();
+
+  @override
+  State<_OverflowAfterTap> createState() => _OverflowAfterTapState();
+}
+
+class _OverflowAfterTapState extends State<_OverflowAfterTap> {
+  var _tapped = false;
+
+  @override
+  Widget build(BuildContext context) => _tapped
+      ? const Row(children: [SizedBox(width: 2000, height: 10)])
+      : Center(
+          child: FilledButton(
+            onPressed: () => setState(() => _tapped = true),
+            child: const Text('Continuar'),
+          ),
+        );
 }

@@ -40,11 +40,13 @@ final List<LayoutCombination> layoutMatrixCombinations = [
 /// `androidTapTarget`, `iOSTapTarget`, `labeledTapTarget`, `textContrast`.
 /// [verify] runs extra checks in each cell, e.g. that a label is not cut.
 /// [settle] waits for async loads (a screen's provider) before checking.
+/// [prepare] reaches the state to check (taps, typing) after the pump.
 Future<void> expectLayoutMatrix(
   WidgetTester tester,
   Widget Function(LayoutCombination combination) build, {
   void Function(LayoutCombination combination)? verify,
   bool settle = false,
+  Future<void> Function(LayoutCombination combination)? prepare,
 }) async {
   final semantics = tester.ensureSemantics();
   addTearDown(tester.view.reset);
@@ -67,6 +69,7 @@ Future<void> expectLayoutMatrix(
         ),
       );
       if (settle) await tester.pumpAndSettle();
+      if (prepare != null) await prepare(combination);
       final error = tester.takeException();
       if (error != null) {
         fail('${combination.label}: layout error: $error');
