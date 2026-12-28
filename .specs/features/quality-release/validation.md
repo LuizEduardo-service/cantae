@@ -135,3 +135,9 @@ Method: in-place file mutation with backup copy under `D:\tmp_cantae_flutter\qr_
 ## Fix applied after verification
 
 - Fix 1 (M4b): `test/platform/backup_exclusion_test.dart:38` now requires `for var url in [documents] + items`; re-running M4b (mark only Documents) fails the test. Sensor: 11/11 killed.
+
+## QR-10 after CI (PR #20)
+
+- First CI run: goldens made on Windows failed on Linux (1.4 % of pixels; up to 228/255 per channel). A per-channel tolerance was tried and reverted (041d364).
+- Fix: goldens are made and compared on Linux only (`scripts/goldens/update_goldens.sh`, Ubuntu 24.04 + Flutter 3.47.6); skipped elsewhere. `--check` passes; a soprano light color shifted by 20 levels fails (0.97 %, 974 px).
+- QR-06 and QR-07: "Build Android" and "Build iOS (sem assinatura)" green on run 52378823600.

@@ -55,5 +55,5 @@ void main() {
         ],
       ),
     );
-  });
+  }, skip: goldensSkip);
 }

@@ -19,7 +19,7 @@ A Fase 6 do PRD (`docs/prd-cantae-refatorado.md` §14) ainda tem quatro itens ab
 | Impedir a transferência direta entre aparelhos no Android 12+ | A documentação do Android diz que alguns fabricantes não deixam o app desligar; `allowBackup=false` desliga a nuvem. |
 | Backup próprio do app (RF de backup local) | Não tem tela implementada; é feature própria. |
 | Keystore/Keychain (RNF-SEC-07) | O app não grava segredo de longo prazo: as chaves de sessão vivem só na memória. Volta a valer quando houver segredo persistido. |
-| Goldens com a fonte Geist | Renderização muda entre Windows e Linux (achado no PR #19); decisão do usuário: fonte de teste. |
+| Goldens com a fonte Geist | Decisão do usuário: fonte de teste. |
 
 ---
 
@@ -29,6 +29,7 @@ A Fase 6 do PRD (`docs/prd-cantae-refatorado.md` §14) ainda tem quatro itens ab
 | --- | --- | --- | --- |
 | iOS no build do CI | Job Android (APK debug, Ubuntu) e job iOS (`--no-codesign`, macOS) em paralelo | Repositório público, runner de macOS gratuito; pega quebra nativa nos dois | y (2026-12-28) |
 | Fonte dos goldens | Fonte de teste do Flutter (glifos quadrados) | Idêntica no Windows e no Linux; confere cor, forma e layout | y (2026-12-28) |
+| Goldens fora do Linux (achado no CI do PR #20: formas ~1 px deslocadas, até 228/255 por canal) | Goldens gerados e comparados só no Linux: `scripts/goldens/update_goldens.sh` roda o Flutter do CI num contêiner Ubuntu 24.04; fora do Linux os testes são pulados | Tolerância não serve: a troca de cor de um naipe muda menos que o deslocamento | y (2026-12-28) |
 | Backup do sistema | Desligado nos dois: Android `allowBackup="false"`; iOS marca a pasta Documents e seus itens com `isExcludedFromBackup` a cada abertura do app | PRD §11.2 e critério "backup só em destino aprovado" | y (2026-12-28) |
 | Como testar o iOS sem Mac | O job iOS do CI compila o Swift; um teste Dart lê o `AppDelegate.swift` e falha se a marca sumir; o comportamento entra no roteiro de aparelho | Sem Mac nem iPhone; a Apple diz que a marca é orientação ao sistema, não garantia | n |
 | Onde fica o checklist de segurança | `.github/pull_request_template.md`, em pt-BR, com os itens do §11 e dos RNF-SEC que um PR pode quebrar | GitHub preenche a descrição do PR com ele | n |
@@ -77,7 +78,7 @@ A Fase 6 do PRD (`docs/prd-cantae-refatorado.md` §14) ainda tem quatro itens ab
 
 1. WHEN os testes rodam THEN os goldens dos quatro naipes e das divisões, em todas as variantes do `VoicePartBadge`, SHALL bater nos temas claro e escuro. (QR-08)
 2. WHEN os testes rodam THEN os goldens dos botões, banners e status do tema SHALL bater nos temas claro e escuro. (QR-09)
-3. WHEN os goldens rodam no Windows e no CI (Linux) THEN SHALL passar nos dois sem regenerar. (QR-10)
+3. WHEN os goldens rodam no Linux (CI ou `scripts/goldens/update_goldens.sh --check`) THEN SHALL bater com as imagens versionadas, geradas no Linux pelo script; fora do Linux SHALL ser pulados. (QR-10)
 
 ---
 

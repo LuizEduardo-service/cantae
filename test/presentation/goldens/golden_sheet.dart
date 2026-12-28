@@ -1,13 +1,18 @@
+import 'dart:io';
+
 import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// Skip flag for every golden test: off the Linux renderer they never match.
+final bool goldensSkip = !Platform.isLinux;
+
 /// Pumps [sheet] on a [size] screen in the light and the dark theme and
 /// compares each against `goldens/<name>_<light|dark>.png`.
 ///
-/// Uses the default test font (square glyphs), on purpose: real fonts
-/// rasterize differently on Windows and on Linux CI (quality-release QR-10),
-/// so these goldens lock colors, shapes and layout, not letterforms.
+/// The goldens are made and compared on Linux only, as the CI runs them:
+/// Windows draws the same shapes ~1 px apart (up to 228/255 per channel,
+/// quality-release QR-10). Regenerate with `scripts/goldens/update_goldens.sh`.
 Future<void> expectGoldenInBothThemes(
   WidgetTester tester, {
   required String name,
