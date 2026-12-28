@@ -197,7 +197,10 @@ void main() {
 
       expect(find.text('Importe o áudio com os naipes em sequência.'),
           findsOneWidget);
-      expect(find.byType(PrimaryButton), findsNothing);
+      // One primary action, the empty state's: no footer button besides it.
+      expect(find.byType(PrimaryButton), findsOneWidget);
+      expect(find.widgetWithText(PrimaryButton, 'Importar áudio'),
+          findsOneWidget);
       await tester.tap(find.text('Importar áudio'));
       expect(fake.calls, ['import']);
     });
