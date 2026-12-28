@@ -62,7 +62,7 @@ T7 → T8 → T9 → T10 → T11
 Added after the ui-reviewer pass on 2026-12-28 (one severity-3 finding, several severity 1).
 
 ```
-T14 → T15 → T16 → T17 → T18 → T19
+T14 → T15 → T16 → T17 → T18 → T19 → T20
 ```
 
 ---
@@ -560,6 +560,26 @@ Red first: at 360×640, scrolled to the bottom, "Metrônomo desligado" was not h
 
 ---
 
+### T20: LMX-30 covers both sources and 200 % font
+
+**What**: Verifier iteration 3 (FAIL, LMX-30): mutants M9 (loop half of the trigger dropped) and M10 (`ensureVisible` dropped) survived. The test now runs both errors at 360×640 / 1.0 and 320×640 / 2.0 with Geist. M9 is killed. M10 still survives at 320/200 %: the jump to the top alone shows the banner, so the `ensureVisible` step and its key were removed. Approved by the user as a fourth iteration on 2026-12-28.
+**Where**: `test/presentation/screens/solo_player/solo_player_screen_test.dart`, `lib/presentation/screens/solo_player/solo_player_screen.dart`
+**Depends on**: T19
+**Reuses**: none
+**Requirement**: LMX-30
+
+Not changed: the ui-reviewer's "same kind, new text" case cannot happen (one message per kind). A repeated loop refusal while its banner is already open and scrolled away does not jump, since the state does not change; left as is.
+
+- [x] Both sources and both scales tested; M9 killed
+- [x] Gate check passes: build (end of feature)
+
+**Tests**: widget
+**Gate**: build
+
+**Commit**: `test(solo): cover both error sources and 200 % font in LMX-30`
+
+---
+
 ## Phase Execution Map
 
 ```
@@ -568,7 +588,7 @@ Phase 1 → Phase 2 → Phase 3 → Phase 4
 Phase 1:  T1
 Phase 2:  T12 → T13 → T2 → T3 → T4 → T5 → T6
 Phase 3:  T7 → T8 → T9 → T10 → T11
-Phase 4:  T14 → T15 → T16 → T17 → T18 → T19
+Phase 4:  T14 → T15 → T16 → T17 → T18 → T19 → T20
 ```
 
 ## Task Granularity Check
@@ -603,6 +623,7 @@ Phase 4:  T14 → T15 → T16 → T17 → T18 → T19
 | T17 | T16 | T16 → T17 | ✅ Match |
 | T18 | T17 | T17 → T18 | ✅ Match |
 | T19 | T18 | T18 → T19 | ✅ Match |
+| T20 | T19 | T19 → T20 | ✅ Match |
 
 ## Test Co-location Validation
 

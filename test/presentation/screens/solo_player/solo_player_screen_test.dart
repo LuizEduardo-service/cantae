@@ -764,25 +764,6 @@ void main() {
       expect(_tonal(tester, 'Metrônomo ♩ 72').positive, isFalse);
     });
 
-    // Regression (ui-reviewer, sev. 2): the banner sits under the title, so
-    // with the list scrolled down the footer tap seemed to do nothing.
-    testWidgets('an error raised while scrolled down brings its banner in view',
-        (tester) async {
-      tester.view
-        ..devicePixelRatio = 1
-        ..physicalSize = const Size(360, 640);
-      addTearDown(tester.view.reset);
-      await _open(tester,
-          song: _song(metronomeConfig: tempo72), clickFails: true);
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -3000));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Metrônomo ♩ 72'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Metrônomo desligado').hitTestable(), findsOneWidget);
-    });
-
     testWidgets('"ligar ao abrir" opens with the metronome on', (tester) async {
       await _open(tester,
           song: _song(
@@ -1001,6 +982,45 @@ void main() {
         },
       );
     });
+
+    // Regression (ui-reviewer, sev. 2): the banner sits under the title, so
+    // with the list scrolled down the footer tap seemed to do nothing. Both
+    // sources, and 320 dp at 200 %, where jumping to the top is not enough
+    // (Verifier iteration 3, LMX-30).
+    for (final (size, scale) in [
+      (const Size(360, 640), 1.0),
+      (const Size(320, 640), 2.0),
+    ]) {
+      for (final loop in [true, false]) {
+        const tempo72 = MetronomeConfig(bpm: 72, beatsPerMeasure: 4);
+        final banner = loop ? 'Trecho recusado' : 'Metrônomo desligado';
+        testWidgets(
+            '"$banner" raised while scrolled down comes into view at '
+            '${size.width.toInt()} dp, font $scale (LMX-30)', (tester) async {
+          tester.view
+            ..devicePixelRatio = 1
+            ..physicalSize = size;
+          addTearDown(tester.view.reset);
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          await _open(tester,
+              song: _song(metronomeConfig: tempo72), clickFails: !loop);
+          if (loop) {
+            await _tapText(tester, 'Tocar');
+            await _tapText(tester, 'Marcar início do loop');
+          }
+          await tester.drag(
+              find.byType(Scrollable).first, const Offset(0, -3000));
+          await tester.pumpAndSettle();
+
+          await tester
+              .tap(find.text(loop ? 'Marcar fim do loop' : 'Metrônomo ♩ 72'));
+          await tester.pumpAndSettle();
+
+          expect(find.text(banner).hitTestable(), findsOneWidget);
+        });
+      }
+    }
 
     testWidgets('read error fits (LMX-08)', (tester) async {
       await expectLayoutMatrix(

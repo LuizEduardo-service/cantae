@@ -344,7 +344,7 @@ class _ReadyScaffold extends StatelessWidget {
       topRight: StatusPill(label: context.l10n.worksOffline),
       body: _ErrorScroll(
         errors: (view.loopError, view.metronomeError),
-        builder: (controller, bannerKey) => ListView(
+        builder: (controller) => ListView(
           controller: controller,
           children: [
             const SizedBox(height: CantaeSpacing.space4),
@@ -359,7 +359,6 @@ class _ReadyScaffold extends StatelessWidget {
             ),
             const SizedBox(height: CantaeSpacing.space5),
             _ErrorBanners(
-              key: bannerKey,
               loopError: view.loopError,
               metronomeError: view.metronomeError,
             ),
@@ -437,14 +436,13 @@ class _ReadyScaffold extends StatelessWidget {
 }
 
 /// The error comes from a footer tap, but its banner sits under the title: a
-/// new one scrolls the list back to it. The list is lazy, so it jumps to the
-/// top first, where the banners get built.
+/// new one jumps the list to the top. That shows the banner even at 320 dp
+/// with 200 % font (LMX-30), so no second scroll to the banner itself.
 class _ErrorScroll extends StatefulWidget {
   const _ErrorScroll({required this.errors, required this.builder});
 
   final (String?, String?) errors;
-  final Widget Function(ScrollController controller, GlobalKey bannerKey)
-      builder;
+  final Widget Function(ScrollController controller) builder;
 
   @override
   State<_ErrorScroll> createState() => _ErrorScrollState();
@@ -452,7 +450,6 @@ class _ErrorScroll extends StatefulWidget {
 
 class _ErrorScrollState extends State<_ErrorScroll> {
   final _controller = ScrollController();
-  final _bannerKey = GlobalKey();
 
   @override
   void didUpdateWidget(_ErrorScroll old) {
@@ -462,10 +459,6 @@ class _ErrorScrollState extends State<_ErrorScroll> {
         (metronome != null && old.errors.$2 == null);
     if (!appeared || !_controller.hasClients) return;
     _controller.jumpTo(0);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final banner = _bannerKey.currentContext;
-      if (banner != null) Scrollable.ensureVisible(banner);
-    });
   }
 
   @override
@@ -475,14 +468,13 @@ class _ErrorScrollState extends State<_ErrorScroll> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.builder(_controller, _bannerKey);
+  Widget build(BuildContext context) => widget.builder(_controller);
 }
 
 /// "Trecho recusado" and "Metrônomo desligado". In the body, not the footer:
 /// in the footer they pushed "Pausar" off a 640 dp screen at 200 % font.
 class _ErrorBanners extends StatelessWidget {
   const _ErrorBanners({
-    super.key,
     required this.loopError,
     required this.metronomeError,
   });
