@@ -14,9 +14,6 @@ const layoutMatrixSizes = [
 /// System font scales: default, the 130 % AGENTS.md check, and 200 %.
 const layoutMatrixScales = [1.0, 1.3, 2.0];
 
-/// Device pixel ratio of every cell; sizes above stay in logical dp.
-const layoutMatrixPixelRatio = 3.0;
-
 /// One size × scale × theme cell of the matrix.
 class LayoutCombination {
   const LayoutCombination(this.size, this.scale, this.dark);
@@ -55,10 +52,8 @@ Future<void> expectLayoutMatrix(
   addTearDown(tester.view.reset);
   try {
     for (final combination in layoutMatrixCombinations) {
-      // A phone's density: at 1 the thin Geist Mono glyphs rasterize as
-      // antialias only and textContrast reads gray ink (3.14:1 on Linux CI).
-      tester.view.devicePixelRatio = layoutMatrixPixelRatio;
-      tester.view.physicalSize = combination.size * layoutMatrixPixelRatio;
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = combination.size;
       await tester.pumpWidget(
         MaterialApp(
           // A new key per cell so state never leaks between combinations.
