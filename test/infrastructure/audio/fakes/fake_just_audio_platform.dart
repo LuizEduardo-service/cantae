@@ -79,6 +79,10 @@ class FakeAudioPlayerPlatform extends AudioPlayerPlatform {
   final List<SeekRequest> seekCalls = [];
   final List<DisposeRequest> disposeCalls = [];
 
+  /// Names of the transport calls in the order they arrived ('play',
+  /// 'pause', 'seek'), so a test can check that one came before another.
+  final List<String> callOrder = [];
+
   @override
   Stream<PlaybackEventMessage> get playbackEventMessageStream =>
       _playbackEvents.stream;
@@ -110,6 +114,7 @@ class FakeAudioPlayerPlatform extends AudioPlayerPlatform {
   @override
   Future<PlayResponse> play(PlayRequest request) async {
     playCalls.add(request);
+    callOrder.add('play');
     if (holdPlayUntilPause) {
       final held = Completer<void>();
       _heldPlay = held;
@@ -121,6 +126,7 @@ class FakeAudioPlayerPlatform extends AudioPlayerPlatform {
   @override
   Future<PauseResponse> pause(PauseRequest request) async {
     pauseCalls.add(request);
+    callOrder.add('pause');
     _releaseHeldPlay();
     await pauseGate?.future;
     return PauseResponse();
@@ -152,6 +158,7 @@ class FakeAudioPlayerPlatform extends AudioPlayerPlatform {
   @override
   Future<SeekResponse> seek(SeekRequest request) async {
     seekCalls.add(request);
+    callOrder.add('seek');
     return SeekResponse();
   }
 

@@ -584,6 +584,11 @@ void main() {
       fakePlatform.created[0].emitPlaybackEvent(readyAt(sopranoMs));
       fakePlatform.created[1].emitPlaybackEvent(readyAt(contraltoMs));
       await Future<void>.delayed(Duration.zero);
+      // Only moves made while playing count: playAt lines the tracks up
+      // before it starts them.
+      for (final player in fakePlatform.created) {
+        player.seekCalls.clear();
+      }
     }
 
     test('moves a track that fell behind back to the reference position',
@@ -651,6 +656,40 @@ void main() {
           reason: 'the contralto must not wait for the soprano to answer');
       gate.complete();
       await pausing;
+    });
+
+    // Regression (device recording 2026-12-30): even with every pause sent
+    // at once, the tenor stopped 21 ms after the soprano and came back 21 ms
+    // ahead, below the drift tolerance, so it stayed ahead all song.
+    test('the next play first lines every track up with the reference',
+        () async {
+      await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
+      await engine.playAt(DateTime.now());
+      await engine.pause();
+      PlaybackEventMessage pausedAt(int ms) => PlaybackEventMessage(
+            processingState: ProcessingStateMessage.ready,
+            updateTime: DateTime.now(),
+            updatePosition: Duration(milliseconds: ms),
+            bufferedPosition: Duration(milliseconds: ms),
+            duration: null,
+            icyMetadata: null,
+            currentIndex: 0,
+            androidAudioSessionId: null,
+          );
+      fakePlatform.created[0].emitPlaybackEvent(pausedAt(3000));
+      fakePlatform.created[1].emitPlaybackEvent(pausedAt(3021));
+      await Future<void>.delayed(Duration.zero);
+
+      await engine.playAt(DateTime.now());
+      await Future<void>.delayed(Duration.zero);
+
+      final contralto = fakePlatform.created[1];
+      expect(contralto.seekCalls.last.position, const Duration(seconds: 3),
+          reason: 'the contralto must resume where the soprano is');
+      expect(contralto.callOrder.lastIndexOf('seek'),
+          lessThan(contralto.callOrder.lastIndexOf('play')),
+          reason: 'aligned while still paused, before it plays');
+      await engine.pause();
     });
   });
 

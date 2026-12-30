@@ -230,6 +230,15 @@ class MultiTrackAudioEngine implements AudioPlaybackEngine {
     if (!delay.isNegative) {
       await Future<void>.delayed(delay);
     }
+    // Tracks never stop on the same sample (21 ms apart on a Redmi Note 11):
+    // line them up while still paused, where a seek cannot click.
+    final reference = _playersByTrackId[_referenceTrackId];
+    if (reference != null && !reference.playing) {
+      await seekAllTo(TimelineConverter.toTimeline(
+        trackLocalMs: reference.position.inMilliseconds,
+        startDelayMs: _startDelayMsByTrackId[_referenceTrackId] ?? 0,
+      ));
+    }
     // `AudioPlayer.play()` completes only when playback pauses, stops or
     // ends (just_audio docs; Android holds the reply until pause). Awaiting
     // it would start one track and block the rest, so every player is
