@@ -907,10 +907,9 @@ void main() {
       expect(row.label, 'Metrônomo');
       expect(row.volume, 0.4);
       expect(row.muted, isFalse);
-      expect(row.showSolo, isFalse);
       await tester.tap(find.descendant(
         of: find.byType(MixTrackRow),
-        matching: find.text('M'),
+        matching: find.text('Ouvir'),
       ));
       await tester.drag(
         find.descendant(

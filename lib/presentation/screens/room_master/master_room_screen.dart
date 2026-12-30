@@ -648,8 +648,8 @@ class RoomListeningPanel extends StatelessWidget {
   final bool showSilence;
 
   /// A short phone (Tela do Cantor, UI_SPEC §6.10): smaller gaps, no "Seu
-  /// naipe" label, and "Silenciar" at the end of the metronome row when it
-  /// shows.
+  /// naipe" label, and "Silenciar" at the end of the metronome's volume line
+  /// when it shows.
   final bool compact;
 
   /// See [NaipeSelector.collapsed].
@@ -667,7 +667,7 @@ class RoomListeningPanel extends StatelessWidget {
   final Key? mixKey;
 
   /// The room metronome is on: the "Metrônomo" row with this phone's click
-  /// volume and M (CTL-18).
+  /// volume and sound button (CTL-18).
   final bool showClickRow;
   final ValueChanged<double>? onClickVolume;
   final VoidCallback? onClickMuted;
@@ -675,32 +675,23 @@ class RoomListeningPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gap = compact ? CantaeSpacing.space2 : CantaeSpacing.space3;
+    final silence =
+        RoomSilenceButton(silenced: listening.silenced, onPressed: onSilence);
+    // A short phone: "Silenciar" ends the metronome's volume line instead of
+    // taking its own. Past 130 % the two no longer share a 320 dp line.
+    final silenceInline = showSilence &&
+        showClickRow &&
+        compact &&
+        MediaQuery.textScalerOf(context).scale(1) <= 1.3;
     final clickRow = MixTrackRow(
       naipe: null,
       label: context.l10n.metronome,
       volume: listening.clickVolume,
       muted: listening.clickMuted,
-      solo: false,
-      showSolo: false,
       onVolumeChanged: onClickVolume ?? (_) {},
       onMuteToggled: onClickMuted ?? () {},
-      onSoloToggled: () {},
+      besideVolume: silenceInline ? silence : null,
     );
-    final silence =
-        RoomSilenceButton(silenced: listening.silenced, onPressed: onSilence);
-    // A short phone: "Silenciar" ends the metronome row instead of taking a
-    // line of its own. Past 130 % the two no longer share a 320 dp line.
-    final silenceInline = showSilence &&
-        showClickRow &&
-        compact &&
-        MediaQuery.textScalerOf(context).scale(1) <= 1.3;
-    Widget withSilence(Widget row) => Row(
-          children: [
-            Expanded(child: row),
-            const SizedBox(width: CantaeSpacing.space2),
-            IntrinsicWidth(child: silence),
-          ],
-        );
     final naipe = RoomNaipePicker(
       options: options,
       selected: listening.naipe,
@@ -724,7 +715,7 @@ class RoomListeningPanel extends StatelessWidget {
       if (showNaipe) naipe,
       if (showClickRow && silenceInline) ...[
         if (showNaipe) SizedBox(height: gap),
-        withSilence(clickRow),
+        clickRow,
       ] else if (showSilence) ...[
         if (showNaipe) SizedBox(height: gap),
         silence,
@@ -757,7 +748,7 @@ class RoomListeningPanel extends StatelessWidget {
         ],
         if (showClickRow && (silenceInline || !compact)) ...[
           SizedBox(height: gap),
-          if (silenceInline) withSilence(clickRow) else clickRow,
+          clickRow,
         ],
         if (showSilence && !silenceInline) ...[
           SizedBox(height: gap),

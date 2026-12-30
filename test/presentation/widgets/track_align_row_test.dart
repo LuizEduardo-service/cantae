@@ -4,7 +4,6 @@ import 'package:cantae/presentation/theme/cantae_colors.dart';
 import 'package:cantae/presentation/theme/cantae_typography.dart';
 import 'package:cantae/l10n/l10n.dart';
 import 'package:cantae/presentation/widgets/listen_toggle.dart';
-import 'package:cantae/presentation/widgets/mute_solo_toggle.dart';
 import 'package:cantae/presentation/widgets/naipe_labels.dart';
 import 'package:cantae/presentation/widgets/time_code_field.dart';
 import 'package:cantae/presentation/widgets/track_align_row.dart';
@@ -52,7 +51,6 @@ void main() {
       expect(find.text('Atraso'), findsOneWidget);
       expect(find.byType(ListenToggle), findsOneWidget);
       expect(find.text('Ouvir'), findsOneWidget);
-      expect(find.byType(MuteSoloToggle), findsNothing);
       expect(find.text('M'), findsNothing);
     });
 

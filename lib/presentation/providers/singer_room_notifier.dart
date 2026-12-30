@@ -93,7 +93,7 @@ class SingerRoomState {
   }
 
   /// The room metronome is on: the "Metrônomo" row with this phone's
-  /// click volume and M shows (CTL-18).
+  /// click volume and sound button shows (CTL-18).
   bool get showClickRow => view?.metronomeOn ?? false;
 
   /// The "Metrônomo desligado" banner's text (CTL-19).
@@ -250,7 +250,7 @@ class SingerRoomNotifier extends StateNotifier<SingerRoomState> {
     _syncListening();
   }
 
-  /// The click's M on this phone only (CTL-18).
+  /// The click's sound button on this phone only (CTL-18).
   Future<void> toggleClickMuted() async {
     final listening = _listening;
     await listening?.setClickMuted(!listening.state.clickMuted);

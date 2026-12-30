@@ -26,7 +26,7 @@ class RoomListeningState {
   /// (CTL-18).
   final double clickVolume;
 
-  /// The click's M on this device only (CTL-18).
+  /// The click's sound button on this device only (CTL-18).
   final bool clickMuted;
 
   const RoomListeningState({
@@ -133,7 +133,7 @@ class RoomListening {
     await _applyClick();
   }
 
-  /// The click's M here only (CTL-18).
+  /// The click's sound button here only (CTL-18).
   Future<void> setClickMuted(bool muted) async {
     _state = _state._with(clickMuted: muted);
     await _applyClick();

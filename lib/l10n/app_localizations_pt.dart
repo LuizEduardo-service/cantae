@@ -127,9 +127,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mute => 'Mudo';
 
   @override
-  String get solo => 'Solo';
-
-  @override
   String get listen => 'Ouvir';
 
   @override

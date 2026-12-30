@@ -173,7 +173,7 @@ class MasterRoomState {
   String? get metronomeBlockedReason =>
       song != null && _tempo == null ? l10nPtBr.masterRoomNoTempo : null;
 
-  /// The "Metrônomo" row with this phone's click volume and M (CTL-18).
+  /// The "Metrônomo" row with this phone's click volume and sound button (CTL-18).
   bool get showClickRow => metronomeOn;
 
   /// The click could not be prepared here (CTL-19).
@@ -351,7 +351,7 @@ class MasterRoomNotifier extends StateNotifier<MasterRoomState> {
     _syncListening();
   }
 
-  /// The click's M on this phone only (CTL-18).
+  /// The click's sound button on this phone only (CTL-18).
   Future<void> toggleClickMuted() async {
     final listening = _listening;
     await listening?.setClickMuted(!listening.state.clickMuted);

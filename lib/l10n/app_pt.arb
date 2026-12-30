@@ -77,7 +77,6 @@
   "mixChoir": "Coro",
   "mixSliderLabel": "Minha voz e coro",
   "mute": "Mudo",
-  "solo": "Solo",
   "listen": "Ouvir",
   "soundOf": "Som de {name}",
   "@soundOf": {

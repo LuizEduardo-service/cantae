@@ -310,12 +310,6 @@ abstract class AppLocalizations {
   /// **'Mudo'**
   String get mute;
 
-  /// No description provided for @solo.
-  ///
-  /// In pt, this message translates to:
-  /// **'Solo'**
-  String get solo;
-
   /// No description provided for @listen.
   ///
   /// In pt, this message translates to:

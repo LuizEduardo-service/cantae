@@ -84,6 +84,8 @@ A pessoa que quer ensaiar sozinha não tem como tocar uma música da biblioteca 
 
 **Acceptance Criteria**:
 
+> Desde 2026-12-30 (decisão do usuário), um botão "Ouvir"/"Mudo" por faixa substitui M e S: vale o M do critério 3, e os critérios 4 e 5 (isolar) saíram.
+
 1. The system SHALL mostrar, sob "Mix por naipe", uma linha por faixa carregada, com o selo e o nome do naipe ("Playback" para a faixa de Playback), um controle de volume e os botões M (mudo) e S (isolar).
 2. WHEN a pessoa muda o volume de uma faixa para um valor entre 0 % e 100 % THEN o sistema SHALL aplicar esse volume só a essa faixa, sem mudar as outras.
 3. WHEN a pessoa toca M numa faixa THEN o sistema SHALL silenciar essa faixa; WHEN toca M de novo THEN o sistema SHALL devolver o volume escolhido para ela.

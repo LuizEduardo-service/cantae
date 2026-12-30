@@ -61,7 +61,6 @@ class SoloPlayerState {
     this.playing = false,
     this.ended = false,
     this.mix = const {},
-    this.soloTrackId,
     this.loopStartMs,
     this.loop,
     this.loopError,
@@ -87,7 +86,6 @@ class SoloPlayerState {
 
   /// Keyed by track id, one entry per [mixTracks] entry.
   final Map<String, TrackMix> mix;
-  final String? soloTrackId;
 
   /// Loop start marked, end still pending.
   final int? loopStartMs;
@@ -138,8 +136,6 @@ class SoloPlayerState {
     bool? playing,
     bool? ended,
     Map<String, TrackMix>? mix,
-    String? soloTrackId,
-    bool clearSolo = false,
     int? loopStartMs,
     bool clearLoopStart = false,
     LoopController? loop,
@@ -165,7 +161,6 @@ class SoloPlayerState {
       playing: playing ?? this.playing,
       ended: ended ?? this.ended,
       mix: mix ?? this.mix,
-      soloTrackId: clearSolo ? null : (soloTrackId ?? this.soloTrackId),
       loopStartMs: clearLoopStart ? null : (loopStartMs ?? this.loopStartMs),
       loop: clearLoop ? null : (loop ?? this.loop),
       loopError: clearLoopError ? null : (loopError ?? this.loopError),
@@ -354,7 +349,6 @@ class SoloPlayerNotifier extends StateNotifier<SoloPlayerState> {
       playing: false,
       ended: false,
       mix: {for (final track in state.mixTracks) track.id: const TrackMix()},
-      clearSolo: true,
       clearLoopStart: true,
       clearLoop: true,
       clearLoopError: true,
@@ -447,13 +441,6 @@ class SoloPlayerNotifier extends StateNotifier<SoloPlayerState> {
       mix: {...state.mix, trackId: current.copyWith(muted: muted)},
     );
     await _engine.setTrackMuted(trackId, muted);
-  }
-
-  Future<void> toggleSolo(String trackId) async {
-    if (!state.mix.containsKey(trackId)) return;
-    final undo = state.soloTrackId == trackId;
-    state = state.copyWith(soloTrackId: trackId, clearSolo: undo);
-    await _engine.setTrackSolo(trackId, !undo);
   }
 
   void markLoopStart() {

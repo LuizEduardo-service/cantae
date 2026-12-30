@@ -216,14 +216,8 @@ Campo de tempo `mm:ss.s` (Geist Mono), usado no Studio e no Alinhar entradas.
 - Props: `label`, `ms`, `onSubmit`, `semanticLabel`; `invalid` só no `pill`.
 - `TimeCodeFieldPair`: Início e Fim lado a lado, ou um sobre o outro quando a fonte do sistema não deixa os dois caberem (largura mínima `timeFieldWidth` escalada).
 
-### `MuteSoloToggle`
-Botão quadrado 48×48 (`minTouchTarget`) de mudo ("M") ou solo ("S") de uma faixa. Usado em `MixTrackRow`.
-- Desligado: fundo `fillField`, texto `text2`. Ligado: fundo `accentSoft`, texto `onAccentSoft`.
-- Leitor de tela: nome completo ("Mudo", "Solo") e estado ligado/desligado (toggled), nunca só pela cor.
-- Props: `label`, `semanticLabel`, `active`, `onTap`.
-
 ### `ListenToggle`
-Botão de som de uma faixa no Alinhar entradas: ícone + texto, um toque liga ou desliga o som da faixa no teste.
+Botão de som de uma faixa, em `TrackAlignRow` (Alinhar entradas) e `MixTrackRow` (Modo solo e salas): ícone + texto, um toque liga ou desliga o som da faixa.
 - Ouvindo: alto-falante + "Ouvir", fundo `accentSoft`, texto e ícone `onAccentSoft`. Mudo: alto-falante cortado + "Mudo", fundo `fillSecondary`, texto e ícone `text2`.
 - Altura mínima `minTouchTarget`; largura fixa, a do rótulo mais largo na escala de fonte atual, para a troca de estado não empurrar a linha. Raio `radiusXs`, ícone `buttonIcon`.
 - Leitor de tela: switch "Som de {naipe}", marcado quando está ouvindo.
@@ -255,11 +249,11 @@ Editor de letra: uma linha da letra, com edição inline.
 - Props: `line` (`LyricDraftLine`), `isCurrent`, `expanded`, `onToggleExpanded`, `onTextChanged`, `onNaipeChanged`, `onDynamicsChanged`.
 
 ### `MixTrackRow`
-Modo solo, "Mix por naipe": uma faixa por linha.
-- Selo do naipe + nome (`listTitle`); a faixa de Playback mostra "Playback", sem selo.
-- `MuteSoloToggle` M e S à direita; abaixo, slider de volume `accent` (0–100 %).
-- Leitor de tela: "Volume do Tenor", valor "30 %"; M e S anunciam ligado/desligado.
-- Props: `naipe` (nulo = Playback ou Metrônomo), `label`, `volume`, `muted`, `solo`, `onVolumeChanged`, `onMuteToggled`, `onSoloToggled`, `showSolo` (padrão verdadeiro; falso esconde o S, como na linha "Metrônomo").
+Modo solo, "Mix por naipe": uma faixa por linha. Também a linha "Metrônomo" do Modo solo e das salas.
+- Selo do naipe + nome (`listTitle`, em `text2` com a faixa muda); a faixa de Playback mostra "Playback", sem selo.
+- `ListenToggle` ("Ouvir"/"Mudo") à direita; quando o nome não cabe inteiro ao lado dele, o botão desce para baixo do nome, alinhado à direita. Não há solo. Abaixo, slider de volume `accent` (0–100 %).
+- Leitor de tela: "Volume do Tenor", valor "30 %"; switch "Som de Tenor".
+- Props: `naipe` (nulo = Playback ou Metrônomo), `label`, `volume`, `muted`, `onVolumeChanged`, `onMuteToggled`, `besideVolume` (opcional; no fim da linha do volume, o "Silenciar" da sala em celular baixo).
 
 ### `PlaybackProgress`
 Tempo atual e total em mono, trilho `divider/fillSecondary`, preenchido `accent`, região de loop `accentTrack`. Abaixo, texto opcional "Repetindo trecho 0:41–1:12 · Mestre: Marina", com os tempos em Geist Mono.

@@ -32,7 +32,6 @@ class _FakeAudioPlaybackEngine implements AudioPlaybackEngine {
   final List<String> calls = [];
   final Map<String, double> volumes = {};
   final Map<String, bool> mutes = {};
-  final List<String> soloCalls = [];
   final _positionController = StreamController<int>.broadcast();
 
   void emitPosition(int ms) => _positionController.add(ms);
@@ -66,8 +65,7 @@ class _FakeAudioPlaybackEngine implements AudioPlaybackEngine {
       mutes[trackId] = muted;
 
   @override
-  Future<void> setTrackSolo(String trackId, bool solo) async =>
-      soloCalls.add('$trackId:$solo');
+  Future<void> setTrackSolo(String trackId, bool solo) async {}
 
   @override
   Future<void> setTrackVolume(String trackId, double volume) async =>
@@ -520,7 +518,7 @@ void main() {
   });
 
   group('mix (SOLO-10 to SOLO-13)', () {
-    test('every track starts at 100 %, unmuted, nothing soloed', () async {
+    test('every track starts at 100 %, unmuted', () async {
       final s = _setUp();
       addTearDown(s.container.dispose);
       await _settle(s.container);
@@ -528,7 +526,6 @@ void main() {
       final state = _state(s.container);
       expect(state.mix['soprano']!.volume, 1.0);
       expect(state.mix['tenor']!.muted, isFalse);
-      expect(state.soloTrackId, isNull);
     });
 
     test('setVolume changes only that track, clamped to 0..1', () async {
@@ -558,23 +555,6 @@ void main() {
       await _notifier(s.container).toggleMute('soprano');
       expect(_state(s.container).mix['soprano']!.muted, isFalse);
       expect(s.engine.mutes['soprano'], isFalse);
-    });
-
-    test('toggleSolo is exclusive, and again on the same track undoes it',
-        () async {
-      final s = _setUp();
-      addTearDown(s.container.dispose);
-      await _settle(s.container);
-
-      await _notifier(s.container).toggleSolo('soprano');
-      expect(_state(s.container).soloTrackId, 'soprano');
-
-      await _notifier(s.container).toggleSolo('tenor');
-      expect(_state(s.container).soloTrackId, 'tenor');
-
-      await _notifier(s.container).toggleSolo('tenor');
-      expect(_state(s.container).soloTrackId, isNull);
-      expect(s.engine.soloCalls, ['soprano:true', 'tenor:true', 'tenor:false']);
     });
 
     test('a fresh screen starts with a fresh mix', () async {

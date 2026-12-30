@@ -171,7 +171,7 @@ Snapshot 2026-12-19. Phase 5 (UI): every feature below is verified (`validate_st
   - Not run on a device: dragging a 33 dp footer, Android font curve, screen reader.
 
 - **mute-listen** (epic #16 step 6, issue #4; merged to `develop` and pushed): 7 tasks (4 + 3 validation fixes), inline.
-  - Alinhar entradas: the M/S buttons become one `ListenToggle` per track ("Ouvir"/"Mudo", switch "Som de {naipe}", fixed width); no solo in the row or `TrackAlignNotifier`; muted name in `text2`; delay and button drop below the name together; new instruction text. `MuteSoloToggle` stays in `MixTrackRow`.
+  - Alinhar entradas: the M/S buttons become one `ListenToggle` per track ("Ouvir"/"Mudo", switch "Som de {naipe}", fixed width); no solo in the row or `TrackAlignNotifier`; muted name in `text2`; delay and button drop below the name together; new instruction text. `MuteSoloToggle` stayed in `MixTrackRow` until 2026-12-30, when the user asked for the same `ListenToggle` in Modo solo; the metronome rows of Modo solo and the rooms share it, and `MuteSoloToggle` and the solo state are gone. `AudioPlaybackEngine.setTrackSolo` has no UI caller left.
   - Verifier: 3 iterations. 1: the all-muted edge case had no test (M14). 2: the fake's `pause()` recorded nothing (M15). 3: PASS, 12/12 requirements, 10/10 mutants, 3227 tests. Report: `.specs/features/mute-listen/validation.md`. ui-reviewer: approved, only severity 1 notes ("Ouvir" reads like an action; isolating one track now takes N−1 taps).
 
 - **studio:** 32 tasks (27 + 5 validation fixes), executed inline in sequence on `feature/phase-5-studio`. Cuts one long recording into per-naipe tracks of a song (UI_SPEC Studio section).

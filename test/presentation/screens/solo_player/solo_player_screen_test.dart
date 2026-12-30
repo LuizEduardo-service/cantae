@@ -24,7 +24,7 @@ import 'package:cantae/presentation/theme/app_theme.dart';
 import 'package:cantae/presentation/widgets/buttons.dart';
 import 'package:cantae/presentation/widgets/lyric_view.dart';
 import 'package:cantae/presentation/widgets/mix_track_row.dart';
-import 'package:cantae/presentation/widgets/mute_solo_toggle.dart';
+import 'package:cantae/presentation/widgets/listen_toggle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -428,18 +428,14 @@ void main() {
           findsOneWidget);
     });
 
-    testWidgets('mix: M, S and volume reach the engine', (tester) async {
+    testWidgets('mix: the sound button and volume reach the engine',
+        (tester) async {
       final setup = await _open(tester);
       final tenor = await _scrollTo(tester, 'tenor');
 
       await tester.tap(find.descendant(
         of: tenor,
-        matching: find.widgetWithText(MuteSoloToggle, 'M'),
-      ));
-      await tester.pump();
-      await tester.tap(find.descendant(
-        of: tenor,
-        matching: find.widgetWithText(MuteSoloToggle, 'S'),
+        matching: find.widgetWithText(ListenToggle, 'Ouvir'),
       ));
       await tester.pump();
       await tester.drag(
@@ -449,11 +445,9 @@ void main() {
       await tester.pump();
 
       expect(setup.engine.calls, contains('mute:tenor:true'));
-      expect(setup.engine.calls, contains('solo:tenor:true'));
       expect(setup.engine.volumes['tenor'], 0.0);
       final row = tester.widget<MixTrackRow>(tenor);
       expect(row.muted, isTrue);
-      expect(row.solo, isTrue);
     });
 
     testWidgets('a custom naipe mixes under its own name and initial (UPL-16)',
@@ -472,9 +466,8 @@ void main() {
 
       expect(find.descendant(of: row, matching: find.text('Solista')),
           findsOneWidget);
-      expect(
-          find.descendant(of: row, matching: find.text('S')), findsNWidgets(2),
-          reason: 'badge initial + the solo toggle');
+      expect(find.descendant(of: row, matching: find.text('S')), findsOneWidget,
+          reason: 'badge initial');
     });
 
     // DIV-11: the mix lists divisions in the naipe's place, 1 before 2.
@@ -660,21 +653,17 @@ void main() {
       expect(setup.engine.calls.last, 'remove:metronome');
     });
 
-    testWidgets('the "Metrônomo" mix row: M without S, volume reaches it',
+    testWidgets('the "Metrônomo" mix row: the sound button and volume reach it',
         (tester) async {
       final setup = await _open(tester, song: _song(metronomeConfig: tempo72));
       await _tapText(tester, 'Metrônomo ♩ 72');
       await tester.pumpAndSettle();
 
       final row = await _scrollTo(tester, 'metronome');
-      expect(
-          find.descendant(
-              of: row, matching: find.widgetWithText(MuteSoloToggle, 'M')),
-          findsOneWidget);
-      expect(
-          find.descendant(
-              of: row, matching: find.widgetWithText(MuteSoloToggle, 'S')),
-          findsNothing);
+      await tester.tap(find.descendant(
+          of: row, matching: find.widgetWithText(ListenToggle, 'Ouvir')));
+      await tester.pump();
+      expect(setup.engine.calls, contains('mute:metronome:true'));
 
       await tester.drag(
         find.descendant(of: row, matching: find.byType(Slider)),

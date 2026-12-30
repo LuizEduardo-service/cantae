@@ -117,7 +117,7 @@ Ao investigar como fazer o clique cair no tempo da música, apareceram três bug
 
 1. WHILE o metrônomo está ligado, o sistema SHALL mostrar em "Mix por naipe" a linha "Metrônomo" com controle de volume e M, sem S.
 2. WHEN a pessoa muda o volume do metrônomo THEN o sistema SHALL aplicar o volume só ao clique.
-3. WHEN a pessoa toca M na linha do metrônomo THEN o sistema SHALL silenciar só o clique; WHEN toca de novo THEN o sistema SHALL devolver o volume escolhido.
+3. WHEN a pessoa toca "Ouvir"/"Mudo" (antes, M) na linha do metrônomo THEN o sistema SHALL silenciar só o clique; WHEN toca de novo THEN o sistema SHALL devolver o volume escolhido.
 4. The system SHALL valer o volume e o M do metrônomo só enquanto o Modo solo está aberto.
 
 **Independent Test**: com o metrônomo ligado, baixar o volume da linha "Metrônomo" para 40 % e conferir que só a faixa de clique recebeu 0,4.

@@ -149,7 +149,7 @@ Cada tela lista: objetivo, estados obrigatórios, ações primárias, dados exib
 ### 6.12 Modo solo (player individual)
 - **Objetivo:** tocar uma música sem sala, com todos os naipes e metrônomo individual.
 - **Estados:** sem rede (funciona igual — é 100% local), tocando, em loop.
-- **Ações primárias:** mix por naipe, loop, metrônomo próprio, mutar/isolar naipe.
+- **Ações primárias:** mix por naipe, loop, metrônomo próprio, mutar naipe (um botão "Ouvir"/"Mudo" por faixa; isolar saiu em 2026-12-30, por decisão do usuário).
 - **Papéis:** todos (dono da biblioteca local).
 
 ### 6.13 Perfil e Preferências

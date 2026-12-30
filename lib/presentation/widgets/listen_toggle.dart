@@ -7,7 +7,7 @@ import '../theme/cantae_colors.dart';
 import '../theme/cantae_spacing.dart';
 import '../theme/cantae_typography.dart';
 
-/// A track's sound switch in `TrackAlignRow`: speaker + "Ouvir" while it
+/// A track's sound switch in `TrackAlignRow` and `MixTrackRow`: speaker + "Ouvir" while it
 /// plays, speaker off + "Mudo" while muted (COMPONENTS.md). Its width is
 /// the wider of both labels, so toggling never moves the row.
 class ListenToggle extends StatelessWidget {

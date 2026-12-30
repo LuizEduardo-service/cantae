@@ -38,7 +38,6 @@ typedef _View = ({
   int durationMs,
   bool playing,
   Map<String, TrackMix> mix,
-  String? soloTrackId,
   int? loopStartMs,
   LoopController? loop,
   String? loopError,
@@ -56,7 +55,6 @@ _View _viewOf(SoloPlayerState s) => (
       durationMs: s.durationMs,
       playing: s.playing,
       mix: s.mix,
-      soloTrackId: s.soloTrackId,
       loopStartMs: s.loopStartMs,
       loop: s.loop,
       loopError: s.loopError,
@@ -386,11 +384,8 @@ class _ReadyScaffold extends StatelessWidget {
                 label: context.l10n.metronome,
                 volume: view.metronomeVolume,
                 muted: view.metronomeMuted,
-                solo: false,
-                showSolo: false,
                 onVolumeChanged: notifier.setMetronomeVolume,
                 onMuteToggled: notifier.toggleMetronomeMute,
-                onSoloToggled: () {},
               ),
               const SizedBox(height: CantaeSpacing.space3),
             ],
@@ -427,10 +422,8 @@ class _ReadyScaffold extends StatelessWidget {
       label: trackDisplayName(context.l10n, track),
       volume: mix.volume,
       muted: mix.muted,
-      solo: view.soloTrackId == track.id,
       onVolumeChanged: (volume) => notifier.setVolume(track.id, volume),
       onMuteToggled: () => notifier.toggleMute(track.id),
-      onSoloToggled: () => notifier.toggleSolo(track.id),
     );
   }
 }

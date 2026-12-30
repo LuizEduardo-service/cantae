@@ -681,10 +681,9 @@ void main() {
       expect(row.label, 'Metrônomo');
       expect(row.volume, 0.7);
       expect(row.muted, isTrue);
-      expect(row.showSolo, isFalse);
       await tester.tap(find.descendant(
         of: find.byType(MixTrackRow),
-        matching: find.text('M'),
+        matching: find.text('Mudo'),
       ));
       await tester.drag(
         find.descendant(
@@ -779,7 +778,7 @@ void main() {
         expect(find.byType(PrimaryButton), findsNothing);
         final mute = find.descendant(
           of: find.byType(MixTrackRow),
-          matching: find.text('M'),
+          matching: find.text('Ouvir'),
         );
         expect(mute, findsOneWidget);
         final toggle = find.ancestor(of: mute, matching: find.byType(InkWell));
@@ -1755,7 +1754,7 @@ void main() {
       // M15: below 700 dp the panel is compact; above it, the full panel.
       testWidgets(
           'below 700 dp: no "Seu naipe", '
-          '"Silenciar" beside the metronome row, a tighter lyric card; at '
+          '"Silenciar" beside the metronome volume, a tighter lyric card; at '
           '844 dp the options, the label and "Silenciar" on its own line',
           (tester) async {
         final metronome = rehearsing[1].$2;
@@ -1785,7 +1784,7 @@ void main() {
                 of: find.byType(NaipeSelector), matching: find.text('Soprano')),
             findsOneWidget);
         expect(tester.getCenter(find.text('Silenciar')).dy,
-            closeTo(tester.getCenter(find.byType(MixTrackRow)).dy, 1));
+            closeTo(tester.getCenter(_clickVolume).dy, 1));
         final compactPadding = cardPadding();
 
         await atFirstLine(const Size(390, 844));
@@ -1802,6 +1801,9 @@ void main() {
     });
   });
 }
+
+final _clickVolume = find.descendant(
+    of: find.byType(MixTrackRow), matching: find.byType(Slider));
 
 Matcher _contains(Rect inner) => predicate<Rect>(
       (outer) =>
