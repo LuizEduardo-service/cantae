@@ -4,27 +4,21 @@ import 'package:cantae/domain/entities/naipe.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_track.dart';
 import 'package:cantae/infrastructure/audio/multi_track_audio_engine.dart';
-import 'package:just_audio/just_audio.dart';
-import 'package:just_audio_platform_interface/just_audio_platform_interface.dart';
+import 'package:cantae/infrastructure/audio/playable_audio_cache.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'fakes/fake_just_audio_platform.dart';
+import 'fakes/fake_audio_mixer.dart';
+
+const _ms = Duration(milliseconds: 1);
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-
-  late FakeJustAudioPlatform fakePlatform;
+  late FakeAudioMixer mixer;
   late MultiTrackAudioEngine engine;
 
-  AudioPlayer newTestPlayer() => AudioPlayer(
-        handleAudioSessionActivation: false,
-        handleInterruptions: false,
-      );
-
   setUp(() {
-    fakePlatform = FakeJustAudioPlatform();
-    JustAudioPlatform.instance = fakePlatform;
-    engine = MultiTrackAudioEngine(playerFactory: newTestPlayer);
+    mixer = FakeAudioMixer();
+    engine = MultiTrackAudioEngine(mixer: mixer, playable: _NoCopies());
+    addTearDown(engine.dispose);
   });
 
   Song songWith({
@@ -53,135 +47,150 @@ void main() {
         ],
       );
 
+  Future<void> load({int sopranoDelayMs = 0, int contraltoDelayMs = 0}) =>
+      engine.loadSong(songWith(
+        sopranoId: 's',
+        contraltoId: 'c',
+        sopranoDelayMs: sopranoDelayMs,
+        contraltoDelayMs: contraltoDelayMs,
+      ));
+
+  Future<void> play() => engine.playAt(DateTime.now());
+
+  Future<List<int>> positionsDuring(Future<void> Function() body) async {
+    final events = <int>[];
+    final subscription = engine.positionMs.listen(events.add);
+    await body();
+    await Future<void>.delayed(MultiTrackAudioEngine.tick * 2);
+    await subscription.cancel();
+    return events;
+  }
+
   group('setTrackMuted', () {
     test('mutes the given track to volume 0, leaves others unchanged',
         () async {
       await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
-      final sopranoPlatform = fakePlatform.created[0];
-      final contraltoPlatform = fakePlatform.created[1];
+      await engine.playAt(DateTime.now());
 
       await engine.setTrackMuted('s', true);
 
-      expect(sopranoPlatform.setVolumeCalls.last.volume, 0.0);
-      expect(contraltoPlatform.setVolumeCalls.last.volume, 1.0);
+      expect(mixer.volumeOf('soprano'), 0.0);
+      expect(mixer.volumeOf('contralto'), 1.0);
     });
 
     test('unmuting restores the track\'s base gain', () async {
       await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
-      final sopranoPlatform = fakePlatform.created[0];
+      await engine.playAt(DateTime.now());
 
       await engine.setTrackMuted('s', true);
       await engine.setTrackMuted('s', false);
 
-      expect(sopranoPlatform.setVolumeCalls.last.volume, 1.0);
+      expect(mixer.volumeOf('soprano'), 1.0);
     });
   });
 
   group('setTrackSolo', () {
     test('solos the given track, silencing every other loaded track', () async {
       await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
-      final sopranoPlatform = fakePlatform.created[0];
-      final contraltoPlatform = fakePlatform.created[1];
+      await engine.playAt(DateTime.now());
 
       await engine.setTrackSolo('s', true);
 
-      expect(sopranoPlatform.setVolumeCalls.last.volume, 1.0);
-      expect(contraltoPlatform.setVolumeCalls.last.volume, 0.0);
+      expect(mixer.volumeOf('soprano'), 1.0);
+      expect(mixer.volumeOf('contralto'), 0.0);
     });
 
     test('activating solo on a second track clears the first track\'s solo',
         () async {
       await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
-      final sopranoPlatform = fakePlatform.created[0];
-      final contraltoPlatform = fakePlatform.created[1];
+      await engine.playAt(DateTime.now());
 
       await engine.setTrackSolo('s', true);
       await engine.setTrackSolo('c', true);
 
-      expect(sopranoPlatform.setVolumeCalls.last.volume, 0.0);
-      expect(contraltoPlatform.setVolumeCalls.last.volume, 1.0);
+      expect(mixer.volumeOf('soprano'), 0.0);
+      expect(mixer.volumeOf('contralto'), 1.0);
     });
 
     test('clearing solo restores each track\'s volume per its own mute state',
         () async {
       await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
-      final sopranoPlatform = fakePlatform.created[0];
-      final contraltoPlatform = fakePlatform.created[1];
+      await engine.playAt(DateTime.now());
 
       await engine.setTrackMuted('c', true);
       await engine.setTrackSolo('s', true);
       await engine.setTrackSolo('s', false);
 
-      expect(sopranoPlatform.setVolumeCalls.last.volume, 1.0);
-      expect(contraltoPlatform.setVolumeCalls.last.volume, 0.0);
+      expect(mixer.volumeOf('soprano'), 1.0);
+      expect(mixer.volumeOf('contralto'), 0.0);
     });
   });
 
   group('setTrackVolume', () {
     test('applies the volume to that track only', () async {
       await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
-      final sopranoPlatform = fakePlatform.created[0];
-      final contraltoPlatform = fakePlatform.created[1];
+      await engine.playAt(DateTime.now());
 
       await engine.setTrackVolume('s', 0.3);
 
-      expect(sopranoPlatform.setVolumeCalls.last.volume, closeTo(0.3, 1e-9));
-      expect(contraltoPlatform.setVolumeCalls.last.volume, 1.0);
+      expect(mixer.volumeOf('soprano'), closeTo(0.3, 1e-9));
+      expect(mixer.volumeOf('contralto'), 1.0);
     });
 
     test('clamps values above 1 and below 0', () async {
       await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
-      final sopranoPlatform = fakePlatform.created[0];
+      await engine.playAt(DateTime.now());
 
       await engine.setTrackVolume('s', 1.7);
-      expect(sopranoPlatform.setVolumeCalls.last.volume, 1.0);
+      expect(mixer.volumeOf('soprano'), 1.0);
 
       await engine.setTrackVolume('s', -0.2);
-      expect(sopranoPlatform.setVolumeCalls.last.volume, 0.0);
+      expect(mixer.volumeOf('soprano'), 0.0);
     });
 
     test('a muted track stays silent, and unmuting restores its volume',
         () async {
       await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
-      final sopranoPlatform = fakePlatform.created[0];
+      await engine.playAt(DateTime.now());
 
       await engine.setTrackMuted('s', true);
       await engine.setTrackVolume('s', 0.4);
-      expect(sopranoPlatform.setVolumeCalls.last.volume, 0.0);
+      expect(mixer.volumeOf('soprano'), 0.0);
 
       await engine.setTrackMuted('s', false);
-      expect(sopranoPlatform.setVolumeCalls.last.volume, closeTo(0.4, 1e-9));
+      expect(mixer.volumeOf('soprano'), closeTo(0.4, 1e-9));
     });
 
     test('while another track is soloed, the track stays silent', () async {
       await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
-      final contraltoPlatform = fakePlatform.created[1];
+      await engine.playAt(DateTime.now());
 
       await engine.setTrackSolo('s', true);
       await engine.setTrackVolume('c', 0.5);
 
-      expect(contraltoPlatform.setVolumeCalls.last.volume, 0.0);
+      expect(mixer.volumeOf('contralto'), 0.0);
     });
 
     test('the soloed track plays at its own volume', () async {
       await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
-      final sopranoPlatform = fakePlatform.created[0];
+      await engine.playAt(DateTime.now());
 
       await engine.setTrackVolume('s', 0.6);
       await engine.setTrackSolo('s', true);
 
-      expect(sopranoPlatform.setVolumeCalls.last.volume, closeTo(0.6, 1e-9));
+      expect(mixer.volumeOf('soprano'), closeTo(0.6, 1e-9));
     });
 
     test('loading a song again resets every volume to 100 %', () async {
       await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
+      await engine.playAt(DateTime.now());
       await engine.setTrackVolume('s', 0.2);
 
       await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
+      await engine.playAt(DateTime.now());
       await engine.setTrackMuted('s', false);
 
-      final reloadedSoprano = fakePlatform.created[2];
-      expect(reloadedSoprano.setVolumeCalls.last.volume, 1.0);
+      expect(mixer.volumeOf('soprano'), 1.0);
     });
   });
 
@@ -198,55 +207,55 @@ void main() {
 
     test('halves every track, click included, and restores on false', () async {
       await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
+      await engine.playAt(DateTime.now());
       await engine.addTrack(click, exemptFromSolo: true);
+      await play();
       await engine.setTrackVolume('s', 0.8);
 
       await engine.setDucked(true);
 
-      expect(fakePlatform.created[0].setVolumeCalls.last.volume,
-          closeTo(0.4, 1e-9));
-      expect(fakePlatform.created[1].setVolumeCalls.last.volume,
-          closeTo(0.5, 1e-9));
-      expect(fakePlatform.created[2].setVolumeCalls.last.volume,
-          closeTo(0.5, 1e-9));
+      expect(mixer.volumeOf('soprano'), closeTo(0.4, 1e-9));
+      expect(mixer.volumeOf('contralto'), closeTo(0.5, 1e-9));
+      expect(mixer.volumeOf('metronome'), closeTo(0.5, 1e-9));
 
       await engine.setDucked(false);
 
-      expect(fakePlatform.created[0].setVolumeCalls.last.volume,
-          closeTo(0.8, 1e-9));
-      expect(fakePlatform.created[1].setVolumeCalls.last.volume, 1.0);
-      expect(fakePlatform.created[2].setVolumeCalls.last.volume, 1.0);
+      expect(mixer.volumeOf('soprano'), closeTo(0.8, 1e-9));
+      expect(mixer.volumeOf('contralto'), 1.0);
+      expect(mixer.volumeOf('metronome'), 1.0);
     });
 
     test('a volume change while ducked stays halved', () async {
       await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
+      await engine.playAt(DateTime.now());
       await engine.setDucked(true);
 
       await engine.setTrackVolume('s', 0.6);
 
-      expect(fakePlatform.created[0].setVolumeCalls.last.volume,
-          closeTo(0.3, 1e-9));
+      expect(mixer.volumeOf('soprano'), closeTo(0.3, 1e-9));
     });
 
     test('a track added while ducked starts halved', () async {
       await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
+      await engine.playAt(DateTime.now());
       await engine.setDucked(true);
 
       await engine.addTrack(click);
+      await play();
 
-      expect(fakePlatform.created[2].setVolumeCalls.last.volume,
-          closeTo(0.5, 1e-9));
+      expect(mixer.volumeOf('metronome'), closeTo(0.5, 1e-9));
     });
 
     test('a muted track stays silent while ducked and after', () async {
       await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
+      await engine.playAt(DateTime.now());
       await engine.setTrackMuted('s', true);
 
       await engine.setDucked(true);
-      expect(fakePlatform.created[0].setVolumeCalls.last.volume, 0.0);
+      expect(mixer.volumeOf('soprano'), 0.0);
 
       await engine.setDucked(false);
-      expect(fakePlatform.created[0].setVolumeCalls.last.volume, 0.0);
+      expect(mixer.volumeOf('soprano'), 0.0);
     });
   });
 
@@ -256,11 +265,11 @@ void main() {
   group('trackDurationMs', () {
     test('is each loaded file\'s own duration, without the start delay',
         () async {
-      fakePlatform.defaultLoadDuration = const Duration(seconds: 3);
+      mixer.defaultLength = const Duration(seconds: 3);
       await engine.loadSong(
         songWith(sopranoId: 's', contraltoId: 'c', contraltoDelayMs: 1200),
       );
-      fakePlatform.defaultLoadDuration = const Duration(seconds: 5);
+      mixer.defaultLength = const Duration(seconds: 5);
       await engine.addTrack(const SongTrack(
         id: 'b',
         filePath: '/tmp/baixo.mp3',
@@ -273,8 +282,9 @@ void main() {
     });
 
     test('is null for an unknown id and after removeTrack', () async {
-      fakePlatform.defaultLoadDuration = const Duration(seconds: 3);
+      mixer.defaultLength = const Duration(seconds: 3);
       await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
+      await engine.playAt(DateTime.now());
 
       expect(engine.trackDurationMs('nope'), isNull);
       await engine.removeTrack('s');
@@ -282,8 +292,9 @@ void main() {
     });
 
     test('is null when the file reports no duration', () async {
-      fakePlatform.defaultLoadDuration = null;
+      mixer.defaultLength = Duration.zero;
       await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
+      await engine.playAt(DateTime.now());
 
       expect(engine.trackDurationMs('s'), isNull);
     });
@@ -296,114 +307,52 @@ void main() {
       naipe: Naipe.custom,
     );
 
-    test('adds one more player at full volume without reloading the others',
-        () async {
-      await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
+    test('the added track enters with the others on the next play', () async {
+      await load();
+      await play();
+      mixer.advance(_ms * 4000);
+      await engine.pause();
 
       await engine.addTrack(click);
+      await play();
+      mixer.advance(_ms * 500);
 
-      expect(fakePlatform.created, hasLength(3));
-      expect(fakePlatform.created[0].loadCalls, hasLength(1));
-      expect(fakePlatform.created[1].loadCalls, hasLength(1));
-      expect(fakePlatform.created[2].setVolumeCalls.last.volume, 1.0);
-    });
-
-    test('the added track follows seekAllTo, volume and mute', () async {
-      await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
-      await engine.addTrack(click);
-      final clickPlatform = fakePlatform.created[2];
-
-      await engine.seekAllTo(41000);
-      expect(clickPlatform.seekCalls.last.position,
-          const Duration(milliseconds: 41000));
-
-      await engine.setTrackVolume('metronome', 0.4);
-      expect(clickPlatform.setVolumeCalls.last.volume, closeTo(0.4, 1e-9));
-
-      await engine.setTrackMuted('metronome', true);
-      expect(clickPlatform.setVolumeCalls.last.volume, 0.0);
+      expect(mixer.heardMs('metronome'), 4500);
+      expect(mixer.heardMs('soprano'), 4500);
+      expect(mixer.volumeOf('metronome'), 1.0);
+      expect(mixer.loads, hasLength(3), reason: 'the others are not reloaded');
     });
 
     test('a solo-exempt track keeps sounding while a voice is soloed',
         () async {
-      await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
+      await load();
       await engine.addTrack(click, exemptFromSolo: true);
-      final clickPlatform = fakePlatform.created[2];
+      await play();
 
       await engine.setTrackSolo('s', true);
 
-      expect(clickPlatform.setVolumeCalls.last.volume, 1.0);
-      expect(fakePlatform.created[1].setVolumeCalls.last.volume, 0.0);
+      expect(mixer.volumeOf('metronome'), 1.0);
+      expect(mixer.volumeOf('contralto'), 0.0);
     });
 
-    test('removeTrack disposes only that player', () async {
-      await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
+    test('removeTrack silences only that track, the others play on', () async {
+      await load();
       await engine.addTrack(click);
+      await play();
+      mixer.advance(_ms * 1000);
 
       await engine.removeTrack('metronome');
+      mixer.advance(_ms * 1000);
 
-      expect(fakePlatform.created[2].disposed, isTrue);
-      expect(fakePlatform.created[0].disposed, isFalse);
-      expect(fakePlatform.created[1].disposed, isFalse);
-      await engine.seekAllTo(1000);
-      expect(fakePlatform.created[2].seekCalls, isEmpty,
-          reason: 'a removed track no longer follows the timeline');
+      expect(mixer.sounding, {'soprano', 'contralto'});
+      expect(mixer.heardMs('soprano'), 2000);
+      expect(mixer.unloads, ['metronome']);
     });
 
     test('removeTrack with an unknown id does nothing', () async {
-      await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
-
+      await load();
       await engine.removeTrack('nope');
-
-      expect(fakePlatform.created.every((p) => !p.disposed), isTrue);
-    });
-
-    test('adding a track does not change the position reference', () async {
-      await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
-      final events = <int>[];
-      final subscription = engine.positionMs.listen(events.add);
-      await engine.addTrack(click);
-      await Future<void>.delayed(Duration.zero);
-      events.clear();
-
-      fakePlatform.created[2].emitPlaybackEvent(PlaybackEventMessage(
-        processingState: ProcessingStateMessage.ready,
-        updateTime: DateTime.now(),
-        updatePosition: const Duration(seconds: 7),
-        bufferedPosition: const Duration(seconds: 7),
-        duration: null,
-        icyMetadata: null,
-        currentIndex: 0,
-        androidAudioSessionId: null,
-      ));
-      await Future<void>.delayed(Duration.zero);
-
-      expect(events, isNot(contains(7000)));
-      await subscription.cancel();
-    });
-  });
-
-  group('setTrackStartDelayMs', () {
-    test('changes only the internal map, without reloading the file', () async {
-      await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
-      final sopranoPlatform = fakePlatform.created[0];
-      final loadCallsBefore = sopranoPlatform.loadCalls.length;
-
-      await engine.setTrackStartDelayMs('s', 500);
-
-      expect(sopranoPlatform.loadCalls.length, loadCallsBefore);
-    });
-
-    test('a subsequent seekAllTo uses the new delay to compute local offset',
-        () async {
-      await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
-      final sopranoPlatform = fakePlatform.created[0];
-
-      await engine.setTrackStartDelayMs('s', 500);
-      await engine.seekAllTo(2000);
-
-      expect(sopranoPlatform.seekCalls.last.position,
-          const Duration(milliseconds: 1500));
+      expect(mixer.unloads, isEmpty);
     });
   });
 
@@ -414,292 +363,251 @@ void main() {
 
     test('equals the maximum of startDelayMs + file duration across tracks',
         () async {
-      fakePlatform.defaultLoadDuration = const Duration(seconds: 3);
-      final song = songWith(
-        sopranoId: 's',
-        contraltoId: 'c',
-        sopranoDelayMs: 1000,
-      );
+      mixer.defaultLength = const Duration(seconds: 3);
+      await load(contraltoDelayMs: 1200);
+      expect(engine.durationMs, 4200);
+    });
+  });
 
-      await engine.loadSong(song);
+  // Failure modes, written before the engine (AD-027):
+  //  - two tracks are started or resumed in different mixing steps (the
+  //    21 ms bug), or a resume moves them;
+  //  - a jump leaves a track behind, or reuses a voice that already ended;
+  //  - a delayed track sounds before its entry (the old engine did), or
+  //    loses its remaining wait over a pause;
+  //  - a pause, stop or new song during an await is overtaken by the play;
+  //  - the clock stops while no track sounds, or never reaches the end.
+  group('playing together', () {
+    test('every track starts in the same mixing step', () async {
+      await load();
+      await play();
+      mixer.advance(_ms * 700);
 
-      // soprano: 1000 + 3000 = 4000; contralto: 0 + 3000 = 3000 -> max 4000
-      expect(engine.durationMs, 4000);
+      expect(mixer.sounding, {'soprano', 'contralto'});
+      expect(mixer.heardMs('soprano'), 700);
+      expect(mixer.heardMs('contralto'), 700);
+      expect(mixer.resumes.last, hasLength(2),
+          reason: 'one resume for both, not one each');
+    });
+
+    test('20 pauses keep the tracks on the same spot, with no jump', () async {
+      await load();
+      for (var i = 1; i <= 20; i++) {
+        await play();
+        mixer.advance(_ms * 137);
+        await engine.pause();
+        mixer.advance(_ms * 50);
+        expect(mixer.heardMs('soprano'), 137 * i);
+        expect(mixer.heardMs('contralto'), 137 * i);
+      }
+      expect(mixer.moves, isEmpty, reason: 'a resume never moves a voice');
+    });
+
+    test('a jump while playing moves every track at once', () async {
+      await load(contraltoDelayMs: 400);
+      await play();
+      mixer.advance(_ms * 2000);
+
+      await engine.seekAllTo(5000);
+      mixer.advance(_ms * 100);
+
+      expect(mixer.heardMs('soprano'), 5100);
+      expect(mixer.heardMs('contralto'), 4700);
+    });
+
+    test('a jump while paused is heard on the next play', () async {
+      await load();
+      await play();
+      await engine.pause();
+      await engine.seekAllTo(3000);
+      expect(mixer.sounding, isEmpty);
+
+      await play();
+      mixer.advance(_ms * 10);
+
+      expect(mixer.heardMs('soprano'), 3010);
+      expect(mixer.heardMs('contralto'), 3010);
+    });
+
+    test('a track that ended comes back after a jump to the start', () async {
+      mixer.lengths['soprano'] = const Duration(seconds: 2);
+      await load();
+      await play();
+      mixer.advance(_ms * 3000);
+      expect(mixer.sounding, {'contralto'});
+
+      await engine.seekAllTo(1000);
+      mixer.advance(_ms * 100);
+
+      expect(mixer.heardMs('soprano'), 1100);
+      expect(mixer.heardMs('contralto'), 1100);
+    });
+
+    test('a jump past the end of a short track leaves it silent', () async {
+      mixer.lengths['soprano'] = const Duration(seconds: 2);
+      await load();
+      await play();
+      await engine.seekAllTo(4000);
+      expect(mixer.sounding, {'contralto'});
+    });
+  });
+
+  group('delayed entry', () {
+    test('a delayed track is silent until its entry', () async {
+      await load(contraltoDelayMs: 3000);
+      await play();
+      mixer.advance(_ms * 2900);
+      expect(mixer.sounding, {'soprano'});
+
+      mixer.advance(_ms * 1200);
+      expect(mixer.sounding, {'soprano', 'contralto'});
+      expect(mixer.heardMs('soprano') - mixer.heardMs('contralto'), 3000);
+    });
+
+    test('pauses before the entry do not change it', () async {
+      await load(contraltoDelayMs: 3000);
+      await play();
+      mixer.advance(_ms * 1000);
+      await engine.pause();
+      mixer.advance(_ms * 5000);
+      await play();
+      mixer.advance(_ms * 1500);
+      expect(mixer.sounding, {'soprano'});
+
+      mixer.advance(_ms * 1500);
+      expect(mixer.heardMs('soprano') - mixer.heardMs('contralto'), 3000);
+    });
+
+    test('a jump from before the entry to after it does not wait', () async {
+      await load(contraltoDelayMs: 3000);
+      await play();
+      mixer.advance(_ms * 500);
+
+      await engine.seekAllTo(3500);
+      mixer.advance(_ms * 100);
+
+      expect(mixer.heardMs('soprano'), 3600);
+      expect(mixer.heardMs('contralto'), 600);
+    });
+
+    test('a new delay is used by the next jump and by the next play', () async {
+      await load();
+      await engine.setTrackStartDelayMs('c', 300);
+      await engine.seekAllTo(1000);
+      await play();
+      mixer.advance(_ms * 100);
+      expect(mixer.heardMs('contralto'), 800);
+
+      await engine.pause();
+      await engine.setTrackStartDelayMs('c', 500);
+      await play();
+      mixer.advance(_ms * 100);
+      expect(mixer.heardMs('soprano'), 1200);
+      expect(mixer.heardMs('contralto'), 700);
+      expect(mixer.loads, hasLength(2), reason: 'no file is reloaded');
+    });
+  });
+
+  group('overtaking', () {
+    test('a pause while play waits wins', () async {
+      await load();
+      final playing =
+          engine.playAt(DateTime.now().add(const Duration(milliseconds: 80)));
+      await engine.pause();
+      await playing;
+      mixer.advance(_ms * 100);
+      expect(mixer.sounding, isEmpty);
+    });
+
+    test('a new song while one loads never mixes the two', () async {
+      final gate = mixer.loadGate = Completer<void>();
+      final first = engine.loadSong(songWith(sopranoId: 'a', contraltoId: 'b'));
+      final failed = expectLater(first, throwsStateError);
+      await Future<void>.delayed(Duration.zero);
+      mixer.loadGate = null;
+      await load();
+      gate.complete();
+      await failed;
+
+      expect(engine.trackDurationMs('a'), isNull);
+      expect(engine.trackDurationMs('s'), isNotNull);
+      expect(mixer.unloads, ['soprano'], reason: 'the late file is released');
+    });
+
+    test('play does nothing when another app keeps the audio focus', () async {
+      mixer.focus = false;
+      await load();
+      await play();
+      expect(mixer.sounding, isEmpty);
+    });
+
+    test('play and jump with no song loaded do nothing', () async {
+      await play();
+      await engine.seekAllTo(100);
+      await engine.pause();
+      await engine.stop();
+    });
+
+    test('a file that cannot be read fails the load', () async {
+      mixer.unreadable.add('contralto');
+      await expectLater(load(), throwsException);
     });
   });
 
   group('positionMs', () {
-    test('emits the reference track\'s position converted to timeline time',
-        () async {
-      final song = songWith(
-        sopranoId: 's',
-        contraltoId: 'c',
-        sopranoDelayMs: 500,
-      );
-      await engine.loadSong(song);
-      final referencePlatform = fakePlatform.created[0];
-
-      final events = <int>[];
-      final subscription = engine.positionMs.listen(events.add);
-
-      referencePlatform.emitPlaybackEvent(PlaybackEventMessage(
-        processingState: ProcessingStateMessage.ready,
-        updateTime: DateTime.now(),
-        updatePosition: const Duration(seconds: 2),
-        bufferedPosition: const Duration(seconds: 2),
-        duration: const Duration(seconds: 10),
-        icyMetadata: null,
-        currentIndex: 0,
-        androidAudioSessionId: null,
-      ));
-      await Future<void>.delayed(Duration.zero);
-
-      expect(events, contains(2500));
-      await subscription.cancel();
+    test('is the timeline time, not the file time', () async {
+      await load(sopranoDelayMs: 500, contraltoDelayMs: 500);
+      await engine.seekAllTo(500);
+      final events = await positionsDuring(() async {
+        await play();
+        mixer.advance(_ms * 2000);
+      });
+      expect(events.last, 2500);
     });
 
-    // Regression (solo-metronome spec, bug 2): the position came from
-    // playbackEventStream, which only emits on events (load, pause,
-    // buffering). During steady playback on a device the clock froze.
-    test('advances while playing, with no new playback event', () async {
-      await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
-      final events = <int>[];
-      final subscription = engine.positionMs.listen(events.add);
-
-      await engine.playAt(DateTime.now());
-      await Future<void>.delayed(const Duration(milliseconds: 400));
-
-      expect(events.where((ms) => ms >= 100), isNotEmpty,
-          reason: 'the clock must move on its own while playing');
-      await engine.pause();
-      await subscription.cancel();
+    test('emits the target of a jump while paused', () async {
+      await load();
+      final events = await positionsDuring(() => engine.seekAllTo(1234));
+      expect(events, [1234]);
     });
 
-    // Regression (solo-player design, Risks row 1): the position followed
-    // tracks.first. When that track ends before the others, its player stops
-    // emitting, the clock freezes and the end of the song is never reached.
-    test('follows the track that ends last, not the first track', () async {
-      fakePlatform.defaultLoadDuration = const Duration(seconds: 3);
-      // soprano ends at 0 + 3000; contralto ends at 2000 + 3000 = 5000.
-      await engine.loadSong(
-        songWith(sopranoId: 's', contraltoId: 'c', contraltoDelayMs: 2000),
-      );
-      final sopranoPlatform = fakePlatform.created[0];
-      final contraltoPlatform = fakePlatform.created[1];
+    test('keeps moving before the first entry', () async {
+      await load(sopranoDelayMs: 4000, contraltoDelayMs: 4000);
+      final events = await positionsDuring(() async {
+        await play();
+        mixer.advance(_ms * 1100); // 100 ms of it is the head start
+      });
+      expect(events.last, 1000);
+    });
 
-      final events = <int>[];
-      final subscription = engine.positionMs.listen(events.add);
+    test('goes on after a short track ends and stops at the end', () async {
+      mixer.lengths['soprano'] = const Duration(seconds: 2);
+      mixer.lengths['contralto'] = const Duration(seconds: 5);
+      await load();
+      await play();
+      var events = await positionsDuring(() async => mixer.advance(_ms * 3000));
+      expect(events.last, 3000);
 
-      PlaybackEventMessage at(Duration position) => PlaybackEventMessage(
-            processingState: ProcessingStateMessage.ready,
-            updateTime: DateTime.now(),
-            updatePosition: position,
-            bufferedPosition: position,
-            duration: const Duration(seconds: 3),
-            icyMetadata: null,
-            currentIndex: 0,
-            androidAudioSessionId: null,
-          );
+      events = await positionsDuring(() async => mixer.advance(_ms * 9000));
+      expect(events.last, 5000);
+    });
 
-      sopranoPlatform.emitPlaybackEvent(at(const Duration(milliseconds: 2900)));
-      contraltoPlatform.emitPlaybackEvent(at(const Duration(seconds: 2)));
-      await Future<void>.delayed(Duration.zero);
+    test('is still while paused, and stop keeps the place', () async {
+      await load();
+      await play();
+      mixer.advance(_ms * 800);
+      await engine.stop();
+      final events = await positionsDuring(() async => mixer.advance(_ms * 99));
+      expect(events, isEmpty);
 
-      // The fake also replays its load-time "ready" event (position 0) on
-      // subscribe, so only the soprano's 2900 and the contralto's 4000 matter.
-      expect(events, isNot(contains(2900)),
-          reason: 'the shorter soprano must not drive the timeline');
-      expect(events.last, 4000,
-          reason: 'the contralto (longest) drives it: 2000 delay + 2000 local');
-      await subscription.cancel();
+      await play();
+      mixer.advance(_ms * 10);
+      expect(mixer.heardMs('soprano'), 810);
     });
   });
+}
 
-  // Regression (solo-metronome spec, bug 1): playAt awaited each
-  // player.play(), whose future completes only when playback pauses. On a
-  // device only the first track ever started.
-  group('playAt', () {
-    test('starts every track even when play() answers only on pause', () async {
-      await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
-      for (final player in fakePlatform.created) {
-        player.holdPlayUntilPause = true;
-      }
-
-      unawaited(engine.playAt(DateTime.now()));
-      for (var i = 0; i < 10; i++) {
-        await Future<void>.delayed(Duration.zero);
-      }
-
-      expect(fakePlatform.created[0].playCalls, hasLength(1));
-      expect(fakePlatform.created[1].playCalls, hasLength(1),
-          reason: 'the second track must not wait for the first to pause');
-      await engine.pause();
-    });
-
-    test('completes without waiting for playback to pause', () async {
-      await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
-      for (final player in fakePlatform.created) {
-        player.holdPlayUntilPause = true;
-      }
-
-      await expectLater(
-        engine.playAt(DateTime.now()).timeout(const Duration(seconds: 1)),
-        completes,
-      );
-      await engine.pause();
-    });
-  });
-
-  // Regression (device test 2026-12-28, Redmi Note 11): one track's native
-  // player sometimes stalls ~450 ms right after play, while reporting that it
-  // plays. Nothing re-aligned the tracks, so the offset lasted the whole song
-  // and pause/play kept it. Failure modes covered: a lagging track never
-  // corrected; an aligned track moved anyway (audible click); the check
-  // running after pause; a delayed track moved before its entry.
-  group('drift correction while playing', () {
-    PlaybackEventMessage readyAt(int ms) => PlaybackEventMessage(
-          processingState: ProcessingStateMessage.ready,
-          updateTime: DateTime.now(),
-          updatePosition: Duration(milliseconds: ms),
-          bufferedPosition: Duration(milliseconds: ms),
-          duration: null,
-          icyMetadata: null,
-          currentIndex: 0,
-          androidAudioSessionId: null,
-        );
-
-    // The soprano (created[0]) is the reference: no durations are known, so
-    // the engine falls back to the first track.
-    Future<void> playWith(
-        {required int sopranoMs,
-        required int contraltoMs,
-        int contraltoDelayMs = 0}) async {
-      await engine.loadSong(songWith(
-        sopranoId: 's',
-        contraltoId: 'c',
-        contraltoDelayMs: contraltoDelayMs,
-      ));
-      await engine.playAt(DateTime.now());
-      await Future<void>.delayed(Duration.zero);
-      fakePlatform.created[0].emitPlaybackEvent(readyAt(sopranoMs));
-      fakePlatform.created[1].emitPlaybackEvent(readyAt(contraltoMs));
-      await Future<void>.delayed(Duration.zero);
-      // Only moves made while playing count: playAt lines the tracks up
-      // before it starts them.
-      for (final player in fakePlatform.created) {
-        player.seekCalls.clear();
-      }
-    }
-
-    test('moves a track that fell behind back to the reference position',
-        () async {
-      await playWith(sopranoMs: 1000, contraltoMs: 555);
-
-      await Future<void>.delayed(const Duration(milliseconds: 700));
-
-      final seeks = fakePlatform.created[1].seekCalls;
-      expect(seeks, isNotEmpty, reason: 'the lagging contralto must be moved');
-      expect(seeks.last.position!.inMilliseconds, inInclusiveRange(1000, 1800),
-          reason: 'to where the reference is now, not where it was');
-      expect(fakePlatform.created[0].seekCalls, isEmpty,
-          reason: 'the reference itself is never moved');
-      await engine.pause();
-    });
-
-    test('leaves tracks that are within the tolerance alone', () async {
-      await playWith(sopranoMs: 1000, contraltoMs: 985);
-
-      await Future<void>.delayed(const Duration(milliseconds: 700));
-
-      expect(fakePlatform.created[1].seekCalls, isEmpty);
-      await engine.pause();
-    });
-
-    test('stops checking once paused', () async {
-      await playWith(sopranoMs: 1000, contraltoMs: 1000);
-      await engine.pause();
-      fakePlatform.created[1].emitPlaybackEvent(readyAt(200));
-
-      await Future<void>.delayed(const Duration(milliseconds: 700));
-
-      expect(fakePlatform.created[1].seekCalls, isEmpty);
-    });
-
-    test('does not move a delayed track before its entry', () async {
-      // Timeline 1000 is before the contralto's 3000 ms entry.
-      await playWith(sopranoMs: 1000, contraltoMs: 400, contraltoDelayMs: 3000);
-
-      await Future<void>.delayed(const Duration(milliseconds: 700));
-
-      expect(fakePlatform.created[1].seekCalls, isEmpty);
-      await engine.pause();
-    });
-  });
-
-  // Regression (device test 2026-12-28): pause awaited each track before
-  // pausing the next, so the later track kept playing 7-15 ms longer and the
-  // offset grew with every pause.
-  group('pause', () {
-    test('sends every track its pause without waiting for the previous one',
-        () async {
-      await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
-      await engine.playAt(DateTime.now());
-      final gate = Completer<void>();
-      fakePlatform.created[0].pauseGate = gate;
-
-      final pausing = engine.pause();
-      for (var i = 0; i < 10; i++) {
-        await Future<void>.delayed(Duration.zero);
-      }
-
-      expect(fakePlatform.created[1].pauseCalls, hasLength(1),
-          reason: 'the contralto must not wait for the soprano to answer');
-      gate.complete();
-      await pausing;
-    });
-
-    // Regression (device recording 2026-12-30): even with every pause sent
-    // at once, the tenor stopped 21 ms after the soprano and came back 21 ms
-    // ahead, below the drift tolerance, so it stayed ahead all song.
-    test('the next play first lines every track up with the reference',
-        () async {
-      await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
-      await engine.playAt(DateTime.now());
-      await engine.pause();
-      PlaybackEventMessage pausedAt(int ms) => PlaybackEventMessage(
-            processingState: ProcessingStateMessage.ready,
-            updateTime: DateTime.now(),
-            updatePosition: Duration(milliseconds: ms),
-            bufferedPosition: Duration(milliseconds: ms),
-            duration: null,
-            icyMetadata: null,
-            currentIndex: 0,
-            androidAudioSessionId: null,
-          );
-      fakePlatform.created[0].emitPlaybackEvent(pausedAt(3000));
-      fakePlatform.created[1].emitPlaybackEvent(pausedAt(3021));
-      await Future<void>.delayed(Duration.zero);
-
-      await engine.playAt(DateTime.now());
-      await Future<void>.delayed(Duration.zero);
-
-      final contralto = fakePlatform.created[1];
-      expect(contralto.seekCalls.last.position, const Duration(seconds: 3),
-          reason: 'the contralto must resume where the soprano is');
-      expect(contralto.callOrder.lastIndexOf('seek'),
-          lessThan(contralto.callOrder.lastIndexOf('play')),
-          reason: 'aligned while still paused, before it plays');
-      await engine.pause();
-    });
-  });
-
-  group(
-      'loadSong / seekAllTo (pre-existing behavior, now exercised by the fake)',
-      () {
-    test('loadSong sets up one player per track plus playback track', () async {
-      await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
-
-      expect(fakePlatform.created, hasLength(2));
-    });
-  });
+class _NoCopies extends PlayableAudioCache {
+  @override
+  Future<List<String>> pathsFor(List<String> sources) async => sources;
 }

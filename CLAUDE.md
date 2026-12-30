@@ -16,7 +16,7 @@ Flutter mobile app for vocal groups to rehearse together with synchronized, per-
 |---------|-------------------|
 | Framework | Flutter / Dart |
 | State & DI | Riverpod |
-| Audio playback | `just_audio` (per-track) |
+| Audio playback | `flutter_soloud` (all tracks in one output, AD-027); `just_audio` for the Studio preview |
 | Background audio | `audio_service` |
 | Local database | `drift` (type-safe SQLite ORM, additive-only migrations via `stepByStep`) |
 | Network discovery | mDNS/Bonjour (`nsd` or `multicast_dns`) |

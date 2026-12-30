@@ -151,6 +151,13 @@
 **Decision:** The router (AD-012) is a `StatefulShellRoute.indexedStack` with three branches: Biblioteca (`/`), Ensaiar (`/rehearse`), Perfil (`/profile`). Second-level routes are child routes of the screen that opens them (`/songs/:id`, `/songs/:id/studio`, `/rehearse/create`, `/profile/edit`…) with `parentNavigatorKey` = the root navigator, so they cover the bar and system back pops to their parent even when opened directly. Route names did not change; screens keep `goNamed`, except Criar sala from the Detalhe, which is pushed so leaving returns there. `AppShell` sends system back at the Ensaiar or Perfil root to the Biblioteca and turns the tabs' tickers off while a screen covers them (the Ensaiar search stops). Onboarding and the room screens stay top-level.
 **Rationale:** Issues #9 and #10 (user, 2026-12-22). Before, every route was flat: system back at any screen closed the app, and the Biblioteca was the only way to reach rooms and Perfil.
 
+
+### AD-027 — All tracks play through one mixer output (`flutter_soloud`); M4A and AAC play from a WAV copy
+**Decision:** The project adds `flutter_soloud` `^5.6.1` (MIT; built without the Ogg/FLAC libraries through `hooks: user_defines`). `MultiTrackAudioEngine` plays every track through the infrastructure port `AudioMixer`, and only `SoloudMixer` imports the package. Resumes and jumps act on all voices in one mixing step; a track with a start delay is scheduled on the mixer's clock. M4A and AAC tracks are decoded once to WAV in `<temp>/playback/` (`PlayableAudioCache`, 1 GB, least recently used first); if that fails the original file plays. `just_audio` stays only for the Studio segment preview. The domain port `AudioPlaybackEngine` did not change.
+**Rationale:** User choice (2026-12-30). With one `just_audio` player per track, Android could start two tracks one hardware packet (21 ms) apart on each play, below what the players report, so no correction in the app could see it. The old engine also started delayed tracks at once instead of at their entry. Measured on a Redmi Note 11 from the mixed output, the new one stays on the same sample over pauses and jumps. M4A streamed from disk came back 46-93 ms late after some jumps, even with a wait, hence the WAV copy. Cost: +1.9 MB in the arm64 APK, 52 MB of temporary space per 5 min stereo track, about 1 s to convert it, and a C++ build in `flutter test`. Raw AAC files keep the 23 ms their encoder adds; Alinhar entradas compensates it.
+**Pending:** iOS build and sound (CI had no runner on 2026-12-30).
+**Device tests:** always with `flutter test --no-uninstall`: without it Flutter removed the installed Cantaê, with its songs, from the test phone.
+
 ---
 
 ## Handoff

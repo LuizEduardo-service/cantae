@@ -30,6 +30,7 @@ dependencies:
   archive: ^4.7.1
   share_plus: ^13.3.1
   ffmpeg_kit_flutter_new_audio: 2.6.2
+  flutter_soloud: 5.6.1
 
 dev_dependencies:
   flutter_test:
@@ -66,3 +67,8 @@ flutter:
           weight: 400
         - asset: assets/fonts/geist_mono/GeistMono-Medium.ttf
           weight: 500
+
+hooks:
+  user_defines:
+    flutter_soloud:
+      no_xiph_libs: true # no Ogg/FLAC: the app accepts mp3, aac, m4a and wav

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:just_audio_platform_interface/just_audio_platform_interface.dart';
 
 /// Test double for [JustAudioPlatform] — lets `AudioPlayer` (and therefore
-/// `MultiTrackAudioEngine`) run under plain `flutter test` with no real
+/// `SegmentPreviewPlayer`) run under plain `flutter test` with no real
 /// platform channel.
 ///
 /// API verified against the installed `just_audio_platform_interface`
@@ -19,16 +19,9 @@ import 'package:just_audio_platform_interface/just_audio_platform_interface.dart
 class FakeJustAudioPlatform extends JustAudioPlatform {
   final List<FakeAudioPlayerPlatform> created = [];
 
-  /// Applied to every [FakeAudioPlayerPlatform] as it's created, so a test
-  /// can configure the duration `load()` reports before calling code (like
-  /// `MultiTrackAudioEngine.loadSong`) creates players it doesn't hold a
-  /// direct reference to yet.
-  Duration? defaultLoadDuration;
-
   @override
   Future<AudioPlayerPlatform> init(InitRequest request) async {
-    final player = FakeAudioPlayerPlatform(request.id)
-      ..loadDuration = defaultLoadDuration;
+    final player = FakeAudioPlayerPlatform(request.id);
     created.add(player);
     return player;
   }
@@ -46,7 +39,7 @@ class FakeJustAudioPlatform extends JustAudioPlatform {
 }
 
 /// Per-instance fake for [AudioPlayerPlatform] — records every call so tests
-/// can assert what `MultiTrackAudioEngine` actually did.
+/// can assert what the code under test actually did.
 class FakeAudioPlayerPlatform extends AudioPlayerPlatform {
   FakeAudioPlayerPlatform(super.id);
 
@@ -57,18 +50,6 @@ class FakeAudioPlayerPlatform extends AudioPlayerPlatform {
   /// real decoder would report.
   Duration? loadDuration;
 
-  /// When true, `play` answers only once playback pauses (or the player is
-  /// disposed), like the Android implementation (`AudioPlayer.java` keeps
-  /// `playResult` until pause). `just_audio`'s `play()` documents the same
-  /// contract: its future completes when playback pauses, stops or ends.
-  bool holdPlayUntilPause = false;
-  Completer<void>? _heldPlay;
-
-  /// When set, `pause` answers only once the test completes it, like a slow
-  /// platform reply. Lets a test see whether the next track's pause was sent
-  /// before this one answered.
-  Completer<void>? pauseGate;
-
   final StreamController<PlaybackEventMessage> _playbackEvents =
       StreamController<PlaybackEventMessage>.broadcast();
 
@@ -78,10 +59,6 @@ class FakeAudioPlayerPlatform extends AudioPlayerPlatform {
   final List<SetVolumeRequest> setVolumeCalls = [];
   final List<SeekRequest> seekCalls = [];
   final List<DisposeRequest> disposeCalls = [];
-
-  /// Names of the transport calls in the order they arrived ('play',
-  /// 'pause', 'seek'), so a test can check that one came before another.
-  final List<String> callOrder = [];
 
   @override
   Stream<PlaybackEventMessage> get playbackEventMessageStream =>
@@ -114,21 +91,12 @@ class FakeAudioPlayerPlatform extends AudioPlayerPlatform {
   @override
   Future<PlayResponse> play(PlayRequest request) async {
     playCalls.add(request);
-    callOrder.add('play');
-    if (holdPlayUntilPause) {
-      final held = Completer<void>();
-      _heldPlay = held;
-      await held.future;
-    }
     return PlayResponse();
   }
 
   @override
   Future<PauseResponse> pause(PauseRequest request) async {
     pauseCalls.add(request);
-    callOrder.add('pause');
-    _releaseHeldPlay();
-    await pauseGate?.future;
     return PauseResponse();
   }
 
@@ -158,7 +126,6 @@ class FakeAudioPlayerPlatform extends AudioPlayerPlatform {
   @override
   Future<SeekResponse> seek(SeekRequest request) async {
     seekCalls.add(request);
-    callOrder.add('seek');
     return SeekResponse();
   }
 
@@ -166,13 +133,6 @@ class FakeAudioPlayerPlatform extends AudioPlayerPlatform {
   Future<DisposeResponse> dispose(DisposeRequest request) async {
     disposeCalls.add(request);
     _disposed = true;
-    _releaseHeldPlay();
     return DisposeResponse();
-  }
-
-  void _releaseHeldPlay() {
-    final held = _heldPlay;
-    _heldPlay = null;
-    if (held != null && !held.isCompleted) held.complete();
   }
 }

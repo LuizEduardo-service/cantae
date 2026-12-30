@@ -10,6 +10,7 @@ import 'package:cantae/domain/entities/song_track.dart';
 import 'package:cantae/domain/repositories/song_repository.dart';
 import 'package:cantae/infrastructure/audio/click_track_wav.dart';
 import 'package:cantae/infrastructure/audio/multi_track_audio_engine.dart';
+import 'package:cantae/infrastructure/audio/soloud_mixer.dart';
 import 'package:cantae/presentation/providers/audio_playback_engine_provider.dart';
 import 'package:cantae/presentation/providers/song_repository_provider.dart';
 import 'package:cantae/presentation/screens/solo_player/solo_player_screen.dart';
@@ -19,12 +20,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Device-only check for background-audio BGA-16 (and the solo-metronome
 /// fixes MET-01/MET-02, never run on a device before):
-/// Modo solo with two real tracks, real `just_audio` players, "Tocar",
+/// Modo solo with two real tracks, the real mixer, "Tocar",
 /// then 2 s of playback.
 ///
 /// Artifact: `background_audio.log` in the app documents directory, also
@@ -52,12 +52,8 @@ void main() {
       ],
     );
 
-    final players = <AudioPlayer>[];
-    final engine = MultiTrackAudioEngine(playerFactory: () {
-      final player = MultiTrackAudioEngine.defaultPlayer();
-      players.add(player);
-      return player;
-    });
+    final mixer = _CountingMixer();
+    final engine = MultiTrackAudioEngine(mixer: mixer);
     final positions = <int>[];
     final subscription = engine.positionMs.listen(positions.add);
 
@@ -94,13 +90,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
 
-    final playing = [for (final player in players) player.playing];
+    final trackPositions = [
+      for (final voice in mixer.voices) mixer.positionOf(voice).inMilliseconds,
+    ];
     final advancedMs = positions.isEmpty ? 0 : positions.last;
     final log = [
-      'BACKGROUND_AUDIO_LOG players=${players.length}',
-      for (var i = 0; i < players.length; i++)
-        'BACKGROUND_AUDIO_LOG player[$i].playing=${playing[i]} '
-            'position=${players[i].position.inMilliseconds}ms',
+      'BACKGROUND_AUDIO_LOG track_positions=$trackPositions',
       'BACKGROUND_AUDIO_LOG timeline_advanced=${advancedMs}ms '
           'ticks=${positions.length}',
     ];
@@ -110,8 +105,9 @@ void main() {
     log.forEach(debugPrint);
 
     await subscription.cancel();
-    expect(players, hasLength(2));
-    expect(playing, everyElement(isTrue));
+    expect(trackPositions, hasLength(2));
+    expect(trackPositions.toSet(), hasLength(1),
+        reason: 'both on the same spot');
     expect(advancedMs, greaterThanOrEqualTo(1500));
   });
 }
@@ -127,6 +123,17 @@ Future<String> _writeTrack(Directory dir, String name, {required int bpm}) {
       .writeAsBytes(
           ClickTrackWav.encode(pulses: pulses, durationMs: durationMs))
       .then((f) => f.path);
+}
+
+class _CountingMixer extends SoloudMixer {
+  final voices = <int>[];
+
+  @override
+  int cue(int source, {required double volume, required Duration position}) {
+    final voice = super.cue(source, volume: volume, position: position);
+    voices.add(voice);
+    return voice;
+  }
 }
 
 class _OneSong implements SongRepository {

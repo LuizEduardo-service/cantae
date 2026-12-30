@@ -60,6 +60,16 @@ Future<void> _silenceLogs() => _silenced ??= () async {
       await FFmpegKitConfig.setLogLevel(Level.avLogQuiet);
     }();
 
+/// Decodes [source] into a 16-bit WAV at [output], whatever [output] is
+/// named. Keeps the sample rate and channels. False when FFmpeg fails.
+Future<bool> decodeToWav(String source, String output) async {
+  await _silenceLogs();
+  final session = await FFmpegKit.executeWithArguments([
+    '-y', '-i', source, '-vn', '-c:a', 'pcm_s16le', '-f', 'wav', output, //
+  ]);
+  return ReturnCode.isSuccess(await session.getReturnCode());
+}
+
 /// [AudioToolkit] on FFmpegKit (AD-023). Only this file imports the plugin.
 class FfmpegAudioToolkit implements AudioToolkit {
   const FfmpegAudioToolkit();

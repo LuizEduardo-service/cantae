@@ -136,7 +136,7 @@ Uma pessoa pode ser mestre em uma sessão e cantora em outra.
 
 - Flutter/Dart
 - Riverpod para estado e injeção de dependências
-- `just_audio` para players por faixa
+- `flutter_soloud` para tocar todas as faixas numa única saída de áudio (AD-027); `just_audio` só na prévia do Studio
 - `audio_service` para áudio em segundo plano
 - SQLite para metadados locais
 - mDNS/Bonjour para descoberta local

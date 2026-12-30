@@ -1,159 +1,117 @@
 import 'dart:async';
 
-import 'package:just_audio/just_audio.dart';
-
 import 'package:cantae/domain/audio/audio_mix_calculator.dart';
 import 'package:cantae/domain/audio/audio_playback_engine.dart';
 import 'package:cantae/domain/audio/timeline_converter.dart';
 import 'package:cantae/domain/entities/song.dart';
 import 'package:cantae/domain/entities/song_track.dart';
+import 'package:cantae/infrastructure/audio/audio_mixer.dart';
+import 'package:cantae/infrastructure/audio/playable_audio_cache.dart';
+import 'package:cantae/infrastructure/audio/soloud_mixer.dart';
 
-/// Infrastructure implementation of [AudioPlaybackEngine] using one
-/// `just_audio` `AudioPlayer` per track (design.md's `MultiTrackAudioEngine`).
-/// Applies [AudioMixCalculator] gains and [TimelineConverter] seek targets —
-/// both unchanged pure domain math; this class is the only place
-/// `package:just_audio` is imported (AD-001).
+/// [AudioPlaybackEngine] that plays every track through one [AudioMixer]
+/// output, so the tracks cannot drift apart (AD-027). Applies
+/// [AudioMixCalculator] gains and [TimelineConverter] positions, both pure
+/// domain math.
 ///
-/// API verified against the installed `just_audio` package source
-/// (pub cache `just_audio-0.9.46`, satisfying `pubspec.yaml`'s `^0.9.39`):
-/// `AudioPlayer.setFilePath(String)`, `play()`, `pause()`, `stop()`,
-/// `setVolume(double)`, `seek(Duration?, {int? index})`, `dispose()` all
-/// match design.md's sketch exactly — no deviation needed for the
-/// transport-control surface.
-///
-/// SPEC_DEVIATION: design.md's `MultiTrackAudioEngine` purpose line says
-/// gains come from `AudioMixCalculator.ownGain`/`choirGain`, but neither
-/// `AudioPlaybackEngine.loadSong(Song)` nor `Song`/`SongTrack` carries a
-/// per-device "own naipe" selection or mix ratio today — that selection is
-/// presentation-layer state not yet wired through the domain. Until that
-/// input exists, this engine applies `AudioMixCalculator.ownGain(1.0)` (full
-/// volume, mix = 1.0) to every non-playback naipe track and full volume to
-/// the playback track, leaving `choirGain` unused. This keeps the engine
-/// compiling and functionally correct for the common single-naipe-selected
-/// case without inventing a mix-selection API the task didn't ask for.
+/// The per-device mix (own naipe vs. choir) reaches it as volumes through
+/// [setTrackVolume]; every track loads at full gain.
 class MultiTrackAudioEngine implements AudioPlaybackEngine {
-  final AudioPlayer Function() _playerFactory;
-  final Map<String, AudioPlayer> _playersByTrackId = {};
-  final Map<String, int> _startDelayMsByTrackId = {};
-  final Map<String, double> _baseGainByTrackId = {};
-  final Map<String, bool> _mutedByTrackId = {};
-  final Map<String, double> _volumeByTrackId = {};
-  final Set<String> _soloExemptTrackIds = {};
-  final Map<String, int?> _fileDurationMsByTrackId = {};
+  MultiTrackAudioEngine({AudioMixer? mixer, PlayableAudioCache? playable})
+      : _mixer = mixer ?? SoloudMixer(),
+        _playable = playable ?? PlayableAudioCache();
+
+  final AudioMixer _mixer;
+  final PlayableAudioCache _playable;
+  final Map<String, _Track> _tracks = {};
   final StreamController<int> _positionMsController =
       StreamController<int>.broadcast();
   String? _soloTrackId;
   bool _ducked = false;
-  StreamSubscription<Duration>? _referencePositionSubscription;
-  String? _referenceTrackId;
-  Timer? _driftTimer;
+  bool _playing = false;
 
-  MultiTrackAudioEngine({AudioPlayer Function()? playerFactory})
-      : _playerFactory = playerFactory ?? defaultPlayer;
+  /// The voices do not match [_timelineMs] (load, jump, new delay, new
+  /// track): the next play places them again instead of just resuming.
+  bool _stale = true;
 
-  /// `just_audio` would pause each player on its own and resume it when an
-  /// interruption ends. The Modo solo owns that policy instead: one pause
-  /// for every track and no automatic resume (background-audio BGA-11).
-  static AudioPlayer defaultPlayer() => AudioPlayer(handleInterruptions: false);
+  /// The last known position, and the mixer time it was read at.
+  int _timelineMs = 0;
+  Duration _readAt = Duration.zero;
+  Timer? _ticker;
 
-  /// Same factor `just_audio` uses for its own ducking.
+  /// Raised by every load and by every pause/stop: work that was waiting
+  /// when it changed must not go on.
+  int _loadGeneration = 0;
+  int _playGeneration = 0;
+
+  /// The factor `just_audio` uses for its own ducking.
   static const double duckFactor = 0.5;
 
-  /// How often, while playing, each track is compared with the reference.
-  static const Duration driftCheckInterval = Duration(milliseconds: 500);
+  /// How often [positionMs] emits while playing.
+  static const Duration tick = Duration(milliseconds: 50);
 
-  /// Offset above which a track is moved back in line. Smaller offsets are
-  /// left alone: moving a playing track can click.
-  static const int driftToleranceMs = 40;
+  /// Head start of voices that enter at an exact time: about two mixing
+  /// steps, so all are in place before the first one sounds.
+  static const Duration _scheduleLead = Duration(milliseconds: 100);
 
   @override
   Future<void> loadSong(Song song) async {
-    await _disposeAllPlayers();
-
-    final tracks = <SongTrack>[
+    await _unloadAll();
+    final generation = _loadGeneration;
+    await _mixer.open();
+    await _load([
       ...song.tracks,
       if (song.playbackTrack != null) song.playbackTrack!,
-    ];
+    ], generation);
+  }
 
-    for (final track in tracks) {
-      await _loadTrack(track);
-    }
-
-    if (tracks.isNotEmpty) {
-      final referenceTrack = _longestTrack(tracks);
-      _referenceTrackId = referenceTrack.id;
-      final referencePlayer = _playersByTrackId[referenceTrack.id]!;
-      final referenceStartDelayMs = referenceTrack.startDelayMs;
-      // positionStream ticks every 16–200 ms while playing (and on seeks);
-      // playbackEventStream only fires on events, which froze the clock
-      // during steady playback.
-      _referencePositionSubscription =
-          referencePlayer.positionStream.listen((position) {
-        _positionMsController.add(TimelineConverter.toTimeline(
-          trackLocalMs: position.inMilliseconds,
-          startDelayMs: referenceStartDelayMs,
-        ));
-      });
+  Future<void> _load(List<SongTrack> tracks, int generation) async {
+    final paths =
+        await _playable.pathsFor([for (final t in tracks) t.filePath]);
+    for (final (i, track) in tracks.indexed) {
+      _checkCurrent(generation);
+      final loaded = await _mixer.load(paths[i]);
+      if (generation != _loadGeneration) await _mixer.unload(loaded.source);
+      _checkCurrent(generation);
+      _tracks[track.id] = _Track(
+        source: loaded.source,
+        startDelayMs: track.startDelayMs,
+        baseGain: track.isPlayback ? 1.0 : AudioMixCalculator.ownGain(1.0),
+        fileMs: loaded.length == Duration.zero
+            ? null
+            : loaded.length.inMilliseconds,
+      );
     }
   }
 
-  /// The track that ends last on the timeline drives [positionMs]: a track
-  /// that ends earlier stops emitting, which would freeze the clock. Falls
-  /// back to the first track while durations are unknown.
-  SongTrack _longestTrack(List<SongTrack> tracks) {
-    var longest = tracks.first;
-    var longestEndMs = -1;
-    for (final track in tracks) {
-      final fileDurationMs = _fileDurationMsByTrackId[track.id];
-      if (fileDurationMs == null) continue;
-      final endMs = track.startDelayMs + fileDurationMs;
-      if (endMs > longestEndMs) {
-        longestEndMs = endMs;
-        longest = track;
-      }
-    }
-    return longest;
-  }
-
-  Future<void> _loadTrack(SongTrack track) async {
-    final player = _playerFactory();
-    final baseGain = track.isPlayback ? 1.0 : AudioMixCalculator.ownGain(1.0);
-    final fileDuration = await player.setFilePath(track.filePath);
-    await player.setVolume(baseGain);
-    _playersByTrackId[track.id] = player;
-    _startDelayMsByTrackId[track.id] = track.startDelayMs;
-    _baseGainByTrackId[track.id] = baseGain;
-    _mutedByTrackId[track.id] = false;
-    _volumeByTrackId[track.id] = 1.0;
-    _fileDurationMsByTrackId[track.id] = fileDuration?.inMilliseconds;
+  /// Another song was loaded meanwhile: its tracks must not mix with these.
+  void _checkCurrent(int generation) {
+    if (generation != _loadGeneration) throw StateError('load superseded');
   }
 
   @override
   Future<void> addTrack(SongTrack track, {bool exemptFromSolo = false}) async {
     await removeTrack(track.id);
-    await _loadTrack(track);
-    if (exemptFromSolo) _soloExemptTrackIds.add(track.id);
-    await _applyVolume(track.id);
+    final generation = _loadGeneration;
+    await _mixer.open();
+    await _load([track], generation);
+    _tracks[track.id]!.soloExempt = exemptFromSolo;
+    _markStale();
   }
 
   @override
   Future<void> removeTrack(String trackId) async {
-    final player = _playersByTrackId.remove(trackId);
-    if (player == null) return;
-    _startDelayMsByTrackId.remove(trackId);
-    _baseGainByTrackId.remove(trackId);
-    _mutedByTrackId.remove(trackId);
-    _volumeByTrackId.remove(trackId);
-    _fileDurationMsByTrackId.remove(trackId);
-    _soloExemptTrackIds.remove(trackId);
+    final track = _tracks.remove(trackId);
+    if (track == null) return;
     if (_soloTrackId == trackId) _soloTrackId = null;
-    await player.dispose();
+    _stopVoice(track);
+    await _mixer.unload(track.source);
   }
 
   @override
   Future<void> setTrackMuted(String trackId, bool muted) async {
-    _mutedByTrackId[trackId] = muted;
-    await _applyVolume(trackId);
+    _tracks[trackId]?.muted = muted;
+    _applyVolumes();
   }
 
   @override
@@ -163,176 +121,267 @@ class MultiTrackAudioEngine implements AudioPlaybackEngine {
     } else if (_soloTrackId == trackId) {
       _soloTrackId = null;
     }
-    for (final id in _playersByTrackId.keys) {
-      await _applyVolume(id);
-    }
+    _applyVolumes();
   }
 
   @override
   Future<void> setTrackVolume(String trackId, double volume) async {
-    _volumeByTrackId[trackId] = volume.clamp(0.0, 1.0);
-    await _applyVolume(trackId);
+    _tracks[trackId]?.volume = volume.clamp(0.0, 1.0);
+    _applyVolumes();
   }
 
   @override
   Future<void> setDucked(bool ducked) async {
     _ducked = ducked;
-    for (final id in _playersByTrackId.keys) {
-      await _applyVolume(id);
+    _applyVolumes();
+  }
+
+  void _applyVolumes() {
+    for (final entry in _tracks.entries) {
+      final voice = entry.value.voice;
+      if (voice != null) _mixer.setVolume(voice, _volumeOf(entry.key));
     }
+  }
+
+  double _volumeOf(String trackId) {
+    final track = _tracks[trackId]!;
+    final gain = track.baseGain * track.volume * (_ducked ? duckFactor : 1.0);
+    if (_soloTrackId != null && !track.soloExempt) {
+      return trackId == _soloTrackId ? gain : 0.0;
+    }
+    return track.muted ? 0.0 : gain;
   }
 
   @override
   Future<void> setTrackStartDelayMs(String trackId, int startDelayMs) async {
-    _startDelayMsByTrackId[trackId] = startDelayMs;
+    final track = _tracks[trackId];
+    if (track == null || track.startDelayMs == startDelayMs) return;
+    _markStale();
+    track.startDelayMs = startDelayMs;
   }
 
   @override
   int? get durationMs {
     int? maxMs;
-    for (final entry in _startDelayMsByTrackId.entries) {
-      final fileDurationMs = _fileDurationMsByTrackId[entry.key];
-      if (fileDurationMs == null) continue;
-      final totalMs = entry.value + fileDurationMs;
-      if (maxMs == null || totalMs > maxMs) {
-        maxMs = totalMs;
-      }
+    for (final track in _tracks.values) {
+      final fileMs = track.fileMs;
+      if (fileMs == null) continue;
+      final endMs = track.startDelayMs + fileMs;
+      if (maxMs == null || endMs > maxMs) maxMs = endMs;
     }
     return maxMs;
   }
 
   @override
-  int? trackDurationMs(String trackId) => _fileDurationMsByTrackId[trackId];
+  int? trackDurationMs(String trackId) => _tracks[trackId]?.fileMs;
 
   @override
   Stream<int> get positionMs => _positionMsController.stream;
 
-  Future<void> _applyVolume(String trackId) async {
-    final player = _playersByTrackId[trackId];
-    if (player == null) return;
-    await player.setVolume(_effectiveVolume(trackId));
-  }
-
-  double _effectiveVolume(String trackId) {
-    final gain = (_baseGainByTrackId[trackId] ?? 1.0) *
-        (_volumeByTrackId[trackId] ?? 1.0) *
-        (_ducked ? duckFactor : 1.0);
-    if (_soloTrackId != null && !_soloExemptTrackIds.contains(trackId)) {
-      return trackId == _soloTrackId ? gain : 0.0;
-    }
-    final muted = _mutedByTrackId[trackId] ?? false;
-    return muted ? 0.0 : gain;
-  }
-
   @override
   Future<void> playAt(DateTime scheduledStart) async {
+    if (_tracks.isEmpty) return;
+    final generation = _playGeneration;
+    // Before the wait, so it does not delay the scheduled start.
+    if (!await _mixer.activate()) return;
     final delay = scheduledStart.difference(DateTime.now());
-    if (!delay.isNegative) {
-      await Future<void>.delayed(delay);
+    if (!delay.isNegative) await Future<void>.delayed(delay);
+    if (generation != _playGeneration) return; // paused or stopped meanwhile
+    if (_playing && !_stale) return;
+    if (_stale) {
+      _launch(_currentMs());
+    } else {
+      _readAt = _mixer.now;
+      _mixer.setPaused(_voices, false);
     }
-    // Tracks never stop on the same sample (21 ms apart on a Redmi Note 11):
-    // line them up while still paused, where a seek cannot click.
-    final reference = _playersByTrackId[_referenceTrackId];
-    if (reference != null && !reference.playing) {
-      await seekAllTo(TimelineConverter.toTimeline(
-        trackLocalMs: reference.position.inMilliseconds,
-        startDelayMs: _startDelayMsByTrackId[_referenceTrackId] ?? 0,
-      ));
-    }
-    // `AudioPlayer.play()` completes only when playback pauses, stops or
-    // ends (just_audio docs; Android holds the reply until pause). Awaiting
-    // it would start one track and block the rest, so every player is
-    // started without waiting; a failure in one must not stop the others.
-    for (final player in _playersByTrackId.values) {
-      unawaited(player.play().catchError((Object _) {}));
-    }
-    // A native player can stall right after play while reporting that it
-    // plays (device test 2026-12-28): without this check the offset lasts
-    // the whole song.
-    _driftTimer?.cancel();
-    _driftTimer = Timer.periodic(driftCheckInterval, (_) => _realignTracks());
+    _playing = true;
+    _ticker ??= Timer.periodic(tick, (_) => _emitPosition());
   }
-
-  void _realignTracks() {
-    final reference = _playersByTrackId[_referenceTrackId];
-    if (reference == null || !_isAdvancing(reference)) return;
-    final timelineMs = TimelineConverter.toTimeline(
-      trackLocalMs: reference.position.inMilliseconds,
-      startDelayMs: _startDelayMsByTrackId[_referenceTrackId] ?? 0,
-    );
-    for (final entry in _playersByTrackId.entries) {
-      final player = entry.value;
-      if (player == reference || !_isAdvancing(player)) continue;
-      final localMs = TimelineConverter.toTrackLocal(
-        timelineMs: timelineMs,
-        startDelayMs: _startDelayMsByTrackId[entry.key] ?? 0,
-      );
-      // Before its entry the track waits at 0; past its end there is
-      // nothing to align.
-      final fileMs = _fileDurationMsByTrackId[entry.key];
-      if (localMs == 0 || (fileMs != null && localMs >= fileMs)) continue;
-      if ((player.position.inMilliseconds - localMs).abs() > driftToleranceMs) {
-        unawaited(player
-            .seek(Duration(milliseconds: localMs))
-            .catchError((Object _) {}));
-      }
-    }
-  }
-
-  static bool _isAdvancing(AudioPlayer player) =>
-      player.playing && player.processingState == ProcessingState.ready;
 
   @override
-  Future<void> pause() async {
-    _driftTimer?.cancel();
-    // All at once: awaiting each pause let later tracks play on a few ms
-    // longer, and the offset grew with every pause.
-    await Future.wait(_playersByTrackId.values.map((player) => player.pause()));
-  }
+  Future<void> pause() async => _halt();
 
   @override
   Future<void> stop() async {
-    _driftTimer?.cancel();
-    for (final player in _playersByTrackId.values) {
-      await player.stop();
-    }
+    _halt();
+    _tracks.values.forEach(_stopVoice);
+    _stale = true;
+  }
+
+  void _halt() {
+    _playGeneration++;
+    _ticker?.cancel();
+    _ticker = null;
+    if (!_playing) return;
+    _mixer.setPaused(_voices, true);
+    _currentMs(); // remembers where it stopped
+    _playing = false;
   }
 
   @override
   Future<void> seekAllTo(int timelineMs) async {
-    for (final entry in _playersByTrackId.entries) {
-      final startDelayMs = _startDelayMsByTrackId[entry.key] ?? 0;
-      final localMs = TimelineConverter.toTrackLocal(
-        timelineMs: timelineMs,
-        startDelayMs: startDelayMs,
+    if (_playing) {
+      _launch(timelineMs);
+    } else {
+      _timelineMs = timelineMs;
+      _stale = true;
+    }
+    _emitPosition();
+  }
+
+  List<int> get _voices =>
+      _tracks.values.map((track) => track.voice).nonNulls.toList();
+
+  void _markStale() {
+    _currentMs(); // while the voices still tell it
+    _stale = true;
+  }
+
+  /// Puts every track at [timelineMs] and starts them together.
+  void _launch(int timelineMs) {
+    _mixer.setPaused(_voices, true);
+    final waiting =
+        _tracks.values.any((track) => track.startDelayMs > timelineMs);
+    _timelineMs = timelineMs;
+    _readAt = _mixer.now + (waiting ? _scheduleLead : Duration.zero);
+    _stale = false;
+    if (waiting) {
+      _launchScheduled(timelineMs, _readAt);
+    } else {
+      _launchNow(timelineMs);
+    }
+  }
+
+  void _launchNow(int timelineMs) {
+    for (final entry in _tracks.entries) {
+      final track = entry.value;
+      final position = _localPosition(track, timelineMs);
+      // A voice that was scheduled may still hold its wait.
+      if (track.scheduled || track.isOver(position)) _stopVoice(track);
+      if (track.isOver(position)) continue;
+      final voice = track.voice;
+      if (voice != null && _mixer.isAlive(voice)) {
+        _mixer.move(voice, position);
+      } else {
+        track.voice = _mixer.cue(track.source,
+            volume: _volumeOf(entry.key), position: position);
+      }
+    }
+    _mixer.setPaused(_voices, false);
+  }
+
+  /// Some track enters later: every voice is placed on the mixer's clock.
+  void _launchScheduled(int timelineMs, Duration start) {
+    _tracks.values.forEach(_stopVoice);
+    for (final entry in _tracks.entries) {
+      final track = entry.value;
+      final position = _localPosition(track, timelineMs);
+      if (track.isOver(position)) continue;
+      final waitMs = track.startDelayMs - timelineMs;
+      track
+        ..scheduled = true
+        ..voice = _mixer.schedule(
+          track.source,
+          volume: _volumeOf(entry.key),
+          position: position,
+          at: start + Duration(milliseconds: waitMs > 0 ? waitMs : 0),
+        );
+    }
+  }
+
+  static Duration _localPosition(_Track track, int timelineMs) => Duration(
+        milliseconds: TimelineConverter.toTrackLocal(
+          timelineMs: timelineMs,
+          startDelayMs: track.startDelayMs,
+        ),
       );
-      await entry.value.seek(Duration(milliseconds: localMs));
-    }
+
+  void _stopVoice(_Track track) {
+    final voice = track.voice;
+    track
+      ..voice = null
+      ..scheduled = false;
+    if (voice != null) _mixer.stop(voice);
   }
 
-  Future<void> _disposeAllPlayers() async {
-    _driftTimer?.cancel();
-    _referenceTrackId = null;
-    await _referencePositionSubscription?.cancel();
-    _referencePositionSubscription = null;
-    for (final player in _playersByTrackId.values) {
-      await player.dispose();
+  void _emitPosition() => _positionMsController.add(_currentMs());
+
+  /// What is sounding decides the position. Between two entries nothing
+  /// sounds, so the mixer's clock fills the gap.
+  int _currentMs() {
+    if (!_playing || _mixer.now < _readAt) return _timelineMs;
+    final ms = _soundingMs() ?? _silentMs();
+    final endMs = durationMs;
+    _timelineMs = endMs != null && ms > endMs ? endMs : ms;
+    _readAt = _mixer.now;
+    return _timelineMs;
+  }
+
+  int? _soundingMs() {
+    if (_stale) return null; // a delay changed: positions no longer convert
+    for (final track in _tracks.values) {
+      final voice = track.voice;
+      if (voice == null || !_mixer.isAlive(voice)) continue;
+      final position = _mixer.positionOf(voice);
+      if (position == Duration.zero) continue;
+      return TimelineConverter.toTimeline(
+        trackLocalMs: position.inMilliseconds,
+        startDelayMs: track.startDelayMs,
+      );
     }
-    _playersByTrackId.clear();
-    _startDelayMsByTrackId.clear();
-    _baseGainByTrackId.clear();
-    _mutedByTrackId.clear();
-    _volumeByTrackId.clear();
-    _soloExemptTrackIds.clear();
-    _fileDurationMsByTrackId.clear();
+    return null;
+  }
+
+  int _silentMs() => _voices.any(_mixer.isAlive)
+      ? _timelineMs + (_mixer.now - _readAt).inMilliseconds
+      : durationMs ?? _timelineMs;
+
+  Future<void> _unloadAll() async {
+    _loadGeneration++;
+    _halt();
+    final tracks = _tracks.values.toList();
+    _tracks.clear();
     _soloTrackId = null;
+    _timelineMs = 0;
+    _stale = true;
+    for (final track in tracks) {
+      _stopVoice(track);
+      await _mixer.unload(track.source);
+    }
   }
 
-  /// Releases every track's `AudioPlayer`. Not part of [AudioPlaybackEngine]
-  /// — called by the engine's owner (`audioPlaybackEngineProvider`) when
-  /// the engine itself is being torn down, not on every song change.
+  /// Releases the audio output. Not part of [AudioPlaybackEngine]: called by
+  /// the engine's owner (`audioPlaybackEngineProvider`) when the engine
+  /// itself goes away, not on every song change.
   Future<void> dispose() async {
-    await _disposeAllPlayers();
+    await _unloadAll();
+    _mixer.close();
     await _positionMsController.close();
   }
+}
+
+class _Track {
+  _Track({
+    required this.source,
+    required this.startDelayMs,
+    required this.baseGain,
+    required this.fileMs,
+  });
+
+  final int source;
+  final double baseGain;
+
+  /// Null when the file reports no duration.
+  final int? fileMs;
+  int startDelayMs;
+  double volume = 1.0;
+  bool muted = false;
+  bool soloExempt = false;
+  int? voice;
+
+  /// [voice] was placed on the mixer's clock, not started at once.
+  bool scheduled = false;
+
+  bool isOver(Duration position) =>
+      fileMs != null && position.inMilliseconds >= fileMs!;
 }
