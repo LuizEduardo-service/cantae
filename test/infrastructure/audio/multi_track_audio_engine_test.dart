@@ -550,6 +550,110 @@ void main() {
     });
   });
 
+  // Regression (device test 2026-12-28, Redmi Note 11): one track's native
+  // player sometimes stalls ~450 ms right after play, while reporting that it
+  // plays. Nothing re-aligned the tracks, so the offset lasted the whole song
+  // and pause/play kept it. Failure modes covered: a lagging track never
+  // corrected; an aligned track moved anyway (audible click); the check
+  // running after pause; a delayed track moved before its entry.
+  group('drift correction while playing', () {
+    PlaybackEventMessage readyAt(int ms) => PlaybackEventMessage(
+          processingState: ProcessingStateMessage.ready,
+          updateTime: DateTime.now(),
+          updatePosition: Duration(milliseconds: ms),
+          bufferedPosition: Duration(milliseconds: ms),
+          duration: null,
+          icyMetadata: null,
+          currentIndex: 0,
+          androidAudioSessionId: null,
+        );
+
+    // The soprano (created[0]) is the reference: no durations are known, so
+    // the engine falls back to the first track.
+    Future<void> playWith(
+        {required int sopranoMs,
+        required int contraltoMs,
+        int contraltoDelayMs = 0}) async {
+      await engine.loadSong(songWith(
+        sopranoId: 's',
+        contraltoId: 'c',
+        contraltoDelayMs: contraltoDelayMs,
+      ));
+      await engine.playAt(DateTime.now());
+      await Future<void>.delayed(Duration.zero);
+      fakePlatform.created[0].emitPlaybackEvent(readyAt(sopranoMs));
+      fakePlatform.created[1].emitPlaybackEvent(readyAt(contraltoMs));
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    test('moves a track that fell behind back to the reference position',
+        () async {
+      await playWith(sopranoMs: 1000, contraltoMs: 555);
+
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+
+      final seeks = fakePlatform.created[1].seekCalls;
+      expect(seeks, isNotEmpty, reason: 'the lagging contralto must be moved');
+      expect(seeks.last.position!.inMilliseconds, inInclusiveRange(1000, 1800),
+          reason: 'to where the reference is now, not where it was');
+      expect(fakePlatform.created[0].seekCalls, isEmpty,
+          reason: 'the reference itself is never moved');
+      await engine.pause();
+    });
+
+    test('leaves tracks that are within the tolerance alone', () async {
+      await playWith(sopranoMs: 1000, contraltoMs: 985);
+
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+
+      expect(fakePlatform.created[1].seekCalls, isEmpty);
+      await engine.pause();
+    });
+
+    test('stops checking once paused', () async {
+      await playWith(sopranoMs: 1000, contraltoMs: 1000);
+      await engine.pause();
+      fakePlatform.created[1].emitPlaybackEvent(readyAt(200));
+
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+
+      expect(fakePlatform.created[1].seekCalls, isEmpty);
+    });
+
+    test('does not move a delayed track before its entry', () async {
+      // Timeline 1000 is before the contralto's 3000 ms entry.
+      await playWith(sopranoMs: 1000, contraltoMs: 400, contraltoDelayMs: 3000);
+
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+
+      expect(fakePlatform.created[1].seekCalls, isEmpty);
+      await engine.pause();
+    });
+  });
+
+  // Regression (device test 2026-12-28): pause awaited each track before
+  // pausing the next, so the later track kept playing 7-15 ms longer and the
+  // offset grew with every pause.
+  group('pause', () {
+    test('sends every track its pause without waiting for the previous one',
+        () async {
+      await engine.loadSong(songWith(sopranoId: 's', contraltoId: 'c'));
+      await engine.playAt(DateTime.now());
+      final gate = Completer<void>();
+      fakePlatform.created[0].pauseGate = gate;
+
+      final pausing = engine.pause();
+      for (var i = 0; i < 10; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+
+      expect(fakePlatform.created[1].pauseCalls, hasLength(1),
+          reason: 'the contralto must not wait for the soprano to answer');
+      gate.complete();
+      await pausing;
+    });
+  });
+
   group(
       'loadSong / seekAllTo (pre-existing behavior, now exercised by the fake)',
       () {

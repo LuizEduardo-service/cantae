@@ -45,6 +45,8 @@ class MultiTrackAudioEngine implements AudioPlaybackEngine {
   String? _soloTrackId;
   bool _ducked = false;
   StreamSubscription<Duration>? _referencePositionSubscription;
+  String? _referenceTrackId;
+  Timer? _driftTimer;
 
   MultiTrackAudioEngine({AudioPlayer Function()? playerFactory})
       : _playerFactory = playerFactory ?? defaultPlayer;
@@ -56,6 +58,13 @@ class MultiTrackAudioEngine implements AudioPlaybackEngine {
 
   /// Same factor `just_audio` uses for its own ducking.
   static const double duckFactor = 0.5;
+
+  /// How often, while playing, each track is compared with the reference.
+  static const Duration driftCheckInterval = Duration(milliseconds: 500);
+
+  /// Offset above which a track is moved back in line. Smaller offsets are
+  /// left alone: moving a playing track can click.
+  static const int driftToleranceMs = 40;
 
   @override
   Future<void> loadSong(Song song) async {
@@ -72,6 +81,7 @@ class MultiTrackAudioEngine implements AudioPlaybackEngine {
 
     if (tracks.isNotEmpty) {
       final referenceTrack = _longestTrack(tracks);
+      _referenceTrackId = referenceTrack.id;
       final referencePlayer = _playersByTrackId[referenceTrack.id]!;
       final referenceStartDelayMs = referenceTrack.startDelayMs;
       // positionStream ticks every 16–200 ms while playing (and on seeks);
@@ -227,17 +237,53 @@ class MultiTrackAudioEngine implements AudioPlaybackEngine {
     for (final player in _playersByTrackId.values) {
       unawaited(player.play().catchError((Object _) {}));
     }
+    // A native player can stall right after play while reporting that it
+    // plays (device test 2026-12-28): without this check the offset lasts
+    // the whole song.
+    _driftTimer?.cancel();
+    _driftTimer = Timer.periodic(driftCheckInterval, (_) => _realignTracks());
   }
+
+  void _realignTracks() {
+    final reference = _playersByTrackId[_referenceTrackId];
+    if (reference == null || !_isAdvancing(reference)) return;
+    final timelineMs = TimelineConverter.toTimeline(
+      trackLocalMs: reference.position.inMilliseconds,
+      startDelayMs: _startDelayMsByTrackId[_referenceTrackId] ?? 0,
+    );
+    for (final entry in _playersByTrackId.entries) {
+      final player = entry.value;
+      if (player == reference || !_isAdvancing(player)) continue;
+      final localMs = TimelineConverter.toTrackLocal(
+        timelineMs: timelineMs,
+        startDelayMs: _startDelayMsByTrackId[entry.key] ?? 0,
+      );
+      // Before its entry the track waits at 0; past its end there is
+      // nothing to align.
+      final fileMs = _fileDurationMsByTrackId[entry.key];
+      if (localMs == 0 || (fileMs != null && localMs >= fileMs)) continue;
+      if ((player.position.inMilliseconds - localMs).abs() > driftToleranceMs) {
+        unawaited(player
+            .seek(Duration(milliseconds: localMs))
+            .catchError((Object _) {}));
+      }
+    }
+  }
+
+  static bool _isAdvancing(AudioPlayer player) =>
+      player.playing && player.processingState == ProcessingState.ready;
 
   @override
   Future<void> pause() async {
-    for (final player in _playersByTrackId.values) {
-      await player.pause();
-    }
+    _driftTimer?.cancel();
+    // All at once: awaiting each pause let later tracks play on a few ms
+    // longer, and the offset grew with every pause.
+    await Future.wait(_playersByTrackId.values.map((player) => player.pause()));
   }
 
   @override
   Future<void> stop() async {
+    _driftTimer?.cancel();
     for (final player in _playersByTrackId.values) {
       await player.stop();
     }
@@ -256,6 +302,8 @@ class MultiTrackAudioEngine implements AudioPlaybackEngine {
   }
 
   Future<void> _disposeAllPlayers() async {
+    _driftTimer?.cancel();
+    _referenceTrackId = null;
     await _referencePositionSubscription?.cancel();
     _referencePositionSubscription = null;
     for (final player in _playersByTrackId.values) {

@@ -64,6 +64,11 @@ class FakeAudioPlayerPlatform extends AudioPlayerPlatform {
   bool holdPlayUntilPause = false;
   Completer<void>? _heldPlay;
 
+  /// When set, `pause` answers only once the test completes it, like a slow
+  /// platform reply. Lets a test see whether the next track's pause was sent
+  /// before this one answered.
+  Completer<void>? pauseGate;
+
   final StreamController<PlaybackEventMessage> _playbackEvents =
       StreamController<PlaybackEventMessage>.broadcast();
 
@@ -117,6 +122,7 @@ class FakeAudioPlayerPlatform extends AudioPlayerPlatform {
   Future<PauseResponse> pause(PauseRequest request) async {
     pauseCalls.add(request);
     _releaseHeldPlay();
+    await pauseGate?.future;
     return PauseResponse();
   }
 
